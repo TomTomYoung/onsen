@@ -9,8 +9,19 @@ let field,
 let trail = [],
   look = 1;
 const clamp = (v, a, b) => Math.max(a, Math.min(v, b));
+function reachable(n, limit = 0) {
+  const d = dist(n, S);
+  if (d > (limit || (isFlat(S.area) ? (n.id != null ? 62 : 49) : n.id != null ? 90 : 77))) return false;
+  if (isFlat(S.area) && n.key !== 'exit') {
+    for (let k = 1; k < 10; k++)
+      if (!ground(S.x + ((n.x - S.x) * k) / 10, S.y + ((n.y - S.y) * k) / 10, S.area)) return false;
+  }
+  return true;
+}
 const nearest = () =>
-  field.list.filter((n) => dist(n, S) < (n.id != null ? 90 : 77)).sort((a, b) => dist(a, S) - dist(b, S))[0];
+  field.list
+    .filter((n) => reachable(n))
+    .sort((a, b) => Number(b.id != null) - Number(a.id != null) || dist(a, S) - dist(b, S))[0];
 function stop() {
   route = null;
   motion = [];
@@ -20,46 +31,54 @@ function stop() {
 function go(to) {
   closePanel();
   stop();
-  route = to;
+  route = to.id != null ? home(residents[to.id]) : to;
   plan();
 }
 function plan() {
-  let target =
-    route.area === S.area
-      ? route
-      : S.area === 0
-        ? gates[route.area - 1]
-        : field.list.find((n) => n.key === 'exit');
-  motion = pathTo(S, target, S.area, target.key ? 46 : 3);
+  const link = crossing(S.area, route.area);
+  const target = link ? link[0] : route;
+  const radius = link ? 15 : !target.key ? 3 : isFlat(S.area) ? 32 : 45;
+  motion = pathTo(S, target, S.area, radius);
   field.cursor.setPosition(target.x, target.y).setVisible(true);
   if (!motion.length) arrive();
 }
 function arrive() {
-  const to = route;
+  let to = route;
   if (!to) return;
-  if (to.area !== S.area) {
-    moveArea(S.area ? 0 : to.area);
+  if (to.id != null) to = home(residents[to.id]);
+  const link = crossing(S.area, to.area);
+  if (link) {
+    if (dist(S, link[0]) > 24) {
+      route = to;
+      plan();
+      return;
+    }
+    moveArea(link[1].area, link[1]);
+    route = to;
     plan();
     return;
   }
+  if (to.id != null && !reachable(to, 65)) {
+    route = to;
+    motion = pathTo(S, to, S.area, 4);
+    if (!motion.length) stop();
+    return;
+  }
   stop();
+  if (to.key === 'visit') return;
   if (to.key && dist(S, to) < 92) act(to);
 }
-function moveArea(id) {
+function moveArea(id, at) {
   const was = S.area;
+  const arrival = at || crossing(was, id)?.[1] || threshold(id, 480, 450);
   S.area = id;
-  if (id) {
-    S.x = 480;
-    S.y = 449;
-    look = 2;
-  } else {
-    S.x = doors[was - 1][0];
-    S.y = was > 3 ? 965 : 345;
-    look = 0;
-  }
+  S.x = arrival.x;
+  S.y = arrival.y;
+  if (isFlat(id)) S.y = 470;
+  look = was > 0 && !isFlat(id) ? 0 : 2;
   field.populate();
   save();
-  field.cameras.main.flash(180, 255, 235, 187);
+  field.cameras.main.flash(125, 255, 235, 187);
 }
 function direction(dx, dy) {
   return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy < 0 ? 2 : 0;
@@ -116,9 +135,13 @@ function tapMap(p) {
   if (lock) return;
   const x = p.x + field.cameras.main.scrollX,
     y = p.y + field.cameras.main.scrollY;
-  const candidates = field.list.filter(
-    (n) => Math.abs(x - n.x) < (n.id != null ? 36 : 54) && y >= n.y - 96 && y <= n.y + 22,
-  );
+  const candidates = field.list.filter((n) => {
+    if (n.station) return Math.abs(x - n.x) < 65 && y >= n.y - 108 && y <= n.y + 4;
+    const height = isFlat(S.area) ? (n.key === 'exit' ? 32 : n.state?.k === 'bed' ? 90 : 58) : 96;
+    return Math.abs(x - n.x) < (n.id != null ? 33 : 53) && y >= n.y - height && y <= n.y + 16;
+  });
+  const person = candidates.find((n) => n.id != null);
+  if (person) return go(person);
   const target = candidates.sort((a, b) => dist(a, { x, y: y + 32 }) - dist(b, { x, y: y + 32 }))[0];
   if (target) go(target);
   else go(point('', '', x, y, S.area));
@@ -130,6 +153,7 @@ function worldScene() {
       for (const [id, im] of Object.entries(art)) this.textures.addImage(id, im);
       this.textures.get('rooms').add('hall', 0, 0, 0, 1247, 630);
       this.textures.get('rooms').add('spa', 0, 0, 632, 1247, 629);
+      registerTiles(this);
       this.cameras.main.roundPixels = true;
       this.input.on('pointerdown', tapMap);
       this.cursor = this.add.graphics().setDepth(1).setVisible(false);
@@ -150,7 +174,8 @@ function worldScene() {
         this.layer.add(obj);
         return obj;
       };
-      if (S.area) {
+      if (isFlat(S.area)) renderApartment(this, add, S.area);
+      else if (S.area) {
         add(
           this.add
             .image(0, 50, 'rooms', S.area === 6 ? 'spa' : 'hall')
@@ -164,13 +189,14 @@ function worldScene() {
         steps(g, 1046);
       }
       this.figures = [];
-      const figure = (x, y, key, scale = 3) => {
-        const shadow = add(this.add.ellipse(x, y, 48, 13, 0x321b30, 0.32).setDepth(3));
+      const figure = (x, y, key, scale = isFlat(S.area) ? 2 : 3) => {
+        const shadow = add(this.add.ellipse(x, y, scale * 16, scale * 4, 0x321b30, 0.32).setDepth(3));
         const sprite = add(this.add.image(x, y, key).setScale(scale).setOrigin(0.5, 0.95).setDepth(y));
         return { sprite, shadow };
       };
       el('signs').innerHTML = '';
-      for (const n of this.list) {
+      this.locals = this.list.filter((n) => n.id != null);
+      this.mount = (n) => {
         const i = foes.findIndex((f) => f.key === n.key);
         let mark = '';
         if (n.id != null) {
@@ -184,7 +210,8 @@ function worldScene() {
         } else if (i >= 0) {
           Object.assign(n, figure(n.x, n.y, enemyKey(this, i), 3.4));
           this.figures.push(n);
-        } else if (n.key.startsWith('d') || ['exit', 'bath', 'tea', 'spa'].includes(n.key)) mark = n.name;
+        } else if (n.key.startsWith('d') || ['exit', 'bath', 'tea', 'spa', 'lobby'].includes(n.key))
+          mark = n.name;
         const label = document.createElement('button');
         label.className =
           'marker ' +
@@ -195,13 +222,15 @@ function worldScene() {
         n.mark = mark;
         n.tag = label;
         el('signs').append(label);
-      }
+      };
+      this.list.forEach(this.mount);
       this.player = figure(S.x, S.y, actorKey(this, -1, look));
       this.partner = S.buddy == null ? null : figure(S.x, S.y, actorKey(this, S.buddy, look));
       this.tick(0, 0);
       hud();
     },
     tick(time, dt) {
+      if (dt) advanceTime(dt);
       const walking = !lock && dt ? walk(dt) : false,
         cam = this.cameras.main;
       cam.setScroll(
@@ -220,16 +249,28 @@ function worldScene() {
       };
       place(this.player, S, -1, look);
       if (this.partner) {
-        const p = trail[0] || { x: S.x - 50, y: S.y, look };
+        const side = [
+          [-47, 0],
+          [47, 0],
+          [0, 35],
+          [0, -35],
+        ].find(([dx, dy]) => ground(S.x + dx, S.y + dy, S.area)) || [0, 0];
+        const p = trail.find((pos) => ground(pos.x, pos.y, S.area)) || {
+          x: S.x + side[0],
+          y: S.y + side[1],
+          look,
+        };
         place(this.partner, p, S.buddy, p.look);
         this.partner.sprite.setAlpha(dist(S, p) < 24 ? 0.42 : 1);
       }
       for (const f of this.figures) {
+        if (f.id != null) {
+          poseResident(this, f, time);
+          continue;
+        }
         const float =
           f.key === 'alien' ? 6 + Math.sin(time / 270) * 6 : Math.sin(time / 340 + f.x) > 0 ? 0 : 2;
         f.sprite.y = f.y - Math.round(float);
-        if (f.id != null)
-          f.sprite.setTexture(actorKey(this, f.id, dist(f, S) < 110 ? direction(S.x - f.x, S.y - f.y) : 0));
       }
       const near = nearest(),
         g = objective().to;
@@ -238,27 +279,40 @@ function worldScene() {
         hud();
       }
       for (const n of this.list) {
-        const active = n.key === g.key || (S.area === 0 && g.area && n.key === 'd' + g.area);
+        const active = n.key === g.key || (S.area === 0 && g.area && n.key === 'd' + blockFor(g.area));
         const arrow = active && ((n.id == null && !n.mark) || (n.id != null && !n.mark));
         const x = n.x - cam.scrollX,
           y = n.y - cam.scrollY;
-        const top = y - (n.id != null ? 116 : arrow ? 103 : n.key === 'exit' ? 40 : 90);
-        n.tag.hidden =
-          (!n.mark && !arrow) ||
-          x < 17 ||
-          x > W - 17 ||
-          top < 4 ||
-          y > H ||
-          (top < 70 && (x < 320 || x > 580));
+        const flat = isFlat(S.area);
+        if (flat && n.id != null) {
+          n.mark = n.state.moving ? '歩行中' : n.state.label;
+          const message = residents[n.id].first + '・' + n.mark;
+          if (n.tag.textContent !== message) n.tag.textContent = message;
+          n.tag.className = 'marker task';
+        }
+        let top =
+          y -
+          (flat ? (n.id != null ? 86 : 26) : n.id != null ? 116 : arrow ? 103 : n.key === 'exit' ? 40 : 90);
+        if (flat && n.id != null) {
+          top = y + 8;
+          if (top > 500) top = y - 87;
+        }
+        if (flat && n.key === 'exit') top = 502;
+        n.tag.hidden = (!n.mark && !arrow) || x < 17 || x > W - 17 || top < 4 || y > H || (!flat && top < 67);
         if (!n.tag.hidden) {
           n.tag.style.transform =
-            'translate(' + Math.round(x - n.tag.offsetWidth / 2) + 'px,' + Math.round(top) + 'px)';
+            'translate(' +
+            clamp(Math.round(x - n.tag.offsetWidth / 2), 5, W - n.tag.offsetWidth - 5) +
+            'px,' +
+            Math.round(top) +
+            'px)';
           n.tag.classList.toggle('target', !!active);
           if (arrow) n.tag.innerText = '▼';
         }
       }
       const fx = this.fx;
       fx.clear();
+      if (isFlat(S.area)) homeEffects(fx, time);
       if (!S.area) {
         for (let i = 0; i < 25; i++) {
           const a = (i * 0.619 + time / 1600) % 1,
@@ -288,7 +342,7 @@ function worldScene() {
         'translate(' +
         Math.round(S.x - cam.scrollX - 10) +
         'px,' +
-        Math.round(S.y - cam.scrollY - 101 + 3 * Math.sin(time / 220)) +
+        Math.round(S.y - cam.scrollY - (isFlat(S.area) ? 70 : 101) + 3 * Math.sin(time / 220)) +
         'px)';
     },
     update(time, dt) {

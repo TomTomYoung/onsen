@@ -6,7 +6,12 @@ const point = (key, name, x, y, area = 0) => ({ key, name, x, y, area });
 const places = Object.entries(landmarks).map(([key, [name, , x, y]]) => point(key, name, x, y));
 const gates = doors.map(([x, y], i) => point('d' + (i + 1), i === 5 ? 'ひなた湯' : i + 1 + '号棟', x, y));
 function objects(area) {
-  const people = residents.map(home).filter((n) => n.area === area);
+  const people = residents
+    .filter((r) => r.id !== S.buddy)
+    .map(home)
+    .filter((n) => n.area === area);
+  if (isFlat(area)) return people.concat(flatObjects(area));
+  if (area > 0 && area < 6) people.push(point('lobby', '各住戸へ', 480, 212, area));
   if (area === 0) return people.concat(gates.slice(0, 5), places);
   return people.concat(
     point('exit', '外に出る', 480, 498, area),
@@ -15,6 +20,7 @@ function objects(area) {
 }
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function ground(x, y, area) {
+  if (isFlat(area)) return apartmentFloor(x, y, area);
   if (area) {
     if (x < 68 || x > 892 || y < 200 || y > 478) return false;
     if (area === 6)
@@ -91,7 +97,10 @@ function pathTo(start, dest, area, radius = 4) {
 }
 function newState() {
   return {
-    v: 1,
+    v: 2,
+    time: 540,
+    rate: 1,
+    meals: Array(30).fill(-1),
     x: 727,
     y: 610,
     area: 0,

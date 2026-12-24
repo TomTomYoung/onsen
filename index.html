@@ -11,11 +11,12 @@
 <div id="game">
  <div id="view"></div>
  <div id="fieldUI">
-  <div id="signs"></div><div id="pointer"></div>
+  <div id="light"></div><div id="signs"></div><div id="pointer"></div>
   <div id="toast" class="panel" hidden></div>
   <header>
-   <div class="panel place"><i id="sun"></i><span id="area"></span></div>
-   <nav class="panel"><button id="mapBtn"></button><button id="bookBtn"></button><button id="menuBtn"></button></nav>
+   <button class="panel place" id="houseAgenda"><i id="sun"></i><span id="area"></span></button>
+   <button class="panel" id="clock"></button>
+   <nav class="panel"><button id="homesBtn">住戸</button><button id="mapBtn"></button><button id="bookBtn"></button><button id="menuBtn"></button></nav>
   </header>
  </div>
  <footer>
@@ -25,10 +26,14 @@
  <div id="boot">湯けむり団地　　読み込み中…</div>
 </div>
 </main>
-<div id="tips"><span><kbd>↑↓←→</kbd> 移動</span><span><kbd>Z</kbd> 決定・話す</span><span><kbd>X</kbd> 戻る</span><span><kbd>M</kbd> 地図</span><span>行き先をクリックして移動</span></div>
+<div id="tips"><span><kbd>↑↓←→</kbd> 移動</span><span><kbd>Z</kbd> 決定・話す</span><span><kbd>X</kbd> 戻る</span><span><kbd>M</kbd> 地図</span><span><kbd>H</kbd> 住戸　<kbd>T</kbd> 時刻</span></div>
 <script src="vendor/phaser.min.js"></script>
 <script src="js/data.js"></script>
 <script src="js/world.js"></script>
+<script src="js/households.js"></script>
+<script src="js/apartments.js"></script>
+<script src="js/life.js"></script>
+<script src="js/life-ui.js"></script>
 <script src="js/art.js"></script>
 <script src="js/field.js"></script>
 <script src="js/ui.js"></script>

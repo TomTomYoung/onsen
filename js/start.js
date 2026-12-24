@@ -130,6 +130,8 @@ function listen() {
   el('action').onclick = interact;
   el('goal').onclick = () => go(objective().to);
   el('stats').onclick = () => (S.buddy != null ? profile(S.buddy) : menu());
+  el('clock').onclick = clockPanel;
+  el('homesBtn').onclick = () => directory();
   resize();
   save();
   const normalized = (e) => (e.key.length === 1 ? e.key.toLowerCase() : e.key);
@@ -178,6 +180,8 @@ function listen() {
       else menu();
     }
     if (k === 'm') mapPanel();
+    if (k === 't') clockPanel();
+    if (k === 'h') directory();
     if (k === 'r') book();
   });
   addEventListener('keyup', (e) => {
@@ -196,7 +200,7 @@ async function run() {
   restore();
   addEventListener('resize', resize);
   await Promise.all(
-    ['town', 'rooms', 'faces', 'enemies'].map(
+    ['town', 'rooms', 'faces', 'enemies', 'residence', 'utility', 'atelier', 'interests', 'foyers'].map(
       (key) =>
         new Promise((resolve, reject) => {
           document.documentElement.style.setProperty('--' + key, 'url(' + asset(key) + ')');

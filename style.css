@@ -677,3 +677,161 @@ footer button {
 .evening .face {
   border-radius: 3px;
 }
+#clock {
+  height: 48px;
+  padding: 0 15px;
+  pointer-events: auto;
+  font-size: 19px;
+}
+#clock span {
+  color: #b6f4eb;
+  font-size: 16px;
+}
+#clock:hover,
+#homesBtn:hover {
+  background: #564562;
+}
+header {
+  padding: 12px 14px;
+}
+nav button {
+  padding: 0 10px;
+}
+.indoors header {
+  padding: 5px 10px;
+  background: #161932;
+  height: 56px;
+}
+.indoors .panel.place,
+.indoors nav,
+.indoors #clock {
+  height: 42px;
+}
+.indoors .task {
+  font-size: 14px;
+  line-height: 21px;
+  background: #312642;
+  color: #fff4ce;
+  padding: 1px 8px;
+  border: 2px solid #ffdc8a;
+  border-radius: 5px;
+  box-shadow: 0 1px 3px #27112fbb;
+}
+.indoors .task:hover {
+  background: #46386a;
+}
+.indoors .plaque {
+  font-size: 14px;
+  line-height: 22px;
+}
+.indoors #toast {
+  bottom: 230px;
+}
+#light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#goal small {
+  font-size: 14px;
+}
+.timeopts .choices {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+}
+.tabs,
+.homes,
+.times {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 10px 0 12px;
+}
+.tabs {
+  grid-template-columns: repeat(5, 1fr);
+}
+.unit,
+.period {
+  background: #191930;
+  border: 1px solid #616183;
+  border-radius: 5px;
+  padding: 11px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-size: 18px;
+  line-height: 1.4;
+  text-align: left;
+}
+.unit small {
+  color: #c5c0db;
+}
+.unit.sel,
+.unit:hover,
+.period.sel,
+.period:hover {
+  border-color: #ffdf86;
+  background: #534467;
+}
+.schedule,
+.units {
+  width: 896px;
+}
+.schedule .heading {
+  margin-bottom: 6px;
+}
+.times {
+  gap: 5px 14px;
+}
+.period {
+  display: grid;
+  grid-template-columns: 52px 106px auto;
+  padding: 4px 10px;
+  font-size: 16px;
+  height: 34px;
+  gap: 5px;
+  line-height: 1.2;
+}
+.period small {
+  color: #c4c3e5;
+  font-size: 15px;
+}
+.period.present {
+  border-left: 5px solid #5be3b7;
+  color: #91ffdc;
+}
+.footnote {
+  font-size: 15px;
+  color: #d1ccec;
+}
+#action {
+  white-space: nowrap;
+}
+#houseAgenda {
+  opacity: 1;
+  pointer-events: none;
+  letter-spacing: 0;
+}
+.indoors #houseAgenda {
+  pointer-events: auto;
+}
+.indoors #houseAgenda:hover {
+  background: #45375a;
+}
+.indoors .place {
+  font-size: 18px;
+}
+.indoors .place small {
+  font-size: 15px;
+}
+.indoors #action {
+  font-size: 17px;
+}
+.story .heading small {
+  font-size: 16px;
+  letter-spacing: 0;
+}
+.indoors .marker.task {
+  pointer-events: auto;
+}

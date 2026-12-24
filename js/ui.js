@@ -17,7 +17,8 @@ function save() {
 function restore() {
   try {
     const data = JSON.parse(localStorage.getItem(saveKey));
-    if (data?.v === 1 && data.stage?.length === 30 && ground(data.x, data.y, data.area)) S = data;
+    if ([1, 2].includes(data?.v) && data.stage?.length === 30 && ground(data.x, data.y, data.area))
+      S = { ...newState(), ...data, v: 2 };
   } catch {
     storageOK = false;
   }
@@ -72,7 +73,18 @@ function hud() {
         : S.x > 1060
           ? '駐輪場前'
           : '噴水広場';
-  el('area').innerHTML = 'ひなた団地<small>' + area + '</small>';
+  clockFace();
+  if (isFlat(S.area)) {
+    const r = residents[S.area - 10];
+    const a = lifeAt(r.id);
+    el('area').innerHTML =
+      address(r.id) +
+      '<small>' +
+      r.first +
+      '宅 ・ ' +
+      (S.buddy === r.id ? '同行中' : a.area === S.area ? '在宅' : '留守') +
+      '　予定 ▾</small>';
+  } else el('area').innerHTML = 'ひなた団地<small>' + area + '</small>';
   el('stats').innerHTML =
     (S.buddy != null ? face(S.buddy, 40) : icon('heart', 2)) +
     '<b>Lv.' +
@@ -95,7 +107,7 @@ function hud() {
     ? n.id != null
       ? residents[n.id].first + 'と話す'
       : foes.find((f) => f.key === n.key)?.name || n.name
-    : '目的地へ';
+    : (houseAction()?.[0] ?? '目的地へ');
   el('action').innerHTML = '<kbd>Z</kbd>' + name;
 }
 function interact() {
@@ -103,7 +115,8 @@ function interact() {
   if (n) {
     stop();
     act(n);
-  } else go(objective().to);
+  } else if (isFlat(S.area)) houseAction()[1]();
+  else go(objective().to);
 }
 function pick(i) {
   const btns = el('overlay').querySelectorAll('[data-i]');
@@ -169,7 +182,8 @@ function dialog(title, text, options, id = null, back = closePanel, sub = '') {
       '<div class="speech"><div class="heading">' +
       title +
       '<small>' +
-      (sub || (r ? r.age + '歳　既婚　／　' + r.block + '号棟 ' + r.room + '号室' : '')) +
+      (sub ||
+        (r ? r.age + '歳　既婚　／　' + r.block + '号棟 ' + r.room + '号室　／　' + lifeAt(id).label : '')) +
       '</small></div><p class="text">' +
       text +
       '</p>@options</div></div></section>',
@@ -216,6 +230,7 @@ function talk(id) {
             field.populate();
           },
         ],
+        ...visitOptions(id),
         ['断る', closePanel],
       ],
       id,
@@ -224,10 +239,7 @@ function talk(id) {
     return dialog(
       r.name,
       r.ask,
-      [
-        [t[0] + 'へ行く', () => follow(id), 'primary'],
-        ['戻る', closePanel],
-      ],
+      [[t[0] + 'へ行く', () => follow(id), 'primary'], ...visitOptions(id), ['戻る', closePanel]],
       id,
     );
   if (s === 2) {
@@ -242,10 +254,7 @@ function talk(id) {
     return dialog(
       r.name,
       r.thanks + '<br><span class="label">お礼に80円。HP・気合が全快。同行中は' + job(id)[1] + '。</span>',
-      [
-        ['仲間に誘う', () => join(id), 'primary'],
-        ['また今度', closePanel],
-      ],
+      [['仲間に誘う', () => join(id), 'primary'], ...visitOptions(id), ['また今度', closePanel]],
       id,
     );
   }
@@ -262,12 +271,12 @@ function join(id) {
   );
 }
 let timer;
-function toast(msg) {
+function toast(msg, duration = 4300) {
   const t = el('toast');
   t.textContent = msg;
   t.hidden = false;
   clearTimeout(timer);
-  timer = setTimeout(() => (t.hidden = true), 4300);
+  timer = setTimeout(() => (t.hidden = true), duration);
 }
 function date(id) {
   const r = residents[id];
@@ -322,7 +331,16 @@ function profile(id, fromList = true) {
   const info = job(id),
     buddy = S.buddy === id;
   let txt =
-    '<b>' + r.quest + '</b>　' + qstatus(id) + '<br>' + where(r) + '　／　' + info[0] + '　' + info[1];
+    '<b>' +
+    r.quest +
+    '</b>　' +
+    qstatus(id) +
+    '<br><span class="label">' +
+    lifeHint(id) +
+    '</span><br>' +
+    info[0] +
+    '　' +
+    info[1];
   let opts = [];
   if (s < 3) {
     txt +=
@@ -358,7 +376,12 @@ function profile(id, fromList = true) {
         : [S.buddy == null ? '仲間に誘う' : '仲間を交代', () => join(id)],
     );
   }
-  opts.push(['戻る', back]);
+  if (!fromList) opts.push(...visitOptions(id));
+  opts.push(
+    ['一日の予定', () => agenda(id, () => profile(id, fromList))],
+    ['自宅へ', () => toApartment(id)],
+    ['戻る', back],
+  );
   dialog(r.name, txt, opts, id, back);
 }
 function book(first = 0) {
@@ -387,7 +410,7 @@ function book(first = 0) {
       ) +
       '<div class="grid">' +
       faces +
-      '</div><div class="label" style="margin-top:14px">上から１～５号棟、各６人。顔を選ぶと居場所・お願い・同行・二人の時間を確認できます。</div></section>',
+      '</div><div class="label" style="margin-top:14px">上から１～５号棟、各６人。顔を選ぶと現在地・一日の予定・自宅・同行を確認できます。</div></section>',
     opts,
     closePanel,
     '',
@@ -409,7 +432,7 @@ function mapPanel() {
     'ひなた湯',
     '５号棟',
   ];
-  let pos = S.area ? gates[S.area - 1] : S;
+  let pos = S.area ? gates[blockFor(S.area) - 1] : S;
   const tags = dest
     .map(
       (n, i) =>
@@ -515,8 +538,25 @@ function finishTarget(key) {
 }
 function act(n) {
   stop();
-  if (n.id != null) return talk(n.id);
-  if (n.key === 'exit') return moveArea(0);
+  if (n.id != null) {
+    const a = lifeAt(n.id);
+    if (a.k === 'bed' && !a.moving) {
+      const t = minutes(households[n.id].wake);
+      return dialog(
+        residents[n.id].first + 'は眠っている',
+        '目覚ましは ' + fmt(t) + ' にセットされている。',
+        [
+          ['声をかける', () => talk(n.id)],
+          ['起床まで待つ', () => jump(midnight(S.time) + t + (S.time % 1440 >= t ? 1440 : 0))],
+          ['戻る', closePanel],
+        ],
+      );
+    }
+    return talk(n.id);
+  }
+  if (n.station) return examine(n);
+  if (n.key === 'lobby') return directory(S.area);
+  if (n.key === 'exit') return moveArea(isFlat(S.area) ? blockFor(S.area) : 0);
   if (n.key === 'd6' && need('bath').length) return act(places.find((p) => p.key === 'bath'));
   if (n.key[0] === 'd') return enter(Number(n.key[1]));
   if (n.key === 'tea' || n.key === 'spa') {
