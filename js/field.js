@@ -1,0 +1,298 @@
+'use strict';
+let field,
+  route = null,
+  motion = [],
+  lock = false,
+  lastNear = null,
+  keys = {},
+  stepCount = 0;
+let trail = [],
+  look = 1;
+const clamp = (v, a, b) => Math.max(a, Math.min(v, b));
+const nearest = () =>
+  field.list.filter((n) => dist(n, S) < (n.id != null ? 90 : 77)).sort((a, b) => dist(a, S) - dist(b, S))[0];
+function stop() {
+  route = null;
+  motion = [];
+  keys = {};
+  if (field) field.cursor.setVisible(false);
+}
+function go(to) {
+  closePanel();
+  stop();
+  route = to;
+  plan();
+}
+function plan() {
+  let target =
+    route.area === S.area
+      ? route
+      : S.area === 0
+        ? gates[route.area - 1]
+        : field.list.find((n) => n.key === 'exit');
+  motion = pathTo(S, target, S.area, target.key ? 46 : 3);
+  field.cursor.setPosition(target.x, target.y).setVisible(true);
+  if (!motion.length) arrive();
+}
+function arrive() {
+  const to = route;
+  if (!to) return;
+  if (to.area !== S.area) {
+    moveArea(S.area ? 0 : to.area);
+    plan();
+    return;
+  }
+  stop();
+  if (to.key && dist(S, to) < 92) act(to);
+}
+function moveArea(id) {
+  const was = S.area;
+  S.area = id;
+  if (id) {
+    S.x = 480;
+    S.y = 449;
+    look = 2;
+  } else {
+    S.x = doors[was - 1][0];
+    S.y = was > 3 ? 965 : 345;
+    look = 0;
+  }
+  field.populate();
+  save();
+  field.cameras.main.flash(180, 255, 235, 187);
+}
+function direction(dx, dy) {
+  return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy < 0 ? 2 : 0;
+}
+function shift(dx, dy) {
+  if (!dx && !dy) return;
+  if (ground(S.x + dx, S.y + dy, S.area)) {
+    S.x += dx;
+    S.y += dy;
+  } else if (ground(S.x + dx, S.y, S.area)) S.x += dx;
+  else if (ground(S.x, S.y + dy, S.area)) S.y += dy;
+  look = direction(dx, dy);
+}
+function walk(ms) {
+  const dx = +!!(keys.ArrowRight || keys.d) - !!(keys.ArrowLeft || keys.a),
+    dy = +!!(keys.ArrowDown || keys.s) - !!(keys.ArrowUp || keys.w);
+  const before = { x: S.x, y: S.y };
+  let budget = Math.min(50, ms) * (keys.Shift ? 0.34 : 0.22);
+  if (dx || dy) {
+    route = null;
+    motion = [];
+    field.cursor.setVisible(false);
+    let k = budget / Math.hypot(dx, dy);
+    for (let i = 0; i < 3; i++) shift((dx * k) / 3, (dy * k) / 3);
+  } else if (route) {
+    while (motion.length && budget > 0) {
+      const p = motion[0],
+        d = dist(p, S),
+        k = Math.min(1, budget / (d || 1));
+      shift((p.x - S.x) * k, (p.y - S.y) * k);
+      if (k >= 1) {
+        S.x = p.x;
+        S.y = p.y;
+        motion.shift();
+      }
+      budget -= d;
+    }
+    if (!motion.length) {
+      arrive();
+      return false;
+    }
+  }
+  const moved = dist(before, S);
+  if (moved > 0.1) {
+    stepCount += moved;
+    if (!trail.length) trail.push({ x: before.x - 50, y: before.y, look });
+    if (dist(trail.at(-1), S) >= 5) trail.push({ x: S.x, y: S.y, look });
+    while (trail.length > 1 && dist(trail[0], S) > 52) trail.shift();
+    if (trail.length > 16) trail.shift();
+  }
+  return moved > 0.1;
+}
+function tapMap(p) {
+  if (lock) return;
+  const x = p.x + field.cameras.main.scrollX,
+    y = p.y + field.cameras.main.scrollY;
+  const candidates = field.list.filter(
+    (n) => Math.abs(x - n.x) < (n.id != null ? 36 : 54) && y >= n.y - 96 && y <= n.y + 22,
+  );
+  const target = candidates.sort((a, b) => dist(a, { x, y: y + 32 }) - dist(b, { x, y: y + 32 }))[0];
+  if (target) go(target);
+  else go(point('', '', x, y, S.area));
+}
+function worldScene() {
+  return {
+    create() {
+      field = this;
+      for (const [id, im] of Object.entries(art)) this.textures.addImage(id, im);
+      this.textures.get('rooms').add('hall', 0, 0, 0, 1247, 630);
+      this.textures.get('rooms').add('spa', 0, 0, 632, 1247, 629);
+      this.cameras.main.roundPixels = true;
+      this.input.on('pointerdown', tapMap);
+      this.cursor = this.add.graphics().setDepth(1).setVisible(false);
+      this.cursor.lineStyle(3, 0xfefabb).strokeEllipse(0, 0, 30, 11);
+      this.fx = this.add.graphics().setDepth(2);
+      this.populate();
+      el('boot').hidden = true;
+      listen();
+    },
+    populate() {
+      trail = [];
+      lastNear = null;
+      this.layer?.destroy(true);
+      this.fx.clear();
+      this.layer = this.add.group();
+      this.list = objects(S.area).filter((n) => n.id == null || n.id !== S.buddy);
+      const add = (obj) => {
+        this.layer.add(obj);
+        return obj;
+      };
+      if (S.area) {
+        add(
+          this.add
+            .image(0, 50, 'rooms', S.area === 6 ? 'spa' : 'hall')
+            .setOrigin(0)
+            .setDisplaySize(960, 486),
+        );
+      } else {
+        add(this.add.image(0, 0, 'town').setOrigin(0));
+        const g = add(this.add.graphics());
+        steps(g, 493);
+        steps(g, 1046);
+      }
+      this.figures = [];
+      const figure = (x, y, key, scale = 3) => {
+        const shadow = add(this.add.ellipse(x, y, 48, 13, 0x321b30, 0.32).setDepth(3));
+        const sprite = add(this.add.image(x, y, key).setScale(scale).setOrigin(0.5, 0.95).setDepth(y));
+        return { sprite, shadow };
+      };
+      el('signs').innerHTML = '';
+      for (const n of this.list) {
+        const i = foes.findIndex((f) => f.key === n.key);
+        let mark = '';
+        if (n.id != null) {
+          if (n.id !== S.buddy) {
+            Object.assign(n, figure(n.x, n.y, actorKey(this, n.id)));
+            this.figures.push(n);
+            const stage = S.stage[n.id];
+            mark =
+              stage === 0 ? '!' : stage === 1 ? '…' : stage === 2 ? '✓' : S.dates.includes(n.id) ? '♥' : '';
+          }
+        } else if (i >= 0) {
+          Object.assign(n, figure(n.x, n.y, enemyKey(this, i), 3.4));
+          this.figures.push(n);
+        } else if (n.key.startsWith('d') || ['exit', 'bath', 'tea', 'spa'].includes(n.key)) mark = n.name;
+        const label = document.createElement('button');
+        label.className =
+          'marker ' +
+          (n.id != null ? 'pin ' + (mark === '♥' ? 'pink' : mark === '✓' ? 'mint' : '') : 'plaque');
+        label.innerText = mark;
+        label.setAttribute('aria-label', n.name);
+        label.onclick = () => go(n);
+        n.mark = mark;
+        n.tag = label;
+        el('signs').append(label);
+      }
+      this.player = figure(S.x, S.y, actorKey(this, -1, look));
+      this.partner = S.buddy == null ? null : figure(S.x, S.y, actorKey(this, S.buddy, look));
+      this.tick(0, 0);
+      hud();
+    },
+    tick(time, dt) {
+      const walking = !lock && dt ? walk(dt) : false,
+        cam = this.cameras.main;
+      cam.setScroll(
+        S.area ? 0 : clamp(Math.round(S.x - W / 2), 0, 1536 - W),
+        S.area ? 0 : clamp(Math.round(Math.max(S.y - 435, Math.min(153, S.y - 265))), 0, 1024 - H),
+      );
+      const frame = walking ? Math.floor(stepCount / 13) % 4 : 0;
+      const place = (actor, p, id, dir) => {
+        const x = Math.round(p.x),
+          y = Math.round(p.y);
+        actor.sprite
+          .setPosition(x, y)
+          .setDepth(y + 1)
+          .setTexture(actorKey(this, id, dir, frame));
+        actor.shadow.setPosition(x, y);
+      };
+      place(this.player, S, -1, look);
+      if (this.partner) {
+        const p = trail[0] || { x: S.x - 50, y: S.y, look };
+        place(this.partner, p, S.buddy, p.look);
+        this.partner.sprite.setAlpha(dist(S, p) < 24 ? 0.42 : 1);
+      }
+      for (const f of this.figures) {
+        const float =
+          f.key === 'alien' ? 6 + Math.sin(time / 270) * 6 : Math.sin(time / 340 + f.x) > 0 ? 0 : 2;
+        f.sprite.y = f.y - Math.round(float);
+        if (f.id != null)
+          f.sprite.setTexture(actorKey(this, f.id, dist(f, S) < 110 ? direction(S.x - f.x, S.y - f.y) : 0));
+      }
+      const near = nearest(),
+        g = objective().to;
+      if (lastNear !== near || dt === 0) {
+        lastNear = near;
+        hud();
+      }
+      for (const n of this.list) {
+        const active = n.key === g.key || (S.area === 0 && g.area && n.key === 'd' + g.area);
+        const arrow = active && ((n.id == null && !n.mark) || (n.id != null && !n.mark));
+        const x = n.x - cam.scrollX,
+          y = n.y - cam.scrollY;
+        const top = y - (n.id != null ? 116 : arrow ? 103 : n.key === 'exit' ? 40 : 90);
+        n.tag.hidden =
+          (!n.mark && !arrow) ||
+          x < 17 ||
+          x > W - 17 ||
+          top < 4 ||
+          y > H ||
+          (top < 70 && (x < 320 || x > 580));
+        if (!n.tag.hidden) {
+          n.tag.style.transform =
+            'translate(' + Math.round(x - n.tag.offsetWidth / 2) + 'px,' + Math.round(top) + 'px)';
+          n.tag.classList.toggle('target', !!active);
+          if (arrow) n.tag.innerText = '▼';
+        }
+      }
+      const fx = this.fx;
+      fx.clear();
+      if (!S.area) {
+        for (let i = 0; i < 25; i++) {
+          const a = (i * 0.619 + time / 1600) % 1,
+            angle = i * 9;
+          fx.fillStyle(0xe8ffff, 1 - a * 0.7).fillRect(
+            768 + Math.cos(angle) * a * 60,
+            441 + a * 28 - 38 * Math.sin(a * Math.PI),
+            3,
+            4,
+          );
+        }
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12 + time / 3400) % 1;
+          fx.fillStyle(0xfffcec, (1 - a) * 0.38).fillCircle(
+            872 + a * 85 + Math.sin(i) * 6,
+            623 - 55 * a,
+            5 + a * 13,
+          );
+        }
+      }
+      for (let i = 0; i < 16; i++) {
+        const x = ((i * 373 + time * 0.019) % 1024) + cam.scrollX,
+          y = ((i * 227 + time * 0.015 + 10 * Math.sin(time / 800 + i)) % H) + cam.scrollY;
+        fx.fillStyle(0xfffdcc, 0.45 + 0.35 * Math.cos(i + time / 580)).fillRect(x, y, 4, 2);
+      }
+      el('pointer').style.transform =
+        'translate(' +
+        Math.round(S.x - cam.scrollX - 10) +
+        'px,' +
+        Math.round(S.y - cam.scrollY - 101 + 3 * Math.sin(time / 220)) +
+        'px)';
+    },
+    update(time, dt) {
+      this.tick(time, dt);
+    },
+  };
+}

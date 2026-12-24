@@ -1,0 +1,229 @@
+'use strict';
+const asset = (name) => window.ON_ART?.[name] || 'assets/' + name + '.webp';
+const art = {};
+const pixels = {
+  sun: [
+    '.....y.....',
+    '..y.....y..',
+    '....ooo....',
+    '...oyyyo...',
+    '..oyvvvyo..',
+    'y.oyvvyyo.y',
+    '..oyyyryo..',
+    '...oyyyo...',
+    '....ooo....',
+    '..y.....y..',
+    '.....y.....',
+  ],
+  map: [
+    '...oo..oo..',
+    '.ooggooffoo',
+    'owgggofgfwo',
+    'owfggoffgwo',
+    'ogfffofggoo',
+    'ofggfooofgo',
+    'offfgoofffo',
+    'ogfffofggoo',
+    'owgggooggwo',
+    'ooo..oo.ooo',
+  ],
+  book: [
+    '...ooooooo.',
+    '..owwwwwwo.',
+    '.occccccco.',
+    '.ocoooooco.',
+    '.ocoyyyoco.',
+    '.ocoooooco.',
+    '.occccccco.',
+    '.occccccco.',
+    '.ooooooooc.',
+    '.owwwwwwwo.',
+    '.ooooooooo.',
+  ],
+  menu: [
+    '...........',
+    '.ooooooooo.',
+    '.offfffffo.',
+    '.ooooooooo.',
+    '...........',
+    '.ooooooooo.',
+    '.offfffffo.',
+    '.ooooooooo.',
+    '...........',
+    '.offfffffo.',
+    '.ooooooooo.',
+  ],
+  heart: [
+    '..ooo.ooo..',
+    '.owrroprro.',
+    'owrrrprrrro',
+    'orrrrprrrro',
+    'oprrrrrrrpo',
+    '.opppppppo.',
+    '..opppppo..',
+    '...opppo...',
+    '....opo....',
+    '.....o.....',
+  ],
+  flag: [
+    '.oo........',
+    'oyyoorrooo.',
+    '.oorrrrpppo',
+    '.oorrprrrro',
+    '.oorrpppppo',
+    '.ooooooooo.',
+    '.oo........',
+    '.oo........',
+    '.oo........',
+    '.oo........',
+    'oooo.......',
+  ],
+};
+const icons = {};
+function icon(key, scale) {
+  if (!icons[key]) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 11;
+    const cx = c.getContext('2d');
+    const pal = {
+      y: '#ffb631',
+      v: '#fff393',
+      o: '#120f23',
+      p: '#c33854',
+      r: '#ff6565',
+      w: '#fff9da',
+      f: '#ffe3a0',
+      g: '#50bc96',
+      c: '#ea8555',
+    };
+    pixels[key].forEach((row, y) =>
+      [...row].forEach((a, x) => {
+        if (pal[a]) {
+          cx.fillStyle = pal[a];
+          cx.fillRect(x, y, 1, 1);
+        }
+      }),
+    );
+    icons[key] = c.toDataURL();
+  }
+  return '<img alt="" class="icon" src="' + icons[key] + '" width="' + 11 * scale + '">';
+}
+function resize() {
+  const h = el('tips').offsetHeight;
+  const zoom = Math.min(innerWidth / W, (innerHeight - h) / 600);
+  el('frame').style.width = W * zoom + 'px';
+  el('frame').style.height = 600 * zoom + 'px';
+  el('game').style.transform = 'scale(' + zoom + ')';
+  field?.scale.updateBounds();
+}
+function listen() {
+  el('sun').innerHTML = icon('sun', 3);
+  for (const [id, sym, name, fn] of [
+    ['map', 'map', '地図', mapPanel],
+    ['book', 'book', '住人帳', () => book()],
+    ['menu', 'menu', 'メニュー', menu],
+  ]) {
+    const b = el(id + 'Btn');
+    b.innerHTML = icon(sym, 2) + name;
+    b.onclick = fn;
+  }
+  el('action').onclick = interact;
+  el('goal').onclick = () => go(objective().to);
+  el('stats').onclick = () => (S.buddy != null ? profile(S.buddy) : menu());
+  resize();
+  save();
+  const normalized = (e) => (e.key.length === 1 ? e.key.toLowerCase() : e.key);
+  addEventListener('keydown', (e) => {
+    const k = normalized(e);
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const ok = ['z', 'Enter', ' '].includes(k),
+      x = k === 'x' || k === 'Escape';
+    if (ok || x || k.startsWith('Arrow')) e.preventDefault();
+    if (lock) {
+      if (!e.repeat && ok)
+        el('overlay')
+          .querySelector('[data-i="' + selected + '"]')
+          ?.click();
+      else if (x && !e.repeat) cancel?.();
+      else {
+        const delta = {
+          ArrowRight: 1,
+          d: 1,
+          ArrowLeft: -1,
+          a: -1,
+          ArrowDown: cols,
+          s: cols,
+          ArrowUp: -cols,
+          w: -cols,
+        }[k];
+        if (delta) {
+          const all = el('overlay').querySelectorAll('[data-i]');
+          let j = selected;
+          for (let i = 0; i < all.length; i++) {
+            j = (j + delta + all.length) % all.length;
+            if (!all[j].disabled) {
+              pick(j);
+              break;
+            }
+          }
+        }
+      }
+      return;
+    }
+    keys[k] = true;
+    if (e.repeat) return;
+    if (ok) interact();
+    if (x) {
+      if (route) stop();
+      else menu();
+    }
+    if (k === 'm') mapPanel();
+    if (k === 'r') book();
+  });
+  addEventListener('keyup', (e) => {
+    delete keys[normalized(e)];
+  });
+  addEventListener('blur', () => {
+    keys = {};
+    if (!fight) save();
+  });
+  addEventListener('pagehide', () => {
+    if (!fight) save();
+  });
+}
+async function run() {
+  resize();
+  restore();
+  addEventListener('resize', resize);
+  await Promise.all(
+    ['town', 'rooms', 'faces', 'enemies'].map(
+      (key) =>
+        new Promise((resolve, reject) => {
+          document.documentElement.style.setProperty('--' + key, 'url(' + asset(key) + ')');
+          const img = new Image();
+          img.onload = () => {
+            art[key] = img;
+            resolve();
+          };
+          img.onerror = () => reject(Error(key));
+          img.src = asset(key);
+        }),
+    ),
+  );
+  if (!window.Phaser) throw Error('Phaser');
+  new Phaser.Game({
+    type: Phaser.CANVAS,
+    width: W,
+    height: H,
+    parent: 'view',
+    pixelArt: true,
+    roundPixels: true,
+    backgroundColor: '#1c1d32',
+    banner: false,
+    audio: { noAudio: true },
+    scene: Object.assign(new Phaser.Scene('Field'), worldScene()),
+  });
+}
+run().catch((e) => {
+  el('boot').innerText = '読み込み失敗（' + e.message + '）。ファイルをすべて展開して開いてください。';
+});

@@ -1,0 +1,167 @@
+// Run against unmodified project files, with an isolated save for each browser context.
+const { chromium } = require('playwright');
+const { pathToFileURL } = require('node:url');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname, '../index.html'))).href;
+async function main() {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });
+  try {
+    const errors = [];
+    async function start() {
+      const p = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+      p.on('pageerror', (e) => errors.push(String(e)));
+      await p.goto(game);
+      await p.waitForFunction('field?.player && !lock');
+      await p.evaluate(() => document.fonts.ready);
+      return p;
+    }
+    const p = await start();
+    await p.mouse.move(640, 400);
+    await p.evaluate(() => {
+      const log = (window.journey = { steps: [], length: 0, x: 640, y: 400 });
+      window.addEventListener('pointermove', (e) => {
+        log.length += Math.hypot(e.clientX - log.x, e.clientY - log.y);
+        log.x = e.clientX;
+        log.y = e.clientY;
+      });
+      window.addEventListener(
+        'click',
+        (e) => log.steps.push([e.target.closest('button')?.innerText, e.clientX, e.clientY]),
+        true,
+      );
+    });
+    await p.locator('#action').click();
+    for (const name of ['引き受けて現地へ', '全力パンチ', 'たたかう', '澪に報告する', '仲間に誘う']) {
+      await p.locator('#overlay').getByRole('button', { name }).first().click({ timeout: 12000 });
+    }
+    await p.waitForFunction('S.buddy===0 && S.stage[0]===3');
+    console.log('Initial route', await p.evaluate('journey'));
+    await p.reload();
+    await p.waitForFunction('field?.player && S.buddy===0');
+    await p.keyboard.press('r');
+    await p.keyboard.press('x');
+    await p.keyboard.press('m');
+    assert.equal(await p.locator('.map').count(), 1);
+    await p.keyboard.press('x');
+    const flags = await p.evaluate(() => {
+      battle(1);
+      turnAction(4);
+      const fled = !fight && !lock && S.wins[1] === 0;
+      battle(1);
+      turnAction(0);
+      const hurt = S.hp < maxHP();
+      turnAction(3);
+      const milk = S.drinks === 2;
+      turnAction(2);
+      const counter = S.hp > 0 && fight.hp < fight.f.hp - 12;
+      turnAction(4);
+      battle(3);
+      for (let i = 0; i < 30 && fight; i++) turnAction(0);
+      const lost = !fight && S.wins[3] === 0 && S.hp === maxHP() && lock;
+      closePanel();
+      talk(1);
+      el('overlay').querySelector('[data-i="2"]').click();
+      const decline = S.stage[1] === 0;
+      talk(3);
+      el('overlay').querySelector('[data-i="1"]').click();
+      talk(6);
+      el('overlay').querySelector('[data-i="1"]').click();
+      battle(2);
+      while (fight) turnAction(S.mp >= 3 ? 1 : 0);
+      const shared = S.stage[3] === 2 && S.stage[6] === 2;
+      closePanel();
+      date(0);
+      el('overlay').querySelector('[data-i="1"]').click();
+      const friends = S.friends.includes(0) && !S.dates.includes(0);
+      return { fled, hurt, milk, counter, lost, decline, shared, friends };
+    });
+    console.log(flags);
+    assert.ok(Object.values(flags).every(Boolean));
+    await p.close();
+    const q = await start();
+    const result = await q.evaluate(() => {
+      const check = (v, msg) => {
+        if (!v) throw Error(msg);
+      };
+      for (let a = 0; a <= 6; a++) {
+        const from = a ? { x: 480, y: 449 } : S;
+        for (const n of objects(a)) {
+          const path = pathTo(from, n, a, 46);
+          check(dist(path.at(-1) || from, n) < 70, 'No path ' + n.key);
+          check(
+            path.every((p) => ground(p.x, p.y, a)),
+            'Path crosses wall',
+          );
+        }
+      }
+      function advance() {
+        let n = 0;
+        while (route && n++ < 1500) walk(50);
+        check(n < 1500, 'Stalled while walking');
+      }
+      function click(i = 0) {
+        const btn = el('overlay').querySelector('[data-i="' + i + '"]');
+        check(btn && !btn.disabled, 'Missing command ' + i + ' ' + el('overlay').innerText);
+        check(!el('overlay').innerText.includes('undefined'), 'Missing text');
+        btn.click();
+      }
+      function win() {
+        for (let j = 0; fight && j < 20; j++) turnAction(fight.turn % 3 === 0 ? 2 : S.mp >= 3 ? 1 : 0);
+        check(!fight, 'Battle stalled');
+      }
+      for (let id = 0; id < 30; id++) {
+        book();
+        click(id);
+        click();
+        advance();
+        check(lock, 'No conversation ' + id);
+        click();
+        advance();
+        if (fight) win();
+        check(S.stage[id] === 2, 'Could not resolve ' + id);
+        click();
+        advance();
+        check(S.stage[id] === 3, 'Could not report ' + id);
+        click();
+        check(S.buddy === id, 'Could not recruit ' + id);
+        go(places[id % 3]);
+        advance();
+        win();
+        check(S.bonds[id] > 0, 'Bond failed ' + id);
+        closePanel();
+        book();
+        click(id);
+        click();
+        click();
+        check(S.dates.includes(id), 'Romance failed ' + id);
+        closePanel();
+        date(id);
+        check(el('overlay').innerText.includes(residents[id].end), 'Replay failed ' + id);
+        closePanel();
+      }
+      go(gates[5]);
+      advance();
+      click();
+      win();
+      check(S.wins[3] === 1, 'Boss failed');
+      click();
+      check(S.area === 6, 'Spa failed');
+      go(objective().to);
+      advance();
+      check(S.area === 6 && lock, 'Rest failed');
+      return { done: S.done, dates: S.dates.length, area: S.area, wins: S.wins };
+    });
+    console.log(result);
+    await q.reload();
+    await q.waitForFunction('field?.player');
+    assert.deepEqual(await q.evaluate('[S.area,S.done,S.dates.length]'), [6, 30, 30]);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+}
+main().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

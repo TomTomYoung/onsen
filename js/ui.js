@@ -1,0 +1,600 @@
+'use strict';
+const el = (id) => document.getElementById(id);
+const saveKey = 'onsen:hinata:1';
+let S = newState(),
+  cancel = null,
+  selected = 0,
+  cols = 1,
+  storageOK = true;
+function save() {
+  try {
+    localStorage.setItem(saveKey, JSON.stringify(S));
+    storageOK = true;
+  } catch {
+    storageOK = false;
+  }
+}
+function restore() {
+  try {
+    const data = JSON.parse(localStorage.getItem(saveKey));
+    if (data?.v === 1 && data.stage?.length === 30 && ground(data.x, data.y, data.area)) S = data;
+  } catch {
+    storageOK = false;
+  }
+}
+function face(id, size = 128) {
+  const start = [0, 241, 481, 721, 934, 1145],
+    h = start[Math.floor(id / 6) + 1] - start[Math.floor(id / 6)] - 6;
+  const crop = Math.min(h, 223),
+    s = size / crop;
+  return (
+    '<i class="face" style="width:' +
+    size +
+    'px;height:' +
+    size +
+    'px;background-size:' +
+    1374 * s +
+    'px ' +
+    1145 * s +
+    'px;background-position:-' +
+    (229 * (id % 6) + (229 - crop) / 2) * s +
+    'px -' +
+    (start[Math.floor(id / 6)] + 3) * s +
+    'px;background-image:var(--faces)"></i>'
+  );
+}
+const meter = (hp, max, red = false) =>
+  '<span class="meter ' +
+  (red ? 'red' : '') +
+  '"><i style="width:' +
+  Math.min(100, Math.max(0, (hp * 100) / max)) +
+  '%"></i></span>';
+const activeIds = () => residents.filter((r) => S.stage[r.id] === 1 || S.stage[r.id] === 2);
+const need = (key) => residents.filter((r) => S.stage[r.id] === 1 && r.target === key);
+const qstatus = (id) =>
+  ['お願い', '進行中', '報告する', S.dates.includes(id) ? '♥ 特別' : S.bonds[id] ? '二人で' : '仲間'][
+    S.stage[id]
+  ];
+const job = (id) => skills[residents[id].skill];
+
+function hud() {
+  if (!field) return;
+  const n = nearest(),
+    g = objective();
+  let area = S.area
+    ? S.area === 6
+      ? 'ひなた湯'
+      : S.area + '号棟　集会室'
+    : S.y > 670
+      ? '銭湯通り'
+      : S.x < 462
+        ? '遊び場'
+        : S.x > 1060
+          ? '駐輪場前'
+          : '噴水広場';
+  el('area').innerHTML = 'ひなた団地<small>' + area + '</small>';
+  el('stats').innerHTML =
+    (S.buddy != null ? face(S.buddy, 40) : icon('heart', 2)) +
+    '<b>Lv.' +
+    level() +
+    '</b><span>HP ' +
+    S.hp +
+    '<small> / ' +
+    maxHP() +
+    '</small>' +
+    meter(S.hp, maxHP(), S.hp < 18) +
+    '</span>';
+  el('goal').innerHTML =
+    icon('flag', 2) +
+    '<span>' +
+    g.label +
+    '<br><small>' +
+    g.sub +
+    '</small></span><span class="link">案内 ▶</span>';
+  const name = n
+    ? n.id != null
+      ? residents[n.id].first + 'と話す'
+      : foes.find((f) => f.key === n.key)?.name || n.name
+    : '目的地へ';
+  el('action').innerHTML = '<kbd>Z</kbd>' + name;
+}
+function interact() {
+  const n = nearest();
+  if (n) {
+    stop();
+    act(n);
+  } else go(objective().to);
+}
+function pick(i) {
+  const btns = el('overlay').querySelectorAll('[data-i]');
+  if (!btns.length) return;
+  const at = (i + btns.length) % btns.length;
+  if (btns[at]?.disabled) return;
+  selected = at;
+  btns.forEach((b, j) => b.classList.toggle('sel', j === at));
+}
+function closePanel() {
+  lock = false;
+  el('fieldUI').inert = document.querySelector('footer').inert = false;
+  cancel = null;
+  el('overlay').hidden = true;
+  el('overlay').innerHTML = '';
+  stop();
+  hud();
+}
+function panel(content, options, back = closePanel, kind = '', columns = 0, first = 0) {
+  stop();
+  el('toast').hidden = true;
+  lock = true;
+  el('fieldUI').inert = document.querySelector('footer').inert = true;
+  cancel = back;
+  cols = columns && columns < options.length ? columns : 1;
+  selected = options[first]?.[2] === 'off' ? options.findIndex((o) => o[2] !== 'off') : first;
+  const root = el('overlay');
+  root.hidden = false;
+  root.className = kind;
+  const controls = options
+    .map(
+      ([name, , style], i) =>
+        '<button data-i="' +
+        i +
+        '" class="choice ' +
+        (style || '') +
+        '" ' +
+        (style === 'off' ? 'disabled' : '') +
+        '>' +
+        name +
+        '</button>',
+    )
+    .join('');
+  root.innerHTML = content.replace('@options', '<div class="choices">' + controls + '</div>');
+  root.querySelectorAll('[data-i]').forEach((b, i) => {
+    b.onpointermove = (e) => {
+      if (e.movementX || e.movementY) pick(i);
+    };
+    b.onclick = () => {
+      if (lock && !b.disabled) options[i][1]();
+    };
+  });
+  root.querySelectorAll('.back').forEach((b) => (b.onclick = back));
+  pick(selected);
+}
+const heading = (title, small = '') =>
+  '<div class="heading">' + title + '<small>' + small + '</small><button class="back">戻る　×</button></div>';
+function dialog(title, text, options, id = null, back = closePanel, sub = '') {
+  const r = residents[id];
+  panel(
+    '<section class="panel sheet"><div class="row">' +
+      (r ? face(id, 152) : '') +
+      '<div class="speech"><div class="heading">' +
+      title +
+      '<small>' +
+      (sub || (r ? r.age + '歳　既婚　／　' + r.block + '号棟 ' + r.room + '号室' : '')) +
+      '</small></div><p class="text">' +
+      text +
+      '</p>@options</div></div></section>',
+    options || [['閉じる', back]],
+    back,
+    'story',
+  );
+}
+function refresh() {
+  save();
+  field.populate();
+}
+function follow(id) {
+  S.track = id;
+  save();
+  go(goalFor(id));
+}
+function talk(id) {
+  const r = residents[id],
+    s = S.stage[id],
+    t = landmarks[r.target];
+  if (s === 0)
+    return dialog(
+      r.name,
+      r.ask + '<br><span class="label">' + r.quest + '　／　' + t[0] + '</span>',
+      [
+        [
+          '引き受けて現地へ',
+          () => {
+            S.stage[id] = 1;
+            S.track = id;
+            refresh();
+            go(goalFor(id));
+          },
+          'primary',
+        ],
+        [
+          '自分で探す',
+          () => {
+            S.stage[id] = 1;
+            S.track = id;
+            save();
+            closePanel();
+            field.populate();
+          },
+        ],
+        ['断る', closePanel],
+      ],
+      id,
+    );
+  if (s === 1)
+    return dialog(
+      r.name,
+      r.ask,
+      [
+        [t[0] + 'へ行く', () => follow(id), 'primary'],
+        ['戻る', closePanel],
+      ],
+      id,
+    );
+  if (s === 2) {
+    S.stage[id] = 3;
+    S.done++;
+    S.coins += 80;
+    S.bonds[id] = 0;
+    S.track = activeIds()[0]?.id ?? null;
+    S.hp = maxHP();
+    S.mp = 6;
+    refresh();
+    return dialog(
+      r.name,
+      r.thanks + '<br><span class="label">お礼に80円。HP・気合が全快。同行中は' + job(id)[1] + '。</span>',
+      [
+        ['仲間に誘う', () => join(id), 'primary'],
+        ['また今度', closePanel],
+      ],
+      id,
+    );
+  }
+  profile(id, false);
+}
+function join(id) {
+  S.buddy = id;
+  refresh();
+  closePanel();
+  toast(
+    residents[id].first +
+      'が仲間になった！　' +
+      (S.bonds[id] ? job(id)[1] : '一緒に１勝すると、住人帳から二人で過ごせます。'),
+  );
+}
+let timer;
+function toast(msg) {
+  const t = el('toast');
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => (t.hidden = true), 4300);
+}
+function date(id) {
+  const r = residents[id];
+  function intimate(title, body, opts) {
+    panel(
+      '<section class="panel evening"><div class="row">' +
+        face(id, 267) +
+        '<div class="speech"><div class="heading">' +
+        title +
+        '</div><span class="label">ひなた団地　／　夕暮れ</span><p class="text">' +
+        body +
+        '</p></div></div>@options</section>',
+      opts,
+      closePanel,
+      'dusk',
+    );
+  }
+  if (S.dates.includes(id))
+    return intimate(r.first + 'との思い出', r.date + '<br><b>「' + r.answer + '」</b><br>' + r.end, [
+      ['戻る', closePanel],
+    ]);
+  intimate(r.first + 'と二人で', r.date, [
+    [
+      r.answer,
+      () => {
+        if (!S.dates.includes(id)) S.dates.push(id);
+        S.friends = S.friends.filter((i) => i !== id);
+        refresh();
+        intimate('♥　' + r.first, r.end, [['思い出を閉じる', closePanel]]);
+      },
+      'primary',
+    ],
+    [
+      '友人として過ごす',
+      () => {
+        if (!S.friends.includes(id)) S.friends.push(id);
+        S.dates = S.dates.filter((i) => i !== id);
+        refresh();
+        intimate(
+          r.first + 'と二人で',
+          '友人として、これからも一緒に歩いていきたいと伝えた。二人は日が傾くまで団地の話をした。',
+          [['戻る', closePanel]],
+        );
+      },
+    ],
+  ]);
+}
+function profile(id, fromList = true) {
+  const r = residents[id],
+    s = S.stage[id],
+    back = fromList ? () => book(id) : closePanel;
+  const info = job(id),
+    buddy = S.buddy === id;
+  let txt =
+    '<b>' + r.quest + '</b>　' + qstatus(id) + '<br>' + where(r) + '　／　' + info[0] + '　' + info[1];
+  let opts = [];
+  if (s < 3) {
+    txt +=
+      '<br>' +
+      (s === 1 ? r.ask : s === 2 ? 'お願いを解決した。本人に報告しよう。' : '会いに行って話を聞こう。');
+    opts.push([
+      s === 1 ? landmarks[r.target][0] + 'へ' : r.first + 'に会いに行く',
+      () => follow(id),
+      'primary',
+    ]);
+  } else {
+    txt +=
+      '<br>' +
+      (S.bonds[id]
+        ? S.dates.includes(id)
+          ? '互いに好意を伝えた。'
+          : S.friends.includes(id)
+            ? '今は気の合う友人。'
+            : '二人で過ごせるようになった。'
+        : '同行して戦闘に1回勝つと、二人で過ごせます。');
+    if (S.bonds[id])
+      opts.push([S.dates.includes(id) ? '思い出を読む' : '二人で過ごす', () => date(id), 'primary']);
+    opts.push(
+      buddy
+        ? [
+            '同行をやめる',
+            () => {
+              S.buddy = null;
+              refresh();
+              closePanel();
+            },
+          ]
+        : [S.buddy == null ? '仲間に誘う' : '仲間を交代', () => join(id)],
+    );
+  }
+  opts.push(['戻る', back]);
+  dialog(r.name, txt, opts, id, back);
+}
+function book(first = 0) {
+  const opts = residents.map((r) => [r.name, () => profile(r.id)]);
+  const faces = residents
+    .map(
+      ({ id, first, name }) =>
+        '<button class="person" data-i="' +
+        id +
+        '" aria-label="' +
+        name +
+        '">' +
+        face(id, 42) +
+        '<span>' +
+        first +
+        '<br><small>' +
+        (id === S.buddy ? '同行中' : qstatus(id)) +
+        '</small></span></button>',
+    )
+    .join('');
+  panel(
+    '<section class="sheet panel" style="width:920px">' +
+      heading(
+        '住人帳',
+        '仲間 ' + S.done + ' / 30　　進行中 ' + activeIds().length + '　　♥ ' + S.dates.length,
+      ) +
+      '<div class="grid">' +
+      faces +
+      '</div><div class="label" style="margin-top:14px">上から１～５号棟、各６人。顔を選ぶと居場所・お願い・同行・二人の時間を確認できます。</div></section>',
+    opts,
+    closePanel,
+    '',
+    6,
+    first,
+  );
+}
+function mapPanel() {
+  // Three rows with explicit order so arrow keys match positions.
+  const dest = [...gates.slice(0, 3), places[0], places[2], places[1], gates[3], gates[5], gates[4]];
+  const labels = [
+    '１号棟',
+    '２号棟',
+    '３号棟',
+    'タヌキ',
+    '宇宙人',
+    'チンピラ',
+    '４号棟',
+    'ひなた湯',
+    '５号棟',
+  ];
+  let pos = S.area ? gates[S.area - 1] : S;
+  const tags = dest
+    .map(
+      (n, i) =>
+        '<button class="choice" data-i="' +
+        i +
+        '" style="left:' +
+        n.x / 15.36 +
+        '%;top:' +
+        (n.y / 10.24 - 5) +
+        '%">' +
+        labels[i] +
+        '</button>',
+    )
+    .join('');
+  const g = objective();
+  panel(
+    '<section class="panel sheet" style="width:906px">' +
+      heading('団地の地図', '行き先を選ぶと自動で歩きます') +
+      '<div class="row"><div class="map" style="background-image:var(--town)">' +
+      tags +
+      '<span class="you" style="left:' +
+      pos.x / 15.36 +
+      '%;top:' +
+      pos.y / 10.24 +
+      '%"></span></div><div style="flex:1"><span class="label">● 現在地</span><div class="info"><b>ひなた湯を救え</b><br>３種類の敵から道具を取り戻し、銭湯へ。</div>' +
+      foes
+        .slice(0, 3)
+        .map((f, i) => (S.wins[i] ? '<b>✓</b>' : '□') + ' ' + f.loot)
+        .join('<br>') +
+      '<div class="info">' +
+      g.label +
+      '</div><button class="choice primary" data-i="9">目的地へ案内 ▶</button></div></div></section>',
+    [...dest.map((n) => [n.name, () => go(n)]), ['案内', () => go(g.to)]],
+    closePanel,
+    '',
+    3,
+  );
+}
+function menu() {
+  const partner =
+    S.buddy == null ? '一人で行動中' : residents[S.buddy].name + ' と同行中　' + job(S.buddy)[1];
+  const txt =
+    '<section class="sheet panel">' +
+    heading('湯けむり団地', '第一話　ひなた湯を救え！') +
+    '<div class="info">引っ越してきたばかりのあなたは、ひなた団地の新しい管理人。<br>共同浴場のお湯が盗まれた！　タヌキ、チンピラ、宇宙人から道具を取り戻し、南のひなた湯に向かおう。住人のお願いを聞くと仲間に誘えます。</div>' +
+    '<div class="info"><b>管理人</b>　Lv.' +
+    level() +
+    '　 HP ' +
+    S.hp +
+    ' / ' +
+    maxHP() +
+    '　 気合 ' +
+    S.mp +
+    ' / 6　 牛乳 ' +
+    S.drinks +
+    '本　 ' +
+    S.coins +
+    '円<br>' +
+    partner +
+    '<br>解決 ' +
+    S.done +
+    ' 件　／　' +
+    (S.wins[3] ? 'ひなた湯 営業中' : '道具 ' + S.wins.slice(0, 3).filter(Boolean).length + ' / 3') +
+    '</div>' +
+    '<p style="font-size:17px">矢印・WASDで移動、Shiftで走る、Zで決定、Xで戻る。Mで地図、Rで住人帳。<br>画面下の旗で自動移動。各棟のお茶で全回復。自販機で牛乳を購入できます。</p><div class="label">' +
+    (storageOK
+      ? 'このブラウザに自動保存　／　戦闘中に閉じると戦闘前から再開'
+      : 'この環境では保存できません。閉じると進行状況が失われます。') +
+    '</div>@options</section>';
+  panel(txt, [
+    ['戻る', closePanel],
+    ['地図', mapPanel],
+    ['住人帳', () => book(S.buddy ?? 0)],
+    [
+      '最初から',
+      () =>
+        dialog(
+          '初めから遊びますか？',
+          '今の記録は消えます。',
+          [
+            ['やめる', menu],
+            [
+              '記録を消して開始',
+              () => {
+                S = newState();
+                look = 1;
+                refresh();
+                closePanel();
+              },
+            ],
+          ],
+          null,
+          menu,
+        ),
+    ],
+  ]);
+}
+function finishTarget(key) {
+  const list = need(key);
+  list.forEach((r) => (S.stage[r.id] = 2));
+  if (list.length) S.track = list[0].id;
+  return list;
+}
+function act(n) {
+  stop();
+  if (n.id != null) return talk(n.id);
+  if (n.key === 'exit') return moveArea(0);
+  if (n.key === 'd6' && need('bath').length) return act(places.find((p) => p.key === 'bath'));
+  if (n.key[0] === 'd') return enter(Number(n.key[1]));
+  if (n.key === 'tea' || n.key === 'spa') {
+    S.hp = maxHP();
+    S.mp = 6;
+    save();
+    const opts = [['戻る', closePanel]];
+    if (n.key === 'spa' && S.buddy != null && S.bonds[S.buddy])
+      opts.unshift(['二人で過ごす', () => date(S.buddy)]);
+    return dialog(n.name, 'HPと気合がいっぱいになった。', opts);
+  }
+  const i = foes.findIndex((f) => f.key === n.key);
+  if (i >= 0) return battle(i);
+  const found = finishTarget(n.key);
+  if (found.length) {
+    refresh();
+    return dialog(n.name, found.map((r) => finds[r.id]).join(' '), [
+      [found[0].first + 'に報告', () => follow(found[0].id), 'primary'],
+      ['あとで', closePanel],
+    ]);
+  }
+  if (n.key === 'bath') return enter(6);
+  if (n.key === 'vend') {
+    const buy = () => {
+      if (S.coins < 50) return;
+      S.coins -= 50;
+      S.drinks++;
+      save();
+      act(n);
+    };
+    return dialog(
+      '自販機',
+      '冷たい牛乳　１本50円　／　戦闘中にHPを30回復。<br>所持金 ' + S.coins + '円　　牛乳 ' + S.drinks + '本',
+      [
+        ['１本買う', buy, S.coins < 50 ? 'off' : 'primary'],
+        ['戻る', closePanel],
+      ],
+      null,
+      closePanel,
+    );
+  }
+  const scenes = {
+    bike: '赤い自転車の前籠に、片方だけ指の短い軍手が見える。',
+    bench: '木陰のベンチだ。少し腰かけていこう。HPと気合が全快した。',
+    slide: 'すべり台の赤い塗料が日にまぶしい。',
+    flower: '朝顔の蔓が柵に絡みついている。',
+  };
+  if (n.key === 'bench') {
+    S.hp = maxHP();
+    S.mp = 6;
+    save();
+  }
+  dialog(n.name, scenes[n.key]);
+}
+function enter(id) {
+  if (id !== 6 || S.wins[3]) return moveArea(id);
+  if (!allKeys()) {
+    const i = S.wins.findIndex((w) => !w);
+    return dialog(
+      'ひなた湯　臨時休業',
+      '宇宙から来た湯だこ大王が、団地のお湯を盗んだ！　３種類の敵から道具を取り戻せば中へ入れる。<br><b>まだ必要なもの　</b>' +
+        foes
+          .slice(0, 3)
+          .filter((_, j) => !S.wins[j])
+          .map((f) => f.loot)
+          .join('・'),
+      [
+        [foes[i].name + 'の所へ', () => go(places[i])],
+        ['戻る', closePanel],
+      ],
+    );
+  }
+  dialog(
+    '湯だこ大王',
+    '「お湯はぜんぶ、わしの星に持って帰るたこ！」<br>リモコンで母船を下ろし、鍵と蛇口でボイラーを再始動。あとは大王を追い出すだけだ。',
+    [
+      ['大王に挑む', () => battle(3), 'primary'],
+      ['準備する', closePanel],
+    ],
+  );
+}

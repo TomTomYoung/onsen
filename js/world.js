@@ -1,0 +1,152 @@
+'use strict';
+const W = 960,
+  H = 536,
+  step = 5;
+const point = (key, name, x, y, area = 0) => ({ key, name, x, y, area });
+const places = Object.entries(landmarks).map(([key, [name, , x, y]]) => point(key, name, x, y));
+const gates = doors.map(([x, y], i) => point('d' + (i + 1), i === 5 ? 'ひなた湯' : i + 1 + '号棟', x, y));
+function objects(area) {
+  const people = residents.map(home).filter((n) => n.area === area);
+  if (area === 0) return people.concat(gates.slice(0, 5), places);
+  return people.concat(
+    point('exit', '外に出る', 480, 498, area),
+    area === 6 ? [point('spa', '足湯で休む', 480, 375, area)] : [point('tea', 'お茶で休む', 480, 331, area)],
+  );
+}
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function ground(x, y, area) {
+  if (area) {
+    if (x < 68 || x > 892 || y < 200 || y > 478) return false;
+    if (area === 6)
+      return ((x - 472) / 190) ** 2 + ((y - 290) / 104) ** 2 > 1 && ((x > 115 && x < 844) || y > 392);
+    return !(x > 384 && x < 575 && y > 264 && y < 358);
+  }
+  // Edge strips under the trees have two paved pedestrian passages to the south.
+  if (y < 327 || y > 987 || x < 40 || x > 1496) return false;
+  if (y > 620 && y < 943) return Math.abs(x - 493) < 15 || Math.abs(x - 1046) < 15;
+  if (y >= 943) return true;
+  if (x <= 459 && y >= 372 && y < 594) {
+    if (x < 103 || y <= 413 || x >= 437 || (y >= 540 && (x < 190 || x > 218))) return false;
+    if ((x < 270 && y < 530) || (x > 270 && y < 511)) return false;
+  }
+  if ((x > 1070 && y > 357 && y < 539) || (x >= 1340 && y >= 540 && y < 598)) return false;
+  if (y > 362 && y < 461 && ((x >= 545 && x < 618) || (x > 914 && x <= 996))) return false;
+  if (y > 356 && y < 407 && x >= 618 && x <= 918) return false;
+  if (y > 492 && y < 579 && ((x > 541 && x < 703) || (x > 830 && x < 996))) return false;
+  return ((x - 768) / 97) ** 2 + ((y - 475) / 60) ** 2 > 1;
+}
+const nodes = new Map();
+function grid(area) {
+  if (nodes.has(area)) return nodes.get(area);
+  const width = area ? 192 : 308,
+    height = area ? 108 : 205,
+    cells = new Uint8Array(width * height);
+  for (let i = 0; i < cells.length; i++)
+    cells[i] = +ground((i % width) * step, Math.floor(i / width) * step, area);
+  const nav = { width, cells };
+  nodes.set(area, nav);
+  return nav;
+}
+// Flood the reachable grid. A tap on a solid object resolves to the closest walkable point.
+function pathTo(start, dest, area, radius = 4) {
+  const { width, cells } = grid(area),
+    index = (x, y) => Math.round(y / step) * width + Math.round(x / step);
+  const xy = (i) => ({ x: (i % width) * step, y: Math.floor(i / width) * step });
+  let root = index(start.x, start.y);
+  if (!cells[root])
+    root = [-1, 1, -width, width, -width - 1, -width + 1, width - 1, width + 1]
+      .map((d) => root + d)
+      .find((i) => cells[i]);
+  if (!root) return [];
+  const prev = new Int32Array(cells.length),
+    q = new Int32Array(cells.length);
+  let count = 1,
+    best = root,
+    closest = Infinity;
+  q[0] = root;
+  prev[root] = -1;
+  for (let j = 0; j < count; j++) {
+    let i = q[j],
+      d = dist(xy(i), dest);
+    if (d < closest) {
+      best = i;
+      closest = d;
+      if (d <= radius) break;
+    }
+    for (const dx of [-1, 0, 1])
+      for (const dy of [-width, 0, width]) {
+        const n = i + dx + dy;
+        if (cells[n] && !prev[n] && cells[i + dx] && cells[i + dy]) {
+          prev[n] = i;
+          q[count++] = n;
+        }
+      }
+  }
+  const path = [];
+  while (best !== root) {
+    path.push(xy(best));
+    best = prev[best];
+  }
+  return path.reverse();
+}
+function newState() {
+  return {
+    v: 1,
+    x: 727,
+    y: 610,
+    area: 0,
+    done: 0,
+    hp: 52,
+    mp: 6,
+    drinks: 3,
+    coins: 120,
+    wins: [0, 0, 0, 0],
+    buddy: null,
+    stage: Array(30).fill(0),
+    track: 0,
+    dates: [],
+    friends: [],
+    bonds: Array(30).fill(0),
+  };
+}
+function level() {
+  return Math.min(15, 1 + Math.floor((S.done + S.wins.reduce((a, b) => a + b, 0)) / 3));
+}
+function maxHP() {
+  return 48 + level() * 4;
+}
+function allKeys() {
+  return S.wins.slice(0, 3).every((n) => n > 0);
+}
+function goalFor(id) {
+  const r = residents[id];
+  if (S.stage[id] === 1) return places.find((n) => n.key === r.target);
+  return home(r);
+}
+function objective() {
+  if (S.track != null) {
+    const r = residents[S.track],
+      s = S.stage[r.id],
+      mark = landmarks[r.target];
+    return {
+      label: s === 1 ? mark[1] : s === 2 ? r.first + 'に報告する' : r.first + 'に話しかける',
+      sub:
+        s === 1 ? r.quest + '　／　' + mark[0] : where(r) + '　／　' + (s === 2 ? r.quest : 'お願いを聞く'),
+      to: goalFor(r.id),
+    };
+  }
+  if (!S.wins[3]) {
+    const f = foes.find((f, i) => !S.wins[i]),
+      key = f.key === 'boss' ? 'bath' : f.key;
+    return {
+      label: f.key === 'boss' ? 'ひなた湯で大王に挑む' : f.name + 'を倒す',
+      sub: 'ひなた湯を救え　／　' + landmarks[key][0],
+      to: places.find((n) => n.key === key),
+    };
+  }
+  return {
+    label: 'ひなた湯でひと休み',
+    sub: '営業再開　／　仲間を誘って足湯へ',
+    to: S.area === 6 ? point('spa', '足湯', 480, 375, 6) : gates[5],
+  };
+}
