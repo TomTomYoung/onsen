@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>湯けむり団地 ｜ ひなた湯を救え！</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="mio.css">
+<link rel="stylesheet" href="mio-field.css">
+<link rel="stylesheet" href="combat.css">
 </head>
 <body>
 <main id="frame">
@@ -16,13 +19,20 @@
   <header>
    <button class="panel place" id="houseAgenda"><i id="sun"></i><span id="area"></span></button>
    <button class="panel" id="clock"></button>
-   <nav class="panel"><button id="homesBtn">住戸</button><button id="mapBtn"></button><button id="bookBtn"></button><button id="menuBtn"></button></nav>
+   <nav class="panel"><button id="familyBtn">澪の話</button><button id="homesBtn">住戸</button><button id="mapBtn"></button><button id="bookBtn"></button><button id="menuBtn"></button></nav>
   </header>
  </div>
  <footer>
   <button id="stats"></button><button id="goal"></button><button id="action"></button>
  </footer>
+ <section id="quest" hidden>
+  <div class="q-nav"><b id="q-region"></b><button id="q-drill">模擬戦 B</button><button id="q-map">地図 M</button><button id="q-bag">持ち物 X</button></div>
+  <div id="q-notice" hidden></div>
+  <div class="q-foot"><span id="q-hp"></span><div id="q-quest"></div><button id="q-act"></button></div>
+  <button id="q-msg" hidden></button><div id="q-card" hidden></div>
+ </section>
  <div id="overlay" hidden></div>
+ <section id="combat" hidden aria-label="移動コマンド戦闘"></section>
  <div id="boot">湯けむり団地　　読み込み中…</div>
 </div>
 </main>
@@ -36,7 +46,12 @@
 <script src="js/life-ui.js"></script>
 <script src="js/art.js"></script>
 <script src="js/field.js"></script>
+<script src="js/mio-art.js"></script>
+<script src="js/mio-map-art.js"></script>
+<script src="js/mio-field.js"></script>
+<script src="js/mio.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/combat-view.js"></script>
 <script src="js/battle.js"></script>
 <script src="js/start.js"></script>
 </body>

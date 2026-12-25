@@ -126,12 +126,13 @@ function walk(ms) {
     stepCount += moved;
     if (!trail.length) trail.push({ x: before.x - 50, y: before.y, look });
     if (dist(trail.at(-1), S) >= 5) trail.push({ x: S.x, y: S.y, look });
-    while (trail.length > 1 && dist(trail[0], S) > 52) trail.shift();
-    if (trail.length > 16) trail.shift();
+    while (trail.length > 1 && dist(trail[0], S) > (Mio.grown() ? 95 : 52)) trail.shift();
+    if (trail.length > (Mio.grown() ? 25 : 16)) trail.shift();
   }
   return moved > 0.1;
 }
 function tapMap(p) {
+  if (MioField.active()) return MioField.click(p);
   if (lock) return;
   const x = p.x + field.cameras.main.scrollX,
     y = p.y + field.cameras.main.scrollY;
@@ -162,6 +163,7 @@ function worldScene() {
       this.populate();
       el('boot').hidden = true;
       listen();
+      Mio.resume();
     },
     populate() {
       trail = [];
@@ -226,6 +228,7 @@ function worldScene() {
       this.list.forEach(this.mount);
       this.player = figure(S.x, S.y, actorKey(this, -1, look));
       this.partner = S.buddy == null ? null : figure(S.x, S.y, actorKey(this, S.buddy, look));
+      this.giant = MioArt.mount(this, add);
       this.tick(0, 0);
       hud();
     },
@@ -248,6 +251,7 @@ function worldScene() {
         actor.shadow.setPosition(x, y);
       };
       place(this.player, S, -1, look);
+      let partnerPos;
       if (this.partner) {
         const side = [
           [-47, 0],
@@ -255,14 +259,16 @@ function worldScene() {
           [0, 35],
           [0, -35],
         ].find(([dx, dy]) => ground(S.x + dx, S.y + dy, S.area)) || [0, 0];
-        const p = trail.find((pos) => ground(pos.x, pos.y, S.area)) || {
+        const p = trail.find((pos) => dist(pos,S) <= 52 && ground(pos.x, pos.y, S.area)) || {
           x: S.x + side[0],
           y: S.y + side[1],
           look,
         };
+        partnerPos = p;
         place(this.partner, p, S.buddy, p.look);
         this.partner.sprite.setAlpha(dist(S, p) < 24 ? 0.42 : 1);
       }
+      MioArt.follow(this.giant, partnerPos);
       for (const f of this.figures) {
         if (f.id != null) {
           poseResident(this, f, time);
@@ -346,6 +352,9 @@ function worldScene() {
         'px)';
     },
     update(time, dt) {
+      if (fight) return Battle.tick(dt);
+      if (MioField.active()) return MioField.tick(time, dt);
+      if (Mio.active() || Mio.wake()) return;
       this.tick(time, dt);
     },
   };

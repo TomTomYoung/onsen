@@ -11,6 +11,14 @@ async function main() {
     async function start() {
       const p = await browser.newPage({ viewport: { width: 1280, height: 800 } });
       p.on('pageerror', (e) => errors.push(String(e)));
+      // Exercise the existing field using the v0.2 save upgrade. New-game coverage is in mio.cjs.
+      await p.addInitScript(() => {
+        if (!localStorage.getItem('onsen:hinata:1'))
+          localStorage.setItem(
+            'onsen:hinata:1',
+            JSON.stringify({ v: 2, area: 0, x: 727, y: 610, stage: Array(30).fill(0) }),
+          );
+      });
       await p.goto(game);
       await p.waitForFunction('field?.player && !lock');
       await p.evaluate(() => document.fonts.ready);
@@ -32,9 +40,12 @@ async function main() {
       );
     });
     await p.locator('#action').click();
-    for (const name of ['引き受けて現地へ', '全力パンチ', 'たたかう', '澪に報告する', '仲間に誘う']) {
+    await p.getByRole('button', { name: '引き受けて現地へ' }).click();
+    await p.locator('#combat [data-key=w]').click();
+    await p.waitForFunction(() => fight?.units[0].actions === 1);
+    await p.keyboard.press('a');
+    for (const name of ['澪に報告する', '仲間に誘う'])
       await p.locator('#overlay').getByRole('button', { name }).first().click({ timeout: 12000 });
-    }
     await p.waitForFunction('S.buddy===0 && S.stage[0]===3');
     console.log('Initial route', await p.evaluate('journey'));
     await p.reload();
@@ -45,20 +56,28 @@ async function main() {
     assert.equal(await p.locator('.map').count(), 1);
     await p.keyboard.press('x');
     const flags = await p.evaluate(() => {
+      const wait = (ms) => {
+        for (let i = 0; i < ms && fight; i += 100) Battle.tick(100);
+      };
       battle(1);
-      turnAction(4);
+      Battle.input('f');
       const fled = !fight && !lock && S.wins[1] === 0;
       battle(1);
-      turnAction(0);
-      const hurt = S.hp < maxHP();
-      turnAction(3);
-      const milk = S.drinks === 2;
-      turnAction(2);
-      const counter = S.hp > 0 && fight.hp < fight.f.hp - 12;
-      turnAction(4);
+      wait(4500);
+      const hurt = fight.units[0].hp < maxHP();
+      Battle.input('d');
+      const milk = fight.drink === 2;
+      Battle.input('f');
+      const buddy = S.buddy;
+      S.buddy = null;
       battle(3);
-      for (let i = 0; i < 30 && fight; i++) turnAction(0);
+      wait(9000);
+      Battle.input('s');
+      wait(4500);
+      const counter = fight.units[0].hp > 0 && fight.hp < fight.max - 12;
+      wait(42000);
       const lost = !fight && S.wins[3] === 0 && S.hp === maxHP() && lock;
+      S.buddy = buddy;
       closePanel();
       talk(1);
       el('overlay').querySelector('[data-i="2"]').click();
@@ -68,7 +87,10 @@ async function main() {
       talk(6);
       el('overlay').querySelector('[data-i="1"]').click();
       battle(2);
-      while (fight) turnAction(S.mp >= 3 ? 1 : 0);
+      for (let j = 0; fight && j < 10; j++) {
+        Battle.input(fight.units[0].mp >= 3 ? 'w' : 'a');
+        wait(3100);
+      }
       const shared = S.stage[3] === 2 && S.stage[6] === 2;
       closePanel();
       date(0);
@@ -107,7 +129,10 @@ async function main() {
         btn.click();
       }
       function win() {
-        for (let j = 0; fight && j < 20; j++) turnAction(fight.turn % 3 === 0 ? 2 : S.mp >= 3 ? 1 : 0);
+        for (let j = 0; fight && j < 400; j++) {
+          if (!fight.units[0].queue) Battle.input(fight.units[0].mp >= 3 ? 'w' : 'a');
+          Battle.tick(100);
+        }
         check(!fight, 'Battle stalled');
       }
       for (let id = 0; id < 30; id++) {

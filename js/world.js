@@ -97,7 +97,8 @@ function pathTo(start, dest, area, radius = 4) {
 }
 function newState() {
   return {
-    v: 2,
+    v: 3,
+    mio: Mio.fresh(),
     time: 540,
     rate: 1,
     meals: Array(30).fill(-1),

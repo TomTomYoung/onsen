@@ -127,6 +127,7 @@ function listen() {
     b.innerHTML = icon(sym, 2) + name;
     b.onclick = fn;
   }
+  el('familyBtn').onclick = Mio.hub;
   el('action').onclick = interact;
   el('goal').onclick = () => go(objective().to);
   el('stats').onclick = () => (S.buddy != null ? profile(S.buddy) : menu());
@@ -141,6 +142,11 @@ function listen() {
     const ok = ['z', 'Enter', ' '].includes(k),
       x = k === 'x' || k === 'Escape';
     if (ok || x || k.startsWith('Arrow')) e.preventDefault();
+    if (fight) {
+      e.preventDefault();
+      return Battle.key(k, true, e.repeat);
+    }
+    if (MioField.active()) return MioField.key(k, true, e.repeat);
     if (lock) {
       if (!e.repeat && ok)
         el('overlay')
@@ -185,14 +191,21 @@ function listen() {
     if (k === 'r') book();
   });
   addEventListener('keyup', (e) => {
+    if (fight) Battle.key(normalized(e),false);
+    else if (MioField.active()) MioField.key(normalized(e), false);
     delete keys[normalized(e)];
   });
   addEventListener('blur', () => {
     keys = {};
-    if (!fight) save();
+    MioField.blur();
+    if (fight) Battle.blur();
+    if (!fight || fight.story) save();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if(document.hidden && fight) Battle.blur();
   });
   addEventListener('pagehide', () => {
-    if (!fight) save();
+    if (!fight || fight.story) save();
   });
 }
 async function run() {
