@@ -498,7 +498,6 @@ const RpgPaint = (() => {
             c.rotate(-Math.PI / 2);
             person(-1, 0, 18, 0, 1.52);
           });
-        else if (q.duel) person(-1, cx / 2 + 105, cy / 2 + 171, 1, 1.82, 0);
         else person(-1, q.x / 2, q.y / 2, q.dir, 1.56, frame);
         if (q.kind === 'main' && S.mio.joined) giant(q.x / 2 - 11, q.y / 2 - 25, 0.21, 'pal', t);
         for (const n of objs) {

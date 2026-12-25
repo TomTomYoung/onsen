@@ -146,6 +146,10 @@ const MioField = (() => {
     field.fx.setVisible(false);
     el('game').classList.add('expedition');
     el('quest').hidden = false;
+    elQ('drill').onclick = () => {
+      clearWalk();
+      Battle.practice();
+    };
     elQ('map').onclick = () => menu('map');
     elQ('bag').onclick = () => menu('bag');
     elQ('act').onclick = interact;
@@ -164,6 +168,12 @@ const MioField = (() => {
     bg = null;
     autosave = 0;
     q.walked = q.walked || 0;
+    if (q.duel) {
+      const prev = q.duel;
+      q.duel = null;
+      battle(prev.id, prev);
+      return;
+    }
     tick(0, 0);
   }
   function leave(to) {
@@ -581,23 +591,7 @@ const MioField = (() => {
       case 'west':
       case 'disk':
         if (s === 'pool') return reveal();
-        if (s !== 'lure') return;
-        q.route = id === 'west' ? 'call' : 'push';
-        S.mio.route = q.route;
-        q.dry = true;
-        q.rush = 0;
-        q.aim = dot(q.x, q.y);
-        q.step = 'rush';
-        field.cameras.main.shake(200, 0.008);
-        return speak([
-          [
-            id === 'west' ? '管理人' : '円盤',
-            id === 'west'
-              ? '……こっちです。こっち。……立った！　澪さん、今です！'
-              : '少し押すと、巨人が慌てて円盤の方へ走ってくる。',
-          ],
-          ['澪', '抜けた！　そのまま走って！　拳が来るわよ！'],
-        ]);
+        return battle('giant');
       case 'mio2':
         return say('澪', s === 'cabin' ? 'あの小屋に湯船があります。急ぎましょう。' : '……はい、もしもし。');
       case 'cover':
@@ -769,25 +763,35 @@ const MioField = (() => {
   let cursor = 0,
     lineStart = 0,
     lastLine = '';
-  function battle(id) {
-    const q = Q(),
-      boss = id === 'giant',
-      alien = id === 'invader';
+  function battle(id, prev) {
     clearWalk();
     pop = null;
     cursor = 0;
-    const name = boss ? '水路を塞ぐ巨人' : alien ? '誘拐犯の宇宙人' : '円盤の警備機';
-    const hp = boss ? 40 : alien ? 68 : 20;
-    q.duel = {
-      id,
-      name,
-      hp: boss && q.dry ? q.remaining || hp : hp,
-      max: hp,
-      turn: 1,
-      damage: boss ? 8 : alien ? 11 : 5,
-      line: boss && q.dry ? '湯船は空だ。巨人はもう傷を治せない。' : name + 'が襲いかかってきた！',
-    };
-    save();
+    layout = '';
+    const target = objects().find((n) => n.id === (id === 'invader' ? 'alien' : id));
+    Battle.story(id, target, prev);
+  }
+  function combatBase() {
+    return RpgPaint.build(Q(), here(), paths, seats);
+  }
+  function combatEnd(d, outcome) {
+    const q = Q();
+    q.duel = null;
+    q.hp = d.units[0].hp;
+    q.energy = d.units[0].mp;
+    cursor = 0;
+    layout = '';
+    clearWalk();
+    if (outcome === 'lost') return down();
+    if (outcome === 'fled') {
+      q.ignore = d.id;
+      save();
+      notify('警備機から離れた。');
+    } else finishBattle(q, d);
+    if (active()) {
+      save();
+      tick(0, 0);
+    }
   }
   function down() {
     Q().duel = null;
@@ -824,107 +828,32 @@ const MioField = (() => {
     q.hp = Math.min(q.max, q.hp + 30);
     return true;
   }
-  function turn(cmd) {
-    const q = Q(),
-      d = q.duel,
-      wet = d.id === 'giant' && !q.dry,
-      power = d.turn % 3 === 0;
-    let hit = 0,
-      taken = power ? d.damage * 2 + 4 : d.damage,
-      action = '';
-    if (cmd === 'move') {
-      q.duel = null;
-      cursor = 0;
-      clearWalk();
-      if (wet)
-        return say(
-          '澪',
-          'お湯の中じゃ、傷がすぐに治っちゃう。あの人のお尻の下に栓があるんです。立たせてもらえますか？',
-        );
-      if (q.map === 'trail') q.ignore = d.id;
-      if (q.map === 'spring') q.remaining = d.hp;
-      return notify('敵から離れた。');
+  function finishBattle(q, d) {
+    field.cameras.main.flash(160, 247, 202, 112);
+    if (d.id === 'giant') {
+      q.step = 'cover';
+      q.ally = false;
+      return speak([
+        ['水路', '円盤が外れた。団地へ湯が流れ出す。石畳の巨人はみるみるうちにしぼんでいく。'],
+        ['澪', 'もしもし？　お湯、出た？　よかった！　こっちもね、あんなに大きかったのが、こんなにちっちゃく……。'],
+        ['管理人', '……澪さん、後ろ！'],
+      ]);
     }
-    if (cmd === 'punch') {
-      if (q.energy < 3 || !S.mio.fused) return;
-      hit = 28;
-      q.energy -= 3;
-      action = '全力パンチ！　';
+    if (d.id === 'invader') {
+      q.step = 'seat';
+      return speak([
+        ['澪', '先生、こっちです！　この子のお父さんに連絡を。……はい、鈴は私と一緒です。'],
+        ['管理人', '迎えに来たお父さんの顔をじっと見て……背中まで確かめてから、やっと抱きついた。'],
+        ['鈴', '次、わたしの出番だよ！　お父さんはお母さんのとなりね！'],
+      ]);
     }
-    if (cmd === 'hit') {
-      hit = S.mio.fused ? 14 : 12 + (q.gloves ? 4 : 0);
-      q.energy = Math.min(6, q.energy + 1);
-    }
-    if (cmd === 'guard') {
-      taken = power ? 0 : Math.floor(taken / 4);
-      action = '防御。';
-      q.energy = Math.min(6, q.energy + 2);
-      if (S.mio.fused && power) {
-        hit = 18;
-        action += '反撃！';
-      }
-    }
-    if (cmd === 'milk') {
-      if (!milk()) return;
-      action = '牛乳で回復。';
-    }
-    d.hp = Math.max(0, d.hp - hit);
-    if (hit) action += '敵に' + hit + '。';
-    if (d.hp === 0) {
-      q.duel = null;
-      cursor = 0;
-      field.cameras.main.flash(160, 247, 202, 112);
-      if (d.id === 'giant') {
-        q.step = 'cover';
-        q.ally = false;
-        return speak([
-          ['水路', '円盤が外れた。団地へ湯が流れ出す。石畳の巨人はみるみるうちにしぼんでいく。'],
-          [
-            '澪',
-            'もしもし？　お湯、出た？　よかった！　こっちもね、あんなに大きかったのが、こんなにちっちゃく……。',
-          ],
-          ['管理人', '……澪さん、後ろ！'],
-        ]);
-      }
-      if (d.id === 'invader') {
-        q.step = 'seat';
-        return speak([
-          ['澪', '先生、こっちです！　この子のお父さんに連絡を。……はい、鈴は私と一緒です。'],
-          ['管理人', '迎えに来たお父さんの顔をじっと見て……背中まで確かめてから、やっと抱きついた。'],
-          ['鈴', '次、わたしの出番だよ！　お父さんはお母さんのとなりね！'],
-        ]);
-      }
-      q.beaten.push(d.id);
-      S.coins += 30;
-      q.ignore = null;
-      return notify('警備機を倒した！　＋30円');
-    }
-    if (wet && hit) {
-      d.hp = d.max;
-      action += '湯に傷を沈めて全快！　';
-    }
-    q.hp = Math.max(0, q.hp - taken);
-    if (!q.hp) return down();
-    d.lastDamage = hit;
-    d.recovered = wet && hit;
-    d.line = action + (taken ? '管理人に' + taken + '。' : '攻撃を防いだ！');
-    d.turn++;
-    cursor = 0;
-    if (taken) field.cameras.main.shake(80, 0.004);
+    q.beaten.push(d.id);
+    S.coins += 30;
+    q.ignore = null;
+    return notify('警備機を倒した！　＋30円');
   }
   function commands() {
-    const q = Q(),
-      d = q.duel;
-    if (d) {
-      const a = [['hit', 'たたかう']];
-      if (S.mio.fused) a.push(['punch', '全力パンチ −3', q.energy < 3]);
-      a.push(
-        ['guard', '防御'],
-        ['milk', '牛乳 ×' + S.drinks, !S.drinks || q.hp === q.max],
-        ['move', d.id === 'giant' ? '移動' : '離脱'],
-      );
-      return a;
-    }
+    const q = Q();
     if (q.menu === 'defeat') return [['retry', 'もう一度挑む']];
     if (q.menu === 'milk')
       return [
@@ -947,8 +876,7 @@ const MioField = (() => {
     const q = Q(),
       item = commands().find((a) => a[0] === action);
     if (!item || item[2]) return;
-    if (q.duel) turn(action);
-    else {
+    {
       q.menu = null;
       cursor = 0;
       if (action === 'leave') return leave('return');
@@ -1100,6 +1028,10 @@ const MioField = (() => {
       }
       return;
     }
+    if (!repeat && k === 'b' && stageIs('meet')) {
+      clearWalk();
+      return Battle.practice();
+    }
     if (!repeat && ok) return interact();
     if (!repeat && k === 'm') return menu('map');
     if (!repeat && (back || k === 'i')) {
@@ -1171,11 +1103,10 @@ const MioField = (() => {
   }
 
   function sync() {
-    if (!active()) return;
+    if (!active() || fight) return;
     const q = Q(),
-      d = q.duel,
       n = nearby(),
-      open = !!(q.menu || d),
+      open = !!q.menu,
       line = q.talk[0],
       status = pop && pop.until > timer ? pop.text : '';
     const stamp = JSON.stringify([
@@ -1185,7 +1116,6 @@ const MioField = (() => {
       q.energy,
       q.menu,
       line,
-      d,
       cursor,
       n?.id,
       status,
@@ -1197,6 +1127,7 @@ const MioField = (() => {
     ]);
     if (stamp === layout) return;
     layout = stamp;
+    elQ('drill').hidden = q.step !== 'meet' || !!line || open;
     elQ('region').textContent = here()[2];
     elQ('quest').textContent = task();
     elQ('hp').innerHTML = '管理人　' + q.hp + ' / ' + q.max + meter(q.hp, q.max, q.hp < 12);
@@ -1214,15 +1145,13 @@ const MioField = (() => {
         line[1] +
         '</p></div><i>▼</i>';
     elQ('card').hidden = !open;
-    elQ('card').className = d ? 'battle-box' : '';
+    elQ('card').className = '';
     if (!open) {
       elQ('card').innerHTML = '';
       return;
     }
     let info = '';
-    if (d) {
-      info = `<div class="q-enemy"><b>${d.name}</b>　HP ${d.hp} / ${d.max} ${meter(d.hp, d.max, true)}</div><div class="q-info"><strong>${d.turn} ターン　${d.turn % 3 === 0 ? '大技が来る！' : ' '}</strong>${d.line}<br>管理人　HP ${q.hp} / ${q.max}　${S.mio.fused ? '気合 ' + q.energy + ' / 6' : ''}${d.id === 'giant' && !q.dry ? '　移動で戦場を歩ける' : ''}</div>`;
-    } else if (q.menu === 'map') {
+    if (q.menu === 'map') {
       info =
         '<b>' +
         here()[2] +
@@ -1250,13 +1179,6 @@ const MioField = (() => {
         )
         .join('') +
       '</div></section>';
-    if (d && d.recovered) {
-      const fill = elQ('card').querySelector('.meter i');
-      fill?.animate([{ width: 100 - (100 * d.recovered) / d.max + '%' }, { width: '100%' }], {
-        duration: 660,
-        easing: 'ease-in',
-      });
-    }
     if (q.menu === 'map') RpgPaint.minimap(elQ('card').querySelector('canvas'), bg, q, objects());
   }
   function tick(time, ms) {
@@ -1269,22 +1191,11 @@ const MioField = (() => {
       lastLine = voice;
     }
     if (!inactive()) move(ms);
-    if (!active()) return;
+    if (!active() || fight) return;
     const [width, height] = here();
-    const focus = q.duel
-      ? objects().find((n) => n.id === q.duel.id || (n.id === 'alien' && q.duel.id === 'invader'))
-      : null;
     camera = {
-      x: clamp(Math.round((focus ? focus.x * 0.72 + q.x * 0.28 : q.x) - 480), 0, width - 960),
-      y: clamp(
-        Math.round(
-          focus
-            ? focus.y - (focus.kind === 'giant' ? 285 : 236)
-            : q.y - (q.map === 'spring' && q.step === 'pool' ? 466 : 295),
-        ),
-        0,
-        height - 536,
-      ),
+      x: clamp(Math.round(q.x - 480), 0, width - 960),
+      y: clamp(Math.round(q.y - (q.map === 'spring' && q.step === 'pool' ? 466 : 295)), 0, height - 536),
     };
     if (q.talk.length && q.map === 'spring') {
       if (q.step === 'dry') camera = { x: 384, y: 192 };
@@ -1305,5 +1216,5 @@ const MioField = (() => {
       autosave = timer;
     }
   }
-  return { active, start, resume, tick, click, key, blur: clearWalk };
+  return { active, start, resume, tick, click, key, blur: clearWalk, pass, combatEnd, combatBase };
 })();

@@ -148,33 +148,11 @@
   width: 79px;
   margin: 0;
 }
-.m-ally {
-  position: absolute;
-  top: 18px;
-  right: 17px;
-  padding: 7px 15px;
-  font-size: 17px;
-}
-.m-ally small {
-  display: block;
-  color: var(--tide);
-  font-size: 16px;
-}
-
-#overlay .m-ally .meter {
-  margin: 5px 0 1px;
-  width: 143px;
-}
-
 #familyBtn {
   color: #ffde88;
 }
 #familyBtn[hidden] {
   display: none;
-}
-
-#overlay.m-party .cmd .choices {
-  grid-template-columns: repeat(3, 1fr);
 }
 
 .m-lines:has(.face) .m-copy {

@@ -29,8 +29,7 @@
 #q-card section,
 .q-foot,
 #q-act,
-.q-buttons button,
-.q-enemy {
+.q-buttons button {
   border: 2px solid #d6bc90;
   background: #131530ef;
   box-shadow:
@@ -184,40 +183,13 @@
 .q-buttons button:disabled {
   opacity: 0.42;
 }
-#q-card.battle-box {
-  background: linear-gradient(#10152d40, transparent 55%, #13152766);
-  align-items: end;
-}
-#q-card.battle-box section {
-  width: 932px;
-  max-width: none;
-  margin-bottom: 10px;
-  padding: 13px 19px;
-}
-#q-card .q-enemy {
-  position: absolute;
-  top: 12px;
-  left: 14px;
-  padding: 10px 20px;
-}
-#q-card .meter {
-  height: 8px;
-  margin-top: 4px;
-}
-#q-card strong {
-  margin-right: 14px;
-}
 .q-buttons button {
   min-width: 118px;
 }
-#quest:has(.battle-box:not([hidden])) .q-nav {
-  visibility: hidden;
-}
-
-body:has(.expedition) #tips span:nth-child(5) {
+body:has(.expedition):not(:has(#combat:not([hidden]))) #tips span:nth-child(5) {
   display: none;
 }
-body:has(.expedition) #tips:after {
+body:has(.expedition):not(:has(#combat:not([hidden]))) #tips:after {
   content: 'Shift 走る　 X 持ち物';
 }
 #q-msg:has(.face) .face {
@@ -225,9 +197,6 @@ body:has(.expedition) #tips:after {
 }
 #q-msg div {
   order: 1;
-}
-#q-card.battle-box section {
-  background: #171932;
 }
 #quest:has(#q-card:not([hidden])) .q-foot,
 #quest:has(#q-msg:not([hidden])) .q-foot {

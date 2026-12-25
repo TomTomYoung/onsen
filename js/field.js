@@ -352,6 +352,7 @@ function worldScene() {
         'px)';
     },
     update(time, dt) {
+      if (fight) return Battle.tick(dt);
       if (MioField.active()) return MioField.tick(time, dt);
       if (Mio.active() || Mio.wake()) return;
       this.tick(time, dt);

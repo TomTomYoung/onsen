@@ -1,6 +1,6 @@
 'use strict';
 const el = (id) => document.getElementById(id);
-const saveKey = 'onsen:hinata:mio-rpg:4';
+const saveKey = 'onsen:hinata:combat:5';
 let S = newState(),
   cancel = null,
   selected = 0,
@@ -17,7 +17,7 @@ function save() {
 }
 function restore() {
   try {
-    const data = JSON.parse(localStorage.getItem(saveKey) ?? localStorage.getItem('onsen:hinata:1'));
+    const data = JSON.parse(localStorage.getItem(saveKey) ?? localStorage.getItem('onsen:hinata:mio-rpg:4') ?? localStorage.getItem('onsen:hinata:1'));
     if ([1, 2, 3].includes(data?.v) && data.stage?.length === 30 && ground(data.x, data.y, data.area)) {
       const mio = Mio.fresh(data.v < 3);
       if (data.v === 3 && data.mio && (!data.mio.at || Mio.known(data.mio.at))) Object.assign(mio, data.mio);
@@ -512,6 +512,8 @@ function menu() {
     ['戻る', closePanel],
     ['地図', mapPanel],
     ['住人帳', () => book(S.buddy ?? 0)],
+    ['仲間の操作　' + Battle.modeName(), () => {Battle.mode(); menu();}],
+    ['模擬戦', () => {closePanel(); Battle.practice();}],
     [
       '最初から',
       () =>
