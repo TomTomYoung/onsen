@@ -81,7 +81,7 @@ const RpgPaint = (() => {
         window.steps(gfx, 493);
         window.steps(gfx, 1046);
         ctx.restore();
-        if (q.step !== 'meet') steps(523, 272, 4);
+        steps(564, 272, 4);
         return;
       }
       if (['bath', 'hut'].includes(q.map)) {
@@ -500,6 +500,18 @@ const RpgPaint = (() => {
         if (end) {
           o(end.x / 2, end.y / 2, 10, 4, '#fff5bd');
           o(end.x / 2, end.y / 2, 7, 2, '#32777e');
+        }
+        if (s === 'walkIn') {
+          // Cross the pavement, turn north, then pass behind the entrance curtain.
+          const dt = q.enterMs;
+          const x = (837 - 68 * Math.min(1, dt / 510)) / 2;
+          const y = (956 - 58 * Math.max(0, (dt - 510) / 480)) / 2;
+          c.save();
+          c.beginPath();
+          c.rect(340, 431 + Math.max(0, dt - 800) * .107, 100, 80);
+          c.clip();
+          person(0, x, y, dt < 510 ? 3 : 2, 1.55, Math.floor(dt / 95) % 4);
+          c.restore();
         }
         if (q.ally && !q.duel && (!S.mio.joined || q.kind === 'show')) {
           let px = follow && farEnough(follow, q) ? follow : { x: q.x - 46, y: q.y, dir: q.dir };

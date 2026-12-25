@@ -15,6 +15,7 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname, 
     });
     p.setDefaultTimeout(9000);
     await p.goto(game);
+    await p.click('#q-begin');
     await p.waitForSelector('#q-drill');
     const key = (k) => p.keyboard.press(k),
       read = () => p.evaluate(() => JSON.parse(JSON.stringify(fight)));
@@ -61,6 +62,7 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname, 
     assert.equal((await read()).focus, 1);
     await key('f');
     await p.reload();
+    await p.click('#q-begin');
     await p.waitForSelector('#q-drill');
     await key('b');
     assert.equal(await p.evaluate(() => Battle.modeName()), 'ゲージ順');

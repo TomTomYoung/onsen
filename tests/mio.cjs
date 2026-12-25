@@ -149,6 +149,7 @@ async function run(browser, alt) {
       await win();
     }
     await zone('office');
+    await p.keyboard.press('z');
     await shot('opening');
     await is('ring');
     await p.keyboard.press('z');
@@ -185,7 +186,7 @@ async function run(browser, alt) {
     await talk();
     await is('climb');
     await walk(1046, 788);
-    await at(1046, 588);
+    await at(1128, 588);
     await zone('trail');
     await shot('forest');
     await p.keyboard.press('m');

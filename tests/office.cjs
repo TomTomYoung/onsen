@@ -33,6 +33,9 @@ async function run(browser) {
   try {
     await p.goto(game);
     await ready();
+    assert.match(await p.innerText('#q-begin'), /赴任初日/);
+    await press();
+    await p.waitForFunction(() => Landline.sounding);
     assert.equal((await read()).map, 'office');
     assert.equal((await read()).step, 'ring');
     assert.match(await p.innerText('#q-act'), /電話に出る/);
@@ -45,6 +48,7 @@ async function run(browser) {
     await walk('ArrowUp', () => S.mio.run.y <= 354);
     await press();
     await press();
+    assert.equal(await p.evaluate(() => Landline.sounding), false);
     const incoming = await read();
     assert.match(incoming.talk[0][0], /澪/);
     assert.match(incoming.talk.flat().join(''), /ひなた湯/);
@@ -92,7 +96,12 @@ async function run(browser) {
     await press();
     assert.match((await read()).talk.flat().join(''), /男湯/);
     await finishLines();
-    assert.equal((await read()).step, 'bath');
+    assert.equal((await read()).step, 'walkIn');
+    await press();
+    await p.waitForFunction(() => S.mio.run.enterMs > 320);
+    assert.equal((await read()).map, 'town');
+    await shot('enter');
+    await p.waitForFunction(() => S.mio.run.step === 'bath');
     console.log('Keyboard: no early exit, mid-call reload, no teleport, re-entry, stairs, resume, meeting OK');
   } catch (e) {
     console.error(await read());
@@ -113,6 +122,7 @@ async function run(browser) {
   });
   await old.goto(game);
   await old.waitForFunction(() => typeof field !== 'undefined' && field?.player && S.mio.run?.step === 'ring');
+  await old.click('#q-begin');
   const rect = await old.locator('#view canvas').boundingBox();
   const tap = (x, y) => old.mouse.click(rect.x + rect.width * x / 960, rect.y + rect.height * y / 536);
   await tap(480, 143);

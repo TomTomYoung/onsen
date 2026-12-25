@@ -202,3 +202,14 @@ body:has(.expedition):not(:has(#combat:not([hidden]))) #tips:after {
 #quest:has(#q-msg:not([hidden])) .q-foot {
   visibility: hidden;
 }
+
+#q-begin {
+  position: absolute; inset: 0; z-index: 20; background: #11132782;
+  display: grid; place-items: center; color: #ffefc0; width: 100%; height: 100%;
+}
+#quest #q-begin:hover { background: #11132782; }
+#q-begin span { background: #171932f5; border: 2px solid #f2cb82; padding: 23px 56px;
+  box-shadow: 0 4px #101123, inset 0 0 0 4px #3a3652; border-radius: 5px; }
+#q-begin b { display: block; margin: 4px auto 17px; font-size: 35px; color: white; }
+#q-begin small { color: #ffce78; font-size: 17px; }
+#q-begin:not([hidden]) ~ * { visibility: hidden; }
