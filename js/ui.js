@@ -1,6 +1,6 @@
 'use strict';
 const el = (id) => document.getElementById(id);
-const saveKey = 'onsen:hinata:combat:5';
+const saveKey = 'onsen:hinata:office:6';
 let S = newState(),
   cancel = null,
   selected = 0,
@@ -17,10 +17,23 @@ function save() {
 }
 function restore() {
   try {
-    const data = JSON.parse(localStorage.getItem(saveKey) ?? localStorage.getItem('onsen:hinata:mio-rpg:4') ?? localStorage.getItem('onsen:hinata:1'));
+    const data = JSON.parse(
+      localStorage.getItem(saveKey) ??
+      localStorage.getItem('onsen:hinata:combat:5') ??
+      localStorage.getItem('onsen:hinata:mio-rpg:4') ??
+      localStorage.getItem('onsen:hinata:1'),
+    );
     if ([1, 2, 3].includes(data?.v) && data.stage?.length === 30 && ground(data.x, data.y, data.area)) {
       const mio = Mio.fresh(data.v < 3);
       if (data.v === 3 && data.mio && (!data.mio.at || Mio.known(data.mio.at))) Object.assign(mio, data.mio);
+      // A previous build saved immediately at boot, before the player gave any input.
+      // Replay the new opening only for an untouched spawn, never for a walk or conversation.
+      const q = mio.run;
+      if (q?.kind === 'main' && q.map === 'town' && q.step === 'meet' &&
+          q.x === 595 && q.y === 958 && !q.walked && !q.talk.length && !q.menu) {
+        mio.at = 'call';
+        mio.run = null;
+      }
       S = { ...newState(), ...data, v: 3, mio };
     }
   } catch {
@@ -66,7 +79,7 @@ function hud() {
   if (!field) return;
   const n = nearest(),
     g = objective();
-  let area = S.area
+  const area = S.area === Office.area ? '管理人室' : S.area
     ? S.area === 6
       ? 'ひなた湯'
       : S.area + '号棟　集会室'
@@ -425,8 +438,8 @@ function book(first = 0) {
   );
 }
 function mapPanel() {
-  // Three rows with explicit order so arrow keys match positions.
-  const dest = [...gates.slice(0, 3), places[0], places[2], places[1], gates[3], gates[5], gates[4]];
+  // Preserve the original three-column navigation for the nine main destinations.
+  const dest = [...gates.slice(0, 3), places[0], places[2], places[1], gates[3], gates[5], gates[4], officeGate];
   const labels = [
     '１号棟',
     '２号棟',
@@ -437,15 +450,16 @@ function mapPanel() {
     '４号棟',
     'ひなた湯',
     '５号棟',
+    '管理人室',
   ];
-  let pos = S.area ? gates[blockFor(S.area) - 1] : S;
+  const pos = S.area === Office.area ? officeGate : S.area ? gates[blockFor(S.area) - 1] : S;
   const tags = dest
     .map(
       (n, i) =>
         '<button class="choice" data-i="' +
         i +
         '" style="left:' +
-        n.x / 15.36 +
+        (n === officeGate ? 62 : i === 1 ? 45 : n.x / 15.36) +
         '%;top:' +
         (n.y / 10.24 - 5) +
         '%">' +
@@ -470,7 +484,7 @@ function mapPanel() {
         .join('<br>') +
       '<div class="info">' +
       g.label +
-      '</div><button class="choice primary" data-i="9">目的地へ案内 ▶</button></div></div></section>',
+      '</div><button class="choice primary" data-i="10">目的地へ案内 ▶</button></div></div></section>',
     [...dest.map((n) => [n.name, () => go(n)]), ['案内', () => go(g.to)]],
     closePanel,
     '',
@@ -564,6 +578,8 @@ function act(n) {
     return talk(n.id);
   }
   if (n.station) return examine(n);
+  if (n.key === 'office') return moveArea(Office.area);
+  if (n.key === 'phone') return dialog('管理人室の電話', '今は鳴っていない。', [['戻る', closePanel]]);
   if (n.key === 'lobby') return directory(S.area);
   if (n.key === 'exit') return moveArea(isFlat(S.area) ? blockFor(S.area) : 0);
   if (n.key === 'd6' && need('bath').length) return act(places.find((p) => p.key === 'bath'));

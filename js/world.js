@@ -5,6 +5,7 @@ const W = 960,
 const point = (key, name, x, y, area = 0) => ({ key, name, x, y, area });
 const places = Object.entries(landmarks).map(([key, [name, , x, y]]) => point(key, name, x, y));
 const gates = doors.map(([x, y], i) => point('d' + (i + 1), i === 5 ? 'ひなた湯' : i + 1 + '号棟', x, y));
+const officeGate = point('office', '管理人室', Office.door.x, Office.door.y);
 function objects(area) {
   const people = residents
     .filter((r) => r.id !== S.buddy)
@@ -12,7 +13,11 @@ function objects(area) {
     .filter((n) => n.area === area);
   if (isFlat(area)) return people.concat(flatObjects(area));
   if (area > 0 && area < 6) people.push(point('lobby', '各住戸へ', 480, 212, area));
-  if (area === 0) return people.concat(gates.slice(0, 5), places);
+  if (area === 0) return people.concat(gates.slice(0, 5), places, officeGate);
+  if (area === Office.area) return [
+    point('exit', '外に出る', Office.exit.x, Office.exit.y, area),
+    point('phone', '電話を調べる', Office.phone.x, Office.phone.y + 32, area),
+  ];
   return people.concat(
     point('exit', '外に出る', 480, 498, area),
     area === 6 ? [point('spa', '足湯で休む', 480, 375, area)] : [point('tea', 'お茶で休む', 480, 331, area)],
@@ -20,6 +25,7 @@ function objects(area) {
 }
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function ground(x, y, area) {
+  if (area === Office.area) return Office.pass(x, y);
   if (isFlat(area)) return apartmentFloor(x, y, area);
   if (area) {
     if (x < 68 || x > 892 || y < 200 || y > 478) return false;

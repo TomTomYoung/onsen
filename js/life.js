@@ -31,6 +31,9 @@ const hallSpots = [
 const threshold = (area, x, y) => ({ area, x, y });
 function crossing(from, to) {
   if (from === to) return null;
+  const outside = () => threshold(0, Office.street.x, Office.street.y);
+  if (from === Office.area) return [threshold(from, Office.exit.x, Office.exit.y - 10), outside()];
+  if (from === 0 && to === Office.area) return [outside(), threshold(to, Office.inside.x, Office.inside.y)];
   if (isFlat(from)) return [threshold(from, 480, 505), threshold(blockFor(from), 480, 225)];
   if (from === 0) {
     const b = blockFor(to);

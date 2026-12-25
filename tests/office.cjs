@@ -1,0 +1,180 @@
+// Real input only from the ringing phone to the bath. No movement or quest state is injected.
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname, '../index.html'))).href;
+const failures = [];
+async function run(browser) {
+  const p = await browser.newPage({ viewport: { width: 1120, height: 768 } });
+  p.setDefaultTimeout(10000);
+  p.on('pageerror', (err) => failures.push(err.message));
+  const press = (key = 'z') => p.keyboard.press(key);
+  const read = () => p.evaluate(() => S.mio.run);
+  const ready = () => p.waitForFunction(() => typeof field !== 'undefined' && field?.player && S.mio.run);
+  async function shot(name) {
+    if (!process.env.QA_DIR) return;
+    await p.waitForTimeout(160);
+    await p.screenshot({ path: path.join(process.env.QA_DIR, 'office-' + name + '.png') });
+  }
+  async function walk(key, done) {
+    await p.keyboard.down(key);
+    try {
+      await p.waitForFunction(done);
+    } finally {
+      await p.keyboard.up(key);
+    }
+    assert(await p.evaluate(() => MioField.pass(S.mio.run.x, S.mio.run.y)));
+  }
+  async function finishLines() {
+    for (let i = 0; i < 10 && (await read()).talk.length; i++) await press();
+    assert.equal((await read()).talk.length, 0);
+  }
+  try {
+    await p.goto(game);
+    await ready();
+    assert.equal((await read()).map, 'office');
+    assert.equal((await read()).step, 'ring');
+    assert.match(await p.innerText('#q-act'), /電話に出る/);
+    await shot('start');
+    await walk('ArrowDown', () => S.mio.run.y > 449);
+    await press();
+    assert.equal((await read()).map, 'office');
+    assert.match((await read()).talk[0][1], /電話/);
+    await finishLines();
+    await walk('ArrowUp', () => S.mio.run.y <= 354);
+    await press();
+    await press();
+    const incoming = await read();
+    assert.match(incoming.talk[0][0], /澪/);
+    assert.match(incoming.talk.flat().join(''), /ひなた湯/);
+    await shot('phone');
+    await p.reload();
+    await ready();
+    assert.deepEqual((await read()).talk, incoming.talk);
+    await finishLines();
+    const after = await read();
+    assert.equal(after.step, 'meet');
+    assert.equal(after.map, 'office');
+    assert.deepEqual([after.x, after.y], [incoming.x, incoming.y]);
+    await shot('after');
+    await p.reload();
+    await ready();
+    assert.equal((await read()).step, 'meet');
+    await walk('s', () => S.mio.run.y >= 449);
+    await press();
+    const door = await read();
+    assert.equal(door.map, 'town');
+    assert((await p.evaluate(() => dist(S.mio.run, Office.door))) < 40);
+    await shot('street');
+    await press('m');
+    await shot('map');
+    await press('m');
+    await press();
+    assert.equal((await read()).map, 'office');
+    assert.equal((await read()).step, 'meet');
+    await press();
+    assert.equal((await read()).map, 'town');
+    await walk('ArrowRight', () => S.mio.run.x >= 1031);
+    await walk('ArrowDown', () => S.mio.run.y >= 532);
+    await shot('stairs');
+    await walk('ArrowDown', () => S.mio.run.y >= 753);
+    const stairs = await read();
+    await p.reload();
+    await ready();
+    assert.equal((await read()).map, 'town');
+    assert(Math.abs((await read()).y - stairs.y) < 20);
+    await walk('ArrowDown', () => S.mio.run.y >= 957);
+    await walk('ArrowLeft', () => S.mio.run.x <= 880);
+    await shot('arrival');
+    assert((await read()).walked - door.walked > 875);
+    assert.match(await p.innerText('#q-act'), /澪と話す/);
+    await press();
+    assert.match((await read()).talk.flat().join(''), /男湯/);
+    await finishLines();
+    assert.equal((await read()).step, 'bath');
+    console.log('Keyboard: no early exit, mid-call reload, no teleport, re-entry, stairs, resume, meeting OK');
+  } catch (e) {
+    console.error(await read());
+    await shot('failure');
+    throw e;
+  } finally {
+    await p.close();
+  }
+  // A legacy save written before the first keypress starts at the new phone.
+  const old = await browser.newPage({ viewport: { width: 850, height: 620 } });
+  old.on('pageerror', (err) => failures.push(err.message));
+  old.setDefaultTimeout(10000);
+  await old.addInitScript(() => {
+    const run = { kind: 'main', map: 'town', step: 'meet', x: 595, y: 958, walked: 0, talk: [] };
+    localStorage.setItem('onsen:hinata:combat:5', JSON.stringify({
+      v: 3, area: 0, x: 727, y: 610, stage: Array(30).fill(0), mio: { at: null, run },
+    }));
+  });
+  await old.goto(game);
+  await old.waitForFunction(() => typeof field !== 'undefined' && field?.player && S.mio.run?.step === 'ring');
+  const rect = await old.locator('#view canvas').boundingBox();
+  const tap = (x, y) => old.mouse.click(rect.x + rect.width * x / 960, rect.y + rect.height * y / 536);
+  await tap(480, 143);
+  await old.waitForSelector('#q-msg', { state: 'visible' });
+  while (await old.isVisible('#q-msg')) await old.click('#q-msg');
+  await tap(648, 466);
+  await old.waitForFunction(() => S.mio.run.map === 'town');
+  await old.waitForTimeout(150);
+  await tap(480, 179); // The office sign in the center of the horizontally scrolling field.
+  await old.waitForFunction(() => S.mio.run.map === 'office');
+  await old.keyboard.press('z');
+  for (const [key, stop] of [
+    ['a', () => S.mio.run.x <= 504],
+    ['s', () => S.mio.run.y >= 960],
+    ['d', () => S.mio.run.x >= 794],
+  ]) {
+    await old.keyboard.down(key);
+    await old.waitForFunction(stop);
+    await old.keyboard.up(key);
+  }
+  assert.match(await old.innerText('#q-act'), /澪と話す/);
+  assert.equal(await old.evaluate(() => JSON.parse(localStorage.getItem('onsen:hinata:combat:5')).mio.run.map), 'town');
+  console.log('Untouched old save, clickable signs, western staircase OK');
+  await old.close();
+  // Import a previous command-battle save during free roam. Test the map and both entrances.
+  const f = await browser.newPage({ viewport: { width: 1000, height: 710 } });
+  f.setDefaultTimeout(12000);
+  f.on('pageerror', (err) => failures.push(err.message));
+  await f.addInitScript(() => {
+    localStorage.setItem('onsen:hinata:combat:5', JSON.stringify({
+      v: 3, area: 0, x: 727, y: 610, stage: Array(30).fill(0), mio: { at: null, joined: true, fused: true },
+    }));
+  });
+  await f.goto(game);
+  const here = (id) => f.waitForFunction((n) => typeof field !== 'undefined' && field?.player && !lock && S.area === n, id);
+  await here(0);
+  async function map(label) {
+    await f.keyboard.press('m');
+    if (process.env.QA_DIR) await f.screenshot({ path: path.join(process.env.QA_DIR, 'map-' + label + '.png') });
+    await f.locator('.map').getByRole('button', { name: label, exact: true }).click();
+  }
+  await map('管理人室');
+  await here(7);
+  await f.reload();
+  await here(7);
+  assert.match(await f.innerText('#area'), /管理人室/);
+  await f.keyboard.press('h');
+  assert.match(await f.innerText('#overlay'), /２号棟|2号棟/);
+  await f.keyboard.press('x');
+  await f.keyboard.press('z');
+  await here(0);
+  assert(await f.evaluate(() => dist(S, Office.door) < 40));
+  await f.keyboard.press('z');
+  await here(7);
+  await map('２号棟');
+  await here(2);
+  assert.equal(await f.evaluate(() => residents.length), 30);
+  assert.deepEqual(failures, []);
+  console.log('Free roam: old save, map, office door, reload, building 2 lobby OK');
+  await f.close();
+}
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });
+  try { await run(browser); } finally { await browser.close(); }
+})().catch((e) => { console.error(e); process.exit(1); });

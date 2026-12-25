@@ -403,7 +403,7 @@ const MioArt = (() => {
     c.setTransform(2, 0, 0, 2, 0, 0);
     seed = 91;
     if (['big', 'knock', 'night', 'office', 'earth', 'chalk', 'shift', 'visit', 'tea', 'dawn'].includes(v)) {
-      room();
+      c.drawImage(Office.build(), 128, 32, 704, 466, 0, 0, 480, 218);
       if (['night', 'shift', 'visit', 'tea'].includes(v)) rect(0, 0, 480, 208, '#32326572');
       person(-1, 188, 175, 1);
       if (['big', 'knock'].includes(v)) giant(296, 177, 0.94, 'pal', t);

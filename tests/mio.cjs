@@ -73,6 +73,7 @@ async function run(browser, alt) {
         ([x, y]) => {
           const q = S.mio.run,
             [w, h] = {
+              office: [960, 536],
               town: [1536, 1024],
               bath: [1248, 630],
               hut: [1248, 630],
@@ -147,12 +148,21 @@ async function run(browser, alt) {
       await check(() => !!S.mio.run?.duel);
       await win();
     }
-    await zone('town');
+    await zone('office');
     await shot('opening');
+    await is('ring');
     await p.keyboard.press('z');
-    assert.equal((await read()).talk.length, 0);
-    await hold('ArrowRight', 280);
-    assert((await read()).x > 602);
+    await talk();
+    await is('meet');
+    assert.equal((await read()).map, 'office');
+    await at(480, 489);
+    await zone('town');
+    await shot('officeDoor');
+    await walk(1046, 345);
+    await walk(1046, 481);
+    await walk(1046, 678);
+    await walk(1046, 822);
+    await walk(1046, 958);
     await at(837, 951);
     await talk();
     await is('bath');
@@ -465,7 +475,7 @@ async function run(browser, alt) {
     await steps('album');
     assert.equal(await p.evaluate(() => JSON.stringify(S)), before);
     await button('初日の朝を振り返る');
-    await zone('town');
+    await zone('office');
     await p.keyboard.press('x');
     await choose('leave');
     assert.equal(await p.evaluate(() => JSON.stringify(S)), before);
@@ -484,7 +494,7 @@ async function run(browser, alt) {
       });
       await button('最初から');
       await button('記録を消して開始');
-      await zone('town');
+      await zone('office');
       assert.deepEqual(
         await p.evaluate(() => [localStorage.getItem('onsen:hinata:1'), S.mio.joined, S.mio.fused, S.mio.at]),
         ['old-file', false, false, null],
