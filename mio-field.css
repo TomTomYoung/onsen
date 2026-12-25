@@ -135,14 +135,20 @@
 #q-card strong {
   color: #ffdc81;
 }
-#q-msg .face {
-  flex: none;
+#q-msg > .face {
+  flex: 0 0 84px;
+  align-self: center;
+}
+#q-msg > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 #q-msg p {
   margin: 5px 20px 0 0;
   line-height: 1.5;
 }
-#q-msg i {
+#q-msg > .q-next {
   position: absolute;
   right: 13px;
   bottom: 10px;
@@ -191,12 +197,6 @@ body:has(.expedition):not(:has(#combat:not([hidden]))) #tips span:nth-child(5) {
 }
 body:has(.expedition):not(:has(#combat:not([hidden]))) #tips:after {
   content: 'Shift 走る　 X 持ち物';
-}
-#q-msg:has(.face) .face {
-  order: 0;
-}
-#q-msg div {
-  order: 1;
 }
 #quest:has(#q-card:not([hidden])) .q-foot,
 #quest:has(#q-msg:not([hidden])) .q-foot {

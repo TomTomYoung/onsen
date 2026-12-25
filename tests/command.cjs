@@ -90,9 +90,13 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname, 
     assert.equal(d.units[0].mp, 6);
     await advance(170);
     d = await read();
+    assert.equal(d.hp, d.max);
+    assert.equal(d.action.slot, 0);
+    await advance(220);
+    d = await read();
     assert.equal(d.hp, d.max - 32);
     assert.equal(d.units[0].mp, 3);
-    await advance(1000);
+    await advance(1450);
     assert.equal((await read()).focus, 1);
     await advance(1900);
     assert.equal((await read()).focus, 1);
@@ -139,22 +143,22 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname, 
     await p.keyboard.down('ArrowRight');
     await advance(600);
     await p.keyboard.up('ArrowRight');
-    await advance(350);
+    await advance(720);
     d = await read();
-    assert.equal(d.units[0].hp, 64);
+    assert.equal(d.units[0].hp, 56);
     assert.equal(d.turn, 2);
     await key('f');
     await key('b');
     await key('m');
     await key('3');
     await key('w');
-    await advance(2750);
+    await advance(3250);
     d = await read();
     assert.equal(d.focus, 0);
     assert.equal(d.units[2].last.source, 'input');
     await key('f');
     assert.deepEqual(errors, []);
-    console.log('simultaneous deadlines / movement / object Z / dodge / auto override OK');
+    console.log('simultaneous deadlines / movement / object Z / locked target / auto override OK');
   } finally {
     await browser.close();
   }

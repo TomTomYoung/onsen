@@ -1211,7 +1211,7 @@ const MioField = (() => {
         line[0] +
         '</b><p>' +
         line[1] +
-        '</p></div><i>▼</i>';
+        '</p></div><i class="q-next" aria-hidden="true">▼</i>';
     elQ('card').hidden = !open;
     elQ('card').className = '';
     if (!open) {

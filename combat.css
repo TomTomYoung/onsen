@@ -204,7 +204,7 @@
   font-size: 17px;
 }
 .cb-keys,
-.cb-modal section > div {
+.cb-modal .cb-options {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 6px;
@@ -252,7 +252,7 @@
   margin: 12px 0 18px;
   line-height: 1.55;
 }
-.cb-modal section > div {
+.cb-modal .cb-options {
   grid-template-columns: 1fr 1fr;
   gap: 9px;
 }
@@ -262,3 +262,44 @@
 #quest #q-drill {
   color: #93efdf;
 }
+.score-card,
+.cb-modal.summary section {
+  width: 748px;
+  padding: 21px 28px;
+  background: linear-gradient(145deg,#282747,#17172e 65%);
+  border: 2px solid #e6c989;
+}
+.score { font: 18px/1.45 Dot,sans-serif; }
+.score-title,.score-row { display: grid; align-items: center; }
+.score-title {
+  grid-template-columns: auto auto 1fr;
+  gap: 17px;
+  color: #fff7d7;
+  padding: 0 0 12px;
+  font-size: 23px;
+  border-bottom: 2px solid #c6a578;
+}
+.score-title small, #combat .score-title small {
+  font-size: 16px;
+  color: #e3e2fd;
+  padding: 3px 10px;
+  border: 1px solid #8881a4;
+}
+.score-title strong { color: #ffdf83; font-size: 34px; letter-spacing: .1em; }
+.score[data-outcome="lost"] strong { color: #ff978f; }
+.score-title span { text-align: right; }
+.score-row {
+  grid-template-columns: 1.2fr 1fr .6fr 1fr 1fr;
+  gap: 6px;
+  text-align: right;
+  border-bottom: 1px solid #514d70;
+  line-height: 38px;
+}
+.score-row :first-child { text-align: left; }
+.score-row b { color: #fff5db; }
+.score-row :nth-child(2) { color: #85f4da; }
+.score-legend { color: #beb9da; font-size: 15px; }
+.score-reward { padding: 13px 0; font-size: 18px; color: #fff3cf; }
+.score-card .choices { margin-top: 2px; }
+.cb-modal.summary .cb-options { display:flex; justify-content:flex-end; }
+.cb-modal.summary section button { min-width: 180px; }

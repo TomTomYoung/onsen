@@ -95,7 +95,7 @@ const BattleView = (() => {
       text(
         $('.cb-risk span'),
         aim
-          ? (aim.smash ? '巨人の拳' : aim.heavy ? f.move : '攻撃') +
+          ? (aim.smash ? '地点攻撃' : aim.heavy ? f.move : '攻撃') +
               ' → ' +
               f.units[aim.slot].name +
               '　' +
@@ -113,6 +113,7 @@ const BattleView = (() => {
       bar($('.cb-risk i'), f.cast / f.period);
       text(button('m'), '仲間　' + (auto ? 'オート' : 'ゲージ順') + ' M');
       button('f').hidden = !canFlee && !f.practice;
+      button('f').disabled = !!f.leaving;
       text(
         $('.cb-message'),
         now < f.until
@@ -120,7 +121,7 @@ const BattleView = (() => {
           : wet
             ? '西の旗で呼ぶか、東の円盤を押す　Z'
             : aim
-              ? '赤い範囲の外へ移動、または S で防御'
+              ? aim.smash ? '赤い円の外へ移動！' : '狙われた仲間は S で防御'
               : f.shoulder && !f.rescued
                 ? '肩の巨人が一度だけ致命傷を防ぐ'
                 : '',
@@ -135,7 +136,7 @@ const BattleView = (() => {
         let caption = !u.hp
           ? '戦闘不能'
           : u.queue
-            ? (u.autoPath ? '接近・' : '予約・') + u.queue.label
+            ? '予約・' + u.queue.label
             : u.guard
               ? '防御中'
               : f.cover === u.slot
@@ -166,8 +167,9 @@ const BattleView = (() => {
       if (tag !== shown) {
         shown = tag;
         box.hidden = !dialog;
+        box.classList.toggle('summary', !!dialog?.report);
         box.innerHTML = dialog
-          ? `<section><h3>${dialog.title}</h3><p>${dialog.sub}</p><div>${dialog.rows.map(([k, l, sub, disabled], i) => `<button data-choice="${i}" ${disabled ? 'disabled' : ''}>${dialog.kind === 'order' && i < 4 ? '<kbd>' + k.toUpperCase() + '</kbd> ' : ''}${l}${sub ? '<small>' + sub + '</small>' : ''}</button>`).join('')}</div></section>`
+          ? `<section>${dialog.report || `<h3>${dialog.title}</h3><p>${dialog.sub}</p>`}<div class="cb-options">${dialog.rows.map(([k, l, sub, disabled], i) => `<button data-choice="${i}" ${disabled ? 'disabled' : ''}>${dialog.kind === 'order' && i < 4 ? '<kbd>' + k.toUpperCase() + '</kbd> ' : ''}${l}${sub ? '<small>' + sub + '</small>' : ''}</button>`).join('')}</div></section>`
           : '';
       }
       if (dialog)
@@ -219,8 +221,32 @@ const BattleView = (() => {
       c.fillStyle = col;
       c.fillText(text, x, y);
     }
+    // Resolve labels after the sprites. Prefer the command and target over
+    // redundant names, and reserve the top strip for the battle message.
+    const labels = [], occupied = [];
+    function block(x, top, w, bottom) {
+      occupied.push({ left: x - w, right: x + w, top, bottom });
+    }
+    function label(x, y, below, text, color, size, priority) {
+      labels.push({ x, y, below, text, color, size, priority });
+    }
+    function drawLabels() {
+      for (const l of labels.sort((a, b) => b.priority - a.priority)) {
+        c.font = 'bold ' + l.size + 'px Dot,sans-serif';
+        const w = Math.ceil(c.measureText(l.text).width / 2) + 7;
+        const x = clamp(l.x, w, 960 - w);
+        for (const y of [l.y, l.below]) {
+          const top = y - l.size - 3, bottom = y + 6;
+          if (top < 43 || bottom > 414) continue;
+          if (occupied.some(r => x + w > r.left && x - w < r.right && bottom > r.top && top < r.bottom)) continue;
+          plaque(x, y, l.text, l.color, l.size);
+          block(x, top - 2, w + 2, bottom + 2);
+          break;
+        }
+      }
+    }
     const a = f.aim;
-    if (a) {
+    if (a?.smash) {
       ellipse(a.x, a.y, a.r, a.r, '#df364350', '#ee4749', 4);
       c.setLineDash([7, 6]);
       ellipse(a.x, a.y, a.r - 5, a.r - 5, '#0000', '#fff2ab');
@@ -302,17 +328,37 @@ const BattleView = (() => {
               for (let i of [-7, 0, 7]) oval(i, i === 0 ? -21 : -17, 5, 5, i === 0 ? '#dc4963' : '#fafceb');
           }
         });
-        plaque(
-          x,
-          y - (o.id === 'disk' ? 69 : o.id === 'west' ? 64 : 52),
-          on ? 'Z ' + o.label : o.name,
-          on ? tide : gold,
-        );
+        const height = o.id === 'disk' ? 69 : o.id === 'west' ? 64 : 52;
+        block(x, y - height + 7, 26, y + 11);
+        label(x, y - height, y + 36, on ? 'Z ' + o.label : o.name, on ? tide : gold, 15, on ? 4 : 1);
       }
-      const list = f.units.concat([{ enemy: true, ...E }]).sort((a, b) => a.y - b.y);
-      for (const u of list) {
-        let x = Math.round(u.x),
-          y = Math.round(u.y);
+      const act = f.action;
+      // Sort sprites at their displayed feet. Their home coordinates never move.
+      let progress = 0;
+      if (act) {
+        const { elapsed, contact, hold, back } = act;
+        const returning = elapsed - contact - hold;
+        progress = returning > 0 ? (1 - Math.min(1, returning / back)) ** 2
+          : Math.min(1, elapsed / contact) ** 1.4;
+        const src = act.slot < 0 ? E : f.units[act.slot];
+        if (progress > .05 && progress < .98) {
+          for (let j = 0; j < 5; j++) {
+            const t = clamp(progress + (returning > 0 ? 1 : -1) * (.1 + .025*j), 0, 1);
+            const shade = act.slot < 0 ? '#ffa091' : '#fff6ae';
+            const dy = src.y - 23 - j * 7;
+            line(Math.round(src.x + act.dx*t), Math.round(dy + act.dy*t),
+              Math.round(src.x + act.dx * progress), Math.round(dy + act.dy * progress), 2, j%2 ? ink : shade);
+          }
+        }
+      }
+      const list = f.units.concat([{ enemy: true, slot: -1, ...E }])
+        .map(u => ({ u, dy: u.slot === act?.slot ? act.dy * progress : 0 }))
+        .sort((a, b) => a.u.y + a.dy - b.u.y - b.dy);
+
+      for (const {u, dy} of list) {
+        const moving = u.slot === act?.slot;
+        let x = Math.round(u.x + (moving ? act.dx * progress : 0)),
+          y = Math.round(u.y + dy);
         if (u.enemy) {
           if (now < f.flinch) x += Math.sin(now / 14) * 7;
           if (f.id === 'giant') {
@@ -388,7 +434,8 @@ const BattleView = (() => {
             c.drawImage(im, x - 12 * scale, y - 18 * scale + bob, 25 * scale, 19 * scale);
           }
           const top = f.id === 'giant' ? 171 : f.story ? 101 : f.index === 3 ? 146 : 107;
-          if (y - top > 52) plaque(x, y - top, '▼ ' + f.name, '#ff9f9c', 14);
+          block(x, y - top + 8, f.index === 3 ? 95 : f.id === 'giant' ? 78 : 43, y + 11);
+          if (!moving) label(x, y - top, y + 36, '▼ ' + f.name, '#ff9f9c', 14, 1);
           continue;
         }
         let active = u === h;
@@ -397,7 +444,7 @@ const BattleView = (() => {
         if (active) ellipse(x, y, 30, 12, '#ffdf7b59', '#ffe375', 4);
         if (u.blink > now) x += Math.sin(now / 11) * 6;
         if (u.role === 'giant') giant(x, y, 0.74, 'pal', now);
-        else person(u.id, x, y, u.dir, 2.45, now < u.step ? Math.floor(u.walk / 12) % 4 : 0);
+        else person(u.id, x, y, u.dir, 2.45, moving ? (act.struck ? 3 : 1) : now < u.step ? Math.floor(u.walk / 12) % 4 : 0);
         if (!u.slot && f.shoulder) giant(x - 17, y - 43, 0.21, 'pal', now);
         const near = auto && h.slot === 0 && u.slot > 0 && dist(h, u) <= 108;
         const badge = active
@@ -407,7 +454,11 @@ const BattleView = (() => {
             : u.ready !== null
               ? '待機'
               : String(u.slot + 1) + ' ' + u.name;
-        plaque(x, y - 77, badge, active ? gold : near ? tide : '#fff5df', 14);
+        block(x, y - 70, 26, y + 16);
+        if (a && !a.smash && a.slot === u.slot) {
+          ellipse(x, y, 32, 13, '#f2414433', '#ff665f', 3);
+          label(x, y - 78, y + 39, '狙い　' + u.name, '#ffae96', 15, 5);
+        } else if (!moving) label(x, y - 77, y + 39, badge, active ? gold : near ? tide : '#fff5df', 14, active ? 3 : 2);
         rect(x - 21, y + 9, 42, 6, ink);
         rect(x - 20, y + 10, Math.floor(40 * u.fill), 4, u.ready !== null ? gold : tide);
         c.globalAlpha = 1;
@@ -417,29 +468,33 @@ const BattleView = (() => {
       const age = now - e.born;
       c.save();
       if (e.impact) {
-        const k = Math.min(1, age / 170);
-        c.globalAlpha = Math.max(0, 1 - age / 290);
-        const x = e.x + (e.end.x - e.x) * k,
-          y = e.y + (e.end.y - 40 - e.y) * k;
-        c.lineWidth = e.heavy ? 10 : 5;
-        c.strokeStyle = e.heavy ? '#ffbd40' : '#fffae1';
-        c.beginPath();
-        c.moveTo(e.x, e.y);
-        c.lineTo(x, y);
-        c.stroke();
-        for (let i = 0; i < 8; i++) {
-          const a = (i * Math.PI) / 4;
-          ellipse(x + Math.cos(a) * 22 * k, y + Math.sin(a) * 22 * k, 5, 5, '#fffbd2');
+        const k = Math.min(1, age / 245);
+        const radius = (e.heavy ? 62 : 43) * (1 - (1 - k) ** 3);
+        c.globalAlpha = 1 - k;
+        const shade = e.enemy ? '#ff7057' : '#ffc03f';
+        for (let i = 0; i < 12; i++) {
+          const a = i * Math.PI / 6 + .18, dx = Math.cos(a), dy = Math.sin(a);
+          const reach = (radius + 10) * (i % 2 ? .72 : 1);
+          c.beginPath();
+          c.moveTo(e.x + dx * radius * .44, e.y + dy * radius * .44);
+          c.lineTo(e.x + dx * reach, e.y + dy * reach);
+          c.strokeStyle = i % 2 ? shade : '#fffbe7';
+          c.lineWidth = e.heavy ? 6 : 4;
+          c.stroke();
         }
+        ellipse(e.x, e.y, 16 * (1 - k), 16 * (1 - k), '#fffbe7');
       } else if (e.burst) {
         c.globalAlpha = Math.max(0, 1 - age / 460);
         ellipse(e.x, e.y, e.r, e.r, '#ffb05a8a', '#fffcce', 5);
       } else {
         c.globalAlpha = Math.min(1, (940 - age) / 290);
-        plaque(e.x + 22, e.y - 10 - age / 22, e.text, e.color, 19);
+        const y = Math.max(66, e.y - 10 - age / 22);
+        plaque(e.x + 22, y, e.text, e.color, 19);
+        block(e.x + 22, y - 24, c.measureText(e.text).width / 2 + 10, y + 8);
       }
       c.restore();
     }
+    drawLabels();
   }
   return { mount };
 })();
