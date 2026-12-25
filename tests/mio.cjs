@@ -173,12 +173,19 @@ async function run(browser, alt) {
     // The empty basin is still a solid obstacle.
     await hold('ArrowUp', 420);
     assert((await read()).y > 470);
+    if (alt) {
+      await at(955, 412);
+      await talk();
+      await is('tap');
+    }
     await at(615, 232);
-    await talk();
-    await is('bucket');
-    await at(955, 412);
+    await check(() => S.mio.run?.talk.length);
+    const spout = await read();
+    assert.equal(spout.after, 'report');
+    assert(spout.talk.some(([who, line]) => who === '管理人' && line.includes('一滴も')));
     await talk();
     await is('report');
+    await walk(885, 355);
     await walk(800, 527);
     await at(615, 584);
     await zone('town');

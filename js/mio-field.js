@@ -135,6 +135,19 @@ const MioField = (() => {
   }
   function resume() {
     const q = Q();
+    // Earlier saves could be waiting for a separate trip to the wooden bucket.
+    // Finish the exchange without losing the check that the player already made.
+    if ((q.step === 'bucket' || q.after === 'bucket') && q.kind === 'main') {
+      if (q.map === 'bath') {
+        q.step = 'tap';
+        q.talk = tapLines();
+        q.after = 'report';
+      } else {
+        q.step = 'report';
+        q.talk = [['管理人', '男湯も、一滴も出ていませんでした。']];
+        q.after = '';
+      }
+    }
     stop();
     closePanel();
     lock = true;
@@ -290,14 +303,19 @@ const MioField = (() => {
     }
     instant(name);
   }
+  const tapLines = () => [
+    ['湯口', '一滴も出ていない。仕切りの向こうで、コン、コン。'],
+    ['澪の声', '管理人さーん。そっちはどうですか？'],
+    ['管理人', 'こっちも、一滴も出てません。'],
+    ['澪の声', '男湯も？　……じゃあ、いったん表で。'],
+  ];
   const texts = {
     ring: '机の電話が鳴っている',
     walkIn: '澪がひなた湯に戻る',
     meet: 'ひなた湯の前で澪と話す',
     bath: 'ひなた湯に入って男湯を調べる',
     tap: '湯船を回って奥の湯口を調べる',
-    bucket: '東の桶で澪に返事をする',
-    report: '外で澪に結果を伝える',
+    report: 'ひなた湯の前で澪と合流する',
     climb: '東の路地から裏山に向かう',
     pool: '露天風呂の様子を調べる',
     lure: '巨人を栓の上から動かす',
@@ -331,7 +349,7 @@ const MioField = (() => {
         ? (q.x < 768 ? '噴水の左の階段を下りて、ひなた湯へ' : '噴水の右の階段を下りて、ひなた湯へ')
         : '階段を下りて、ひなた湯の前で澪と話す';
     if (q.map === 'trail' && q.step === 'climb') return '橋を渡り、北東の石段から源泉へ';
-    if (q.map === 'town' && stageIs('bucket', 'tap', 'bath')) return 'ひなた湯に入る';
+    if (q.map === 'town' && stageIs('tap', 'bath')) return 'ひなた湯に入る';
     if (q.map === 'bath' && q.step === 'report') return '南の出口から澪の所へ戻る';
     if (q.map === 'spring' && stageIs('soak', 'give')) return '北西の源泉小屋へ戻る';
     if (q.map === 'hall' && stageIs('seat')) return '西の扉から客席へ戻る';
@@ -361,7 +379,7 @@ const MioField = (() => {
           920,
           stageIs('downhill') ? '湯を確認' : 'ひなた湯',
           'door',
-          stageIs('bath', 'tap', 'bucket', 'downhill'),
+          stageIs('bath', 'tap', 'downhill'),
         );
         add('hill', 1128, 588, '裏山の石段', 'stairs', stageIs('climb'), 58);
         add('vend', 1150, 524, '牛乳を買う', 'sign');
@@ -381,7 +399,7 @@ const MioField = (() => {
         103,
       );
       if (hot) add('heal', 926, 347, '澪と話す', 'npc', stageIs('give'), 83, 0);
-      else add('bucket', 955, 412, '桶をたたく', 'bucket', stageIs('bucket'), 64);
+      else add('bucket', 955, 412, '桶を調べる', 'bucket', false, 64);
       if (!q.taken.includes('kit')) add('kit', 220, 350, '救急箱を開ける', 'chest');
     }
     if (q.map === 'trail') {
@@ -532,7 +550,7 @@ const MioField = (() => {
             ],
             'plaza',
           );
-        if (!stageIs('bath', 'tap', 'bucket', 'report')) return say('ひなた湯', '臨時休業中。');
+        if (!stageIs('bath', 'tap', 'report')) return say('ひなた湯', '臨時休業中。');
         if (s === 'bath') q.step = 'tap';
         return go('bath', 610, 504);
       case 'plaza':
@@ -569,25 +587,10 @@ const MioField = (() => {
               )
             : say('源泉', '湯に浸かった。体力が全快した。');
         }
-        if (s === 'tap')
-          return speak(
-            [
-              ['湯口', '一滴も出ていない。仕切りの向こうで、コン、コン。'],
-              ['澪の声', 'こっちは駄目みたい。そっちも出なかったら、桶を二回たたいてくれます？'],
-            ],
-            'bucket',
-          );
+        if (s === 'tap') return speak(tapLines(), 'report');
         return say('湯口', '湯は止まったままだ。');
       case 'bucket':
-        return s === 'bucket'
-          ? speak(
-              [
-                ['管理人', 'コン、コン。'],
-                ['澪の声', 'ありがとう。玄関で待ってます。'],
-              ],
-              'report',
-            )
-          : say('桶', '湯船の横に、木の桶が置いてある。');
+        return say('桶', '湯船の横に、木の桶が置いてある。');
       case 'exit':
         if (q.map === 'office') {
           if (s === 'ring') return say('管理人', '電話に出てからにしよう。');

@@ -147,6 +147,29 @@ async function run(browser) {
   assert.equal(await old.evaluate(() => JSON.parse(localStorage.getItem('onsen:hinata:combat:5')).mio.run.map), 'town');
   console.log('Untouched old save, clickable signs, western staircase OK');
   await old.close();
+  // Before this revision a separate, mandatory bucket action followed the spout.
+  for (const map of ['town', 'bath']) {
+    const past = await browser.newPage();
+    past.setDefaultTimeout(10000);
+    past.on('pageerror', (err) => failures.push(err.message));
+    await past.addInitScript((map) => {
+      const run = {
+        kind: 'main', map, x: map === 'town' ? 743 : 615, y: map === 'town' ? 966 : 222,
+        step: 'bucket', walked: 1500, talk: [], taken: [], beaten: [], hp: 32, max: 32,
+      };
+      localStorage.setItem('onsen:hinata:combat:5', JSON.stringify({
+        v: 3, area: 0, x: 727, y: 610, stage: Array(30).fill(0), mio: { at: null, run },
+      }));
+    }, map);
+    await past.goto(game);
+    await past.waitForFunction(() => typeof field !== 'undefined' && field?.player && S.mio.run?.talk.length);
+    for (let i = 0; i < 5 && await past.evaluate(() => S.mio.run.talk.length); i++)
+      await past.keyboard.press('z');
+    assert.equal(await past.evaluate(() => S.mio.run.step), 'report');
+    assert.equal(await past.evaluate(() => S.mio.run.map), map);
+    await past.close();
+  }
+  console.log('Legacy follow-up at the spout and in town OK');
   // Import a previous command-battle save during free roam. Test the map and both entrances.
   const f = await browser.newPage({ viewport: { width: 1000, height: 710 } });
   f.setDefaultTimeout(12000);
