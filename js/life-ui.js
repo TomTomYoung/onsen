@@ -54,6 +54,7 @@ function toApartment(id) {
   go(point('visit', address(id), 480, 480, flatArea(id)));
 }
 function directory(block = blockFor(S.area)) {
+  if (block === Office.area) block = 2;
   if (!block || block === 6) block = 1;
   const opts = [],
     list = [];

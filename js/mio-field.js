@@ -3,6 +3,7 @@
 // Interaction is resolved from world coordinates, including after click-to-walk.
 const MioField = (() => {
   const zones = {
+    office: [960, 536, '２号棟１階 ・ 管理人室'],
     town: [1536, 1024, 'ひなた団地'],
     bath: [1248, 630, 'ひなた湯 ・ 男湯'],
     trail: [1728, 1344, '裏山 ・ 渓流の道'],
@@ -64,6 +65,8 @@ const MioField = (() => {
       [w, h] = here();
     if (x < 16 || x > w - 16 || y < 20 || y > h - 14) return false;
     switch (q.map) {
+      case 'office':
+        return Office.pass(x, y);
       case 'town':
         return ground(x, y, 0);
       case 'trail':
@@ -108,11 +111,9 @@ const MioField = (() => {
     S.mio.at = null;
     S.mio.run = {
       kind,
-      map: 'town',
-      x: kind === 'main' ? 595 : 766,
-      y: kind === 'main' ? 958 : 600,
-      dir: 1,
-      step: kind === 'main' ? 'meet' : 'theatre',
+      ...(kind === 'main'
+        ? { map: 'office', ...Office.start, dir: 2, step: 'ring' }
+        : { map: 'town', x: 766, y: 600, dir: 1, step: 'theatre' }),
       hp: kind === 'main' ? 32 : S.hp,
       max: kind === 'main' ? 32 : maxHP(),
       energy: S.mp,
@@ -130,11 +131,23 @@ const MioField = (() => {
       S.mio.joined = false;
     }
     resume();
-    if (kind === 'main') notify('澪「管理人さん、こっちです。温泉が出ないの」', 5100);
     save();
   }
   function resume() {
     const q = Q();
+    // Earlier saves could be waiting for a separate trip to the wooden bucket.
+    // Finish the exchange without losing the check that the player already made.
+    if ((q.step === 'bucket' || q.after === 'bucket') && q.kind === 'main') {
+      if (q.map === 'bath') {
+        q.step = 'tap';
+        q.talk = tapLines();
+        q.after = 'report';
+      } else {
+        q.step = 'report';
+        q.talk = [['管理人', '男湯も、一滴も出ていませんでした。']];
+        q.after = '';
+      }
+    }
     stop();
     closePanel();
     lock = true;
@@ -146,7 +159,11 @@ const MioField = (() => {
     field.fx.setVisible(false);
     el('game').classList.add('expedition');
     el('quest').hidden = false;
+    if (Mio.replaying() && stageIs('ring')) Landline.arm();
+    elQ('begin').hidden = !(stageIs('ring') && !q.talk.length && !Landline.ready);
+    elQ('begin').onclick = begin;
     elQ('drill').onclick = () => {
+      Landline.ring(false);
       clearWalk();
       Battle.practice();
     };
@@ -176,7 +193,13 @@ const MioField = (() => {
     }
     tick(0, 0);
   }
+  function begin() {
+    Landline.arm();
+    elQ('begin').hidden = true;
+    Landline.ring(stageIs('ring'));
+  }
   function leave(to) {
+    Landline.ring(false);
     const q = Q();
     clearWalk();
     screen?.destroy();
@@ -223,6 +246,7 @@ const MioField = (() => {
   }
   const inactive = () => Q().talk.length || Q().duel || Q().menu;
   function menu(mode) {
+    if (stageIs('walkIn')) return;
     let q = Q();
     if (q.talk.length || q.duel) return;
     clearWalk();
@@ -239,6 +263,11 @@ const MioField = (() => {
   function continueEvent(name) {
     const q = Q();
     if (!name) return;
+    if (name === 'walkIn') {
+      q.enterMs = 0;
+      return instant('walkIn');
+    }
+    if (name === 'climb') { q.ally = true; tail = []; }
     if (name === 'finish') return leave('morning');
 
     if (name === 'fight') return battle('giant');
@@ -274,12 +303,19 @@ const MioField = (() => {
     }
     instant(name);
   }
+  const tapLines = () => [
+    ['湯口', '一滴も出ていない。仕切りの向こうで、コン、コン。'],
+    ['澪の声', '管理人さーん。そっちはどうですか？'],
+    ['管理人', 'こっちも、一滴も出てません。'],
+    ['澪の声', '男湯も？　……じゃあ、いったん表で。'],
+  ];
   const texts = {
+    ring: '机の電話が鳴っている',
+    walkIn: '澪がひなた湯に戻る',
     meet: 'ひなた湯の前で澪と話す',
     bath: 'ひなた湯に入って男湯を調べる',
     tap: '湯船を回って奥の湯口を調べる',
-    bucket: '東の桶で澪に返事をする',
-    report: '外で澪に結果を伝える',
+    report: 'ひなた湯の前で澪と合流する',
     climb: '東の路地から裏山に向かう',
     pool: '露天風呂の様子を調べる',
     lure: '巨人を栓の上から動かす',
@@ -306,8 +342,14 @@ const MioField = (() => {
   };
   function task() {
     const q = Q();
+    if (q.map === 'office' && q.step !== 'ring')
+      return stageIs('meet') ? '↓ で出口まで歩き、ひなた湯へ向かう' : '管理人室を出て団地に戻る';
+    if (q.map === 'town' && stageIs('meet') && q.y < 943)
+      return q.y <= 620
+        ? (q.x < 768 ? '噴水の左の階段を下りて、ひなた湯へ' : '噴水の右の階段を下りて、ひなた湯へ')
+        : '階段を下りて、ひなた湯の前で澪と話す';
     if (q.map === 'trail' && q.step === 'climb') return '橋を渡り、北東の石段から源泉へ';
-    if (q.map === 'town' && stageIs('bucket', 'tap', 'bath')) return 'ひなた湯に入る';
+    if (q.map === 'town' && stageIs('tap', 'bath')) return 'ひなた湯に入る';
     if (q.map === 'bath' && q.step === 'report') return '南の出口から澪の所へ戻る';
     if (q.map === 'spring' && stageIs('soak', 'give')) return '北西の源泉小屋へ戻る';
     if (q.map === 'hall' && stageIs('seat')) return '西の扉から客席へ戻る';
@@ -321,8 +363,14 @@ const MioField = (() => {
     function add(id, x, y, label, kind, main = false, r = 72, who = null) {
       list.push({ id, x, y, label, kind, main, r, who });
     }
+    if (q.map === 'office') {
+      if (stageIs('ring')) add('phone', Office.phone.x, Office.phone.y, '電話に出る', 'phone', true, 117);
+      add('exit', Office.exit.x, Office.exit.y, '外へ出る', 'exit', !stageIs('ring'), 56);
+    }
     if (q.map === 'town') {
+      add('office', Office.door.x, Office.door.y, '管理人室に入る', 'door', false, 66);
       if (q.kind === 'main') {
+        if (stageIs('walkIn')) return [];
         if (stageIs('meet', 'report')) add('mio', 837, 956, '澪と話す', 'npc', true, 82, 0);
         if (stageIs('plaza')) add('plaza', 785, 585, '澪と話す', 'npc', true, 84, 0);
         add(
@@ -331,9 +379,9 @@ const MioField = (() => {
           920,
           stageIs('downhill') ? '湯を確認' : 'ひなた湯',
           'door',
-          stageIs('bath', 'tap', 'bucket', 'downhill'),
+          stageIs('bath', 'tap', 'downhill'),
         );
-        add('hill', 1046, 588, '裏山の石段', 'stairs', stageIs('climb'), 58);
+        add('hill', 1128, 588, '裏山の石段', 'stairs', stageIs('climb'), 58);
         add('vend', 1150, 524, '牛乳を買う', 'sign');
         add('pipe', 497, 603, '案内板', 'sign', false, 60);
       } else add('stage', 277, 342, '集会室に入る', 'door', true, 90);
@@ -351,7 +399,7 @@ const MioField = (() => {
         103,
       );
       if (hot) add('heal', 926, 347, '澪と話す', 'npc', stageIs('give'), 83, 0);
-      else add('bucket', 955, 412, '桶をたたく', 'bucket', stageIs('bucket'), 64);
+      else add('bucket', 955, 412, '桶を調べる', 'bucket', false, 64);
       if (!q.taken.includes('kit')) add('kit', 220, 350, '救急箱を開ける', 'chest');
     }
     if (q.map === 'trail') {
@@ -454,20 +502,38 @@ const MioField = (() => {
     }
     if (n.kind === 'robot') return battle(id);
     switch (id) {
+      case 'office':
+        return go('office', Office.inside.x, Office.inside.y);
+      case 'phone':
+        Landline.ring(false);
+        return speak(
+          [
+            ['管理人', 'はい、ひなた団地の管理人室です。'],
+            ['三浦 澪（電話）', '大家の三浦です。初日からごめんなさい。今、ひなた湯まで来てもらえますか？'],
+            ['管理人', 'はい。何かありましたか？'],
+            ['澪（電話）', '朝風呂の支度をしてたら、女湯のお湯が止まっちゃって。私、表で待ってます。'],
+            ['管理人', 'わかりました。すぐ行きます。'],
+          ],
+          'meet',
+        );
       case 'mio':
         if (s === 'meet')
           return speak(
             [
-              ['三浦 澪', '朝早くごめんなさい。私、女湯を見てくるから、管理人さんは男湯の湯口を見てもらえます？'],
-              ['管理人', 'はい。……大家さん、今朝は何時からここに？'],
-              ['澪', '昨日の晩から。山のほうでね、すごい音がしたの。'],
+              ['澪', 'おはようございます。大家さんなら、もう来てますよ。'],
+              ['管理人', '……面接のときのこと、まだ覚えてるんですか。'],
+              ['澪', 'だって、私に「大家さん、まだですか」って聞くんだもの。'],
+              ['管理人', 'すみません。……女湯は、まだ出ませんか？'],
+              ['澪', 'ええ。男湯の湯口を見てもらえますか？　私は女湯に戻ります。'],
+              ['管理人', 'はい。見てきます。'],
             ],
-            'bath',
+            'walkIn',
           );
         return speak(
           [
-            ['澪', 'こっちも出なかったわ。両方いっぺんになら、裏山の水路ね。'],
-            ['澪', '……もしもし、あなた？　帰りに裏山に寄ってくれる？　うん。あのときと同じ音。'],
+            ['澪', '両方が止まったなら、二つに分かれる手前ね。裏山の水路を見に行きましょう。'],
+            ['澪', 'そういえば、ゆうべ裏山で大きな音がしたの。……ちょっと、主人に電話しますね。'],
+            ['澪', 'もしもし、あなた？　帰りに裏山に寄ってくれる？　うん。あのときと同じ音。'],
             ['澪', 'お待たせしました。東の路地を抜けると、山へ上がる石段があります。'],
           ],
           'climb',
@@ -484,7 +550,7 @@ const MioField = (() => {
             ],
             'plaza',
           );
-        if (!stageIs('bath', 'tap', 'bucket', 'report')) return say('ひなた湯', '臨時休業中。');
+        if (!stageIs('bath', 'tap', 'report')) return say('ひなた湯', '臨時休業中。');
         if (s === 'bath') q.step = 'tap';
         return go('bath', 610, 504);
       case 'plaza':
@@ -521,26 +587,15 @@ const MioField = (() => {
               )
             : say('源泉', '湯に浸かった。体力が全快した。');
         }
-        if (s === 'tap')
-          return speak(
-            [
-              ['湯口', '一滴も出ていない。仕切りの向こうで、コン、コン。'],
-              ['澪の声', 'こっちは駄目みたい。そっちも出なかったら、桶を二回たたいてくれます？'],
-            ],
-            'bucket',
-          );
+        if (s === 'tap') return speak(tapLines(), 'report');
         return say('湯口', '湯は止まったままだ。');
       case 'bucket':
-        return s === 'bucket'
-          ? speak(
-              [
-                ['管理人', 'コン、コン。'],
-                ['澪の声', 'ありがとう。玄関で待ってます。'],
-              ],
-              'report',
-            )
-          : say('桶', '湯船の横に、木の桶が置いてある。');
+        return say('桶', '湯船の横に、木の桶が置いてある。');
       case 'exit':
+        if (q.map === 'office') {
+          if (s === 'ring') return say('管理人', '電話に出てからにしよう。');
+          return go('town', Office.street.x, Office.street.y, 0);
+        }
         if (q.map === 'bath') return go('town', 743, 966, 0);
         if (q.map === 'hut') return go('spring', 231, 259, 0);
         if (q.map === 'hall') return go('stage', 1100, 526, 3);
@@ -566,7 +621,7 @@ const MioField = (() => {
           }
           return go('trail', 1448, 230, 0);
         }
-        q.ally = false;
+        q.ally = s === 'climb';
         return go('town', 1046, 614, 0);
       case 'north':
         if (s === 'downhill') return go('spring', 611, 764);
@@ -899,7 +954,7 @@ const MioField = (() => {
       .sort((a, b) => Number(b.main) - Number(a.main) || far(a, q) - far(b, q))[0];
   }
   function interact() {
-    if (!active()) return;
+    if (!active() || stageIs('walkIn')) return;
     const q = Q();
     if (q.talk.length) {
       q.talk.shift();
@@ -976,11 +1031,16 @@ const MioField = (() => {
   }
   function click(p) {
     const q = Q();
-    if (!q || q.duel || q.menu) return;
+    if (!q || q.duel || q.menu || stageIs('walkIn') || !elQ('begin').hidden) return;
     if (q.talk.length) return interact();
     let dest = dot(p.x + camera.x, p.y + camera.y);
     const ranked = objects()
-      .map((o) => [o, Math.min(far(o, dest), far({ ...o, y: o.y - (o.kind === 'giant' ? 92 : 37) }, dest))])
+      .map((o) => {
+        if (o.id === 'office' && Office.onDoor(dest.x, dest.y)) return [o, 0];
+        if (q.map === 'office' && Office.onLabel(o.id, dest.x, dest.y)) return [o, 0];
+        const head = { ...o, y: o.y - (o.kind === 'giant' ? 92 : 37) };
+        return [o, Math.min(far(o, dest), far(head, dest))];
+      })
       .sort((a, b) => a[1] - b[1]);
     const top = ranked[0],
       o = top && top[1] < (top[0].kind === 'giant' ? 114 : top[0].kind === 'disk' ? 86 : 53) ? top[0] : null;
@@ -1002,6 +1062,11 @@ const MioField = (() => {
     const q = Q(),
       back = k === 'x' || k === 'Escape',
       ok = ['z', 'Enter', ' '].includes(k);
+    if (!elQ('begin').hidden) {
+      if (ok && down && !repeat) begin();
+      return;
+    }
+    if (stageIs('walkIn')) return;
     if (!down) {
       delete pressed[k];
       return;
@@ -1028,7 +1093,8 @@ const MioField = (() => {
       }
       return;
     }
-    if (!repeat && k === 'b' && stageIs('meet')) {
+    if (!repeat && k === 'b' && stageIs('ring', 'meet')) {
+      Landline.ring(false);
       clearWalk();
       return Battle.practice();
     }
@@ -1111,6 +1177,7 @@ const MioField = (() => {
       status = pop && pop.until > timer ? pop.text : '';
     const stamp = JSON.stringify([
       q.map,
+      task(),
       q.step,
       q.hp,
       q.energy,
@@ -1127,8 +1194,9 @@ const MioField = (() => {
     ]);
     if (stamp === layout) return;
     layout = stamp;
-    elQ('drill').hidden = q.step !== 'meet' || !!line || open;
-    elQ('region').textContent = here()[2];
+    elQ('drill').hidden = !stageIs('ring', 'meet') || !!line || open;
+    elQ('region').textContent = stageIs('ring') ? '赴任初日　２号棟１階・管理人室' : here()[2];
+    for (const id of ['act','bag','map']) elQ(id).disabled = stageIs('walkIn');
     elQ('quest').textContent = task();
     elQ('hp').innerHTML = '管理人　' + q.hp + ' / ' + q.max + meter(q.hp, q.max, q.hp < 12);
     elQ('act').textContent = n ? 'Z　' + n.label : 'Z　調べる';
@@ -1190,7 +1258,14 @@ const MioField = (() => {
       lineStart = timer;
       lastLine = voice;
     }
-    if (!inactive()) move(ms);
+    Landline.ring(q.step === 'ring' && !q.talk.length && !q.menu);
+    if (q.step === 'walkIn') {
+      q.enterMs += Math.min(65, ms);
+      if (q.enterMs >= 990) {
+        delete q.enterMs;
+        instant('bath');
+      }
+    } else if (!inactive() && elQ('begin').hidden) move(ms);
     if (!active() || fight) return;
     const [width, height] = here();
     camera = {

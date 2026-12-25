@@ -137,6 +137,7 @@ function tapMap(p) {
   const x = p.x + field.cameras.main.scrollX,
     y = p.y + field.cameras.main.scrollY;
   const candidates = field.list.filter((n) => {
+    if (n.key === 'office') return Office.onDoor(x, y);
     if (n.station) return Math.abs(x - n.x) < 65 && y >= n.y - 108 && y <= n.y + 4;
     const height = isFlat(S.area) ? (n.key === 'exit' ? 32 : n.state?.k === 'bed' ? 90 : 58) : 96;
     return Math.abs(x - n.x) < (n.id != null ? 33 : 53) && y >= n.y - height && y <= n.y + 16;
@@ -177,7 +178,10 @@ function worldScene() {
         return obj;
       };
       if (isFlat(S.area)) renderApartment(this, add, S.area);
-      else if (S.area) {
+      else if (S.area === Office.area) {
+        if (!this.textures.exists('office')) this.textures.addCanvas('office', Office.build());
+        add(this.add.image(0, 0, 'office').setOrigin(0));
+      } else if (S.area) {
         add(
           this.add
             .image(0, 50, 'rooms', S.area === 6 ? 'spa' : 'hall')
@@ -186,6 +190,8 @@ function worldScene() {
         );
       } else {
         add(this.add.image(0, 0, 'town').setOrigin(0));
+        if (!this.textures.exists('officeFront')) this.textures.addCanvas('officeFront', Office.front());
+        add(this.add.image(Office.left, Office.top, 'officeFront').setOrigin(0));
         const g = add(this.add.graphics());
         steps(g, 493);
         steps(g, 1046);

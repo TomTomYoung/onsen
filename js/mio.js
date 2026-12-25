@@ -255,7 +255,7 @@ const Mio = (() => {
   scene(
     'big',
     7,
-    '管理室',
+    '管理人室',
     'big',
     '巨人',
     'おい、管理人。もう肩には乗れそうにない。源泉小屋の湯にひと晩つかってたら、この通りだ。',
@@ -264,7 +264,7 @@ const Mio = (() => {
   scene(
     'knock',
     7,
-    '管理室',
+    '管理人室',
     'knock',
     '史郎',
     'ちょっと、そこまで。……痛くない？　じゃあ、三分だけ。\n鈴の髪、片っぽぐらいは結ってやれるかな。',
@@ -279,7 +279,7 @@ const Mio = (() => {
   scene(
     'grown',
     7,
-    '管理室',
+    '管理人室',
     'big',
     '管理人',
     '……おかえりなさい。鈴ちゃん、片っぽだけ三つ編みですか？',
@@ -299,7 +299,7 @@ const Mio = (() => {
       8,
       ['photos', 'race', 'school', 'zip', 'tickets'].includes(v)
         ? '噴水広場　／　澪のスマホ'
-        : '管理室　／　史郎の外出',
+        : '管理人室　／　史郎の外出',
       v,
       who,
       line,
@@ -454,7 +454,7 @@ const Mio = (() => {
       },
     ],
   );
-  const shift = (id, v, w, l, ...o) => scene(id, 12, '管理室　／　夫婦の事情', v, w, l, ...o);
+  const shift = (id, v, w, l, ...o) => scene(id, 12, '管理人室　／　夫婦の事情', v, w, l, ...o);
   function startShift() {
     if (state().couple) return reprise('shift');
     const evening = midnight(S.time) + 21 * 60;

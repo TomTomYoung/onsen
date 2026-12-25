@@ -3,6 +3,7 @@ const RpgPaint = (() => {
   const ink = '#201c30',
     sun = '#ffda70';
   function build(q, [w, h], paths, seats) {
+    if (q.map === 'office') return Office.build();
     const img = document.createElement('canvas');
     img.width = w;
     img.height = h;
@@ -69,6 +70,7 @@ const RpgPaint = (() => {
         ctx.drawImage(art.town, 0, 0, W, H);
         ctx.save();
         ctx.scale(0.5, 0.5);
+        ctx.drawImage(Office.front(), Office.left, Office.top);
         const gfx = {
           fillStyle(col) {
             ctx.fillStyle = '#' + col.toString(16).padStart(6, '0');
@@ -79,7 +81,7 @@ const RpgPaint = (() => {
         window.steps(gfx, 493);
         window.steps(gfx, 1046);
         ctx.restore();
-        steps(523, 272, 4);
+        steps(564, 272, 4);
         return;
       }
       if (['bath', 'hut'].includes(q.map)) {
@@ -413,10 +415,20 @@ const RpgPaint = (() => {
                 n.who,
                 x,
                 y,
-                n.id === 'father' ? 3 : n.id === 'double' ? 2 : n.id === 'mio' ? 3 : 0,
+                n.id === 'father' ? 3 : n.id === 'double' ? 2 : n.id === 'mio' ? (q.x > n.x ? 1 : 3) : 0,
                 n.who === 'girl' ? 1.35 : 1.55,
               );
               if (n.id === 'father') shoe(x, y, 0.54);
+              break;
+            case 'phone':
+              if (s === 'ring' && !q.talk.length && Math.floor(t / 270) % 5 < 3) {
+                for (const d of [-1, 1])
+                  for (let i = 0; i < 3; i++) {
+                    const a = (i - 1) * 8;
+                    line(x + d * 26, y - 24 + a, x + d * 33, y - 24 + a * 1.5, 3, ink);
+                    line(x + d * 26, y - 24 + a, x + d * 33, y - 24 + a * 1.5, 1, sun);
+                  }
+              }
               break;
             case 'stairs':
             case 'exit':
@@ -489,6 +501,18 @@ const RpgPaint = (() => {
           o(end.x / 2, end.y / 2, 10, 4, '#fff5bd');
           o(end.x / 2, end.y / 2, 7, 2, '#32777e');
         }
+        if (s === 'walkIn') {
+          // Cross the pavement, turn north, then pass behind the entrance curtain.
+          const dt = q.enterMs;
+          const x = (837 - 68 * Math.min(1, dt / 510)) / 2;
+          const y = (956 - 58 * Math.max(0, (dt - 510) / 480)) / 2;
+          c.save();
+          c.beginPath();
+          c.rect(340, 431 + Math.max(0, dt - 800) * .107, 100, 80);
+          c.clip();
+          person(0, x, y, dt < 510 ? 3 : 2, 1.55, Math.floor(dt / 95) % 4);
+          c.restore();
+        }
         if (q.ally && !q.duel && (!S.mio.joined || q.kind === 'show')) {
           let px = follow && farEnough(follow, q) ? follow : { x: q.x - 46, y: q.y, dir: q.dir };
           person(0, px.x / 2, px.y / 2, px.dir, 1.5, frame);
@@ -505,7 +529,7 @@ const RpgPaint = (() => {
             y = n.y / 2;
           if (n.main && !q.duel && !q.talk.length) {
             const high =
-              n.kind === 'giant'
+              n.kind === 'phone' ? 44 : n.kind === 'giant'
                 ? 135
                 : n.kind === 'npc'
                   ? 58
@@ -515,6 +539,7 @@ const RpgPaint = (() => {
                       ? 46
                       : 25;
             const label = {
+              phone: '電話',
               mio: '三浦 澪',
               west: '対岸',
               disk: '円盤',
@@ -532,6 +557,11 @@ const RpgPaint = (() => {
               double: '客席の澪',
               hall: '廊下',
             }[n.id];
+            if (q.map === 'office' && n.id === 'exit') {
+              plaque(x + 84, y - 12, '出口', sun);
+              marker(x + 43, y - 19, t);
+              continue;
+            }
             marker(x, y - high, t);
             if (label && y - high - cy / 2 > 49) plaque(x, y - high - 10, label, sun);
           }
@@ -541,11 +571,20 @@ const RpgPaint = (() => {
         if (now.startsWith('小指') || now.startsWith('……親指'))
           handDetail(age, q.map === 'spring' ? 'fingers' : now.startsWith('小指') ? 'hold' : 'grip');
         if (!q.duel && !q.talk.length && !q.menu) {
-          const first = objs.filter((o) => o.main).sort((a, b) => dist(a, q) - dist(b, q))[0];
+          // Guide the player to the nearer staircase while the bath is off screen.
+          const stairs = q.map === 'town' && s === 'meet' && q.y <= 620;
+          const first = stairs
+            ? { x: q.x < 768 ? 493 : 1046, y: 620 }
+            : objs.filter((o) => o.main).sort((a, b) => dist(a, q) - dist(b, q))[0];
           if (first) {
             const x = (first.x - cx) / 2,
               y = (first.y - cy) / 2;
-            if (x < 12 || x > 468 || y < 8 || y > 265) {
+            if (stairs && y <= 265 && x >= 12 && x <= 468) {
+              if (Math.abs(q.x - first.x) > 40 || q.y < 546) {
+                plaque(x, y - 28, 'ひなた湯', sun);
+                marker(x, y - 18, t);
+              }
+            } else if (x < 12 || x > 468 || y < 8 || y > 265) {
               const a = Math.atan2(y - 134, x - 240),
                 z = clamp(x, 17, 463),
                 v = clamp(y, 46, 249);
@@ -579,6 +618,15 @@ const RpgPaint = (() => {
         y = n.y * k;
       c.save();
       c.translate(x, y);
+      if (q.map === 'town' && ['office', 'bath'].includes(n.id)) {
+        const title = n.id === 'office' ? '管理人室' : 'ひなた湯';
+        c.fillStyle = '#17152fee';
+        c.fillRect(-44, -47, 88, 28);
+        c.fillStyle = '#fff5cc';
+        c.textAlign = 'center';
+        c.font = 'bold 18px Dot, sans-serif';
+        c.fillText(title, 0, -26);
+      }
       c.beginPath();
       if (n.kind === 'self' || n.kind === 'chest') c.arc(0, 0, 7, 0, 7);
       else if (n.kind === 'robot') {
