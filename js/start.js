@@ -142,8 +142,9 @@ function listen() {
     const ok = ['z', 'Enter', ' '].includes(k),
       x = k === 'x' || k === 'Escape';
     if (ok || x || k.startsWith('Arrow')) e.preventDefault();
+    if (MioField.active()) return MioField.key(k, true, e.repeat);
     if (lock) {
-      if (Mio.walkKey(k, true)) return;
+
       if (!e.repeat && ok)
         el('overlay')
           .querySelector('[data-i="' + selected + '"]')
@@ -187,12 +188,12 @@ function listen() {
     if (k === 'r') book();
   });
   addEventListener('keyup', (e) => {
-    Mio.walkKey(normalized(e), false);
+    if (MioField.active()) MioField.key(normalized(e), false);
     delete keys[normalized(e)];
   });
   addEventListener('blur', () => {
     keys = {};
-    Mio.blur();
+    MioField.blur();
     if (!fight) save();
   });
   addEventListener('pagehide', () => {

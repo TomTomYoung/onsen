@@ -1,6 +1,6 @@
 'use strict';
 const el = (id) => document.getElementById(id);
-const saveKey = 'onsen:hinata:mio-trial:3';
+const saveKey = 'onsen:hinata:mio-rpg:4';
 let S = newState(),
   cancel = null,
   selected = 0,

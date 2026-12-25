@@ -132,6 +132,7 @@ function walk(ms) {
   return moved > 0.1;
 }
 function tapMap(p) {
+  if (MioField.active()) return MioField.click(p);
   if (lock) return;
   const x = p.x + field.cameras.main.scrollX,
     y = p.y + field.cameras.main.scrollY;
@@ -351,6 +352,7 @@ function worldScene() {
         'px)';
     },
     update(time, dt) {
+      if (MioField.active()) return MioField.tick(time, dt);
       if (Mio.active() || Mio.wake()) return;
       this.tick(time, dt);
     },

@@ -220,63 +220,6 @@ const MioArt = (() => {
       }
     }
   }
-  function paintCliff(wet) {
-    seed = 692;
-    rect(0, 0, 480, 208, '#295344');
-    for (let i = 0; i < 270; i++) bush(random() * 480, random() * 195, 4 + random() * 15);
-    for (let y = 1; y < 24; y++)
-      for (let x = 0; x < 19; x++) {
-        const px = x * 23 + (y % 2) * 10,
-          py = y * 10,
-          rr = ((px - 239) / 197) ** 2 + ((py - 151) / 108) ** 2;
-        if (rr > 1.09 || px > 398) continue;
-        rect(px, py, 23, 10, '#63505a');
-        rect(px + 1, py, 22, 9, ['#b19085', '#c49e84', '#d9b592', '#d0a98b'][Math.floor(random() * 4)]);
-        rect(px + 2, py, 19, 1, '#e9c7a5');
-        rect(px + 4 + Math.floor(random() * 9), py + 5, 4, 1, '#b08d79');
-      }
-    for (let y = 8; y < 220; y += 14) {
-      for (let x of [352, 414]) {
-        rect(x, y, 16, 14, '#242b3d');
-        rect(x + 2, y, 13, 12, '#746675');
-        rect(x + 2, y, 11, 4, '#bda594');
-      }
-    }
-    rect(368, 0, 46, 208, '#1d4853');
-    rect(372, 0, 38, 208, '#198b91');
-    rect(375, 0, 30, 208, '#49c8bf');
-    for (let i = 0; i < 80; i++) rect(373 + random() * 29, random() * 208, 2 + random() * 6, 1, '#99ffe1');
-    for (let j = 0; j < 35; j++) {
-      const a = (j / 35) * Math.PI * 2;
-      rock(210 + Math.cos(a) * 132, 103 + Math.sin(a) * 55, 1 + random() * 0.42);
-    }
-    oval(210, 103, 123, 48, '#242643');
-    oval(210, 103, 121, 46, wet ? '#156378' : '#665869');
-    oval(210, 108, 120, 41, wet ? '#199b9d' : '#918383');
-    oval(210, 111, 116, 37, wet ? '#54cfbe' : '#b99e8a');
-    for (let j = 0; j < 145; j++) {
-      let x = random() * 210 - 105,
-        y = random() * 70 - 35;
-      if ((x / 107) ** 2 + (y / 36) ** 2 < 1)
-        rect(210 + x, 111 + y, random() * 13 + 2, 1, wet ? ['#b5f3d7', '#23bfb1'][j % 2] : '#927d78');
-    }
-    for (let i = 0; i < 24; i++) bush(random() * 360, random() * 39, 17 + random() * 12);
-    for (let j = 0; j < 10; j++) {
-      bush(6 + random() * 38, j * 22, 20);
-      bush(464 + random() * 22, j * 23, 22);
-    }
-    for (let k of [69, 307]) {
-      rect(k - 3, 43, 6, 39, '#643d36');
-      rect(k - 2, 43, 3, 39, '#bc7751');
-      rect(k - 7, 43, 14, 19, ink);
-      rect(k - 5, 44, 10, 15, '#ef8740');
-      rect(k - 4, 46, 7, 10, '#ffed87');
-      rect(k - 10, 40, 20, 4, '#24354a');
-      rect(k - 7, 37, 14, 3, '#506075');
-      rect(k - 3, 34, 6, 3, '#778a8d');
-    }
-    for (let x = 0; x < 480; x += 19) if (x < 140 || x > 410) bush(x, 220 - random() * 15, 12 + random() * 12);
-  }
   function disk(x, y) {
     local(x, y, 1, () => {
       oval(0, 6, 44, 14, '#11334985');
@@ -299,15 +242,6 @@ const MioArt = (() => {
     for (let i = 0; i < 9; i++) {
       rect(x - 10 + i, y + i, 21 - 2 * i, 2, ink);
       if (i > 0 && i < 8) rect(x - 8 + i, y + i, 17 - 2 * i, 1, sun);
-    }
-  }
-  function sparks(x, y, t, n = 12) {
-    for (let j = 0; j < n; j++) {
-      const k = (t / 1200 + j / n) % 1,
-        xx = x + Math.sin(j * 17) * k * 38,
-        yy = y - 54 * k;
-      rect(xx, yy, 3, 1, '#fff8bd');
-      rect(xx + 1, yy - 1, 1, 3, '#fff');
     }
   }
   // Matching inserts. The first closed fist breaks stone, the second holds Mio's finger.
@@ -350,182 +284,8 @@ const MioArt = (() => {
       rect(x - 4, y - 8, 9, 5, '#ffc380');
     });
   }
-  function mountain(v, t, m) {
-    const dry = [
-      'drain',
-      'crash',
-      'win',
-      'arm',
-      'wound',
-      'arrival',
-      'silver',
-      'fuse',
-      'again',
-      'catch',
-      'small',
-    ].includes(v);
-    const done = ['win', 'arm', 'wound', 'arrival', 'silver', 'fuse', 'again', 'catch', 'small'].includes(v);
-    const hit = v === 'crash' || done;
-    const stand = v === 'stand' || v === 'drain';
-    const out = done;
-    c.drawImage(
-      cache('cliff' + dry, 480, 208, () => paintCliff(!dry)),
-      0,
-      0,
-    );
-    for (let j = 0; j < 14; j++) rect(373 + ((j * 17) % 25), (j * 39 + t * 0.05) % 208, 10, 2, '#abffed');
-    if (!out) {
-      // The channel below the wreck is dry until the saucer comes loose.
-      rect(369, 98, 44, 110, '#56485a');
-      rect(372, 98, 38, 110, '#a58672');
-      for (let j = 0; j < 9; j++) rect(373, 106 + 13 * j, 36, 1, '#745f5e');
-      disk(389, 96);
-    } else disk(434, 55);
-    if (v === 'crash') {
-      rect(369, 106, 44, 48, '#177b86');
-      rect(373, 108, 36, 44, '#56c7b5');
-      for (let j = 0; j < 9; j++) rect(372 + random() * 21, 110 + random() * 40, 9, 1, '#ddf8e1');
-    }
-    if (!['pool', 'stone', 'fingers'].includes(v)) {
-      for (let j = 0; j < 10; j++)
-        rock(141 + Math.cos(j * 2) * 17, 173 + Math.sin(3 * j) * 6, 0.24 + (j % 3) * 0.17);
-      line(145, 174, 131, 189, 2, '#553948');
-      line(136, 182, 122, 184, 2, '#553948');
-    }
-    for (let i = 0; i < 14; i++) {
-      let u = i / 14;
-      oval(255 + u * 57, 126 + u * 36, 3, 2, ink);
-      rect(254 + u * 57, 125 + u * 36, 3, 1, '#f6dab4');
-    }
-    if (stand || out) {
-      oval(251, 125, 11, 6, ink);
-      oval(251, 126, 9, 4, '#182536');
-      oval(268, 133, 8, 4, '#c98245');
-    }
-    const huge = done ? 0 : v === 'crash' ? 1 : 1.05;
-    if (huge) {
-      const x = v === 'crash' ? 320 : stand ? 171 : 224,
-        y = v === 'crash' ? 136 : stand ? 154 : 143;
-      const detached = v === 'pool' || (v === 'stone' && t < 540);
-      giant(x, y, huge, v === 'crash' || detached ? 'broken' : stand ? 'stand' : 'angry', t);
-      if (detached) {
-        const k = v === 'pool' ? 0 : t / 540;
-        fist(128 + 48 * k, 126 - 12 * k, 0.92);
-        line(125 + 48 * k, 130 - 12 * k, 150 + 48 * k, 124 - 12 * k, 3, '#71e6d9');
-      }
-      if (!dry && !stand) {
-        oval(x, y - 6, 48, 5, '#63ded0dc');
-        rect(x - 23, y - 9, 49, 1, '#e1ffdd');
-      }
-      if (v === 'pool' || v === 'stone') sparks(x - 44, y - 12, t);
-      if (v === 'hurt') text('−12', x - 58, 63, 19, '#ffde69');
-      if (v === 'plug') marker(302, 146, t);
-    } else {
-      const shrink = v === 'win' ? Math.max(0, 1 - t / 800) : 0;
-      giant(276 + 44 * shrink, 167 - 31 * shrink, 0.21 + 0.79 * shrink, 'broken', t);
-    }
-    if (!dry)
-      for (let i = 0; i < 13; i++) {
-        let k = (t / 3400 + i / 13) % 1,
-          x = 116 + i * 16 + Math.sin(i + t * 0.002) * 7,
-          y = 127 - (i % 3) * 13 - k * 58;
-        c.globalAlpha = 0.32 * (1 - k);
-        oval(x, y, 12 + 7 * k, 4 + 6 * k, '#e1ffff');
-        c.globalAlpha = 1;
-      }
-    const mx = hit ? 310 : 327,
-      my = hit ? 188 : 190;
-    person(0, mx, my, 3);
-    const intercept = ['wound', 'arrival', 'silver', 'fuse', 'catch', 'small'].includes(v);
-    let hx = intercept ? 348 : done ? 224 : stand ? (m.route === 'push' ? 357 : 86) : v === 'crash' ? 112 : 145;
-    let hy = stand && m.route === 'push' ? 161 : 193;
-    if (v === 'wound' || v === 'arrival' || v === 'silver' || v === 'fuse' || v === 'down') {
-      local(hx, hy - 20, 1, () => {
-        c.rotate(-Math.PI / 2);
-        person(-1, 0, 20, 0, 1.65);
-      });
-    } else person(-1, hx, hy, done ? 1 : 2);
-    if (v === 'pool') marker(128, 93, t);
-    if (v === 'fingers') handDetail(t, v);
-    if (v === 'win' || v === 'crash') {
-      fist(390, 127 + Math.sin(t / 150) * 2, 0.96);
-      sparks(390, 132, t);
-    }
-    if (['arm', 'again', 'wound', 'catch'].includes(v)) {
-      const pos = v === 'wound' ? 352 : v === 'catch' ? 366 : 394 - Math.min(t / 26, 37);
-      line(404, 115, pos, 158, 24, ink);
-      line(404, 115, pos, 158, 20, '#db4d4c');
-      line(406, 116, pos + 2, 150, 6, '#fa9557');
-      fist(pos, 158, 1.15);
-      if (v === 'catch') sparks(pos, 174, t);
-    }
-    if (v === 'small') fist(367, 166, 0.3);
-    if (v === 'wound' || v === 'arrival') {
-      for (let i = 0; i < 13; i++) {
-        const r = (t / 660 + i * 0.075) % 1;
-        rect(321 + 29 * r, 148 - 11 * Math.sin(r * Math.PI) + 23 * r, 3, 3, '#a1fffa');
-      }
-    }
-    if (v === 'arrival') person('dad', 290, 135, 1);
-    if (v === 'silver') silver(290, 135, 1.4);
-    if (v === 'fuse') {
-      oval(344, 171, 24, 14, '#adfafa99');
-      sparks(344, 180, t, 28);
-    }
-    if (['stone', 'crash', 'wound', 'fuse', 'catch', 'drain'].includes(v) && t < 380) {
-      c.globalAlpha = 0.52 * (1 - t / 380);
-      rect(0, 0, 480, 208, v === 'wound' ? '#ff372f' : '#ffffeb');
-      c.globalAlpha = 1;
-    }
-  }
-
   function room(spa = false) {
     c.drawImage(art.rooms, 0, spa ? 632 : 0, 1247, 624, 0, 0, 480, 238);
-  }
-  function bath(v, t, w) {
-    const dry = ['spa', 'dry', 'bucket'].includes(v);
-    room(true);
-    if (dry) {
-      // Replace the running spout and the surface with the dry stone basin.
-      oval(236, 130, 70, 39, '#58404b');
-      oval(236, 134, 67, 34, '#a67e6a');
-      oval(236, 141, 63, 27, '#ceac8e');
-      for (let y = -2; y <= 2; y++)
-        rect(237 - 52 + Math.abs(y) * 5, 140 + y * 9, 104 - Math.abs(y) * 10, 1, '#b08d77');
-      for (let i = -2; i <= 2; i++)
-        rect(236 + 20 * i, 120 + Math.abs(i) * 4, 1, 42 - 8 * Math.abs(i), '#b08d77');
-      rect(222, 84, 34, 14, '#63483b');
-      rect(222, 84, 34, 5, '#c28a5d');
-      rect(227, 90, 24, 6, '#372936');
-      oval(240, 155, 6, 4, '#805a51');
-      rect(320, 144, 17, 10, '#72493b');
-      rect(321, 144, 15, 8, '#da9a4a');
-      oval(328, 144, 9, 4, '#f6c572');
-      oval(328, 144, 7, 3, '#7c5031');
-      if (v === 'bucket') text('コン、コン', 326, 120, 12);
-      if (w) marker(w.tx / 2, w.ty / 2 - 36, t);
-      person(
-        -1,
-        w ? w.x / 2 : v === 'dry' ? 240 : 328,
-        w ? w.y / 2 : v === 'dry' ? 111 : 166,
-        w?.dir ?? 2,
-        1.55,
-        w?.moving ? Math.floor(t / 100) % 4 : 0,
-      );
-    } else {
-      person(-1, 206, 159, 1, 1.8);
-      oval(205, 151, 18, 6, '#71d4cd');
-      rect(190, 148, 28, 2, '#d1ffe7');
-      person(0, 326, 158, 3, 1.9);
-      if (v === 'knit') sparks(206, 154, t, 16);
-      if (v === 'aid' || v === 'grip' || v === 'hold') {
-        giant(265, 147, 0.4, v === 'aid' ? 'broken' : 'little', t);
-        oval(265, 146, 25, 3, '#71d4cd');
-        sparks(264, 143, t);
-        if (v === 'aid') fist(242, 174, 0.4);
-        else handDetail(t, v);
-      }
-    }
   }
   function shoe(x, y, z) {
     local(x, y, z, () => {
@@ -596,143 +356,53 @@ const MioArt = (() => {
     }
   }
   function stage(v, t) {
-    const corridor = ['fake', 'reach', 'shoe', 'turn', 'pull', 'rope', 'clear', 'rescued', 'safe'].includes(v);
     room();
-    if (!corridor) {
-      rect(37, 36, 406, 94, '#341d38');
-      rect(45, 37, 390, 87, '#ffdd9b');
-      for (let x = 44; x < 425; x += 35) rect(x, 39, 3, 81, '#ebb978');
-      for (let j = 0; j < 6; j++)
-        for (const k of [0, 1]) {
-          const x = k ? 380 + j * 10 : 38 + j * 10;
-          rect(x, 34, 12, 87 - j * 6, '#781f3e');
-          rect(x, 34, 6, 87 - j * 6, '#b74448');
-        }
-      rect(118, 43, 248, 23, '#fff6d6');
-      text('ひなた団地　手話劇 発表会', 242, 59, 12, '#ffc54c');
-      rect(40, 120, 406, 17, '#623c35');
-      rect(39, 120, 407, 6, '#e9ac64');
-      for (let j = 0; j < 6; j++) {
-        let x = 74 + j * 66;
-        rect(x - 20, 148, 40, 37, ink);
-        rect(x - 18, 150, 36, 33, '#983e49');
-        rect(x - 16, 151, 32, 4, '#fe9972');
+    rect(37, 36, 406, 94, '#341d38');
+    rect(45, 37, 390, 87, '#ffdd9b');
+    for (let x = 44; x < 425; x += 35) rect(x, 39, 3, 81, '#ebb978');
+    for (let j = 0; j < 6; j++)
+      for (const k of [0, 1]) {
+        const x = k ? 380 + j * 10 : 38 + j * 10;
+        rect(x, 34, 12, 87 - j * 6, '#781f3e');
+        rect(x, 34, 6, 87 - j * 6, '#b74448');
       }
-      if (['camera', 'album', 'seats'].includes(v)) {
-        person('girl', 240, 118, 0, 1.82);
-        person(0, 206, 175, 2, 2);
-        if (v !== 'seats') person('dad', 272, 175, 2, 2);
-        else silver(275, 177);
-        if (v === 'camera')
-          for (let x of [125, 354])
-            for (let y of [70, 190]) {
-              rect(x, y, 2, 16 * (y < 120 ? 1 : -1), '#fff');
-              rect(x, y, x < 240 ? 16 : -16, 2, '#fff');
-            }
-        if (v === 'album') {
-          if (t < 450) {
-            c.globalAlpha = 1 - t / 450;
-            rect(0, 0, 480, 208, 'white');
-            c.globalAlpha = 1;
+    rect(118, 43, 248, 23, '#fff6d6');
+    text('ひなた団地　手話劇 発表会', 242, 59, 12, '#ffc54c');
+    rect(40, 120, 406, 17, '#623c35');
+    rect(39, 120, 407, 6, '#e9ac64');
+    for (let j = 0; j < 6; j++) {
+      let x = 74 + j * 66;
+      rect(x - 20, 148, 40, 37, ink);
+      rect(x - 18, 150, 36, 33, '#983e49');
+      rect(x - 16, 151, 32, 4, '#fe9972');
+    }
+    if (['camera', 'album', 'seats'].includes(v)) {
+      person('girl', 240, 118, 0, 1.82);
+      person(0, 206, 175, 2, 2);
+      if (v !== 'seats') person('dad', 272, 175, 2, 2);
+      else silver(275, 177);
+      if (v === 'camera')
+        for (let x of [125, 354])
+          for (let y of [70, 190]) {
+            rect(x, y, 2, 16 * (y < 120 ? 1 : -1), '#fff');
+            rect(x, y, x < 240 ? 16 : -16, 2, '#fff');
           }
-          text('三浦家　　はじめての三人写真', 240, 200, 11);
+      if (v === 'album') {
+        if (t < 450) {
+          c.globalAlpha = 1 - t / 450;
+          rect(0, 0, 480, 208, 'white');
+          c.globalAlpha = 1;
         }
-      } else {
-        person(0, 111, 183, 1);
-        person(-1, 65, 193, 1);
-        person('girl', v === 'wing' ? 339 : 285, 120, 3, 1.6);
-        if (v === 'two') silver(139, 145, 1);
-        else
-          person(
-            v === 'reveal' ? 'dad' : 0,
-            v === 'wing' ? 379 : 206,
-            v === 'wing' ? 126 : 174,
-            v === 'double' ? 2 : 0,
-            2,
-          );
-      }
-    } else {
-      c.drawImage(art.rooms, 0, 401, 1247, 91, 0, 87, 480, 124);
-      for (let i = 0; i < 480; i += 32) rect(i, 82, 32, 6, '#925740');
-      person('girl', 88, 158, 1, 1.5);
-      person(0, 133, 166, 1);
-      person(-1, 211, 177, 1);
-      if (v === 'fake' || v === 'reach') {
-        silver(155, 134, 0.78);
-        if (v === 'reach') {
-          rect(298, 31, 116, 50, ink);
-          rect(301, 34, 110, 44, '#8ac4e5');
-          disk(356, 60);
-        }
-      }
-      if (v === 'safe') {
-        person('parent', 339, 157, 3);
-        person('boy', 263 + Math.min(50, Math.max(0, t - 650) / 11), 167, 1, 1.45);
-        return;
-      }
-      if (v === 'rescued') {
-        person('boy', 168, 170, 0, 1.42);
-        sparks(394, 158, t, 21);
-        return;
-      }
-      if (v === 'clear') {
-        silver(394, 165, 2.1);
-        person('boy', 168, 170, 0, 1.42);
-        return;
-      }
-      const x = 314 + Math.round(Math.sin(t * 0.004) * 3);
-      if (v === 'reach' || v === 'shoe') {
-        rect(230, 139, 85, 8, ink);
-        rect(230, 141, 85, 4, '#8cb2d9');
-        fist(227, 142, 0.52);
-      }
-      person('dad', x, 165, ['turn', 'pull', 'rope'].includes(v) ? 2 : 3, 2.5);
-      if (v === 'shoe' || v === 'turn') {
-        shoe(x, 163, 0.68);
-        marker(x + 24, 157, t);
-      }
-      if (v === 'rope' || v === 'pull') {
-        person('boy', 274, 154, 3, 1.48);
-        silver(x, 124, 0.9);
-        if (v === 'rope') {
-          line(104, 135, 321, 139, 3, ink);
-          line(104, 135, 321, 139, 1, sun);
-        }
+        text('三浦家　　はじめての三人写真', 240, 200, 11);
       }
     }
   }
-  function draw(canvas, v, t, m, w) {
+  function draw(canvas, v, t) {
     c = canvas.getContext('2d');
     c.imageSmoothingEnabled = false;
     c.setTransform(2, 0, 0, 2, 0, 0);
     seed = 91;
-    if (['call', 'door', 'sign', 'square'].includes(v)) {
-      const sq = v === 'square';
-      c.drawImage(art.town, sq ? 288 : 365, sq ? 252 : 677, sq ? 960 : 800, sq ? 416 : 347, 0, 0, 480, 208);
-      if (v === 'call') {
-        rect(0, 0, 480, 208, '#3b2e7133');
-        rect(12, 143, 202, 51, '#161734ee');
-        rect(12, 143, 3, 51, sun);
-        text('湯けむり団地', 26, 170, 20, '#ffe48a', 'left');
-        text('第一話　ひなた湯を救え！', 27, 185, 10, '#d2ffed', 'left');
-      }
-      person(-1, v === 'call' ? 246 : 222, 180, 1, 1.7);
-      if (v !== 'call') person(0, 258, 178, 3, 1.7);
-      if (v === 'sign') {
-        for (let i = 0; i < 7; i++) {
-          const u = (t / 2600 + i / 7) % 1;
-          c.globalAlpha = 0.54 * (1 - u);
-          oval(212 + i * 9, 73 - u * 50, 6 + u * 7, 9, '#f4ffff');
-          c.globalAlpha = 1;
-        }
-        rect(200, 74, 78, 22, ink);
-        text('本日休業', 239, 90, 12);
-        giant(207, 158, 0.18, 'pal', t);
-      }
-    } else if (['spa', 'dry', 'bucket', 'knit', 'cabin', 'aid', 'hold', 'grip'].includes(v)) bath(v, t, w);
-    else if (
-      ['big', 'knock', 'night', 'office', 'earth', 'chalk', 'shift', 'visit', 'tea', 'dawn'].includes(v)
-    ) {
+    if (['big', 'knock', 'night', 'office', 'earth', 'chalk', 'shift', 'visit', 'tea', 'dawn'].includes(v)) {
       room();
       if (['night', 'shift', 'visit', 'tea'].includes(v)) rect(0, 0, 480, 208, '#32326572');
       person(-1, 188, 175, 1);
@@ -750,29 +420,7 @@ const MioArt = (() => {
       if (v === 'shift') person('dad', 288, 175, 3);
       if (['visit', 'tea', 'dawn'].includes(v)) person(0, 288, 175, 3);
     } else if (['news', 'photos', 'school', 'race', 'zip', 'tickets'].includes(v)) showPhotos(v, t);
-    else if (
-      [
-        'double',
-        'aisle',
-        'wing',
-        'reveal',
-        'two',
-        'fake',
-        'reach',
-        'shoe',
-        'turn',
-        'pull',
-        'rope',
-        'clear',
-        'rescued',
-        'safe',
-        'seats',
-        'camera',
-        'album',
-      ].includes(v)
-    )
-      stage(v, t);
-    else mountain(v, t, m);
+    else if (['seats', 'camera', 'album'].includes(v)) stage(v, t);
     if (v === 'dawn' && t < 750) {
       c.globalAlpha = 1 - Math.max(0, t - 230) / 520;
       rect(0, 0, 480, 208, '#0b0a1c');
@@ -810,9 +458,7 @@ const MioArt = (() => {
       [-53, 0],
       [0, 41],
       [0, -41],
-    ].find(
-      ([dx, dy]) => ground(S.x + dx, S.y + dy, S.area) && (!p || dist({ x: S.x + dx, y: S.y + dy }, p) > 28),
-    );
+    ].find(([dx, dy]) => ground(S.x + dx, S.y + dy, S.area) && (!p || dist({ x: S.x + dx, y: S.y + dy }, p) > 28));
     const x = dest?.x ?? S.x + (offset?.[0] || 0),
       y = dest?.y ?? S.y + (offset?.[1] || 0);
     sprite
@@ -821,5 +467,32 @@ const MioArt = (() => {
       .setDepth(y)
       .setAlpha(Math.hypot(x - S.x, y - S.y) < 24 ? 0.35 : 1);
   }
-  return { draw, mount, follow };
+  function paint(context, fn) {
+    const old = c;
+    c = context;
+    seed = 91;
+    try {
+      fn({
+        rect,
+        oval,
+        text,
+        local,
+        bush,
+        rock,
+        random,
+        person,
+        silver,
+        fist,
+        giant,
+        disk,
+        marker,
+        shoe,
+        handDetail,
+        line,
+      });
+    } finally {
+      c = old;
+    }
+  }
+  return { draw, mount, follow, paint };
 })();

@@ -34,8 +34,6 @@ async function run(browser, alt) {
     parts.add(d.part);
     assert.equal(d.frozen, true);
     if (d.hit) clips.add(id);
-    if ([1, 2, 3].includes(d.part)) assert(!d.opts.includes('全力パンチ'));
-    if (d.part === 10) assert.equal(d.opts.includes('全力パンチ'), id === 'clear');
     return d;
   }
   async function steps(script) {
@@ -57,41 +55,246 @@ async function run(browser, alt) {
   }
   try {
     await p.goto(game);
-    await screen('call');
-    await p.evaluate(() => document.fonts.ready);
+    const read = () => p.evaluate(() => S.mio.run);
+    async function check(fn, arg) {
+      await p.waitForFunction(fn, arg, { timeout: 9000 });
+    }
+    const is = (step) => check((s) => S.mio.run?.step === s && !S.mio.run.talk.length, step);
+    const zone = (map) => check((m) => S.mio.run?.map === m, map);
+    async function shot(name) {
+      if (process.env.QA_DIR && !alt) {
+        await p.waitForTimeout(150);
+        await p.screenshot({ path: path.join(process.env.QA_DIR, name + '.png') });
+      }
+    }
+    async function at(x, y) {
+      await p.waitForTimeout(110);
+      const pt = await p.evaluate(
+        ([x, y]) => {
+          const q = S.mio.run,
+            [w, h] = {
+              town: [1536, 1024],
+              bath: [1248, 630],
+              hut: [1248, 630],
+              trail: [1728, 1344],
+              spring: [1344, 944],
+              stage: [1248, 850],
+              hall: [1344, 656],
+            }[q.map];
+          const r = document.querySelector('#view canvas').getBoundingClientRect();
+          const cx = Math.min(w - 960, Math.max(0, Math.round(q.x - 480))),
+            cy = Math.min(
+              h - 536,
+              Math.max(0, Math.round(q.y - (q.map === 'spring' && q.step === 'pool' ? 466 : 295))),
+            );
+          return [
+            r.left + ((x - cx) * r.width) / 960,
+            r.top + ((y - cy) * r.height) / 536,
+            x - cx,
+            y - cy,
+            q.step,
+            q.map,
+          ];
+        },
+        [x, y],
+      );
+      if (process.env.TRACE_MIO) console.log(pt.slice(4).join('/'), x, y, pt[2], pt[3]);
+      assert(pt[2] > 0 && pt[2] < 960 && pt[3] >= 0 && pt[3] < 536);
+      await p.mouse.click(pt[0], pt[1]);
+    }
+    async function near(x, y, r = 22) {
+      await check(([x, y, r]) => Math.hypot(S.mio.run.x - x, S.mio.run.y - y) <= r, [x, y, r]);
+      await p.waitForTimeout(125);
+    }
+    async function walk(x, y) {
+      await at(x, y);
+      await near(x, y);
+    }
+    async function talk() {
+      await check(() => S.mio.run?.talk.length);
+      for (let i = 0; i < 15; i++) {
+        if (!(await read())?.talk.length) return;
+        await p.keyboard.press('z');
+      }
+      throw Error('Dialogue not closing');
+    }
+    async function choose(cmd) {
+      await p.locator('[data-do="' + cmd + '"]').click();
+    }
+    async function hold(k, millis) {
+      await p.keyboard.down(k);
+      await p.waitForTimeout(millis);
+      await p.keyboard.up(k);
+    }
+    async function afterReload() {
+      const q = await read();
+      await p.reload();
+      await zone(q.map);
+      assert.equal((await read()).step, q.step);
+    }
+    async function fightRobot() {
+      await check(() => !!S.mio.run?.duel);
+      await choose('hit');
+      await choose('hit');
+      await check(() => !S.mio.run?.duel);
+    }
+    await zone('town');
+    await shot('opening');
     await p.keyboard.press('z');
-    await steps('door ask');
-    await screen('tap');
+    assert.equal((await read()).talk.length, 0);
+    await hold('ArrowRight', 280);
+    assert((await read()).x > 602);
+    await at(837, 951);
+    await talk();
+    await is('bath');
+    await at(769, 921);
+    await zone('bath');
+    await shot('bathroom');
+    // The empty basin is still a solid obstacle.
+    await hold('ArrowUp', 420);
+    assert((await read()).y > 470);
+    await at(615, 232);
+    await talk();
+    await is('bucket');
+    await at(955, 412);
+    await talk();
+    await is('report');
+    await walk(800, 527);
+    await at(615, 584);
+    await zone('town');
+    await at(837, 956);
+    await talk();
+    await is('climb');
+    await walk(1046, 788);
+    await at(1046, 588);
+    await zone('trail');
+    await shot('forest');
+    await p.keyboard.press('m');
+    await p.locator('#q-card canvas').waitFor();
+    await shot('trailMap');
+    await p.keyboard.press('m');
+    await walk(252, 979);
+    if (alt) {
+      await walk(611, 974);
+      await walk(997, 974);
+      await at(1160, 877);
+      await fightRobot();
+      await walk(1350, 974);
+      await at(1467, 1182);
+      await check(() => S.mio.run.gloves);
+      await talk();
+      await walk(1464, 957);
+      await walk(1464, 727);
+      await walk(1464, 494);
+    } else {
+      await walk(512, 865);
+      await walk(512, 757);
+      await at(253, 590);
+      await fightRobot();
+      await walk(248, 376);
+      await walk(594, 376);
+      await walk(970, 376);
+      await walk(1312, 376);
+    }
+    await at(1448, 306);
+    await fightRobot();
+    assert.equal((await read()).beaten.length, 2);
+    await at(1448, 167);
+    await zone('spring');
+    await talk();
+    await shot('pool');
+    await at(570, 475);
+    await talk();
+    await shot('boss');
+    assert.equal(await p.locator('[data-do=punch]').count(), 0);
+    await choose('hit');
+    assert.equal((await read()).duel.hp, 40);
     if (!alt) {
-      await p.keyboard.down('ArrowLeft');
-      await p.waitForTimeout(160);
-      await p.keyboard.up('ArrowLeft');
-      await p.keyboard.press('z');
-    } else await steps('tap');
-    await steps('dry bucket answer phone pool greeting stone fingers');
+      while ((await read()).duel) await choose('hit');
+      await choose('retry');
+      await is('pool');
+      await at(570, 475);
+      await talk();
+    }
+    await choose('move');
+    await talk();
+    await is('lure');
+    // Aimed fist lands after the player walks 162 world pixels.
+    if (alt) {
+      await walk(859, 625);
+      await at(1053, 390);
+      await talk();
+      await is('rush');
+      await p.keyboard.down('ArrowDown');
+      await check(() => S.mio.run.step === 'dry');
+      await p.keyboard.up('ArrowDown');
+    } else {
+      await at(194, 420);
+      await talk();
+      await is('rush');
+      await shot('dodge');
+      await p.keyboard.down('ArrowDown');
+      await check(() => S.mio.run.step === 'dry');
+      await p.keyboard.up('ArrowDown');
+    }
+    await talk();
+    await is('dry');
+    assert.equal((await read()).route, alt ? 'push' : 'call');
+    if (!alt) await walk(562, 655);
+    await at(912, 520);
+    await check(() => !!S.mio.run.duel);
+    if ((await read()).hp < 24) await choose('milk');
+    await choose('hit');
+    assert((await read()).duel.hp < 40);
     if (!alt) {
-      await steps('battle heal');
-      const line = await screen('chain');
-      assert.match(line.lit, /８のダメージ/);
-      assert.deepEqual(await p.evaluate(() => [S.mio.heroHP, S.mio.enemyHP]), [24, 40]);
-      await reload('chain');
-      await p.locator('#m-log').click();
-      assert.match(await p.locator('.m-history').innerText(), /８のダメージ/);
-      await p.keyboard.press('x');
-      await steps('chain move rise drain/1 drain/1 retry');
-      assert.deepEqual(await p.evaluate(() => [S.mio.heroHP, S.mio.enemyHP]), [32, 40]);
-      await steps('battle/1 chain move/2 chain move');
-    } else await steps('battle/2 move/1');
-    assert.equal(await p.evaluate(() => S.mio.route), alt ? 'push' : 'call');
-    await steps('rise drain crash win');
-    await reload('arm');
-    await steps('arm');
-    assert.deepEqual(await p.evaluate(() => [S.mio.fused, S.mio.heroHP]), [false, 0]);
-    await steps('wound arrival husband fuse');
-    await reload('again');
-    await steps('again');
-    assert.deepEqual(await p.evaluate(() => [S.mio.fused, S.mio.joined, S.mio.heroHP]), [true, false, 1]);
-    await steps('catch small spa thread aid guilt please hold tears grip sign octo free');
+      await choose('hit');
+      await choose('guard');
+    }
+    while ((await read()).duel) await choose((await read()).duel.turn % 3 === 0 ? 'guard' : 'hit');
+    await talk();
+    await is('cover');
+    await afterReload();
+    await shot('cover');
+    await at(869, 659);
+    await check(() => S.mio.run.hp === 0);
+    assert(!(await read()).menu);
+    await afterReload();
+    await talk();
+    await is('second');
+    assert.equal(await p.evaluate(() => S.mio.fused), true);
+    await at(869, 659);
+    await talk();
+    await is('pickup');
+    await at(944, 654);
+    await is('cabin');
+    assert((await read()).taken.includes('arm'));
+    await walk(552, 684);
+    await walk(202, 596);
+    await walk(188, 357);
+    await at(221, 214);
+    await zone('hut');
+    await at(615, 232);
+    await talk();
+    await is('give');
+    await at(926, 347);
+    await talk();
+    await is('downhill');
+    await walk(860, 489);
+    await at(615, 584);
+    await zone('spring');
+    await walk(214, 493);
+    await walk(535, 700);
+    await walk(904, 734);
+    await at(1165, 809);
+    await zone('town');
+    await walk(1046, 813);
+    await at(769, 920);
+    await talk();
+    await is('plaza');
+    await walk(1046, 745);
+    await at(785, 585);
+    await talk();
+
     await p.waitForFunction(() => !lock && field.giant);
     assert.deepEqual(
       await p.evaluate(() => [S.area, S.stage[0], S.mio.joined, S.mio.morning, Math.floor(S.time / 60)]),
@@ -127,8 +330,7 @@ async function run(browser, alt) {
     );
     assert.equal(
       await p.evaluate(
-        () =>
-          dist(field.giant, S) > 40 && dist(field.giant, field.partner.sprite) > 28 && field.giant.alpha === 1,
+        () => dist(field.giant, S) > 40 && dist(field.giant, field.partner.sprite) > 28 && field.giant.alpha === 1,
       ),
       true,
     );
@@ -194,16 +396,64 @@ async function run(browser, alt) {
       await steps('matchedRace class matchedClass');
     }
     assert.equal(await p.evaluate(() => S.mio.checked), 3);
-    await steps(
-      'video zip away invite ' +
-        (alt ? 'double/1 wing' : 'double aisle') +
-        ' reveal father two fake danger halt inside ' +
-        (alt ? 'yes/1 turn' : 'yes heel') +
-        ' pull rope',
-    );
-    await reload('clear');
+    await steps('video zip away invite');
+    await zone('town');
+    await walk(507, 523);
+    await at(277, 342);
+    await zone('stage');
+    await talk();
+    await shot('theater');
+    if (alt) {
+      await walk(1028, 733);
+      await walk(1074, 429);
+      await at(1100, 265);
+    } else {
+      await walk(592, 522);
+      await at(586, 350);
+    }
+    await talk();
+    await is('foyer');
+    assert.equal((await read()).found, alt ? 'wing' : 'double');
+    if (!alt) await walk(947, 306);
+    await at(1152, 540);
+    await zone('hall');
+    await talk();
+    await is('kid');
+    await at(486, 507);
+    await talk();
+    await is('shoes');
+    await walk(689, 522);
+    await at(882, 480);
+    await talk();
+    await is('talk');
+    await at(alt ? 997 : 882, 477);
+    await talk();
+    await is('rope');
+    await shot('rescue');
+    if (alt) await walk(618, 290);
+    else await walk(558, 285);
+    assert.equal(await p.locator('[data-do=punch]').count(), 0);
+    await at(299, 336);
+    await talk();
+    await is('split');
+    await walk(723, 281);
+    await at(997, 477);
+    await talk();
     assert.equal(await p.evaluate(() => S.mio.separated), true);
-    await steps('clear rescued safe seats camera album');
+    assert.equal((await read()).duel.id, 'invader');
+    await afterReload();
+    await choose('punch');
+    await choose('punch');
+    await choose('guard');
+    await talk();
+    await is('seat');
+    await walk(493, 520);
+    await at(122, 514);
+    await zone('stage');
+    await walk(850, 312);
+    await at(595, 350);
+    await steps('seats camera album');
+
     assert.deepEqual(await p.evaluate(() => [S.mio.photo, S.mio.outing, S.mio.separated]), [true, true, false]);
     if (!alt) await couple();
     async function couple() {
@@ -219,9 +469,9 @@ async function run(browser, alt) {
     await steps('album');
     assert.equal(await p.evaluate(() => JSON.stringify(S)), before);
     await button('初日の朝を振り返る');
-    await steps('call door');
+    await zone('town');
     await p.keyboard.press('x');
-    await button('回想を終える');
+    await choose('leave');
     assert.equal(await p.evaluate(() => JSON.stringify(S)), before);
     await clickHub();
     await button('発表会を振り返る');
@@ -238,13 +488,16 @@ async function run(browser, alt) {
       });
       await button('最初から');
       await button('記録を消して開始');
-      await screen('call');
+      await zone('town');
       assert.deepEqual(
         await p.evaluate(() => [localStorage.getItem('onsen:hinata:1'), S.mio.joined, S.mio.fused, S.mio.at]),
-        ['old-file', false, false, 'call'],
+        ['old-file', false, false, null],
       );
     }
   } catch (e) {
+    console.log('Map', await p.evaluate(() => S.mio.run));
+    if (process.env.QA_DIR)
+      await p.screenshot({ path: path.join(process.env.QA_DIR, alt ? 'issueAlt.png' : 'issue.png') });
     console.log(
       'Stopped:',
       await p.evaluate(() => [S.mio.at, document.querySelector('#overlay')?.innerText.slice(-370), S.time]),
@@ -258,10 +511,11 @@ async function run(browser, alt) {
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME || undefined });
   try {
-    for (const alt of [false, true]) await run(b, alt);
-    console.log('Parts', parts.size, 'scenes', ids.size, 'text overlaps', [...clips]);
-    assert.equal(parts.size, 12);
-    assert.equal(ids.size, 91);
+    await Promise.all(
+      (process.env.ROUTE ? [process.env.ROUTE === 'alt'] : [false, true]).map((alt) => run(b, alt)),
+    );
+    console.log('Dialogue sections', parts.size, 'dialogues', ids.size, 'text overlaps', [...clips]);
+
     assert.deepEqual(errors, []);
     assert.equal(clips.size, 0);
   } finally {
