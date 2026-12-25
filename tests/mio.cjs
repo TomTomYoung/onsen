@@ -137,11 +137,25 @@ async function run(browser, alt) {
       const n = await p.evaluate(() => fight?.units[0].actions);
       if (n == null) return;
       await p.keyboard.press(k);
-      await check((n) => !fight || fight.units[0].actions > n, n);
+      await check((n) => !fight || fight.result || (fight.units[0].actions > n && !fight.action), n);
     }
     async function win() {
-      for (let i = 0; i < 12 && (await p.evaluate(() => !!fight)); i++)
+      for (let i = 0; i < 12 && (await p.evaluate(() => fight && !fight.result)); i++)
         await hit(await p.evaluate(() => (fight.units[0].mp >= 3 ? 'w' : 'a')));
+      if (await p.evaluate(() => fight?.result)) {
+        assert.equal(await p.evaluate(() => fight.result), 'won');
+        await p.locator('#combat .score[data-outcome=won]').waitFor();
+        const firstRobot = await p.evaluate(() => S.mio.run.map === 'trail' && !S.mio.run.beaten.length);
+        const coins = await p.evaluate(() => S.coins);
+        if (firstRobot && !alt) {
+          await p.reload();
+          await p.locator('#combat .score[data-outcome=won]').waitFor();
+          assert.equal(await p.evaluate(() => S.coins), coins);
+        }
+        await shot('story-win');
+        await p.keyboard.press('z');
+        if (firstRobot) assert.equal(await p.evaluate(() => S.coins), coins + 30);
+      }
       assert(!(await p.evaluate(() => !!fight)));
     }
     async function fightRobot() {
@@ -245,6 +259,8 @@ async function run(browser, alt) {
       await p.evaluate(() => {
         for (let i = 0; i < 210 && fight; i++) Battle.tick(100);
       });
+      await p.locator('#combat .score[data-outcome=lost]').waitFor();
+      await p.keyboard.press('z');
       await choose('retry');
       await is('pool');
       await at(570, 475);
@@ -328,11 +344,11 @@ async function run(browser, alt) {
       battle(3);
     });
     await p.evaluate(() => {
-      for (let i = 0; i < 45; i++) Battle.tick(100);
+      for (let i = 0; i < 52; i++) Battle.tick(100);
     });
     assert.deepEqual(await p.evaluate(() => [fight.rescued, fight.units[0].hp, fight.turn]), [true, 1, 2]);
     await p.evaluate(() => {
-      for (let i = 0; i < 45; i++) Battle.tick(100);
+      for (let i = 0; i < 52; i++) Battle.tick(100);
     });
     await button('戻る');
     await p.locator('#action').click();
@@ -366,9 +382,11 @@ async function run(browser, alt) {
     await p.keyboard.press('3');
     await p.keyboard.press('d');
     await check(() => fight.cover !== null);
-    await check(() => fight.turn === 2);
+    await check(() => fight.turn === 2 && !fight.action);
     assert(await p.evaluate(() => fight.units[2].hp < 48 && fight.units[0].hp === maxHP()));
     await p.keyboard.press('f');
+    await p.locator('#overlay .score[data-outcome=fled]').waitFor();
+    await p.keyboard.press('z');
     await p.evaluate(() => battle(0));
     await win();
     await button('澪と二人で過ごす');
@@ -395,6 +413,7 @@ async function run(browser, alt) {
       await p.keyboard.press('w');
       await p.keyboard.press('x');
       await p.keyboard.press('f');
+      await p.keyboard.press('z');
       await clickHub();
       await button('帰りを待つ');
     } else await steps('track');

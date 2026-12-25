@@ -41,7 +41,6 @@ const Battle = (() => {
     walk: 0,
     dir: 1,
     path: [],
-    autoPath: false,
     hits: 0,
     last: null,
     actions: 0,
@@ -156,7 +155,6 @@ const Battle = (() => {
       enemy,
       units: team,
       props,
-      range: boss ? 222 : 133,
       drink: practice ? 4 : S.drinks,
       shoulder: !fullSize && S.mio.joined,
     });
@@ -207,7 +205,6 @@ const Battle = (() => {
       enemy,
       cam,
       props,
-      range: boss ? (q.dry ? 130 : 162) : 116,
       drink: S.drinks,
       shoulder: q.kind === 'main' && S.mio.joined,
     };
@@ -237,6 +234,13 @@ const Battle = (() => {
       });
       d.units.forEach((u, i) => (u.slot = i));
     }
+    for (const u of d.units) {
+      u.dealt ??= 0;
+      u.taken ??= 0;
+      // Legacy saves may contain a route auto-generated for an out-of-range strike.
+      if (u.autoPath) u.path = [];
+      delete u.autoPath;
+    }
     fight = d;
     lock = true;
     if (d.story) S.mio.run.duel = d;
@@ -255,11 +259,13 @@ const Battle = (() => {
           ? '模擬戦　進行・持ち物は変わりません。'
           : wet()
             ? '澪「私が栓を抜きます。あの人を立たせて！」'
-            : '矢印で移動。赤い範囲から離れよう。',
+            : '攻撃はどこからでも届く。近くの道具は Z で使える。',
         3300,
       );
     }
     view = BattleView.mount(d);
+    if (d.result) return showResult(d);
+    Music.combat();
     render();
     if (d.story) save();
   }
@@ -404,8 +410,6 @@ const Battle = (() => {
   }
   function cancel(u) {
     u.queue = null;
-    if (u.autoPath) u.path = [];
-    u.autoPath = false;
   }
   function request(u, key, source = 'input', obj = null) {
     const item = commands(u).find((a) => a[0] === key);
@@ -423,7 +427,7 @@ const Battle = (() => {
     cancel(u);
     u.queue = { key, object: obj?.object, label: obj?.label || item[1], source };
     if (source === 'input' && u === current()) fight.pin = true;
-    if (u.ready !== null) execute(u);
+    if (u.ready !== null && !fight.action) execute(u);
     if (fight) render();
   }
   function autoMove(u) {
@@ -442,7 +446,7 @@ const Battle = (() => {
     if (u.role === 'giant' && u.mp >= 3) return 'w';
     return 'a';
   }
-  function damage(n) {
+  function damage(n, source) {
     const f = fight;
     if (!n) return;
     f.flinch = f.time + 185;
@@ -450,7 +454,10 @@ const Battle = (() => {
     if (wet()) {
       fx(f.enemy, '全回復', '#80ffcf', 124);
       say('湯で全回復！　西の旗か東の円盤に近づいて Z。', 3300);
-    } else f.hp = Math.max(0, f.hp - n);
+    } else {
+      source.dealt += Math.min(f.hp, n);
+      f.hp = Math.max(0, f.hp - n);
+    }
   }
   function applyObject(o, u) {
     let f = fight;
@@ -461,12 +468,12 @@ const Battle = (() => {
           t.hp = Math.min(t.max, t.hp + 20);
           fx(t, '手当て', '#82ffb5');
         }
-    } else if (o.type === 'throw') damage(17);
+    } else if (o.type === 'throw') damage(17, u);
     else if (o.type === 'stun') {
       f.cast = -1300;
       f.aim = null;
       fx(f.enemy, '足止め', '#a7efff');
-      damage(8);
+      damage(8, u);
     } else if (o.type === 'drain') {
       const q = S.mio.run;
       q.route = S.mio.route = o.id === 'west' ? 'call' : 'push';
@@ -474,7 +481,6 @@ const Battle = (() => {
       q.step = 'dry';
       for (const a of f.props) if (a.type === 'drain') a.spent = true;
       f.enemy = { x: 912 * f.cam.sx, y: 450 * f.cam.sy };
-      f.range = 135;
       f.cast = f.period - 2650;
       f.aim = { x: u.x, y: u.y, r: 91, slot: 0, smash: true };
       view.change();
@@ -496,20 +502,8 @@ const Battle = (() => {
       say(u.name + 'の予約を解除。ゲージはそのまま。');
       return;
     }
-    const strike = k === 'a' || (k === 'w' && (main || giant || skill === 1));
-    if (strike && dist(u, f.enemy) > f.range) {
-      if (!u.path.length && (u !== current() || !Object.keys(held).some((key) => key.startsWith('Arrow')))) {
-        u.path = routeFor(u, f.enemy, f.range - 6);
-        u.autoPath = true;
-        if (!u.path.length) {
-          cancel(u);
-          say('ここからは届かない。別の方向から近づこう。');
-        }
-      }
-      return;
-    }
+
     const label = r.label;
-    u.path = [];
     cancel(u);
     u.last = { key: k, label, source: r.source, time: f.time };
     u.actions++;
@@ -560,8 +554,7 @@ const Battle = (() => {
     u.mp = Math.min(6, u.mp);
     if (hit) {
       u.dir = direction(f.enemy.x - u.x, f.enemy.y - u.y);
-      f.fx.push({ x: u.x, y: u.y - 36, impact: true, end: f.enemy, born: f.time, heavy: k === 'w' });
-      damage(hit);
+      lunge(u.slot, -1, hit, k === 'w');
     }
     if (!f.hp) return end('won');
     if (f.focus === u.slot) {
@@ -573,82 +566,127 @@ const Battle = (() => {
       save();
     }
   }
+  // Battle coordinates stay authoritative for field commands and for saves. The
+  // renderer interpolates a lunge, while every hit resolves once at contact.
+  function lunge(slot, victim, amount, heavy, counter = false) {
+    const f = fight, from = slot < 0 ? f.enemy : f.units[slot];
+    const to = slot < 0 ? f.units[victim] : f.enemy;
+    const len = Math.max(1, dist(from, to));
+    const gap = f.id === 'giant' ? 86 : f.index === 3 ? 64 : 39;
+    const stop = Math.max(.35, 1 - gap / len);
+    const dx = (to.x - from.x) * stop, dy = (to.y - from.y) * stop;
+    const contact = Math.round(clamp(90 + len * .19, 112, 242));
+    f.action = {
+      slot, victim, amount, heavy, counter, dx, dy, contact, elapsed: 0,
+      hold: heavy ? 106 : 72, back: 174, struck: false,
+      targetX: to.x, targetY: to.y,
+    };
+  }
+  function animate(ms) {
+    const f = fight, a = f.action;
+    a.elapsed += ms;
+    if (!a.struck && a.elapsed >= a.contact) {
+      a.struck = true;
+      f.fx.push({ impact: true, x: a.targetX, y: a.targetY - 38,
+        born: f.time, heavy: a.heavy, enemy: a.slot < 0 });
+      if (a.slot < 0) {
+        const target = f.units[a.victim];
+        a.riposte = target.guard && a.heavy;
+        hurt(target, a.amount, a.heavy, false, a.covered);
+        f.turn++;
+      } else {
+        damage(a.amount, f.units[a.slot]);
+      }
+    }
+    if (a.elapsed < a.contact + a.hold + a.back) return;
+    f.action = null;
+    if (!f.units[0].hp) return end('lost');
+    if (!f.hp) return end('won');
+    if (f.leaving) return end('fled');
+    if (a.riposte && f.units[a.victim].hp) {
+      const u = f.units[a.victim];
+      u.dir = direction(f.enemy.x - u.x, f.enemy.y - u.y);
+      fx(u, '反撃！', '#fff4a9', 108);
+      say(u.name + '　反撃！', 1400);
+      lunge(u.slot, -1, 16, true, true);
+    }
+    if (f.story) save();
+  }
+  function hurt(u, amount, heavy, smash, covered = false) {
+    const f = fight;
+    if (covered) fx(u, 'かばった！', '#fff1a2', 115);
+    let n = amount;
+    if (u.shield) {
+      n = Math.floor(n / 2);
+      u.shield = false;
+    }
+    if (u.guard) {
+      n = heavy ? 0 : Math.floor(n / 4);
+      u.guard = false;
+    }
+    if (!u.slot && f.shoulder && !f.rescued && u.hp <= n) {
+      f.rescued = true;
+      n = 0;
+      fx(u, '肩の巨人が守った！', '#ffdf77', 117);
+    }
+    u.taken += Math.min(u.hp, n);
+    u.hp = Math.max(0, u.hp - n);
+    u.blink = f.time + 195;
+    u.hits++;
+    fx(u, n ? '−' + n : '防いだ！', n ? '#ff9c98' : '#a9efff');
+    say(smash ? '巨人の拳が直撃！　' + n + 'ダメージ。右腕は水路に落ちた。'
+      : u.name + '　' + (n ? n + 'ダメージ' : '攻撃を防いだ！'));
+    if (!u.hp) {
+      cancel(u);
+      u.ready = null;
+      u.path = [];
+      if (u.slot && u.slot === f.focus) {
+        f.pin = false;
+        assign();
+      }
+    }
+  }
   function enemy() {
-    const f = fight,
-      heavy = f.turn % 3 === 0;
-    if (!f.aim && f.cast >= f.period - (heavy ? 1650 : 1280)) {
-      const list = f.units.filter((u) => u.hp > 0),
-        target = list[(f.turn - 1) % list.length];
-      f.aim = { x: target.x, y: target.y, slot: target.slot, r: heavy ? 122 : 76, heavy };
+    const f = fight, heavy = f.turn % 3 === 0;
+    if (!f.aim && f.cast >= f.period - (heavy ? 1950 : 1450)) {
+      const list = f.units.filter((u) => u.hp > 0);
+      // A target slot follows the fighter. Only the scripted smash locks a floor tile.
+      f.aim = { slot: list[(f.turn - 1) % list.length].slot, heavy };
     }
     if (f.cast < f.period) return;
     const a = f.aim;
     f.cast = 0;
     f.aim = null;
-    f.turn++;
-    const victims = f.units.filter((u) => u.hp && (a.heavy || a.smash || u.slot === a.slot) && dist(u, a) <= a.r);
-    f.fx.push({ burst: true, x: a.x, y: a.y, r: a.r, born: f.time });
-    if (a.smash) f.armAt = f.time;
-    if (!victims.length) {
-      say(a.smash ? '澪「よけた！　円盤に拳が……右腕が水路に落ちたわ！」' : 'かわした！', a.smash ? 3100 : 1400);
-      fx(f.units[a.slot], '回避', '#97fff2');
+    if (a.smash) {
+      f.turn++;
+      f.armAt = f.time;
+      f.fx.push({ burst: true, x: a.x, y: a.y, r: a.r, born: f.time });
+      const u = f.units[a.slot];
+      if (dist(u, a) > a.r) {
+        say('澪「よけた！　円盤に拳が……右腕が水路に落ちたわ！」', 3100);
+        fx(u, '回避', '#97fff2');
+      } else {
+        hurt(u, 12, false, true);
+        if (!u.hp) return end('lost');
+      }
       return;
     }
-    let covered = false;
     const guard = f.units[f.cover];
-    for (let u of victims) {
-      if (u.slot === 0 && guard?.hp) {
-        f.cover = null;
-        u = guard;
-        covered = true;
-        fx(u, 'かばった！', '#fff1a2', 115);
-      } else if (covered && u === guard) continue;
-      let n = a.smash ? 12 : a.heavy ? f.damage * 2 + 4 : f.damage;
-      if (u.shield) {
-        n = Math.floor(n / 2);
-        u.shield = false;
-      }
-      if (u.guard) {
-        n = a.heavy ? 0 : Math.floor(n / 4);
-        u.guard = false;
-        if (a.heavy) {
-          fx(u, '反撃！', '#fff4a9', 108);
-          damage(16);
-        }
-      }
-      if (!u.slot && f.shoulder && !f.rescued && u.hp <= n) {
-        f.rescued = true;
-        n = 0;
-        fx(u, '肩の巨人が守った！', '#ffdf77', 117);
-      }
-      u.hp = Math.max(0, u.hp - n);
-      u.blink = f.time + 195;
-      u.hits++;
-      fx(u, n ? '−' + n : '防いだ！', n ? '#ff9c98' : '#a9efff');
-      say(
-        a.smash
-          ? '巨人の拳が直撃！　' + n + 'ダメージ。右腕は水路に落ちた。'
-          : u.name + '　' + (n ? n + 'ダメージ' : '攻撃を防いだ！'),
-      );
-      if (!u.hp) {
-        if (!u.slot) return end('lost');
-        cancel(u);
-        u.ready = null;
-        u.path = [];
-        if (u.slot === f.focus) {
-          f.pin = false;
-          assign();
-        }
-      }
-    }
-    if (!f.hp) return end('won');
+    const covered = a.slot === 0 && !!guard?.hp;
+    const target = covered ? guard : f.units[a.slot];
+    if (covered) f.cover = null;
+    say(f.name + '　' + (a.heavy ? f.move : '攻撃') + ' → ' + target.name, 1100);
+    lunge(-1, target.slot, a.heavy ? f.damage * 2 + 4 : f.damage, a.heavy);
+    f.action.covered = covered;
   }
+
   function step(ms) {
     const f = fight;
     if (!f || dialog) return;
     f.time += ms;
-    f.cast += ms;
     f.fx = f.fx.filter((x) => f.time - x.born < 940);
+    if (f.action) return animate(ms);
+    f.cast += ms;
     for (const u of f.units) {
       if (!u.hp) continue;
       walk(u, ms);
@@ -668,6 +706,9 @@ const Battle = (() => {
         }
       }
     }
+    // Commit an enemy action that has crossed the threshold before another
+    // ready fighter starts. Contact and return pause all combat gauges equally.
+    if (f.cast >= f.period) return enemy();
     assign();
     for (const u of waiting()) {
       if (!u.queue && isAuto(u)) {
@@ -675,7 +716,7 @@ const Battle = (() => {
         u.queue = { key, label: commands(u).find((c) => c[0] === key)[1], source: 'cpu' };
       }
       if (u.queue) execute(u);
-      if (fight !== f || dialog) return;
+      if (fight !== f || dialog || f.action) return;
     }
     enemy();
     if (fight !== f || dialog) return;
@@ -693,45 +734,59 @@ const Battle = (() => {
     }
     if (fight) render();
   }
+  function showResult(d) {
+    const result = d.result, won = result === 'won';
+    const reward = d.practice ? '模擬戦のため本編への影響はありません。'
+      : result === 'lost' ? '倒れてしまった。再挑戦すると体力が回復する。'
+      : result === 'fled' ? '戦闘から離脱した。報酬はありません。'
+      : d.id === 'giant' ? '水路を塞いでいた巨人を倒した。'
+      : d.id === 'invader' ? '男の子を襲った宇宙人を倒した。'
+      : '警備機を倒した。　＋30円';
+    Music.result(won);
+    modal({
+      kind: 'done', report: reportCard(d, result, reward), title: result, sub: '',
+      rows: d.practice ? [['again', 'もう一度'], ['exit', '本編に戻る']]
+        : [['finish', result === 'lost' ? '再挑戦へ　Z' : 'つづける　Z']],
+    });
+  }
   function end(result) {
     const d = fight;
     if (!d) return;
-    if (d.practice && result !== 'exit') {
-      return modal({
-        kind: 'done',
-        title: result === 'won' ? '模擬戦　勝利！' : '模擬戦　敗北',
-        sub: '本編の進行、HP、持ち物は変わりません。',
-        rows: [
-          ['again', 'もう一度'],
-          ['exit', '本編に戻る'],
-        ],
-      });
+    if (result !== 'exit' && (d.practice || d.story)) {
+      if (d.result) return;
+      d.result = result;
+      if (d.story) save();
+      return showResult(d);
     }
+    leave(result);
+  }
+  function leave(result) {
+    const d = fight;
     fight = null;
     held = {};
     dialog = null;
     view.destroy();
     view = null;
     if (d.practice) {
+      Music.field();
       lock = MioField.active();
       return;
     }
     const hero = d.units[0];
     S.drinks = d.drink;
     if (d.story) {
-      const c = d.cam,
-        x = hero.x / c.sx + c.x,
-        y = hero.y / c.sy + c.y;
+      const c = d.cam, x = hero.x / c.sx + c.x, y = hero.y / c.sy + c.y;
       if (MioField.pass(x, y)) Object.assign(S.mio.run, { x, y, dir: hero.dir });
+      Music.field();
       return MioField.combatEnd(d, result);
     }
     S.hp = hero.hp;
     S.mp = hero.mp;
-    if (result === 'won') return victory(d.index);
+    Music.result(result === 'won');
+    if (result === 'won') return victory(d);
     if (result === 'fled') {
       save();
-      closePanel();
-      return;
+      return townReport(d, result, '戦闘から離脱した。報酬はありません。', [['戻る　Z', closePanel]]);
     }
     S.hp = maxHP();
     S.mp = 6;
@@ -739,8 +794,12 @@ const Battle = (() => {
     S.y = 610;
     S.area = 0;
     refresh();
-    dialogAfterDefeat(d.index);
+    townReport(d, result, '噴水前で住人に助けられ、HPと気合が全快した。', [
+      ['もう一度挑む', () => go(d.index === 3 ? gates[5] : places[d.index])],
+      ['戻る', closePanel],
+    ]);
   }
+
   function modal(data = null) {
     held = {};
     dialog = data;
@@ -760,12 +819,12 @@ const Battle = (() => {
       ['mode', '仲間　' + modeName() + '　切替'],
     ];
     if (fight.practice) rows.push(['again', '最初から練習'], ['exit', '本編に戻る']);
-    else if (canFlee()) rows.push(['flee', 'にげる']);
+    else if (canFlee() && !fight.action) rows.push(['flee', 'にげる']);
     modal({
       kind: 'pause',
       title: '戦闘設定',
       rows,
-      sub: '矢印・地面を押すと移動。赤い範囲をよけよう。<br>WASD は技の予約、X で取消。届かない攻撃は自動で接近。<br>数字キーで交代。オートの仲間には近づいて Z で次の１回を指示。<br>ゲージ順では操作中の人が行動するまで次の人は待機。',
+      sub: '通常攻撃と大技は移動で避けられません。S で防御。<br>矢印・地面を押して移動。道具のそばで Z。<br>WASD で技の予約、X で取消。赤い地面の予告だけは回避可能。<br>数字キーで交代。オートの仲間には近づいて Z で次の１回を指示。<br>ゲージ順では操作中の人が行動するまで次の人は待機。',
     });
   }
   function order(i) {
@@ -805,6 +864,7 @@ const Battle = (() => {
       row = d?.rows[i];
     if (!row || row[3]) return;
     const k = row[0];
+    if (k === 'finish') return leave(fight.result);
     if (k === 'mode') {
       mode();
       return pause();
@@ -841,7 +901,7 @@ const Battle = (() => {
   function input(k) {
     if (!fight) return;
     if (dialog) {
-      if (k === 'Escape' || k === 'x' || k === 'p') return dialog.kind === 'done' ? end('exit') : modal();
+      if (k === 'Escape' || k === 'x' || k === 'p') return dialog.kind === 'done' ? (fight.practice ? end('exit') : leave(fight.result)) : modal();
       if (k === 'z' || k === 'Enter' || k === ' ') return option(dialog.cursor);
       if (dialog.kind === 'order' && seq.includes(k)) return option(seq.indexOf(k));
       if (k.startsWith('Arrow')) {
@@ -856,6 +916,10 @@ const Battle = (() => {
     }
     if (k === 'p' || k === 'Escape') return pause();
     if (k === 'm') return mode();
+    if (k === 'f' && canFlee() && fight.action && !fight.practice) {
+      fight.leaving = true;
+      return say('攻撃が終わったら離脱します。', 1000);
+    }
     if (k === 'f') return fight.practice ? end('exit') : canFlee() ? end('fled') : pause();
     if (['1', '2', '3'].includes(k)) manual(Number(k) - 1);
     else if (k === 'z' || k === 'Enter' || k === ' ') nearbyAction();
@@ -879,7 +943,6 @@ const Battle = (() => {
       if (k !== 'Shift') {
         const a = current();
         a.path = [];
-        a.autoPath = false;
       }
     } else input(k);
   }
@@ -891,7 +954,6 @@ const Battle = (() => {
     const a = auto && !u.slot && fight.units.slice(1).find((t) => t.hp && Math.hypot(t.x - x, t.y - 26 - y) < 32);
     const dest = obj || a || { x, y };
     u.path = routeFor(u, dest, a ? 78 : obj ? obj.range * 0.67 : 4);
-    u.autoPath = false;
     render();
   }
   function blur() {
@@ -912,14 +974,22 @@ const Battle = (() => {
   }
   return { story, town, practice, modeName, mode, tick, key, point, option, input, blur };
 })();
-function dialogAfterDefeat(index) {
-  dialog('気がつくと噴水の前だった', '住人に助けられた。HPと気合は全快。赤い範囲の外へ出るか防御でしのごう。', [
-    ['もう一度挑む', () => go(index === 3 ? gates[5] : places[index])],
-    ['戻る', closePanel],
-  ]);
+function reportCard(d, result, reward) {
+  const heading = { won: '勝利', lost: '敗北', fled: '離脱' }[result];
+  const rows = d.units.map(u => `<div class="score-row"><b>${u.name}</b><span>${u.hp} / ${u.max}</span><span>${u.actions}</span><span>${u.dealt}</span><span>${u.taken}</span></div>`).join('');
+  return `<div class="score" data-outcome="${result}">
+    <div class="score-title"><small>${d.practice ? '模擬戦' : '戦闘結果'}</small><strong>${heading}</strong><span>${d.name}</span></div>
+    <div class="score-row score-legend"><span>仲間</span><span>残り HP</span><span>行動</span><span>与ダメージ</span><span>被ダメージ</span></div>
+    ${rows}<div class="score-reward">${reward}</div>
+  </div>`;
+}
+function townReport(d, result, reward, options) {
+  panel('<section class="panel score-card">' + reportCard(d, result, reward) + '@options</section>',
+    options, closePanel, 'battle-window');
 }
 
-function victory(index) {
+function victory(d) {
+  const index = d.index;
   const f = foes[index],
     first = !S.wins[index],
     oldLevel = level(),
@@ -957,5 +1027,5 @@ function victory(index) {
     (list.length ? '<br>報告できる相手　' + list.map((r) => r.first).join('、') : '') +
     (bond ? '<br>住人帳から' + residents[buddy].first + 'と二人で過ごせるようになった。' : '') +
     (index !== 3 && allKeys() && !S.wins[3] ? '<br>道具がそろった。南のひなた湯へ向かおう。' : '');
-  dialog(index === 3 ? '第一話　ひなた湯、営業再開！' : f.name + 'に勝った！', msg, opts);
+  townReport(d, 'won', (index === 3 ? '第一話　ひなた湯、営業再開！<br>' : '') + msg, opts);
 }

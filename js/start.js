@@ -109,7 +109,7 @@ function icon(key, scale) {
   return '<img alt="" class="icon" src="' + icons[key] + '" width="' + 11 * scale + '">';
 }
 function resize() {
-  const h = el('tips').offsetHeight;
+  const h = el('controls').offsetHeight;
   const zoom = Math.min(innerWidth / W, (innerHeight - h) / 600);
   el('frame').style.width = W * zoom + 'px';
   el('frame').style.height = 600 * zoom + 'px';
@@ -139,6 +139,11 @@ function listen() {
   addEventListener('keydown', (e) => {
     const k = normalized(e);
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (k === 'v' || (e.target === el('music') && ['Enter', ' '].includes(k))) {
+      e.preventDefault();
+      if (!e.repeat) Music.toggle();
+      return;
+    }
     const ok = ['z', 'Enter', ' '].includes(k),
       x = k === 'x' || k === 'Escape';
     if (ok || x || k.startsWith('Arrow')) e.preventDefault();

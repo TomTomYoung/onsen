@@ -737,3 +737,28 @@ nav button {
 .indoors .marker.task {
   pointer-events: auto;
 }
+#controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  height: 36px;
+  flex: none;
+}
+#music {
+  background: #23213d;
+  border: 1px solid #796f94;
+  color: #8cf4df;
+  border-radius: 4px;
+  font-size: 14px;
+  min-width: 98px;
+  padding: 2px 8px;
+}
+#music:hover,#music:focus-visible { border-color: var(--gold); color: var(--gold); }
+@media (max-width: 920px) {
+  #tips { font-size: 12px; gap: 10px; }
+}
+@media (max-width: 740px), (max-height: 450px) {
+  #controls { height: 28px; }
+  #music { font-size: 13px; padding: 1px 8px; }
+}
