@@ -127,6 +127,7 @@ function listen() {
     b.innerHTML = icon(sym, 2) + name;
     b.onclick = fn;
   }
+  el('familyBtn').onclick = Mio.hub;
   el('action').onclick = interact;
   el('goal').onclick = () => go(objective().to);
   el('stats').onclick = () => (S.buddy != null ? profile(S.buddy) : menu());
@@ -142,6 +143,7 @@ function listen() {
       x = k === 'x' || k === 'Escape';
     if (ok || x || k.startsWith('Arrow')) e.preventDefault();
     if (lock) {
+      if (Mio.walkKey(k, true)) return;
       if (!e.repeat && ok)
         el('overlay')
           .querySelector('[data-i="' + selected + '"]')
@@ -185,10 +187,12 @@ function listen() {
     if (k === 'r') book();
   });
   addEventListener('keyup', (e) => {
+    Mio.walkKey(normalized(e), false);
     delete keys[normalized(e)];
   });
   addEventListener('blur', () => {
     keys = {};
+    Mio.blur();
     if (!fight) save();
   });
   addEventListener('pagehide', () => {

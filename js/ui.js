@@ -1,12 +1,13 @@
 'use strict';
 const el = (id) => document.getElementById(id);
-const saveKey = 'onsen:hinata:1';
+const saveKey = 'onsen:hinata:mio-trial:3';
 let S = newState(),
   cancel = null,
   selected = 0,
   cols = 1,
   storageOK = true;
 function save() {
+  if (Mio.replaying()) return;
   try {
     localStorage.setItem(saveKey, JSON.stringify(S));
     storageOK = true;
@@ -16,9 +17,12 @@ function save() {
 }
 function restore() {
   try {
-    const data = JSON.parse(localStorage.getItem(saveKey));
-    if ([1, 2].includes(data?.v) && data.stage?.length === 30 && ground(data.x, data.y, data.area))
-      S = { ...newState(), ...data, v: 2 };
+    const data = JSON.parse(localStorage.getItem(saveKey) ?? localStorage.getItem('onsen:hinata:1'));
+    if ([1, 2, 3].includes(data?.v) && data.stage?.length === 30 && ground(data.x, data.y, data.area)) {
+      const mio = Mio.fresh(data.v < 3);
+      if (data.v === 3 && data.mio && (!data.mio.at || Mio.known(data.mio.at))) Object.assign(mio, data.mio);
+      S = { ...newState(), ...data, v: 3, mio };
+    }
   } catch {
     storageOK = false;
   }
@@ -74,6 +78,7 @@ function hud() {
           ? '駐輪場前'
           : '噴水広場';
   clockFace();
+  el('familyBtn').textContent = S.mio.errand ? '澪の話 ▾' : '澪の話';
   if (isFlat(S.area)) {
     const r = residents[S.area - 10];
     const a = lifeAt(r.id);
@@ -317,7 +322,7 @@ function date(id) {
         refresh();
         intimate(
           r.first + 'と二人で',
-          '友人として、これからも一緒に歩いていきたいと伝えた。二人は日が傾くまで団地の話をした。',
+          id===0 ? '鈴の劇団の旗を、三人で縫った。「管理人さん、ここ、名前書いて」鈴が指さしたのは、裏方の欄だ。澪の名前の隣に、まだ一人分空いていた。' : '友人として、これからも一緒に歩いていきたいと伝えた。二人は日が傾くまで団地の話をした。',
           [['戻る', closePanel]],
         );
       },
@@ -376,6 +381,7 @@ function profile(id, fromList = true) {
         : [S.buddy == null ? '仲間に誘う' : '仲間を交代', () => join(id)],
     );
   }
+  if (id === 0 && fromList) opts.push([Mio.grown() ? '史郎の外出・夫婦の事情' : '澪の話・翌朝へ', Mio.hub]);
   if (!fromList) opts.push(...visitOptions(id));
   opts.push(
     ['一日の予定', () => agenda(id, () => profile(id, fromList))],
@@ -477,7 +483,7 @@ function menu() {
   const txt =
     '<section class="sheet panel">' +
     heading('湯けむり団地', '第一話　ひなた湯を救え！') +
-    '<div class="info">引っ越してきたばかりのあなたは、ひなた団地の新しい管理人。<br>共同浴場のお湯が盗まれた！　タヌキ、チンピラ、宇宙人から道具を取り戻し、南のひなた湯に向かおう。住人のお願いを聞くと仲間に誘えます。</div>' +
+    '<div class="info">引っ越してきたばかりのあなたは、ひなた団地の新しい管理人。<br>お湯は戻ったが湯だこ大王が浴場を占領した！　タヌキ、チンピラ、宇宙人から道具を取り戻し、南のひなた湯に向かおう。住人のお願いを聞くと仲間に誘えます。</div>' +
     '<div class="info"><b>管理人</b>　Lv.' +
     level() +
     '　 HP ' +
@@ -499,7 +505,7 @@ function menu() {
     '</div>' +
     '<p style="font-size:17px">矢印・WASDで移動、Shiftで走る、Zで決定、Xで戻る。Mで地図、Rで住人帳。<br>画面下の旗で自動移動。各棟のお茶で全回復。自販機で牛乳を購入できます。</p><div class="label">' +
     (storageOK
-      ? 'このブラウザに自動保存　／　戦闘中に閉じると戦闘前から再開'
+      ? 'このブラウザに自動保存　／　通常戦で閉じると戦闘前から再開'
       : 'この環境では保存できません。閉じると進行状況が失われます。') +
     '</div>@options</section>';
   panel(txt, [
@@ -521,6 +527,7 @@ function menu() {
                 look = 1;
                 refresh();
                 closePanel();
+                Mio.resume();
               },
             ],
           ],
@@ -617,7 +624,7 @@ function enter(id) {
     const i = S.wins.findIndex((w) => !w);
     return dialog(
       'ひなた湯　臨時休業',
-      '宇宙から来た湯だこ大王が、団地のお湯を盗んだ！　３種類の敵から道具を取り戻せば中へ入れる。<br><b>まだ必要なもの　</b>' +
+      '宇宙から来た湯だこ大王が、戻ったお湯を独り占めしている！　３種類の敵から道具を取り戻せば中へ入れる。<br><b>まだ必要なもの　</b>' +
         foes
           .slice(0, 3)
           .filter((_, j) => !S.wins[j])

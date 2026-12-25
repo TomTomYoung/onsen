@@ -10,6 +10,14 @@ async function test() {
     const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
     const errors = [];
     p.on('pageerror', (e) => errors.push(String(e)));
+    // Exercise the existing field using the v0.2 save upgrade. New-game coverage is in mio.cjs.
+    await p.addInitScript(() => {
+      if (!localStorage.getItem('onsen:hinata:1'))
+        localStorage.setItem(
+          'onsen:hinata:1',
+          JSON.stringify({ v: 2, area: 0, x: 727, y: 610, stage: Array(30).fill(0) }),
+        );
+    });
     await p.goto(game);
     await p.waitForFunction('field?.player && !lock');
     await p.evaluate(() => document.fonts.ready);
@@ -129,9 +137,7 @@ async function test() {
           go(n);
           advance();
           ok(
-            lock &&
-              el('overlay').innerText.includes(n.name) &&
-              !el('overlay').innerText.includes('undefined'),
+            lock && el('overlay').innerText.includes(n.name) && !el('overlay').innerText.includes('undefined'),
             'inspect ' + n.station,
           );
           fits();

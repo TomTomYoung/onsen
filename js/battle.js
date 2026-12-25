@@ -1,9 +1,19 @@
 'use strict';
 let fight = null;
 function battle(index) {
+  if (Mio.active() || !S.mio.fused) return;
   save();
   const f = foes[index];
-  fight = { index, f, hp: f.hp, turn: 1 };
+  fight = {
+    index,
+    f,
+    hp: f.hp,
+    turn: 1,
+    rescued: false,
+    giantHP: 48,
+    pending: null,
+    fullSize: S.mio.joined && (Mio.grown() || S.time >= 1860),
+  };
   drawBattle(
     f.name +
       'が現れた！　' +
@@ -14,6 +24,17 @@ function drawBattle(msg, damage = 0, pickIndex = 0) {
   const { index, f, hp, turn } = fight;
   const ally = residents[S.buddy],
     ready = turn % 3 === 0;
+  const party = fight.fullSize
+    ? '<div class="panel m-ally">巨人　HP ' +
+      fight.giantHP +
+      ' / 48' +
+      meter(fight.giantHP, 48, fight.giantHP < 13) +
+      '<small>' +
+      (fight.giantHP ? '攻撃先　' + (turn % 2 ? '管理人' : '巨人') : '戦闘不能') +
+      '</small></div>'
+    : '<div class="panel m-ally">肩の巨人<small>' +
+      (fight.rescued ? 'この戦闘で救援済み' : '一度だけ致命傷を防ぐ') +
+      '</small></div>';
   const scene =
     '<div class="fight"><div class="enemy ' +
     (damage ? 'impact' : '') +
@@ -30,6 +51,7 @@ function drawBattle(msg, damage = 0, pickIndex = 0) {
     meter(hp, f.hp, true) +
     '</div>' +
     (damage ? '<div class="hit">' + damage + '</div>' : '') +
+    party +
     '<section class="cmd"><div class="bstat">管理人 Lv.' +
     level() +
     '　HP ' +
@@ -46,9 +68,32 @@ function drawBattle(msg, damage = 0, pickIndex = 0) {
     msg +
     '<br>' +
     (ready
-      ? '<b>次は「' + f.move + '」！　防御で受け流せば反撃できる。</b>'
+      ? '<b>次は「' +
+        f.move +
+        '」！　' +
+        (fight.fullSize && fight.giantHP && turn % 2 === 0
+          ? '巨人が狙われている。'
+          : '防御で受け流せば反撃できる。') +
+        '</b>'
       : '<span class="label">第' + turn + 'ターン　／　通常攻撃と防御で気合がたまる。</span>') +
     '</div>@options</section></div>';
+  if (fight.pending != null) {
+    const options = [
+      ['たたかう<small>右腕で攻撃</small>', () => resolveTurn(fight.pending, 'strike')],
+      ['防御<small>巨人の被害を軽減</small>', () => resolveTurn(fight.pending, 'guard')],
+      ['かばう<small>管理人の前に立つ</small>', () => resolveTurn(fight.pending, 'cover')],
+    ];
+    return panel(
+      scene,
+      options,
+      () => {
+        fight.pending = null;
+        drawBattle('管理人の行動を選び直そう。');
+      },
+      'battle m-party',
+      3,
+    );
+  }
   const acts = [
     ['たたかう', '気合 ＋1'],
     ['全力パンチ', '気合 −3'],
@@ -76,6 +121,18 @@ function turnAction(i) {
     closePanel();
     return;
   }
+  if (fight.fullSize && fight.giantHP > 0) {
+    fight.pending = i;
+    return drawBattle(
+      '巨人の手番　／　管理人は「' +
+        ['たたかう', '全力パンチ', 'ぼうぎょ', '牛乳を飲む'][i] +
+        '」。巨人の行動は？',
+    );
+  }
+  resolveTurn(i, null);
+}
+function resolveTurn(i, action) {
+  fight.pending = null;
   const { index, f, turn } = fight,
     charged = turn % 3 === 0,
     skill = residents[S.buddy]?.skill;
@@ -93,7 +150,7 @@ function turnAction(i) {
   }
   if (i === 2) {
     S.mp += 2;
-    if (charged) {
+    if (charged && (!action || (turn % 2 && action !== 'cover'))) {
       damage = base + 5;
       extra = '反撃！　';
     }
@@ -106,11 +163,26 @@ function turnAction(i) {
   if (skill === 1) damage += 8;
   if (skill === 3) S.mp += 2;
   S.mp = Math.min(S.mp, 6);
+  if (action === 'strike') {
+    damage += 12;
+    extra += '巨人の右腕！　';
+  }
   fight.hp -= damage;
   if (fight.hp <= 0) return victory(index);
   let taken = charged ? f.power * 2 + 4 : f.power;
+  if (action && (turn % 2 === 0 || action === 'cover')) {
+    if (action === 'guard') taken = Math.floor(taken / 4);
+    fight.giantHP = Math.max(0, fight.giantHP - taken);
+    extra += (action === 'cover' ? '巨人がかばった！' : '') + '巨人に' + taken + '。';
+    taken = 0;
+  }
   if (i === 2) taken = charged ? 0 : Math.floor(taken / 4);
   if (skill === 2) taken = Math.max(0, taken - 5);
+  if (!fight.fullSize && S.mio.joined && !fight.rescued && S.hp <= taken) {
+    fight.rescued = true;
+    extra += '肩の巨人が右手で受け止めた！';
+    taken = 0;
+  }
   S.hp -= taken;
   if (S.hp <= 0) {
     fight = null;
@@ -136,7 +208,9 @@ function turnAction(i) {
       (damage ? '敵に' + damage + 'ダメージ。' : '') +
       (taken
         ? (charged ? f.move + '！　' : '') + 'あなたは' + taken + 'ダメージ受けた。'
-        : '相手の攻撃を防いだ！'),
+        : action && (!(turn % 2) || action === 'cover')
+          ? ''
+          : '相手の攻撃を防いだ！'),
     damage,
     i === 2 ? 0 : i,
   );
