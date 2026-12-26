@@ -241,8 +241,9 @@ function worldScene() {
         }
       }
       this.figures = [];
-      const figure = (x, y, key, scale = isFlat(S.area) ? 2 : 3) => {
-        const shadow = add(this.add.ellipse(x, y, scale * 16, scale * 4, 0x321b30, 0.32).setDepth(3));
+      const fieldScale = isFlat(S.area) ? 2 : 3;
+      const figure = (x, y, key, scale = fieldScale / actorDensity()) => {
+        const shadow = add(this.add.ellipse(x, y, fieldScale * 16, fieldScale * 4, 0x321b30, 0.32).setDepth(3));
         const sprite = add(this.add.image(x, y, key).setScale(scale).setOrigin(0.5, 0.95).setDepth(y));
         return { sprite, shadow };
       };
@@ -293,7 +294,8 @@ function worldScene() {
         S.area ? 0 : clamp(Math.round(S.x - W / 2), 0, 1536 - W),
         S.area ? 0 : clamp(Math.round(Math.max(S.y - 435, Math.min(153, S.y - 265))), 0, 1024 - H),
       );
-      const frame = walking ? Math.floor(stepCount / 13) % 4 : 0;
+      const stride = art.walkCast ? (isFlat(S.area) ? 15 : 21) : 13;
+      const frame = walking ? Math.floor(stepCount / stride) % 4 : 0;
       const place = (actor, p, id, dir) => {
         const x = Math.round(p.x),
           y = Math.round(p.y);

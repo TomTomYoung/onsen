@@ -261,16 +261,25 @@ function poseResident(scene, n, time) {
   const sprite = n.sprite.setDepth(y);
   if (atRest) {
     const key = 'sleep' + n.id;
-    makeTexture(scene, key, (c) => {
-      drawActor(c, n.id, 0, 0);
-      c.fillStyle = '#ffce90';
-      c.fillRect(6, 9, 10, 4);
-      c.fillStyle = '#43283f';
-      c.fillRect(7, 11, 3, 1);
-      c.fillRect(12, 11, 3, 1);
-      c.fillStyle = '#ff9586';
-      c.fillRect(6, 12, 3, 1);
-      c.fillRect(13, 12, 3, 1);
+    makeActorTexture(scene, key, (c) => {
+      if (art.walkCast) {
+        // Rest facing the pillow. The old eye overlay fits only the 22 px faces.
+        c.fillStyle = '#fff2d9';
+        c.fillRect(1, 3, 20, 11);
+        c.fillStyle = '#d1bfa9';
+        c.fillRect(1, 12, 20, 2);
+        drawActor(c, n.id, 2, 0);
+      } else {
+        drawActor(c, n.id, 0, 0);
+        c.fillStyle = '#ffce90';
+        c.fillRect(6, 9, 10, 4);
+        c.fillStyle = '#43283f';
+        c.fillRect(7, 11, 3, 1);
+        c.fillRect(12, 11, 3, 1);
+        c.fillStyle = '#ff9586';
+        c.fillRect(6, 12, 3, 1);
+        c.fillRect(13, 12, 3, 1);
+      }
       c.fillStyle = '#3a243e';
       c.fillRect(0, 15, 22, 13);
       c.fillStyle = '#ffe8bf';

@@ -246,7 +246,8 @@ async function run() {
   restore();
   addEventListener('resize', resize);
   const sheets = ['town', 'rooms', 'baths', 'bandai', 'faces', 'enemies', 'residence', 'utility', 'atelier', 'interests', 'foyers', 'battleFoes', 'battleCast'];
-  if (new URLSearchParams(location.search).get('sprites') !== 'classic') sheets.push('walk');
+  const sprites = new URLSearchParams(location.search).get('sprites');
+  if (sprites !== 'classic') sheets.push(sprites === 'dot' ? 'walk' : 'walkCast');
   await Promise.all(
     sheets.map(
       (key) =>
@@ -254,9 +255,12 @@ async function run() {
           document.documentElement.style.setProperty('--' + key, 'url(' + asset(key) + ')');
           const img = new Image();
           img.onload = () => {
-            if (key === 'walk' && (img.naturalWidth !== 88 || img.naturalHeight !== (residents.length + 1) * 112)) {
-              reject(Error('walk 画像のサイズ'));
-              return;
+            if (key === 'walkCast' || key === 'walk') {
+              const k = key === 'walkCast' ? 3 : 1;
+              if (img.naturalWidth !== 88*k || img.naturalHeight !== (residents.length + 1)*112*k) {
+                reject(Error(key + ' 画像のサイズ'));
+                return;
+              }
             }
             art[key] = img;
             resolve();
