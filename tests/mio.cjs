@@ -1,3 +1,4 @@
+const { resumeSave } = require('./resume.cjs');
 // Play the mandatory event on a blank save, then test both independent family events.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
@@ -49,7 +50,7 @@ async function run(browser, alt) {
   const clickHub = () => p.locator('#familyBtn').click();
   async function reload(id) {
     const a = await p.evaluate(() => JSON.stringify(S.mio));
-    await p.reload();
+    await p.reload(); await resumeSave(p);
     await screen(id);
     assert.equal(await p.evaluate(() => JSON.stringify(S.mio)), a);
   }
@@ -130,7 +131,7 @@ async function run(browser, alt) {
     }
     async function afterReload() {
       const q = await read();
-      await p.reload();
+      await p.reload(); await resumeSave(p);
       await zone(q.map);
       assert.equal((await read()).step, q.step);
     }
@@ -156,7 +157,7 @@ async function run(browser, alt) {
         const firstRobot = await p.evaluate(() => S.mio.run.map === 'trail' && !S.mio.run.beaten.length);
         const coins = await p.evaluate(() => S.coins);
         if (firstRobot && !alt) {
-          await p.reload();
+          await p.reload(); await resumeSave(p);
           await p.locator('#combat .score[data-outcome=won]').waitFor();
           assert.equal(await p.evaluate(() => S.coins), coins);
         }
@@ -362,7 +363,7 @@ async function run(browser, alt) {
       await p.evaluate(() => [S.area, S.stage[0], S.mio.joined, S.mio.morning, Math.floor(S.time / 60)]),
       [0, 0, true, false, 9],
     );
-    await p.reload();
+    await p.reload(); await resumeSave(p);
     await p.waitForFunction(() => typeof field !== 'undefined' && field?.player && !lock);
     // Boundary fixture: one hit would normally end this fight.
     await p.evaluate(() => {
@@ -432,7 +433,7 @@ async function run(browser, alt) {
     const excursionTime = await p.evaluate(() => S.time);
     if (!alt) {
       await steps('track/1');
-      await p.reload();
+      await p.reload(); await resumeSave(p);
       await p.waitForFunction(() => typeof field !== 'undefined' && field?.player && !lock);
       assert.deepEqual(await p.evaluate(() => [S.mio.separated, S.mio.errand.at, S.buddy]), [true, 'dust', 0]);
       await p.evaluate(() => battle(1));
@@ -536,7 +537,7 @@ async function run(browser, alt) {
     await clickHub();
     await button('発表会を振り返る');
     await steps('night track');
-    await p.reload();
+    await p.reload(); await resumeSave(p);
     await p.waitForFunction(() => typeof field !== 'undefined' && field?.player && !lock);
     assert.equal(await p.evaluate(() => JSON.stringify(S)), before);
     console.log(alt ? 'push / classroom / wing / guard / tea' : 'lure / sports / aisle / call / stay', 'ok');

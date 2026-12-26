@@ -1,3 +1,4 @@
+const { resumeSave } = require('./resume.cjs');
 // Real input only from the ringing phone to the bath. No movement or quest state is injected.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
@@ -45,6 +46,15 @@ async function run(browser) {
     assert.equal((await read()).step, 'ring');
     assert.match(await p.innerText('#q-act'), /電話に出る/);
     await shot('start');
+    await p.reload();
+    await p.locator('#restart [data-return]').waitFor();
+    await press('n');
+    assert.match(await p.innerText('#restart'), /記録を上書き/);
+    await press('s');
+    await press('a');
+    await p.waitForFunction(() => Landline.sounding);
+    assert.equal(await p.isVisible('#q-begin'), false);
+    assert.equal((await read()).talk.length, 0);
     await walk('ArrowDown', () => S.mio.run.y > 449);
     await press();
     assert.equal((await read()).map, 'office');
@@ -58,7 +68,7 @@ async function run(browser) {
     assert.match(incoming.talk[0][0], /澪/);
     assert.match(incoming.talk.flat().join(''), /ひなた湯/);
     await shot('phone');
-    await p.reload();
+    await p.reload(); await resumeSave(p);
     await ready();
     assert.deepEqual((await read()).talk, incoming.talk);
     await finishLines();
@@ -67,7 +77,7 @@ async function run(browser) {
     assert.equal(after.map, 'office');
     assert.deepEqual([after.x, after.y], [incoming.x, incoming.y]);
     await shot('after');
-    await p.reload();
+    await p.reload(); await resumeSave(p);
     await ready();
     assert.equal((await read()).step, 'meet');
     await walk('ArrowDown', () => S.mio.run.y >= 449);
@@ -89,7 +99,7 @@ async function run(browser) {
     await shot('stairs');
     await walk('ArrowDown', () => S.mio.run.y >= 753);
     const stairs = await read();
-    await p.reload();
+    await p.reload(); await resumeSave(p);
     await ready();
     assert.equal((await read()).map, 'town');
     assert(Math.abs((await read()).y - stairs.y) < 20);
@@ -171,7 +181,7 @@ async function run(browser) {
         v: 3, area: 0, x: 727, y: 610, stage: Array(30).fill(0), mio: { at: null, run },
       }));
     }, map);
-    await past.goto(game);
+    await past.goto(game); await resumeSave(past);
     await past.waitForFunction(() => typeof field !== 'undefined' && field?.player && S.mio.run?.talk.length);
     for (let i = 0; i < 12 && await past.evaluate(() => S.mio.run.talk.length); i++)
       await past.keyboard.press('a');
@@ -189,7 +199,7 @@ async function run(browser) {
       v: 3, area: 0, x: 727, y: 610, stage: Array(30).fill(0), mio: { at: null, joined: true, fused: true },
     }));
   });
-  await f.goto(game);
+  await f.goto(game); await resumeSave(f);
   const here = (id) => f.waitForFunction((n) => typeof field !== 'undefined' && field?.player && !lock && S.area === n, id);
   await here(0);
   async function map(label) {
@@ -199,7 +209,7 @@ async function run(browser) {
   }
   await map('管理室');
   await here(7);
-  await f.reload();
+  await f.reload(); await resumeSave(f);
   await here(7);
   assert.match(await f.innerText('#area'), /管理室/);
   await f.keyboard.press('h');

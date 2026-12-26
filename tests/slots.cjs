@@ -1,3 +1,4 @@
+const { resumeSave } = require('./resume.cjs');
 // Exercise the real keyboard and status buttons. Step the battle clock for exact hit timing.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
@@ -122,7 +123,7 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname, 
     await key('Space'); await remap(3,0); await key('Space');
     assert((await layout())[0].includes('act'));
     const saved=await layout();
-    await key('r'); await p.reload();
+    await key('r'); await p.reload(); await resumeSave(p);
     await p.waitForFunction(()=>typeof field!=='undefined' && field?.player && S.mio.run.talk.length);
     await key('b'); await p.waitForSelector('.cb-target');
     assert.deepEqual(await layout(),saved);
@@ -131,7 +132,7 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname, 
     await p.evaluate(()=>{
       S.mio = Mio.fresh(true); S.rate=6; save();
     });
-    await p.reload();
+    await p.reload(); await resumeSave(p);
     await p.waitForFunction(()=>typeof field!=='undefined' && field?.player && !lock && S.rate && !MioField.active());
     await key('m'); await p.waitForSelector('.map');
     await key('s'); await p.waitForFunction(()=>!lock);

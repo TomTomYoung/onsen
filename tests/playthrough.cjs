@@ -1,3 +1,4 @@
+const { resumeSave } = require('./resume.cjs');
 // Run against unmodified project files, with an isolated save for each browser context.
 const { chromium } = require('playwright');
 const { pathToFileURL } = require('node:url');
@@ -19,7 +20,7 @@ async function main() {
             JSON.stringify({ v: 2, area: 0, x: 727, y: 610, stage: Array(30).fill(0) }),
           );
       });
-      await p.goto(game);
+      await p.goto(game); await resumeSave(p);
       await p.waitForFunction('field?.player && !lock');
       await p.evaluate(() => document.fonts.ready);
       return p;
@@ -50,7 +51,7 @@ async function main() {
       await p.locator('#overlay').getByRole('button', { name }).first().click({ timeout: 12000 });
     await p.waitForFunction('S.buddy===0 && S.stage[0]===3');
     console.log('Initial route', await p.evaluate('journey'));
-    await p.reload();
+    await p.reload(); await resumeSave(p);
     await p.waitForFunction('field?.player && S.buddy===0');
     await p.keyboard.press('r');
     await p.keyboard.press('x');
@@ -184,7 +185,7 @@ async function main() {
       return { done: S.done, dates: S.dates.length, area: S.area, wins: S.wins };
     });
     console.log(result);
-    await q.reload();
+    await q.reload(); await resumeSave(q);
     await q.waitForFunction('field?.player');
     assert.deepEqual(await q.evaluate('[S.area,S.done,S.dates.length]'), [6, 30, 30]);
     assert.deepEqual(errors, []);

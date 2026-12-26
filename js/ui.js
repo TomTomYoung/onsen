@@ -36,7 +36,9 @@ function restore() {
         mio.run = null;
       }
       S = { ...newState(), ...data, v: 3, mio };
-      continued = !!localStorage.getItem(saveKey) && !(q?.step === 'ring' && !q.introduced && !q.talk?.length);
+      // The first boot creates a save before any input. Old keys may hold real progress.
+      continued = mio.at !== 'call' &&
+        !(q?.step === 'ring' && !q.introduced && !q.talk?.length && !q.walked && !q.duel);
     }
   } catch {
     storageOK = false;

@@ -5,7 +5,11 @@ const StartMenu = (() => {
   let title, confirm, index, previous;
   const open = () => !layer.hidden;
   function show(atLaunch = false) {
-    if (open() || !field) return;
+    if (!field) return;
+    if (open()) {
+      if (!atLaunch && !confirm) { confirm = true; render(); }
+      return;
+    }
     title = atLaunch;
     confirm = !title;
     previous = document.activeElement;
@@ -19,7 +23,8 @@ const StartMenu = (() => {
   function render() {
     index = 0;
     const q = S.mio.run;
-    const point = q ? MioField.task() : S.mio.at ? Mio.scenePlace() || '澪の話' : objective().label;
+    const point = q?.after === 'ring' ? '勤務初日　管理室' : q?.after === 'meet' ? '澪からの電話' :
+      q ? MioField.task() : S.mio.at ? Mio.scenePlace() || '澪の話' : objective().label;
     layer.innerHTML = `<section class="launch-panel">
       <div class="launch-art"><span>ひなた団地　／　第一話</span><strong>湯けむり団地</strong><span>ひなた湯を救え！</span></div>
       <h2>${confirm?'最初から始めますか？':'冒険の記録'}</h2>
@@ -42,7 +47,12 @@ const StartMenu = (() => {
   }
   function back() {
     if (confirm && title) { confirm = false; render(); }
-    else hide();
+    else {
+      hide();
+      // A reload at the ringing desk needs this user gesture to enable the bell.
+      if (title && S.mio.run?.step === 'ring' && !el('q-begin').hidden)
+        el('q-begin').click();
+    }
   }
   function reset() {
     hide();
@@ -63,6 +73,7 @@ const StartMenu = (() => {
     save();
   }
   function key(k) {
+    if (k === 'n') return show();
     if (['Escape','s','x'].includes(k)) return back();
     const buttons = layer.querySelectorAll('button');
     if (k.startsWith('Arrow')) {
