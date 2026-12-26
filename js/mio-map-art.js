@@ -598,8 +598,8 @@ const RpgPaint = (() => {
               hall: '廊下',
             }[n.id];
             if (q.map === 'office' && n.id === 'exit') {
-              plaque(x + 68, y - 17, '出口', sun);
-              marker(x + 32, y - 24, t);
+              plaque(x + 52, y - 10, '出口', sun);
+              if (dist(q, n) > n.r) marker(x, y - 26, t);
               continue;
             }
             marker(x, y - high, t);

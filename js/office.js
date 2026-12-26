@@ -5,18 +5,19 @@ const Office = (() => {
   const area = 7,
     door = { x: 880, y: 318 },
     street = { x: door.x, y: 345 },
-    exit = { x: 480, y: 460 },
-    inside = { x: exit.x, y: 412 },
-    phone = { x: 480, y: 254 },
-    start = { x: phone.x, y: 351 };
-  // Use the study at its native width. Keep the field and walking sprites at 1:1.
-  const roomX = 224, roomY = 92, width = 512, height = 350;
-  const sceneCrop = [roomX, roomY, width, height - 10];
-  const minX = roomX + 24, maxX = roomX + width - 24;
-  const minY = x => x > 350 && x < 586 ? 315 : 325;
-  const maxY = x => Math.abs(x - exit.x) < 50 ? 452 : 413;
+    exit = { x: 480, y: 448 },
+    inside = { x: exit.x, y: 400 },
+    phone = { x: 480, y: 249 },
+    start = { x: phone.x, y: 337 };
+
+  // office.webp is a complete 512 × 342 room. Coordinates refer to the feet.
+  const roomX = 224, roomY = 112;
+  const minX = roomX + 24, maxX = roomX + 488;
+  // The desk projects into the room, leaving a passage on either side.
+  const minY = x => x > 388 && x < 564 ? 306 : 250;
+  const maxY = x => Math.abs(x - exit.x) < 22 ? 452 : 430;
   const pass = (x, y) => x >= minX && x <= maxX && y >= minY(x) && y <= maxY(x);
-  // Saves from the wider room may now be outside a wall or in the doorway.
+  // A save from the wider room can fall outside a wall. Only clamp where necessary.
   function fitToFloor(p) {
     p.x = Math.max(minX, Math.min(maxX, p.x));
     p.y = Math.max(minY(p.x), Math.min(maxY(p.x), p.y));
@@ -65,48 +66,27 @@ const Office = (() => {
   const left = door.x - 48, top = door.y - 100;
 
   const onDoor = (x, y) => Math.abs(x - door.x) < 48 && y >= top && y <= door.y + 10;
-  // The player can tap the marker or its caption, as well as the object itself.
+  // The player can tap the marker or caption as well as the prop.
   function onLabel(id, x, y) {
-    if (id === 'phone') return Math.abs(x - phone.x) < 44 && y >= phone.y - 132 && y <= phone.y - 36;
-    if (id === 'exit') return x >= exit.x - 84 && x <= exit.x + 204 && y >= exit.y - 60 && y <= exit.y + 36;
+    if (id === 'phone') return Math.abs(x - phone.x) < 44 && y >= phone.y - 110 && y <= phone.y - 36;
+    if (id === 'exit') return x >= exit.x - 44 && x <= exit.x + 146 && y >= exit.y - 50 && y <= exit.y + 26;
     return false;
   }
   let room;
   function build() {
     if (room) return room;
-    const a = canvas(960, 536),
-      c = a.getContext('2d');
-    c.imageSmoothingEnabled = false;
-    c.fillStyle = '#1c1b30';
-    c.fillRect(0, 0, a.width, a.height);
-    // Use the study's window and bookshelves with the phone from the foyer.
-    c.save();
-    c.translate(roomX, roomY);
-    c.scale(width / 512, height / 400);
-    c.drawImage(art.atelier, 512, 0, 512, 400, 0, 0, 512, 400);
-    // Extend the lamplight and tabletop across the original typewriter.
-    c.drawImage(art.atelier, 736, 116, 78, 7, 224, 121, 78, 35);
-    c.drawImage(art.atelier, 812, 156, 3, 36, 224, 156, 78, 36);
-    c.translate(256, 170);
-    c.scale(0.56, 0.64);
-    c.beginPath();
-    const outline = [[-28, -10], [-24, -16], [-21, -16], [-19, -21], [-8, -23],
-      [15, -23], [22, -21], [29, -15], [29, -6], [25, -2], [25, 23], [-15, 23],
-      [-15, 32], [-26, 43], [-33, 39], [-27, 32], [-27, 20], [-33, 13]];
-    for (const [x, y] of outline) c.lineTo(x, y);
-    c.closePath();
-    c.clip();
-    c.drawImage(art.foyers, -130, -116);
-    c.restore();
-    c.fillStyle = '#462633';
-    c.fillRect(roomX, 435, width, 29);
-    c.fillStyle = '#ad643a';
-    c.fillRect(roomX, 436, width, 4);
-    c.fillStyle = '#ffca7c';
-    c.fillRect(roomX + 2, 436, width - 4, 2);
-    c.drawImage(art.rooms, 513, 542, 218, 88, 400, 396, 160, 68);
-    room = a;
-    return a;
+    room = canvas(960, 536);
+    const c = room.getContext('2d');
+    const shade = c.createRadialGradient(480, 280, 110, 480, 280, 510);
+    shade.addColorStop(0, '#352f42');
+    shade.addColorStop(1, '#121324');
+    c.fillStyle = shade;
+    c.fillRect(0, 0, room.width, room.height);
+    c.shadowColor = '#080417aa';
+    c.shadowBlur = 18;
+    c.shadowOffsetY = 6;
+    c.drawImage(art.office, roomX, roomY);
+    return room;
   }
-  return { area, door, street, exit, inside, phone, start, pass, fitToFloor, sceneCrop, front, left, top, onDoor, onLabel, build };
+  return { area, door, street, exit, inside, phone, start, pass, fitToFloor, front, left, top, onDoor, onLabel, build };
 })();

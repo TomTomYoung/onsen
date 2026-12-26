@@ -268,7 +268,9 @@ const MioArt = (() => {
     c.setTransform(2, 0, 0, 2, 0, 0);
     seed = 91;
     if (['big', 'knock', 'night', 'office', 'earth', 'chalk', 'shift', 'visit', 'tea', 'dawn'].includes(v)) {
-      c.drawImage(Office.build(), ...Office.sceneCrop, 0, 0, 480, 218);
+      // This scene draws people at scale 2 instead of the field's 1.56.
+      // Apply the same camera zoom to the furniture.
+      c.drawImage(Office.build(), 106, 118, 748, 324, 0, 0, 480, 208);
       if (['night', 'shift', 'visit', 'tea'].includes(v)) rect(0, 0, 480, 208, '#32326572');
       person(-1, 188, 175, 1);
       if (['big', 'knock'].includes(v)) giant(296, 177, 0.94, 'pal', t);

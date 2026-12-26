@@ -48,6 +48,9 @@ async function run(browser) {
     assert.equal((await read()).step, 'ring');
     assert.equal((await read()).dir, 0);
     assert.match(await p.innerText('#q-act'), /電話に出る/);
+    assert.deepEqual(await p.evaluate(() => [art.office.naturalWidth, art.office.naturalHeight,
+      MioField.pass(350, 260), MioField.pass(480, 260), MioField.pass(610, 260),
+      MioField.pass(480, 448), MioField.pass(560, 448)]), [512, 342, true, false, true, true, false]);
     await shot('start');
     await p.reload();
     await p.locator('#restart [data-return]').waitFor();
@@ -149,10 +152,10 @@ async function run(browser) {
   while (await old.evaluate(()=>S.mio.run.talk.length)) await old.keyboard.press('a');
   const rect = await old.locator('#view canvas').boundingBox();
   const tap = (x, y) => old.mouse.click(rect.x + rect.width * x / 960, rect.y + rect.height * y / 536);
-  await tap(480, 143);
+  await tap(480, 169);
   await old.waitForSelector('#q-msg', { state: 'visible' });
   while (await old.isVisible('#q-msg')) await old.click('#q-msg');
-  await tap(648, 466);
+  await tap(584, 428);
   await old.waitForFunction(() => S.mio.run.map === 'town');
   await old.waitForTimeout(150);
   await tap(480, 179); // The office sign in the center of the horizontally scrolling field.
