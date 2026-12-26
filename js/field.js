@@ -169,8 +169,7 @@ function worldScene() {
       el('boot').hidden = true;
       listen();
       Mio.resume();
-      if (continued && performance.getEntriesByType('navigation')[0]?.type !== 'reload')
-        StartMenu.show(true);
+      StartMenu.show(continued ? 'title' : 'first');
     },
     populate() {
       trail = [];

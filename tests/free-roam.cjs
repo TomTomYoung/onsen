@@ -1,3 +1,4 @@
+const { resumeSave } = require('./resume.cjs');
 // The full phone -> rescue route runs in mio.cjs. Here start at the last line before control returns.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
@@ -27,7 +28,7 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
     });
     await key('a'); await home();
     assert.deepEqual(await p.evaluate(()=>[S.x,S.y,S.hp,S.mp,S.buddy,S.time,!!field.partner,objective().to.key]),[764,965,23,4,0,480,true,'hill']);
-    await p.reload(); await home();
+    await p.reload(); await resumeSave(p); await home();
     await key('Space'); await windowAt('.st-panel');
     await key('Tab'); await windowAt('.st-panel');
     assert.match(await p.innerText('#status'),/休業中/);
@@ -56,7 +57,7 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
     await key('m'); await windowAt('#q-card section'); await key('s');
     await p.evaluate(()=>Object.assign(S.mio.run,{x:252,y:1236,beaten:['a'],taken:['gloves'],gloves:true,hp:18,energy:1}));
     await key('a'); await home();
-    await p.reload(); await home();
+    await p.reload(); await resumeSave(p); await home();
     assert.deepEqual(await p.evaluate(()=>[S.hp,S.mp,S.mio.hill.gloves,S.mio.hill.beaten,S.time]),[18,1,true,['a'],late]);
     assert.equal(await p.evaluate(()=>nearest()?.key),"hill"); await key('a'); await button('澪と裏山へ');
     assert.deepEqual(await p.evaluate(()=>[S.mio.run.map,S.mio.run.beaten,S.mio.run.taken,S.mio.run.hp]),['trail',['a'],['gloves'],18]);
@@ -75,13 +76,15 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
     await windowAt('#restart section');
     await p.click('[data-reset]');await key('s');
     await p.click('[data-return]'); assert.equal(await p.evaluate(()=>S.mio.at),'big');
-    await p.click('#restartBtn'); await key('s');
+    await key('Space'); await key('Tab'); await p.click('[data-title]');
+    await p.click('[data-reset]'); await key('s'); await key('s'); await key('Space');
     assert.equal(await p.evaluate(()=>S.mio.at),'big');
     await key('n'); await p.click('[data-reset]');
     await p.waitForFunction(()=>S.mio.run?.after==='ring');
     assert.deepEqual(await p.evaluate(()=>[S.done,S.mio.joined,S.mio.fused,S.buddy,S.mio.run.talk.length,!!S.mio.hill,S.coins]),[0,false,false,null,7,false,120]);
-    await key('b'); await key('Space'); await p.click('[data-restart]'); await p.click('[data-reset]');
-    await p.reload();
+    await key('b'); await key('Space'); await key('Tab'); await p.click('[data-title]');
+    await p.click('[data-reset]'); await p.click('[data-reset]');
+    await p.reload(); await resumeSave(p);
     await p.waitForFunction(()=>typeof field!=='undefined' && field?.player && S.mio.run?.after==='ring');
     assert.deepEqual(await p.evaluate(()=>[!!fight,S.mio.run.map,StatusMenu.open(),document.querySelectorAll('#quest:not([hidden])').length]),[false,'office',false,1]);
     assert.deepEqual(errors,[]);

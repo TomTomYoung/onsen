@@ -36,7 +36,9 @@ function restore() {
         mio.run = null;
       }
       S = { ...newState(), ...data, v: 3, mio };
-      continued = !!localStorage.getItem(saveKey) && !(q?.step === 'ring' && !q.introduced && !q.talk?.length);
+      // The first boot creates a save before any input. Old keys may hold real progress.
+      continued = mio.at !== 'call' &&
+        !(q?.step === 'ring' && !q.introduced && !q.talk?.length && !q.walked && !q.duel);
     }
   } catch {
     storageOK = false;
@@ -518,7 +520,7 @@ function menu() {
     @options<div class="label">${storageOK?'自動保存中　／　通常戦は戦闘前から再開':'この環境では自動保存できません。'}</div></section>`,[
       ['ステータス',StatusMenu.show,'primary'],['地図',mapPanel],['住人帳',()=>book(S.buddy??0)],
       ['仲間　'+Battle.modeName(),()=>{Battle.mode();menu();}],['模擬戦',()=>{closePanel();Battle.practice();}],
-      ['最初から',()=>StartMenu.show()],
+      ['タイトルへ',()=>StartMenu.show()],
     ],closePanel,'',3);
 }
 function finishTarget(key) {

@@ -1,3 +1,4 @@
+const { resumeSave } = require('./resume.cjs');
 // Playwright exercises the complete in-game clock, navigation, room objects and at-home interactions.
 const { chromium } = require('playwright');
 const path = require('node:path'),
@@ -18,7 +19,7 @@ async function test() {
           JSON.stringify({ v: 2, area: 0, x: 727, y: 610, stage: Array(30).fill(0) }),
         );
     });
-    await p.goto(game);
+    await p.goto(game); await resumeSave(p);
     await p.waitForFunction('field?.player && !lock');
     await p.evaluate(() => document.fonts.ready);
     await p.mouse.move(640, 400);
@@ -231,7 +232,7 @@ async function test() {
       return stats;
     });
     console.log(result);
-    await p.reload();
+    await p.reload(); await resumeSave(p);
     await p.waitForFunction('field?.player');
     assert.deepEqual(await p.evaluate('[S.area,S.time,S.rate,S.meals.length]'), [10, 2220, 0, 30]);
     await p.evaluate(() => {

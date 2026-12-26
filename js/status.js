@@ -1,48 +1,75 @@
 'use strict';
-// The confirmation sits above the current view. Merely opening it never alters the save.
+// A single title screen owns the new-game action. Menus can return here without
+// changing the current game, including a live fight or a partially read line.
 const StartMenu = (() => {
   const layer = el('restart');
-  let title, confirm, index, previous;
+  let mode, index, previous, fromTitle;
   const open = () => !layer.hidden;
-  function show(atLaunch = false) {
-    if (open() || !field) return;
-    title = atLaunch;
-    confirm = !title;
+  function show(screen = 'title') {
+    if (!field || open()) return;
     previous = document.activeElement;
     Landline.ring(false);
     keys = {};
     MioField.release();
     Battle.release();
     layer.hidden = false;
-    render();
+    fromTitle = screen === 'title';
+    render(screen);
   }
-  function render() {
-    index = 0;
+  function record() {
     const q = S.mio.run;
-    const point = q ? MioField.task() : S.mio.at ? Mio.scenePlace() || '澪の話' : objective().label;
-    layer.innerHTML = `<section class="launch-panel">
-      <div class="launch-art"><span>ひなた団地　／　第一話</span><strong>湯けむり団地</strong><span>ひなた湯を救え！</span></div>
-      <h2>${confirm?'最初から始めますか？':'冒険の記録'}</h2>
-      <div class="launch-record"><b>${Commands.heroName()}　Lv.${level()}</b>　${dayLabel(S.time)}　${q && !q.freeStarted && !S.mio.joined ? '早朝' : fmt(S.time)}　／　依頼 ${S.done} 件解決<br>${point}</div>
-      <p>${confirm?'今の進行、名前、技の配置を初期化し、勤務初日の朝から始めます。':'自動保存したところから再開できます。'}</p>
-      <div class="launch-actions"><button class="choice sel" data-return>${confirm?'やめる':'つづきから'}</button>
-      <button class="choice" data-reset>${confirm?'記録を上書きして開始':'最初から'}</button></div>
-      <div class="launch-help">← →　選択　　 A　決定　　 S　戻る</div></section>`;
-    layer.querySelector('[data-return]').onclick = back;
-    layer.querySelector('[data-reset]').onclick = () => {
-      if (!confirm) { confirm=true; render(); }
-      else reset();
-    };
+    const point = q?.after === 'ring' ? '勤務初日　管理室' : q?.after === 'meet' ? '澪からの電話' :
+      q ? MioField.task() : S.mio.at ? Mio.scenePlace() || '澪の話' : objective().label;
+    const time = q && !q.freeStarted && !S.mio.joined ? '早朝' : fmt(S.time);
+    return `<div class="launch-record"><b>${Commands.heroName()}　Lv.${level()}</b>　　${dayLabel(S.time)}　${time}　　依頼 ${S.done} 件解決<br>${point}</div>`;
+  }
+  function render(screen) {
+    mode = screen;
+    index = 0;
+    const first = mode === 'first', confirm = mode === 'confirm';
+    const art = `<div class="launch-art"><strong>湯けむり団地</strong><span>第一話　ひなた湯を救え！</span></div>`;
+    const body = confirm
+      ? `<h2>最初から始めますか？</h2><p>今の記録を上書きします。<br>進行、名前、技の配置は元に戻せません。</p>`
+      : first ? '<h2>勤務初日　早朝</h2>' : '<h2>冒険の記録</h2>' + record();
+    const choices = first
+      ? '<button class="choice sel" id="q-begin">最初から</button>'
+      : `<button class="choice sel" data-return>${confirm?'やめる':'つづきから'}</button>
+         <button class="choice" data-reset>${confirm?'記録を上書きして開始':'最初から'}</button>`;
+    layer.innerHTML = `<section class="launch-panel ${mode}">${art}${body}
+      <div class="launch-actions">${choices}</div>
+      <div class="launch-help">${first ? 'Ａ　決定' : '← →　選択　　 Ａ　決定　　 Ｓ　戻る'}</div></section>`;
+    layer.querySelectorAll('button').forEach((button,i) => {
+      button.setAttribute('aria-label', button.textContent);
+      button.onpointermove = e => { if (e.movementX || e.movementY) pick(i); };
+      button.onclick = () => {
+        if (first) { hide(); MioField.begin(); }
+        else if (i === 0) back(!confirm);
+        else if (confirm) reset();
+        else render('confirm');
+      };
+    });
     layer.focus({preventScroll:true});
+  }
+  function pick(i) {
+    const buttons = layer.querySelectorAll('button');
+    index = (i + buttons.length) % buttons.length;
+    buttons.forEach((b,j) => b.classList.toggle('sel', j === index));
   }
   function hide() {
     layer.hidden = true;
     layer.replaceChildren();
     if (previous?.isConnected) previous.focus({preventScroll:true});
   }
-  function back() {
-    if (confirm && title) { confirm = false; render(); }
-    else hide();
+  function back(resume = false) {
+    if (mode === 'first') return;
+    if (mode === 'confirm' && fromTitle) return render('title');
+    hide();
+    if (resume) {
+      if (StatusMenu.open()) StatusMenu.close();
+      if (el('overlay').querySelector('.main-menu')) closePanel();
+    }
+    const q = S.mio.run;
+    if (q?.step === 'ring' && !q.talk.length && !Landline.ready) Landline.arm();
   }
   function reset() {
     hide();
@@ -59,17 +86,14 @@ const StartMenu = (() => {
     closePanel();
     field.populate();
     Mio.resume();
-    el('q-begin').click();
+    MioField.begin();
     save();
   }
   function key(k) {
     if (['Escape','s','x'].includes(k)) return back();
-    const buttons = layer.querySelectorAll('button');
-    if (k.startsWith('Arrow')) {
-      index = 1-index;
-      buttons.forEach((b,i)=>b.classList.toggle('sel',i===index));
-    }
-    if (['a','Enter','z'].includes(k)) buttons[index].click();
+    if (k === 'n' && mode === 'title') return render('confirm');
+    if (k === 'Tab' || k.startsWith('Arrow')) return pick(index+1);
+    if (['a','Enter','z',' '].includes(k)) layer.querySelectorAll('button')[index].click();
   }
   return {open, show, key};
 })();
@@ -156,7 +180,7 @@ const StatusMenu = (() => {
   }
   function logView(u) {
     const q=S.mio.run, hill=S.mio.hill || q, wins=S.wins.reduce((a,b)=>a+b,0);
-    const track=q?MioField.task():S.mio.at?Mio.scenePlace()||'澪の話':objective().label;
+    const track=q?.after==='ring'?'勤務初日　管理室':q?.after==='meet'?'澪からの電話':q?MioField.task():S.mio.at?Mio.scenePlace()||'澪の話':objective().label;
     const row=(a,b)=>`<div class="st-row"><span>${a}</span><b>${b}</b></div>`;
     return `<div class="st-log"><h3>持ち物<small>所持金　${S.coins} 円</small></h3>
       <div class="st-loggrid">${row('牛乳',(fight?.drink??S.drinks)+' 本')}${row('作業用の革手袋',hill?.gloves || S.mio.gloves?'入手済':'未入手')}
@@ -170,11 +194,11 @@ const StatusMenu = (() => {
   function render() {
     const u=team[actor];
     panel.innerHTML=`<section class="st-panel">
-      <div class="heading">ステータス<small>一時停止中</small><button data-restart>最初から</button><button data-close>閉じる　Space</button></div>
+      <div class="heading">ステータス<small>一時停止中</small><button data-close>閉じる　Space</button></div>
       <div class="st-nav">${team.map((m,i)=>`<button data-actor="${i}" class="${actor===i?'on':''}">${i+1}　${m.name}</button>`).join('')}
         <button data-tab="0" class="${records?'':'on'}">能力・技</button><button data-tab="1" class="${records?'on':''}">持ち物・記録</button></div>
       <div class="st-body">${portrait(u)}${records?logView(u):skillsView(u)}</div>
-      <div class="st-help">１〜３　仲間　　Tab　切替　　矢印　選択　　Ａ　決定　　Ｓ　戻る<button data-back>${editing||records?'戻る':'閉じる'}　S</button></div>
+      <div class="st-help">１〜３　仲間　　Tab　切替　　矢印　選択　　Ａ　決定　　Ｓ　戻る${records?'<button data-title>タイトルへ</button>':''}<button data-back>${editing||records?'戻る':'閉じる'}　S</button></div>
     </section>`;
     const canvas=panel.querySelector('canvas');
     if (canvas) {
@@ -224,14 +248,13 @@ const StatusMenu = (() => {
     else if ('close' in d) close();
     else if ('back' in d) back();
     else if ('rename' in d) rename();
-    else if ('restart' in d) StartMenu.show();
+    else if ('title' in d) StartMenu.show();
   };
   function key(k) {
     if (k===' ') return close();
     if (['Escape','s','x'].includes(k)) return back();
     if (['1','2','3'].includes(k)) return switchTo(+k-1);
     if (k==='Tab') {records=!records;editing=false;return render();}
-    if (k==='n') return StartMenu.show();
     if (records) return;
     if (['a','z','Enter'].includes(k)) return editing ? selectCommand(choice) : selectSlot(slot);
     if (!k.startsWith('Arrow')) return;

@@ -30,14 +30,14 @@
 #overlay .heading:before,#status .heading:before,#q-card section>b:first-child:before,#combat .cb-modal h3:before {
   content:'';width:5px;height:21px;background:var(--gold);box-shadow:0 0 0 2px #111831;
 }
-#status button,#status input,#overlay .back,#restartBtn {
+#status button,#status input,#overlay .back {
   background:#303654;border:1px solid #6d789d;padding:5px 13px;border-radius:4px;
   font:17px/1.35 Dot,sans-serif;color:#fff6dd;
 }
-#status button:hover,#status button:focus-visible,#overlay .back:hover,#restartBtn:hover {border-color:var(--gold);color:#fff0ae}
+#status button:hover,#status button:focus-visible,#overlay .back:hover {border-color:var(--gold);color:#fff0ae}
 #status button.on {border-color:var(--gold);background:#58414b;color:#ffeaaa;box-shadow:inset 0 0 0 1px #ffc367}
 #overlay .back,#status [data-close] {color:var(--pale);height:34px}
-#overlay .sheet:not(.schedule)>.choices,#q-card .q-buttons,#combat .cb-modal .cb-options,#overlay .score-card>.choices {
+#overlay .sheet:not(.schedule,.main-menu)>.choices,#q-card .q-buttons,#combat .cb-modal .cb-options,#overlay .score-card>.choices {
   position:absolute;bottom:18px;left:22px;right:22px;margin:0;padding-top:14px;border-top:1px solid var(--rule);
 }
 #overlay .sheet.schedule {padding:12px 20px}
@@ -79,21 +79,32 @@
 #overlay .main-menu>.choices {position:static;border:0;display:grid;grid-template-columns:repeat(3,1fr);padding-top:12px}
 .main-menu .choices button {height:54px}
 .main-menu .label {position:absolute;bottom:21px}
-#restartBtn {font-size:14px;padding:2px 10px;color:#e8d6b2;white-space:nowrap}
-#controls {gap:12px}
 @media (max-width:825px) {#tips {display:none}}
-.launch-panel {text-align:center}
-.launch-art {height:194px;text-align:left;padding:29px 36px;color:#e6f6ff;letter-spacing:2px}
-.launch-art strong {display:block;font-size:45px;letter-spacing:5px;color:#ffdb8e;margin:10px 0}
-.launch-panel h2 {font-size:23px;color:var(--gold);margin:16px auto 9px;font-weight:400}
-.launch-record {background:#151b35;padding:11px;border-radius:4px;line-height:1.6}
-.launch-panel p {font-size:17px;color:var(--pale);margin:13px 0}
-.launch-actions {display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:4px 100px}
-.launch-actions button {height:56px;font-size:20px}
-.launch-help {margin-top:12px;font-size:15px;color:var(--pale)}
+body:has(#restart:not([hidden])) #tips {display:none}
+#restart {background:#101429}
+#game:has(#restart:not([hidden])) > :not(#restart) {visibility:hidden}
+.launch-panel {text-align:center;display:flex;flex-direction:column}
+.launch-art {flex:1;display:flex;flex-direction:column;align-items:start;justify-content:center;
+  padding:0 36px;letter-spacing:2px;color:#fff4dd;
+  background:linear-gradient(90deg,#0a1434ed,#1e243f9e 39%,#11182c00 70%),var(--town) 62% 100%/123% auto}
+.launch-art strong {display:block;font-size:51px;letter-spacing:5px;color:#ffe39d;text-shadow:3px 3px #18122e,0 0 14px #10132a}
+.launch-art span {margin:4px 0 0 3px;font-size:21px;text-shadow:1px 2px #10142a}
+.launch-panel h2 {font-size:23px;color:var(--gold);margin:16px auto 0;font-weight:400}
+.launch-record {background:#151b35;padding:10px;border-radius:4px;line-height:1.6;margin-top:16px}
+.launch-panel p {background:#321e31;border-radius:4px;padding:10px;margin:16px 0 0;line-height:1.6;color:#ffdbbf}
+/* A second click at the old position must never overwrite a save. */
+.launch-panel.confirm .launch-actions {flex-direction:row-reverse}
+.launch-actions {display:flex;justify-content:center;gap:24px;padding:0 98px;margin-top:18px}
+.launch-actions button {height:58px;font-size:22px;flex:1}
+.launch-panel.first button {max-width:330px}
+.launch-help {margin:13px auto 0;font-size:15px;color:var(--pale)}
+.launch-panel.confirm h2 {color:#ffce97}
+.launch-panel.confirm [data-reset] {color:#ffd4be;border-color:#df9078}
+.launch-panel.confirm [data-reset]:hover,.launch-panel.confirm [data-reset].sel {background:#753c48;color:#fff3da}
 #status .heading {margin-bottom:8px}
 #status .heading small {color:var(--tide)}
-#status [data-restart] {margin-left:auto}
+#status [data-close] {margin-left:auto}
+#status [data-title] {margin-left:auto;margin-right:12px}
 .st-nav,.st-name,.st-number,.st-help,.st-setup h3,.st-log h3,.st-desc>div,.st-row,.st-meter>div:first-child {
   display:flex;align-items:center;justify-content:space-between;
 }

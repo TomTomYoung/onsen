@@ -1,3 +1,4 @@
+const { resumeSave } = require('./resume.cjs');
 // Run the shipped game, with only time and progress advanced for setup.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
@@ -19,7 +20,7 @@ async function run() {
     });
     const button = (name) => p.locator('#overlay').getByRole('button', { name, exact: true }).click();
     const ready = () => p.waitForFunction('typeof field !== "undefined" && field?.player && !lock');
-    await p.goto(game);
+    await p.goto(game); await resumeSave(p);
     await ready();
     await p.evaluate(() => document.fonts.ready);
     await p.mouse.move(640, 400);
@@ -74,7 +75,7 @@ async function run() {
     await p.waitForFunction("lock && el('overlay').innerText.includes('森 吉乃')");
     assert.ok(await p.evaluate('!lifeAt(5).away && S.time%1440===1020'));
     await p.keyboard.press('x');
-    await p.reload();
+    await p.reload(); await resumeSave(p);
     await ready();
     assert.deepEqual(await p.evaluate('[S.time, S.rate, weekday(S.time)]'), [12540, 0, 1]);
     const stats = await p.evaluate(() => {
@@ -183,7 +184,7 @@ async function run() {
       return stats;
     });
     console.log(stats);
-    await p.reload();
+    await p.reload(); await resumeSave(p);
     await p.waitForFunction('typeof S !== "undefined" && S.mio.at === "dust" && lock');
     assert.equal(await p.evaluate('S.time'), 2020);
     assert.deepEqual(errors, []);

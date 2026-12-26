@@ -1,3 +1,4 @@
+const { resumeSave } = require('./resume.cjs');
 // Real input and a controlled clock for charge crossings at and between frames.
 const { chromium } = require('playwright'),
   assert = require('node:assert/strict');
@@ -63,8 +64,7 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname, 
     await key('f');
     assert.equal((await read()).focus, 1);
     await key('r');
-    await p.reload();
-    if (await p.isVisible('#q-begin')) await p.click('#q-begin');
+    await p.reload(); await resumeSave(p);
     await p.waitForSelector('#q-drill');
     await key('b');
     assert.equal(await p.evaluate(() => Battle.modeName()), 'ゲージ順');
