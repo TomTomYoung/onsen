@@ -245,13 +245,19 @@ async function run() {
   resize();
   restore();
   addEventListener('resize', resize);
+  const sheets = ['town', 'rooms', 'baths', 'bandai', 'faces', 'enemies', 'residence', 'utility', 'atelier', 'interests', 'foyers'];
+  if (new URLSearchParams(location.search).get('sprites') !== 'classic') sheets.push('walk');
   await Promise.all(
-    ['town', 'rooms', 'baths', 'bandai', 'faces', 'enemies', 'residence', 'utility', 'atelier', 'interests', 'foyers'].map(
+    sheets.map(
       (key) =>
         new Promise((resolve, reject) => {
           document.documentElement.style.setProperty('--' + key, 'url(' + asset(key) + ')');
           const img = new Image();
           img.onload = () => {
+            if (key === 'walk' && (img.naturalWidth !== 88 || img.naturalHeight !== (residents.length + 1) * 112)) {
+              reject(Error('walk 画像のサイズ'));
+              return;
+            }
             art[key] = img;
             resolve();
           };

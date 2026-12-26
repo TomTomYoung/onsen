@@ -6,9 +6,15 @@
 
 **[澪編のマップと攻略・再現試験](docs/mio-trial.md)** に分岐、失敗時の扱い、保存と再開、チャートから判断できなかった項目をまとめました。結末に触れます。
 
+## 歩行グラフィック
+
+主人公と住人30人を髪型・服の形・持ち物で描き分けました。団地での生活、同行中、澪編、戦闘で同じ人物の歩行絵を使います。会話の顔絵とセーブ形式は従来のままです。[旧デザインで遊ぶ](https://tomtomyoung.github.io/onsen/?sprites=classic) ときも同じセーブデータを使います。横向きの腕が余分に重なる問題は両方で修正しました。
+
+DotEditorで作った [walk.webp](assets/walk.webp) は透過・可逆圧縮の88×3472ピクセルです。22×28ピクセルを1コマとし、横に歩行4コマ、縦に正面・右・背面・左の順で並びます。先頭の4行が悠介、以降は住人ID順に4行ずつです。入れ替えるときはこの並びと足元の基準を保ちます。
+
 ## 遊び方
 
-**[湯けむり団地をブラウザで遊ぶ](https://tomtomyoung.github.io/onsen/?v=party4)**
+**[湯けむり団地をブラウザで遊ぶ](https://tomtomyoung.github.io/onsen/?v=walk31)**
 
 リポジトリをダウンロードして展開し、直下の `index.html` を Chrome または Edge で開きます。HTML、JavaScript、Phaser 3.90.0 で動作します。画像、フォント、ゲームエンジンを同梱しているので、実行時のインストールや外部通信は不要です。
 
@@ -152,6 +158,7 @@ Space で能力と技を表示します。数字で仲間を選び、現在の H
 npm install --no-save playwright
 npx playwright install chromium
 node tools/revision.cjs --check
+node tests/walk.cjs
 node tests/title.cjs
 node tests/office.cjs
 node tests/slots.cjs
