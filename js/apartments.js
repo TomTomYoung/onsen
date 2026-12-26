@@ -186,16 +186,20 @@ function renderApartment(scene, add, area) {
 function roomText(id, k) {
   const item = households[id],
     t = S.time % 1440;
-  const activities = scheduleFor(id);
+  const plan = scheduleFor(id);
+  const activities = plan.filter((e) => wasPresent(id, e));
+  const dinner = plan.findLast((e) => e.k === 'table').label;
   const completed = (key) => activities.some((e) => e.k === key && e.at + e.duration <= t && e.next <= t);
   const present = lifeAt(id);
-  const busy = present.area === id + 10 && !present.moving && present.k === k;
+  const busy = present.area === id + 10 && !present.moving &&
+    (present.k === k || (k === 'table' && present.k === 'living') || (k === 'desk' && present.k === 'project'));
   const state = busy ? residents[id].first + 'が' + present.label + '。<br>' : '';
   const active = activities
     .filter((e) => e.at + e.duration <= t && ['stove', 'sink', 'table'].includes(e.k))
     .at(-1);
   const label = {
-    desk: completed('desk') ? item.result : item.object + 'が出してある。今日の仕事は「' + item.work + '」。',
+    desk: completed('desk') ? item.result : item.object + 'が出してある。' +
+      (activities.some((e) => e.k === 'desk') ? '今日の仕事は「' + item.work + '」。' : ''),
     entry:
       present.area === id + 10
         ? '棚には鍵を置く小皿と、今月の当番表。外履きがそろっている。'
@@ -207,11 +211,11 @@ function roomText(id, k) {
         : '洗濯籠には昨日の着替えが入っている。',
     bed: busy
       ? '寝息が小さく聞こえる。'
-      : '枕元の目覚ましは ' + fmt(minutes(item.wake)) + ' に合わせてある。',
+      : '枕元の目覚ましは ' + fmt(nextWake(id)) + ' に合わせてある。',
     stove:
       active?.k === 'stove'
         ? '鍋から湯気が上がる。いい匂いがする。'
-        : '献立のメモに「今夜は' + item.dish + '」とある。',
+        : '献立のメモに「今夜は' + dinner + '」とある。',
     table:
       active?.k === 'table'
         ? '食卓に箸とお茶が出ている。'
@@ -280,6 +284,10 @@ function poseResident(scene, n, time) {
     return;
   }
   let dir = a.moving ? a.dir : dist(S, n) < 75 ? direction(S.x - x, S.y - y) : flat ? 2 : 0;
+  if (a.together && dist(S, n) >= 75) {
+    const other = lifeAt(a.event.partner);
+    dir = direction(other.x - x, other.y - y);
+  }
   const step = a.moving ? Math.floor(S.time * 7) % 4 : 0;
   const tilt = a.moving ? 0 : Math.round(Math.sin(phase) * (flat ? 2 : 1));
   sprite.setTexture(actorKey(scene, n.id, dir, step)).setPosition(x, y + tilt);
@@ -292,7 +300,7 @@ function homeEffects(g, t) {
     g.fillStyle(c, alpha).fillRect(Math.round(x), Math.round(y), w, h);
   // Small sparkling points indicate things that can be examined.
   for (const [k, pos] of Object.entries(A.spots)) {
-    if (k === p.k && !p.moving) continue;
+    if (k === ({ living: 'table', project: 'desk' }[p.k] || p.k) && !p.moving) continue;
     const v = Math.sin(t / 520 + pos.x);
     if (v > 0.28) {
       const x = pos.x,
@@ -303,14 +311,14 @@ function homeEffects(g, t) {
   }
   const seated = p.area === S.area && !p.moving;
   const washed = scheduleFor(id).find((e) => e.k === 'laundry');
-  if (S.buddy !== id && S.time % 1440 > washed.next) {
+  if (wasPresent(id, washed) && S.time % 1440 >= washed.next) {
     const b = A.spots.laundry;
     box(b.x - 17, b.y - 14, 34, 14, 0x6e413a);
     box(b.x - 15, b.y - 13, 30, 11, 0xe4a55d);
     for (let i = 0; i < 3; i++) box(b.x - 13 + i, b.y - 18 - i * 4, 25, 4, [0x85c8df, 0xfff0d2, 0xfb887c][i]);
   }
   const desk = A.spots.desk;
-  if (S.time % 1440 > scheduleFor(id).find((e) => e.k === 'desk').next && S.buddy !== id) {
+  if (scheduleFor(id).some((e) => e.k === 'desk' && S.time % 1440 >= e.next && wasPresent(id, e))) {
     box(desk.x + 22, desk.y - 40, 24, 16, 0x69383f);
     box(desk.x + 23, desk.y - 41, 22, 15, 0xffddb2);
     box(desk.x + 32, desk.y - 42, 4, 16, 0xdb4753);
@@ -343,7 +351,7 @@ function homeEffects(g, t) {
     g.fillStyle(0xfff0cf).fillEllipse(x + 24, y - 52, 21, 11);
     g.fillStyle(0xe49145).fillEllipse(x + 24, y - 52, 14, 7);
   }
-  if (k === 'desk') {
+  if (k === 'desk' || k === 'project') {
     for (let i = -1; i <= 1; i += 2) {
       box(x + i * 17 - 3, y - 24 + Math.sin(t / 135 + i) * 4, 7, 6, 0xffd693);
       box(x + i * 17 - 3, y - 17 + Math.sin(t / 135 + i) * 4, 7, 3, parseInt(outfits[id], 16));

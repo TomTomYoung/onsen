@@ -35,6 +35,7 @@ function go(to) {
   plan();
 }
 function plan() {
+  if (route.state?.away) return waitForResident(route.id);
   const link = crossing(S.area, route.area);
   const target = link ? link[0] : route;
   const radius = link ? 15 : !target.key ? 3 : isFlat(S.area) ? 32 : 45;
@@ -46,6 +47,7 @@ function arrive() {
   let to = route;
   if (!to) return;
   if (to.id != null) to = home(residents[to.id]);
+  if (to.state?.away) return waitForResident(to.id);
   const link = crossing(S.area, to.area);
   if (link) {
     if (dist(S, link[0]) > 24) {
@@ -179,7 +181,9 @@ function worldScene() {
       };
       if (isFlat(S.area)) renderApartment(this, add, S.area);
       else if (S.area === Office.area) {
-        if (!this.textures.exists('office')) this.textures.addCanvas('office', Office.build());
+        // Register the painted room as a static texture. CanvasTexture tries to
+        // read local-file image pixels, which breaks re-entry and saved visits.
+        if (!this.textures.exists('office')) this.textures.addImage('office', Office.build());
         add(this.add.image(0, 0, 'office').setOrigin(0));
       } else if (S.area) {
         add(

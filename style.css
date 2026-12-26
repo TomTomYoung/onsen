@@ -762,3 +762,63 @@ nav button {
   #controls { height: 28px; }
   #music { font-size: 13px; padding: 1px 8px; }
 }
+/* A full day, the week selector and the actions fit the 960 x 600 game. */
+.schedule {
+  width: 916px;
+  padding: 12px 20px;
+}
+.schedule .heading {
+  margin-bottom: 2px;
+}
+.week-tabs {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  margin: 6px 0;
+}
+.week-day {
+  background: #191930;
+  border: 1px solid #77749b;
+  border-radius: 4px;
+  font-size: 15px;
+  min-height: 35px;
+}
+.week-day b {
+  font-size: 18px;
+}
+.week-day[aria-pressed=true] {
+  background: #245555;
+  border-color: var(--tide);
+}
+.week-day.sel,
+.week-day:hover {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.schedule .times {
+  gap: 4px 12px;
+  margin: 8px 0;
+}
+.schedule .period {
+  height: 32px;
+  grid-template-columns: 53px 112px 1fr;
+  white-space: nowrap;
+}
+.period:disabled {
+  background: #191930;
+  border-color: #616183;
+}
+.schedule .choices {
+  margin-top: 6px;
+}
+#toast button {
+  pointer-events: auto;
+  margin-left: 14px;
+  padding: 5px 12px;
+  border: 1px solid var(--tide);
+  border-radius: 4px;
+  color: var(--tide);
+  background: #244456;
+}
+#toast button:hover {
+  background: #366276;
+}

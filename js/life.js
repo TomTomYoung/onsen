@@ -19,6 +19,12 @@ const publicStops = [
   [615, 605, '噴水の南西'],
   [705, 960, 'ひなた湯の前'],
   [880, 965, '銭湯通り'],
+  [1025, 605, '花壇の東'],
+  [795, 965, 'ひなた湯の東'],
+  [1355, 610, '駐輪場前'],
+  [715, 345, '２号棟前'],
+  [200, 610, '遊び場の入口'],
+  [355, 960, '４号棟の東'],
 ];
 const hallSpots = [
   [245, 305],
@@ -46,7 +52,7 @@ function crossing(from, to) {
   ];
 }
 const pathMemo = new Map(),
-  diaries = [];
+  diaries = new Map();
 function section(a, b) {
   const tag = [a.area, a.x, a.y, b.x, b.y].join('/');
   if (pathMemo.has(tag)) return pathMemo.get(tag);
@@ -87,74 +93,136 @@ function commute(a, b) {
   walkTo(b);
   return { legs, duration };
 }
-function scheduleFor(id) {
-  if (diaries[id]) return diaries[id];
-  const h = households[id],
-    r = residents[id],
-    spots = flats[id].spots;
-  const rows = [];
-  const add = (at, k, label) => {
-    let dest, place;
-    if (k === 'hall') {
-      dest = threshold(r.block, ...hallSpots[id % 6]);
-      place = r.block + '号棟 集会室';
-    } else if (typeof k === 'number') {
-      const [x, y, l] = publicStops[k];
-      dest = threshold(0, x, y);
-      place = l;
-    } else {
-      const p = spots[k];
-      dest = threshold(p.area, Math.round(p.x / 5) * 5, Math.round(p.y / 5) * 5);
-      place = k === 'desk' ? hobbies[h.craft] : roomNames[k];
-    }
-    rows.push({ at, k, dest, place, label });
+function destination(id, activity) {
+  const { k, meeting } = activity;
+  if (meeting) {
+    const [ids, stop, dx, title] = meetings[meeting];
+    const side = ids.indexOf(id);
+    if (side < 0) throw Error('Wrong guest: ' + meeting);
+    const partner = ids[1 - side];
+    const [x, y, place] = publicStops[stop];
+    return { k: stop, dest: threshold(0, x + side * dx, y), place, meeting, partner,
+      label: residents[partner].first + 'と' + title };
+  }
+  if (k === 'away') {
+    // Only the threshold belongs to this map. Her shift is spent off-map.
+    const west = [1, 4].includes(residents[id].block);
+    return { ...activity, dest: threshold(0, west ? 40 : 1495, 965), gate: west ? '西口' : '東口' };
+  }
+  if (k === 'hall') {
+    const block = residents[id].block;
+    return { ...activity, dest: threshold(block, ...hallSpots[id % 6]), place: block + '号棟 集会室' };
+  }
+  if (typeof k === 'number') {
+    const [x, y, place] = publicStops[k];
+    return { ...activity, dest: threshold(0, x, y), place };
+  }
+  // The same seat can also be used for resting or family time. Only a meal
+  // gets the meal action, and only the resident's own work gets its dialogue.
+  const spot = { living: 'table', project: 'desk' }[k] || k;
+  const p = flats[id].spots[spot];
+  const dest = threshold(p.area, Math.round(p.x / 5) * 5, Math.round(p.y / 5) * 5);
+  return { ...activity, dest, place: spot === 'desk' ? hobbies[households[id].craft] : roomNames[spot] };
+}
+
+function dayPlan(id, day, photo) {
+  const h = households[id];
+  const d = weeklyLife[id][day] || {
+    am: { k: h.am, label: h.amText }, pm: { k: h.pm, label: h.pmText },
   };
-  const wake = minutes(h.wake),
-    lunch = minutes(h.noon),
-    leave = minutes(h.afternoon),
-    back = minutes(h.evening),
-    sleep = minutes(h.sleep);
-  add(0, 'bed', '就寝中');
-  add(wake, 'stove', '朝食を作る');
+  const rows = [];
+  const add = (at, k, label) =>
+    rows.push({ at, ...destination(id, typeof k === 'object' ? k : { k, label }) });
+  const delay = d.delay || 0;
+  const wake = Math.min(minutes(h.wake) + delay, d.start ? minutes(d.start) - 85 : Infinity);
+  const sleep = day === 0 ? minutes(h.sleep) : Math.min(1425, minutes(h.sleep) + Math.floor(delay / 2));
+  const back = d.end ? minutes(d.end) : d.pm?.meeting ? 1010 : minutes(h.evening);
+  const returning = weeklyLife[id][(day + 6) % 7]?.patrol;
+  add(0, 'bed', returning ? '夜回りから帰って就寝' : '就寝中');
+  add(wake, 'stove', d.start ? '朝食と弁当の支度' : '朝食を作る');
   add(wake + 24, 'table', '朝ごはん');
   add(wake + 44, 'sink', '食器を洗う');
-  add(wake + 61, 'laundry', '洗濯');
-  add(minutes(h.morning), h.am, h.amText);
-  add(lunch, 'stove', '昼食を作る');
-  add(lunch + 46, 'table', '昼ごはん');
-  add(lunch + 70, 'sink', '昼の洗い物');
-  if (leave > lunch + 105) add(lunch + 88, 'desk', h.work);
-  add(leave, h.pm, h.pmText);
+  if (!d.rest) add(wake + 61, 'laundry', '洗濯');
+  if (d.start) {
+    add(minutes(d.start), d.am);
+  } else {
+    const morning = d.am.meeting ? 555 : Math.min(minutes(h.morning) + delay, 615);
+    const lunch = d.am.meeting ? 685 : Math.max(minutes(h.noon), morning + 75);
+    const leave = d.pm.meeting ? 840 : Math.max(minutes(h.afternoon), lunch + 100);
+    add(morning, d.am);
+    add(lunch, 'stove', '昼食を作る');
+    add(lunch + 46, 'table', '昼ごはん');
+    add(lunch + 70, 'sink', '昼の洗い物');
+    if (leave > lunch + 105 && !d.rest) add(lunch + 88, 'desk', h.work);
+    add(leave, d.pm);
+  }
   add(back, 'stove', '夕食の支度');
-  add(back + 57, 'table', h.dish);
+  add(back + 57, 'table', d.dish || h.dish);
   add(back + 85, 'sink', '夕食の片づけ');
-  add(back + 104, 'desk', h.work);
-  add(sleep - 47, 'tub', 'お風呂の支度');
-  add(sleep - 22, 'entry', '戸締まり');
-  add(sleep, 'bed', '就寝中');
+  if (d.patrol) {
+    add(1210, 'tub', 'お風呂の支度');
+    add(1260, 'hall', '巡回の打ち合わせ');
+    add(1310, 8, '５号棟を見回る');
+    add(1355, 15, 'ひなた湯の戸締まり');
+    add(1405, 16, '銭湯通りを夜回り');
+  } else {
+    if (photo) add(back + 104, 'living', '鈴と家族写真を飾る');
+    else if (d.evening) add(back + 104, 'living', d.evening);
+    else if (back + 125 < sleep - 47) add(back + 104, 'desk', h.work);
+    add(sleep - 47, 'tub', 'お風呂の支度');
+    add(sleep - 22, 'entry', '戸締まり');
+    add(sleep, 'bed', '就寝中');
+  }
+  return rows;
+}
+
+// Cache only the reusable plan. A companion, someone still on the road or a
+// missing guest must never change the cached timetable for a later visit.
+function scheduleFor(id, time = S.time) {
+  const day = weekday(time);
+  const photo = id === 0 && day === 6 && typeof S !== 'undefined' && !!S.mio?.photo;
+  const key = id + '/' + day + '/' + Number(photo);
+  if (diaries.has(key)) return diaries.get(key);
+  const rows = dayPlan(id, day, photo);
+  const prev = dayPlan(id, (day + 6) % 7, false).at(-1).dest;
   for (let i = 0; i < rows.length; i++) {
     const e = rows[i];
     e.next = rows[i + 1]?.at ?? 1440;
-    const from = rows[i - 1]?.dest || e.dest;
-    Object.assign(e, commute(from, e.dest));
-    if (e.next <= e.at + e.duration) throw Error('Schedule overlaps ' + id + ' ' + e.label);
+    Object.assign(e, commute(rows[i - 1]?.dest ?? prev, e.dest));
+    if (e.next <= Math.ceil(e.at + e.duration))
+      throw Error('Schedule overlaps ' + id + ' ' + weekdays[day] + ' ' + e.label);
   }
-  diaries[id] = rows;
+  diaries.set(key, rows);
   return rows;
 }
+function arrivalTime(e) {
+  return Math.ceil(e.at + e.duration);
+}
+function meetingTime(e, time) {
+  const other = scheduleFor(e.partner, time).find((row) => row.meeting === e.meeting);
+  return Math.max(arrivalTime(e), arrivalTime(other));
+}
+function nextWake(id, time = S.time) {
+  for (let offset = 0; offset <= 1; offset++) {
+    const start = midnight(time) + offset * 1440;
+    const wake = start + scheduleFor(id, start)[1].at;
+    if (wake > time) return wake;
+  }
+}
+function scenePlaceFor(id, time) {
+  if (id === 0 && time === S.time && (S.mio?.run || S.mio?.at)) return Mio.scenePlace();
+  return null;
+}
 function lifeAt(id, time = S.time, includeParty = true) {
+  const scene = includeParty && scenePlaceFor(id, time);
+  if (scene)
+    return { area: null, k: 'scene', place: scene, label: 'イベント中', moving: false };
   if (includeParty && S.buddy === id)
     return {
-      area: S.area,
-      x: S.x,
-      y: S.y,
-      k: 'buddy',
-      place: '同行中',
-      label: 'あなたと同行中',
-      moving: false,
+      area: S.area, x: S.x, y: S.y, k: 'buddy', place: '同行中', label: 'あなたと同行中', moving: false,
     };
   const day = time % 1440,
-    e = scheduleFor(id).findLast((row) => row.at <= day);
+    e = scheduleFor(id, time).findLast((row) => row.at <= day);
   const elapsed = day - e.at;
   if (elapsed < e.duration) {
     const l = e.legs.find((p) => p.t + p.dt > elapsed);
@@ -173,7 +241,17 @@ function lifeAt(id, time = S.time, includeParty = true) {
       event: e,
     };
   }
-  return { ...e.dest, k: e.k, label: e.label, moving: false, place: e.place, event: e };
+  if (e.k === 'away')
+    return { area: null, away: true, k: e.k, moving: false, label: e.label, place: e.place, event: e };
+  let label = e.label, together = false;
+  if (e.meeting) {
+    const other = scheduleFor(e.partner, time).find((row) => row.meeting === e.meeting);
+    if (includeParty && (S.buddy === e.partner || scenePlaceFor(e.partner, time)))
+      label = '一人で' + meetings[e.meeting][3];
+    else if (day < other.at + other.duration) label = residents[e.partner].first + 'を待つ';
+    else together = day < other.next;
+  }
+  return { ...e.dest, k: e.k, label, together, moving: false, place: e.place, event: e };
 }
 // A conversation target always follows the resident, even during a change of area.
 function home(r) {
@@ -182,6 +260,7 @@ function home(r) {
 }
 function where(r) {
   const p = lifeAt(r.id);
+  if (p.away) return '団地外・' + p.place + '（' + fmt(p.event.next) + 'に' + p.event.gate + '）';
   if (p.moving) return (isFlat(p.area) ? address(r.id) : p.area ? p.area + '号棟' : '屋外') + '→' + p.place;
   return (isFlat(p.area) ? address(r.id) + ' ' : '') + p.place;
 }
@@ -220,6 +299,7 @@ function advanceTime(ms) {
   syncLiving();
   if (route?.id != null) {
     const target = home(residents[route.id]);
+    if (target.state.away) return waitForResident(route.id);
     if (target.area !== route.area || dist(target, route) > 37) {
       route = target;
       plan();
@@ -238,11 +318,35 @@ function jump(t) {
 function lifeHint(id) {
   const p = lifeAt(id);
   if (p.k === 'buddy') return '同行中';
-  return (
-    where(residents[id]) +
-    '　' +
-    (p.moving ? '移動中' : p.label) +
-    '　／　次の移動 ' +
-    fmt(p.k === 'bed' && p.event.next === 1440 ? minutes(households[id].wake) : p.event.next)
-  );
+  if (p.k === 'scene') return p.place + '　イベント中';
+  if (p.away) return where(residents[id]) + '　' + p.label;
+  const info = where(residents[id]) + '　' + (p.moving ? '移動中' : p.label);
+  if (p.moving) return info + '　／　到着 ' + fmt(arrivalTime(p.event));
+  const next = p.k === 'bed' ? nextWake(id) : midnight(S.time) + p.event.next;
+  return info + '　／　' + (p.k === 'bed' ? '起床 ' : '次の予定 ') +
+    (midnight(next) > midnight(S.time) ? '翌' + weekdays[weekday(next)] + '曜 ' : '') + fmt(next);
+}
+
+// Record only missed activities on the date of dismissal. Completed chores
+// from before joining remain visible. No per-frame log or growing history.
+function changeCompanion(id) {
+  const old = S.buddy;
+  if (old === id) return;
+  if (old != null) {
+    const date = midnight(S.time);
+    if (S.missed?.date !== date) S.missed = { date, tasks: {} };
+    const skipped = S.missed.tasks[old] ??= [];
+    for (const e of scheduleFor(old)) {
+      if (date + e.next > (S.joinedAt ?? date) && date + e.next <= S.time && !skipped.includes(e.at))
+        skipped.push(e.at);
+    }
+  }
+  S.buddy = id;
+  S.joinedAt = id == null ? null : S.time;
+}
+function wasPresent(id, e) {
+  if (!e) return false;
+  const date = midnight(S.time);
+  if (S.buddy === id && date + e.next > (S.joinedAt ?? date)) return false;
+  return !(S.missed?.date === date && S.missed.tasks[id]?.includes(e.at));
 }

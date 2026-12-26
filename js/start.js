@@ -153,6 +153,8 @@ function listen() {
     }
     if (MioField.active()) return MioField.key(k, true, e.repeat);
     if (lock) {
+      const calendar = el('overlay').querySelector('.schedule');
+      if (calendar && (k === 'q' || k === 'e')) return calendar.onDay(k === 'q' ? -1 : 1);
       if (!e.repeat && ok)
         el('overlay')
           .querySelector('[data-i="' + selected + '"]')
