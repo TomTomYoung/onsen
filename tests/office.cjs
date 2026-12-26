@@ -48,6 +48,9 @@ async function run(browser) {
     assert.equal((await read()).step, 'ring');
     assert.equal((await read()).dir, 0);
     assert.match(await p.innerText('#q-act'), /電話に出る/);
+    assert.deepEqual(await p.evaluate(() => [art.office.naturalWidth, art.office.naturalHeight,
+      MioField.pass(350, 260), MioField.pass(480, 260), MioField.pass(610, 260),
+      MioField.pass(480, 448), MioField.pass(560, 448)]), [512, 342, true, false, true, true, false]);
     await shot('start');
     await p.reload();
     await p.locator('#restart [data-return]').waitFor();
@@ -149,10 +152,10 @@ async function run(browser) {
   while (await old.evaluate(()=>S.mio.run.talk.length)) await old.keyboard.press('a');
   const rect = await old.locator('#view canvas').boundingBox();
   const tap = (x, y) => old.mouse.click(rect.x + rect.width * x / 960, rect.y + rect.height * y / 536);
-  await tap(480, 143);
+  await tap(480, 169);
   await old.waitForSelector('#q-msg', { state: 'visible' });
   while (await old.isVisible('#q-msg')) await old.click('#q-msg');
-  await tap(648, 466);
+  await tap(584, 428);
   await old.waitForFunction(() => S.mio.run.map === 'town');
   await old.waitForTimeout(150);
   await tap(480, 179); // The office sign in the center of the horizontally scrolling field.
@@ -171,6 +174,33 @@ async function run(browser) {
   assert.equal(await old.evaluate(() => JSON.parse(localStorage.getItem('onsen:hinata:combat:5')).mio.run.map), 'town');
   console.log('Untouched old save, clickable signs, western staircase OK');
   await old.close();
+  // The previous floor extended past both new side walls. Preserve each save
+  // and let the player reach the exit from the nearest valid position.
+  for (const story of [true, false]) {
+    const edge = await browser.newPage();
+    edge.setDefaultTimeout(10000);
+    edge.on('pageerror', err => failures.push(err.message));
+    await edge.addInitScript(story => {
+      const run = story ? { kind:'main', map:'office', step:'meet', x:160, y:365,
+        hp:32, max:32, dir:1, walked:320, talk:[], taken:[], beaten:[] } : null;
+      localStorage.setItem('onsen:hinata:office:6', JSON.stringify({
+        v:3, area:story ? 0 : 7, x:story ? 727 : 800, y:story ? 610 : 381,
+        heroName:'旧管理室', stage:Array(30).fill(0), mio:{at:null, run},
+      }));
+    }, story);
+    await edge.goto(game);
+    await resumeSave(edge);
+    await edge.waitForFunction(() => typeof field !== 'undefined' && field?.player);
+    assert.deepEqual(await edge.evaluate(() => {
+      const p = S.mio.run || S;
+      return [S.heroName, p.x, p.y, Office.pass(p.x,p.y), field.player.sprite.displayHeight];
+    }), ['旧管理室', story ? 248 : 712, story ? 365 : 381, true, 84]);
+    const box = await edge.locator('#view canvas').boundingBox();
+    await edge.mouse.click(box.x + box.width / 2, box.y + box.height * 460 / 536);
+    await edge.waitForFunction(() => S.mio.run ? S.mio.run.map === 'town' : S.area === 0);
+    await edge.close();
+  }
+  console.log('Old office saves on both sides recovered in story and free roam OK');
   // Before this revision a separate, mandatory bucket action followed the spout.
   for (const map of ['town', 'bath']) {
     const past = await browser.newPage();
@@ -236,3 +266,4 @@ async function run(browser) {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });
   try { await run(browser); } finally { await browser.close(); }
 })().catch((e) => { console.error(e); process.exit(1); });
+

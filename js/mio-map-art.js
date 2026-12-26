@@ -429,9 +429,9 @@ const RpgPaint = (() => {
               if (s === 'ring' && !q.talk.length && Math.floor(t / 270) % 5 < 3) {
                 for (const d of [-1, 1])
                   for (let i = 0; i < 3; i++) {
-                    const a = (i - 1) * 8;
-                    line(x + d * 26, y - 24 + a, x + d * 33, y - 24 + a * 1.5, 3, ink);
-                    line(x + d * 26, y - 24 + a, x + d * 33, y - 24 + a * 1.5, 1, sun);
+                    const a = (i - 1) * 4;
+                    line(x + d * 12, y - 7 + a, x + d * 16, y - 7 + a * 1.5, 3, ink);
+                    line(x + d * 12, y - 7 + a, x + d * 16, y - 7 + a * 1.5, 1, sun);
                   }
               }
               break;
@@ -569,7 +569,7 @@ const RpgPaint = (() => {
           }
           if (n.main && !q.duel && !q.talk.length) {
             const high =
-              n.kind === 'spout' ? 37 : n.kind === 'slime' ? 51 : n.kind === 'phone' ? 44 : n.kind === 'giant'
+              n.kind === 'spout' ? 37 : n.kind === 'slime' ? 51 : n.kind === 'phone' ? 30 : n.kind === 'giant'
                 ? 135
                 : n.kind === 'npc'
                   ? 58
@@ -598,8 +598,8 @@ const RpgPaint = (() => {
               hall: '廊下',
             }[n.id];
             if (q.map === 'office' && n.id === 'exit') {
-              plaque(x + 84, y - 12, '出口', sun);
-              marker(x + 43, y - 19, t);
+              plaque(x + 52, y - 10, '出口', sun);
+              if (dist(q, n) > n.r) marker(x, y - 26, t);
               continue;
             }
             marker(x, y - high, t);

@@ -5,14 +5,23 @@ const Office = (() => {
   const area = 7,
     door = { x: 880, y: 318 },
     street = { x: door.x, y: 345 },
-    exit = { x: 480, y: 490 },
-    inside = { x: exit.x, y: 442 },
-    phone = { x: 480, y: 254 },
-    start = { x: phone.x, y: 351 };
-  const pass = (x, y) =>
-    x >= 160 && x <= 800 && y >= 337 && y <= 482 &&
-    (y >= 349 || (x > 297 && x < 626)) &&
-    (y < 464 || (x > 409 && x < 551));
+    exit = { x: 480, y: 448 },
+    inside = { x: exit.x, y: 400 },
+    phone = { x: 480, y: 249 },
+    start = { x: phone.x, y: 337 };
+
+  // office.webp is a complete 512 × 342 room. Coordinates refer to the feet.
+  const roomX = 224, roomY = 112;
+  const minX = roomX + 24, maxX = roomX + 488;
+  // The desk projects into the room, leaving a passage on either side.
+  const minY = x => x > 388 && x < 564 ? 306 : 250;
+  const maxY = x => Math.abs(x - exit.x) < 22 ? 452 : 430;
+  const pass = (x, y) => x >= minX && x <= maxX && y >= minY(x) && y <= maxY(x);
+  // A save from the wider room can fall outside a wall. Only clamp where necessary.
+  function fitToFloor(p) {
+    p.x = Math.max(minX, Math.min(maxX, p.x));
+    p.y = Math.max(minY(p.x), Math.min(maxY(p.x), p.y));
+  }
 
   function canvas(w, h) {
     const a = document.createElement('canvas');
@@ -57,49 +66,27 @@ const Office = (() => {
   const left = door.x - 48, top = door.y - 100;
 
   const onDoor = (x, y) => Math.abs(x - door.x) < 48 && y >= top && y <= door.y + 10;
-  // The player can tap the marker or its caption, as well as the object itself.
+  // The player can tap the marker or caption as well as the prop.
   function onLabel(id, x, y) {
-    if (id === 'phone') return Math.abs(x - phone.x) < 44 && y >= phone.y - 132 && y <= phone.y - 36;
-    if (id === 'exit') return x >= exit.x - 110 && x <= exit.x + 208 && y >= exit.y - 60 && y <= exit.y + 44;
+    if (id === 'phone') return Math.abs(x - phone.x) < 44 && y >= phone.y - 110 && y <= phone.y - 36;
+    if (id === 'exit') return x >= exit.x - 44 && x <= exit.x + 146 && y >= exit.y - 50 && y <= exit.y + 26;
     return false;
   }
   let room;
   function build() {
     if (room) return room;
-    const a = canvas(960, 536),
-      c = a.getContext('2d');
-    c.imageSmoothingEnabled = false;
-    c.fillStyle = '#1c1b30';
-    c.fillRect(0, 0, a.width, a.height);
-    // Use the study's window and bookshelves with the phone from the foyer.
-    c.save();
-    c.translate(128, 32);
-    c.scale(1.375, 1.2);
-    c.drawImage(art.atelier, 512, 0, 512, 400, 0, 0, 512, 400);
-    // Patch the wall and desk behind the receiver with matching strips.
-    for (let x = 224; x <= 292; x += 4) {
-      c.drawImage(art.atelier, 732, 119, 4, 42, x, 119, 4, 42);
-      c.drawImage(art.atelier, 734, 161, 4, 31, x, 161, 4, 31);
-    }
-    c.translate(256, 164);
-    c.beginPath();
-    const outline = [[-28, -10], [-24, -16], [-21, -16], [-19, -21], [-8, -23],
-      [15, -23], [22, -21], [29, -15], [29, -6], [25, -2], [25, 23], [-15, 23],
-      [-15, 32], [-26, 43], [-33, 39], [-27, 32], [-27, 20], [-33, 13]];
-    for (const [x, y] of outline) c.lineTo(x, y);
-    c.closePath();
-    c.clip();
-    c.drawImage(art.foyers, -130, -116);
-    c.restore();
-    c.fillStyle = '#462633';
-    c.fillRect(128, 502, 704, 34);
-    c.fillStyle = '#ad643a';
-    c.fillRect(128, 503, 704, 5);
-    c.fillStyle = '#ffca7c';
-    c.fillRect(130, 503, 700, 2);
-    c.drawImage(art.rooms, 513, 542, 218, 88, 371, 448, 218, 88);
-    room = a;
-    return a;
+    room = canvas(960, 536);
+    const c = room.getContext('2d');
+    const shade = c.createRadialGradient(480, 280, 110, 480, 280, 510);
+    shade.addColorStop(0, '#352f42');
+    shade.addColorStop(1, '#121324');
+    c.fillStyle = shade;
+    c.fillRect(0, 0, room.width, room.height);
+    c.shadowColor = '#080417aa';
+    c.shadowBlur = 18;
+    c.shadowOffsetY = 6;
+    c.drawImage(art.office, roomX, roomY);
+    return room;
   }
-  return { area, door, street, exit, inside, phone, start, pass, front, left, top, onDoor, onLabel, build };
+  return { area, door, street, exit, inside, phone, start, pass, fitToFloor, front, left, top, onDoor, onLabel, build };
 })();
