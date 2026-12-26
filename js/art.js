@@ -77,7 +77,17 @@ function paint(color, by) {
   );
 }
 const outline = '#221c33';
-function drawActor(ctx, id, side, frame) {
+// DotEditor rows: 0 = protagonist, 1..30 = resident id + 1.
+// Each row group is front, right, back, left. Each direction has four steps.
+function drawActor(ctx, id, side = 0, frame = 0) {
+  if (!art.walk) return drawClassicActor(ctx, id, side, frame);
+  const sx = frame * 22;
+  const sy = ((id + 1) * 4 + side) * 28;
+  ctx.drawImage(art.walk, sx, sy, 22, 28, 0, 0, 22, 28);
+}
+
+// Keep the original palette-based figures for supporting roles and ?sprites=classic.
+function drawClassicActor(ctx, id, side, frame) {
   const hero = id === -1,
     base = hero ? '3187c7' : outfits[id],
     hair = hero ? '42394c' : hairs[id];
@@ -142,7 +152,22 @@ function drawActor(ctx, id, side, frame) {
     lines(x, 22 + (view ? 0 : d), ['odddo', 'ojddo', 'ojddo', 'okkoo', 'ooooo']);
     if (view) rect(x + 3, 25, 3, 2, 'o');
   }
-  lines(
+  // A profile needs its own torso: the front-facing stamp already includes two hands.
+  if (view) {
+    lines(6, 14, [
+      '...oooo...',
+      '.ooacccoo.',
+      'ocaawaaaao',
+      'oaaaaaaabo',
+      'oaaaabaabo',
+      'oaaaabbabo',
+      'oaaaabbabo',
+      hero ? 'okkkkkkkko' : 'oacaaaabbo',
+      hero ? 'odjjddjddo' : 'oaaaaaabbo',
+      hero ? '.oooooooo.' : 'owwwwwwwbo',
+      hero ? '..........' : '.oooooooo.',
+    ]);
+  } else lines(
     4,
     14,
     hero
@@ -327,9 +352,12 @@ const monsters = [
 ];
 function makeTexture(scene, name, fn, w = 22, h = 28) {
   if (scene.textures.exists(name)) return;
-  const t = scene.textures.createCanvas(name, w, h);
-  fn(t.context);
-  t.refresh();
+  // These textures are immutable. Register once without reading back local file pixels.
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  fn(canvas.getContext('2d'));
+  scene.textures.addImage(name, canvas);
 }
 function actorKey(scene, id, side = 0, frame = 0) {
   const name = 'c' + id + '_' + side + '_' + frame;

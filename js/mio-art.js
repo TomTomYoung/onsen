@@ -58,7 +58,9 @@ const MioArt = (() => {
     let id = typeof n === 'number' ? n : { dad: 2, girl: 0, boy: -1, parent: 5 }[n];
     const chip = cache('p' + n + d + frame, 22, 28, () => {
       c.save();
-      drawActor(c, id, d, frame);
+      // Children and parents borrow a palette, not the resident's outfit or props.
+      if (typeof n === 'string') drawClassicActor(c, id, d, frame);
+      else drawActor(c, id, d, frame);
       c.restore();
       if (typeof n === 'string') {
         const a = c.getImageData(0, 0, 22, 28),
