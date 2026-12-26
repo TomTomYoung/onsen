@@ -26,18 +26,19 @@
   <button id="stats"></button><button id="goal"></button><button id="action"></button>
  </footer>
  <section id="quest" hidden>
-  <button id="q-begin" hidden><span>ひなた団地　管理人室<b>赴任初日　早朝</b><small>Ｚ またはタップで始める</small></span></button>
-  <div class="q-nav"><b id="q-region"></b><button id="q-drill">模擬戦 B</button><button id="q-map">地図 M</button><button id="q-bag">持ち物 X</button></div>
+  <button id="q-begin" hidden><span>ひなた団地　管理室<b>勤務初日　早朝</b><small>Ａ またはタップで始める</small></span></button>
+  <div class="q-nav"><b id="q-region"></b><button id="q-status">ステータス Space</button><button id="q-drill">模擬戦 B</button><button id="q-map">地図 M</button><button id="q-bag">持ち物 I</button></div>
   <div id="q-notice" hidden></div>
   <div class="q-foot"><span id="q-hp"></span><div id="q-quest"></div><button id="q-act"></button></div>
   <button id="q-msg" hidden></button><div id="q-card" hidden></div>
  </section>
  <div id="overlay" hidden></div>
  <section id="combat" hidden aria-label="移動コマンド戦闘"></section>
+ <div id="status" hidden tabindex="-1" role="dialog" aria-modal="true" aria-label="ステータス"></div>
  <div id="boot">湯けむり団地　　読み込み中…</div>
 </div>
 </main>
-<div id="controls"><div id="tips"><span><kbd>↑↓←→</kbd> 移動</span><span><kbd>Z</kbd> 決定・話す</span><span><kbd>X</kbd> 戻る</span><span><kbd>M</kbd> 地図</span><span><kbd>H</kbd> 住戸　<kbd>T</kbd> 時刻</span></div><button id="music" aria-label="BGMの音量を切り替える">♪ BGM</button></div>
+<div id="controls"><div id="tips"><span><kbd>↑↓←→</kbd> 移動</span><span><kbd>A</kbd> 決定・話す</span><span><kbd>S</kbd> キャンセル</span><button id="statusBtn"><kbd>Space</kbd> ステータス</button><span><kbd>M</kbd> 地図</span><span><kbd>H</kbd> 住戸　<kbd>T</kbd> 時刻</span></div><button id="music" aria-label="BGMの音量を切り替える">♪ BGM</button></div>
 <script src="js/music.js"></script>
 <script src="vendor/phaser.min.js"></script>
 <script src="js/data.js"></script>
@@ -56,6 +57,8 @@
 <script src="js/mio-field.js"></script>
 <script src="js/mio.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/commands.js"></script>
+<script src="js/status.js"></script>
 <script src="js/combat-view.js"></script>
 <script src="js/battle.js"></script>
 <script src="js/start.js"></script>

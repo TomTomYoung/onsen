@@ -41,7 +41,9 @@ async function main() {
     });
     await p.locator('#action').click();
     await p.getByRole('button', { name: '引き受けて現地へ' }).click();
-    await p.locator('#combat [data-key=w]').click();
+    await p.waitForFunction(()=>!!fight);
+    await p.evaluate(()=>Battle.point(fight.enemy.x,fight.enemy.y));
+    await p.locator('#combat [data-key=d]').click();
     await p.waitForFunction(() => fight?.units[0].actions === 1);
     await p.keyboard.press('a');
     for (const name of ['澪に報告する', '仲間に誘う'])
@@ -60,15 +62,15 @@ async function main() {
         for (let i = 0; i < ms && fight; i += 100) Battle.tick(100);
       };
       battle(1);
-      Battle.input('f');
+      Battle.input('r');
       const fled = !fight && lock && S.wins[1] === 0 && !!document.querySelector('.score[data-outcome=fled]');
       closePanel();
       battle(1);
       wait(5900);
       const hurt = fight.units[0].hp < maxHP();
-      Battle.input('d');
-      const milk = fight.drink === 2;
       Battle.input('f');
+      const milk = fight.drink === 2;
+      Battle.input('r');
       closePanel();
       const buddy = S.buddy;
       S.buddy = null;
@@ -89,8 +91,9 @@ async function main() {
       talk(6);
       el('overlay').querySelector('[data-i="1"]').click();
       battle(2);
+      Battle.point(fight.enemy.x,fight.enemy.y);
       for (let j = 0; fight && j < 10; j++) {
-        Battle.input(fight.units[0].mp >= 3 ? 'w' : 'a');
+        Battle.input(fight.units[0].mp >= 3 ? 'd' : 'a');
         wait(3100);
       }
       const shared = S.stage[3] === 2 && S.stage[6] === 2;
@@ -131,8 +134,9 @@ async function main() {
         btn.click();
       }
       function win() {
+        Battle.point(fight.enemy.x,fight.enemy.y);
         for (let j = 0; fight && j < 400; j++) {
-          if (!fight.units[0].queue) Battle.input(fight.units[0].mp >= 3 ? 'w' : 'a');
+          if (!fight.units[0].queue) Battle.input(fight.units[0].mp >= 3 ? 'd' : 'a');
           Battle.tick(100);
         }
         check(!fight, 'Battle stalled');

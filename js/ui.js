@@ -79,7 +79,7 @@ function hud() {
   if (!field) return;
   const n = nearest(),
     g = objective();
-  const area = S.area === Office.area ? '管理人室' : S.area
+  const area = S.area === Office.area ? '管理室' : S.area
     ? S.area === 6
       ? 'ひなた湯'
       : S.area + '号棟　集会室'
@@ -126,7 +126,7 @@ function hud() {
       ? residents[n.id].first + 'と話す'
       : foes.find((f) => f.key === n.key)?.name || n.name
     : (houseAction()?.[0] ?? '目的地へ');
-  el('action').innerHTML = '<kbd>Z</kbd>' + name;
+  el('action').innerHTML = '<kbd>A</kbd>' + name;
 }
 function interact() {
   const n = nearest();
@@ -335,7 +335,7 @@ function date(id) {
         refresh();
         intimate(
           r.first + 'と二人で',
-          id===0 ? '鈴の劇団の旗を、三人で縫った。「管理人さん、ここ、名前書いて」鈴が指さしたのは、裏方の欄だ。澪の名前の隣に、まだ一人分空いていた。' : '友人として、これからも一緒に歩いていきたいと伝えた。二人は日が傾くまで団地の話をした。',
+          id===0 ? '鈴の劇団の旗を、三人で縫った。「用務員さん、ここ、名前書いて」鈴が指さしたのは、裏方の欄だ。澪の名前の隣に、まだ一人分空いていた。' : '友人として、これからも一緒に歩いていきたいと伝えた。二人は日が傾くまで団地の話をした。',
           [['戻る', closePanel]],
         );
       },
@@ -453,7 +453,7 @@ function mapPanel() {
     '４号棟',
     'ひなた湯',
     '５号棟',
-    '管理人室',
+    '管理室',
   ];
   const pos = S.area === Office.area ? officeGate : S.area ? gates[blockFor(S.area) - 1] : S;
   const tags = dest
@@ -500,8 +500,8 @@ function menu() {
   const txt =
     '<section class="sheet panel">' +
     heading('湯けむり団地', '第一話　ひなた湯を救え！') +
-    '<div class="info">引っ越してきたばかりのあなたは、ひなた団地の新しい管理人。<br>お湯は戻ったが湯だこ大王が浴場を占領した！　タヌキ、チンピラ、宇宙人から道具を取り戻し、南のひなた湯に向かおう。住人のお願いを聞くと仲間に誘えます。</div>' +
-    '<div class="info"><b>管理人</b>　Lv.' +
+    '<div class="info">引っ越してきたばかりのあなたは、ひなた団地の住み込みの用務員。<br>お湯は戻ったが湯だこ大王が浴場を占領した！　タヌキ、チンピラ、宇宙人から道具を取り戻し、南のひなた湯に向かおう。住人のお願いを聞くと仲間に誘えます。</div>' +
+    '<div class="info"><b>用務員</b>　Lv.' +
     level() +
     '　 HP ' +
     S.hp +
@@ -520,7 +520,7 @@ function menu() {
     ' 件　／　' +
     (S.wins[3] ? 'ひなた湯 営業中' : '道具 ' + S.wins.slice(0, 3).filter(Boolean).length + ' / 3') +
     '</div>' +
-    '<p style="font-size:17px">矢印・WASDで移動、Shiftで走る、Zで決定、Xで戻る。Mで地図、Rで住人帳。<br>画面下の旗で自動移動。各棟のお茶で全回復。自販機で牛乳を購入できます。</p><div class="label">' +
+    '<p style="font-size:17px">矢印で移動、Aで決定、Sで戻る。Spaceでステータス。Mで地図、Rで住人帳。<br>画面下の旗で自動移動。各棟のお茶で全回復。自販機で牛乳を購入できます。</p><div class="label">' +
     (storageOK
       ? 'このブラウザに自動保存　／　通常戦で閉じると戦闘前から再開'
       : 'この環境では保存できません。閉じると進行状況が失われます。') +
@@ -582,7 +582,7 @@ function act(n) {
   }
   if (n.station) return examine(n);
   if (n.key === 'office') return moveArea(Office.area);
-  if (n.key === 'phone') return dialog('管理人室の電話', '今は鳴っていない。', [['戻る', closePanel]]);
+  if (n.key === 'phone') return dialog('管理室の電話', '今は鳴っていない。', [['戻る', closePanel]]);
   if (n.key === 'lobby') return directory(S.area);
   if (n.key === 'exit') return moveArea(isFlat(S.area) ? blockFor(S.area) : 0);
   if (n.key === 'd6' && need('bath').length) return act(places.find((p) => p.key === 'bath'));

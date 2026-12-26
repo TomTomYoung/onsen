@@ -5,7 +5,7 @@ const W = 960,
 const point = (key, name, x, y, area = 0) => ({ key, name, x, y, area });
 const places = Object.entries(landmarks).map(([key, [name, , x, y]]) => point(key, name, x, y));
 const gates = doors.map(([x, y], i) => point('d' + (i + 1), i === 5 ? 'ひなた湯' : i + 1 + '号棟', x, y));
-const officeGate = point('office', '管理人室', Office.door.x, Office.door.y);
+const officeGate = point('office', '管理室', Office.door.x, Office.door.y);
 function objects(area) {
   const people = residents
     .filter((r) => r.id !== S.buddy)

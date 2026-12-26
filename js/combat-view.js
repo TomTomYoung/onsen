@@ -7,18 +7,17 @@ const BattleView = (() => {
     const root = el('combat'),
       tips = el('tips'),
       old = tips.innerHTML;
-    tips.innerHTML =
-      '<span><kbd>↑↓←→</kbd> 移動</span><span><kbd>Shift</kbd> 走る</span><span><kbd>WASD</kbd> 技</span><span><kbd>Z</kbd> 周囲</span><span><kbd>X</kbd> 取消</span><span><kbd>1〜3</kbd> 交代</span><span><kbd>Esc</kbd> 設定</span>';
+    tips.innerHTML = '<span>矢印 移動</span><span><kbd>ASDF</kbd> 技</span><span><kbd>W E</kbd> 対象</span><span><kbd>X</kbd> 取消</span><span><kbd>1〜3</kbd> 交代</span><span><kbd>Space</kbd> ステータス</span><span><kbd>Esc</kbd> 設定</span>';
     root.innerHTML = `<div class="cb-head">
       <div class="cb-enemy"><span><b>${f.name}</b><small></small></span><div><i></i></div></div>
       <div class="cb-risk"><span></span><div><i></i></div></div>
-      <button data-key="m"></button><button data-key="p">設定・停止</button><button data-key="f">${f.practice ? '終了' : 'にげる'}</button>
+      <button data-key="m"></button><button data-key=" ">ステータス Space</button><button data-key="p">設定</button><button data-key="r">${f.practice ? '終了' : 'にげる'}</button>
     </div><div class="cb-world"><canvas width="960" height="414"></canvas><div class="cb-message"></div></div>
     <div class="cb-base">
       <div class="cb-party">${f.units.map((u) => `<button class="cb-unit" data-key="${u.slot + 1}"><kbd>${u.slot + 1}</kbd><span>${u.name}</span><span class="cb-stat"></span><span class="cb-queue"></span><div class="cb-gauge"><i></i></div></button>`).join('')}</div>
       <div class="cb-actions">
-        <div class="cb-row"><span></span><button data-key="x">取消 X</button><button data-key="z"></button></div>
-        <div class="cb-keys">${['a', 'w', 's', 'd'].map((k) => `<button data-key="${k}"><kbd>${k.toUpperCase()}</kbd> <span></span><small></small></button>`).join('')}</div>
+        <div class="cb-row"><span></span><button data-key="w">◀ W</button><b class="cb-target"></b><button data-key="e">E ▶</button><button data-key="x">取消 X</button></div>
+        <div class="cb-keys">${Commands.keys.map((k) => `<button data-key="${k}"><kbd>${k.toUpperCase()}</kbd> <span></span><small></small></button>`).join('')}</div>
       </div>
     </div>
     <div class="cb-modal" hidden></div>`;
@@ -75,6 +74,11 @@ const BattleView = (() => {
       if (btn.dataset.key) Battle.input(btn.dataset.key);
       else if (btn.dataset.choice) Battle.option(+btn.dataset.choice);
     };
+    let hover = null;
+    root.querySelectorAll('.cb-keys button').forEach(btn=>{
+      btn.onpointerenter = e=>{ if (e.pointerType === 'mouse') hover=btn.dataset.key; };
+      btn.onpointerleave = ()=>{hover=null;};
+    });
     let stamp = '',
       shown = '';
     function text(node, v) {
@@ -84,11 +88,12 @@ const BattleView = (() => {
       node.style.transform = 'scaleX(' + clamp(v, 0, 1) + ')';
     }
     const unitNodes = f.units.map((u) => button(u.slot + 1));
-    function draw({ auto, commands, dialog, near, waiting, wet, canFlee }) {
+    function draw({ auto, commands, picker, dialog, enemies, waiting, wet, canFlee }) {
       const now = f.time,
         hero = f.units[f.focus],
         aim = f.aim;
       const name = f.practice ? '模擬戦　' : '';
+      text($('.cb-enemy b'), f.extra ? '模擬戦　敵合計' : f.name);
       text($('.cb-enemy small'), f.hp + ' / ' + f.max);
       bar($('.cb-enemy i'), f.hp / f.max);
       $('.cb-risk').classList.toggle('danger', !!aim);
@@ -112,16 +117,16 @@ const BattleView = (() => {
       );
       bar($('.cb-risk i'), f.cast / f.period);
       text(button('m'), '仲間　' + (auto ? 'オート' : 'ゲージ順') + ' M');
-      button('f').hidden = !canFlee && !f.practice;
-      button('f').disabled = !!f.leaving;
+      button('r').hidden = !canFlee && !f.practice;
+      button('r').disabled = !!f.leaving;
       text(
         $('.cb-message'),
         now < f.until
           ? f.note
           : wet
-            ? '西の旗で呼ぶか、東の円盤を押す　Z'
+            ? (Commands.shortcut(hero,'act') ? '西の旗か東の円盤を選び、「たたかう」で操作' : 'Space で「たたかう」を装備し、旗か円盤を操作')
             : aim
-              ? aim.smash ? '赤い円の外へ移動！' : '狙われた仲間は S で防御'
+              ? aim.smash ? '赤い円の外へ移動！' : f.units[aim.slot].name + ' が狙われている！　' + (Commands.shortcut(f.units[aim.slot],'guard') ? Commands.shortcut(f.units[aim.slot],'guard') + ' 防御' : 'Space で防御を装備')
               : f.shoulder && !f.rescued
                 ? '肩の巨人が一度だけ致命傷を防ぐ'
                 : '',
@@ -129,6 +134,7 @@ const BattleView = (() => {
       for (const u of f.units) {
         const row = unitNodes[u.slot],
           active = u === hero;
+        text(row.querySelector('span'), u.name);
         row.disabled = !u.hp;
         row.classList.toggle('focused', active);
         row.classList.toggle('charged', u.ready !== null);
@@ -152,16 +158,23 @@ const BattleView = (() => {
         bar(row.querySelector('i'), u.fill);
       }
       text($('.cb-row span'), hero.name + '　気合 ' + hero.mp + '/6');
-      const zn = near.length > 1 ? '対象を選ぶ ×' + near.length : near[0]?.label;
-      text(button('z'), 'Z　' + (zn || '周囲を調べる'));
-      button('z').disabled = !zn;
+      const act = commands.find(c=>c.id==='act');
+      const selected = commands.find(c=>c.key===hover && c.range) ||
+        commands.find(c=>c.id===hero.preview && c.range && (c.targetKind==='all' || c.targetKind==='party' || c.reason)) || picker || commands.find(c=>c.range) || commands[0];
+      const count = picker?.opts.length || 0;
+      const target = picker?.target;
+      const label = target ? target.name + (count>1 ? '　'+(picker.opts.indexOf(target)+1)+'/'+count : '') : picker ? '対象なし' : '単体技なし';
+      text($('.cb-target'),label);
+      button('w').disabled = button('e').disabled = count<2;
       button('x').disabled = !hero.queue && !hero.path.length;
-      for (const [key, label, desc, off] of commands) {
-        const btn = button(key);
-        text(btn.querySelector('span'), label);
-        text(btn.querySelector('small'), desc);
-        btn.classList.toggle('queued', hero.queue?.key === key);
-        btn.disabled = !!off;
+      for (const cmd of commands) {
+        const btn = button(cmd.key);
+        text(btn.querySelector('span'),cmd.label);
+        text(btn.querySelector('small'),cmd.hint);
+        btn.classList.toggle('queued',hero.queue?.command===cmd.id);
+        btn.classList.toggle('preview',selected===cmd);
+        btn.title = Commands.rangeText({...cmd,target:cmd.targetKind})+'　'+cmd.desc;
+        btn.disabled = !!cmd.reason;
       }
       const tag = dialog && JSON.stringify([dialog.kind, dialog.title, dialog.rows]);
       if (tag !== shown) {
@@ -174,17 +187,17 @@ const BattleView = (() => {
       }
       if (dialog)
         box.querySelectorAll('button').forEach((b, i) => b.classList.toggle('chosen', dialog.cursor === i));
-      const id = [Math.floor(now / 25), f.focus, wet, near.map((x) => x.label), f.fx.length, hero.queue?.key].join(
-        ':',
-      );
+      const id = [Math.floor(now/25), f.focus, wet, target?.id, selected.id, f.fx.length,
+        hero.queue?.key, f.hp, hero.x, hero.y, f.props.filter(o=>o.spent).length].join(':');
       if (id === stamp) return;
       stamp = id;
       c.imageSmoothingEnabled = false;
       c.drawImage(bg, 0, 0);
-      drawStage(c, f, wet, auto);
+      drawStage(c, f, wet, enemies, selected, act);
     }
     return {
       draw,
+      hoverKey: () => hover,
       change,
       destroy() {
         root.onclick = null;
@@ -194,10 +207,9 @@ const BattleView = (() => {
       },
     };
   }
-  function drawStage(c, f, wet, auto) {
+  function drawStage(c, f, wet, enemies, selected, actCommand) {
     const now = f.time,
       bob = Math.sin(now / 260) * 3,
-      E = f.enemy,
       h = f.units[f.focus];
     function ellipse(x, y, w, r, color, stroke, lw = 2) {
       c.beginPath();
@@ -245,6 +257,15 @@ const BattleView = (() => {
         }
       }
     }
+    const isTarget = t => (selected.targetKind==='all' || selected.targetKind==='party')
+      ? selected.opts.some(p=>p.id===t.id) : selected.target?.id === t.id;
+    if (selected.range) {
+      c.save();
+      c.setLineDash([10,6]);
+      ellipse(h.x,h.y,selected.range,selected.range,'#42e6d916','#11243fa8',5);
+      ellipse(h.x,h.y,selected.range,selected.range,'#0000','#85ffe0',2);
+      c.restore();
+    }
     const a = f.aim;
     if (a?.smash) {
       ellipse(a.x, a.y, a.r, a.r, '#df364350', '#ee4749', 4);
@@ -290,7 +311,8 @@ const BattleView = (() => {
         if (o.spent) continue;
         const x = o.x,
           y = o.y,
-          on = dist(h, o) <= o.range;
+          on = actCommand?.opts.includes(o);
+        if (isTarget(o)) ellipse(x,y,36,16,'#ffdf6a66','#fff191',4);
         ellipse(x, y, 26, 10, on ? '#87fff6bd' : '#17142b49', on ? tide : gold, 3);
         local(x, y, 1.5, () => {
           if (o.id === 'disk') disk(0, -6);
@@ -330,7 +352,7 @@ const BattleView = (() => {
         });
         const height = o.id === 'disk' ? 69 : o.id === 'west' ? 64 : 52;
         block(x, y - height + 7, 26, y + 11);
-        label(x, y - height, y + 36, on ? 'Z ' + o.label : o.name, on ? tide : gold, 15, on ? 4 : 1);
+        label(x, y - height, y + 36, on ? (isTarget(o) ? actCommand.key.toUpperCase()+' ' : '') + o.label : o.name, on ? tide : gold, 15, on ? 4 : 1);
       }
       const act = f.action;
       // Sort sprites at their displayed feet. Their home coordinates never move.
@@ -340,8 +362,11 @@ const BattleView = (() => {
         const returning = elapsed - contact - hold;
         progress = returning > 0 ? (1 - Math.min(1, returning / back)) ** 2
           : Math.min(1, elapsed / contact) ** 1.4;
-        const src = act.slot < 0 ? E : f.units[act.slot];
-        if (progress > .05 && progress < .98) {
+        const src = act.slot === -2 ? f.extra : act.slot < 0 ? f.enemy : f.units[act.slot];
+        if (act.projectile) {
+          if (elapsed < contact) ellipse(src.x+act.dx*progress,src.y+act.dy*progress-28,9,7,'#b9ae99',ink,3);
+          progress=0;
+        } else if (progress > .05 && progress < .98) {
           for (let j = 0; j < 5; j++) {
             const t = clamp(progress + (returning > 0 ? 1 : -1) * (.1 + .025*j), 0, 1);
             const shade = act.slot < 0 ? '#ffa091' : '#fff6ae';
@@ -351,7 +376,7 @@ const BattleView = (() => {
           }
         }
       }
-      const list = f.units.concat([{ enemy: true, slot: -1, ...E }])
+      const list = f.units.concat(enemies.map(e=>({...e,enemy:true})))
         .map(u => ({ u, dy: u.slot === act?.slot ? act.dy * progress : 0 }))
         .sort((a, b) => a.u.y + a.dy - b.u.y - b.dy);
 
@@ -360,7 +385,8 @@ const BattleView = (() => {
         let x = Math.round(u.x + (moving ? act.dx * progress : 0)),
           y = Math.round(u.y + dy);
         if (u.enemy) {
-          if (now < f.flinch) x += Math.sin(now / 14) * 7;
+          if (isTarget(u)) ellipse(x,y,u.slot===-1 && f.index===3?97:45,16,'#ffc13558','#ffe887',4);
+          if (now < f.flinch && f.struck === u.slot) x += Math.sin(now / 14) * 7;
           if (f.id === 'giant') {
             if (a?.smash) {
               const k = clamp((2650 - (f.period - f.cast)) / 880, 0, 1);
@@ -376,12 +402,28 @@ const BattleView = (() => {
                 fist(endX, endY, 1.6);
               }
             } else giant(x, y, 1.67, wet ? 'angry' : 'broken', now);
+          } else if (f.id==='slime') {
+            if (!f.released) {
+              person(0,x+69,y-9,3,2.45);
+              line(x,y-14,x+69,y-16,14,'#5edae1');
+            } else person(0,795,348,3,2.45);
+            const sz = f.aim ? 1.3 : 1;
+            local(x,y,sz,()=>{
+              oval(0,1,52,12,'#10344688');
+              for (const [xx,yy,rr] of [[-23,-14,23],[22,-16,22],[2,-30+bob,33]]) {
+                oval(xx,yy,rr+3,rr+2,ink);
+                oval(xx,yy,rr,rr,'#247c9d');
+                oval(xx,yy-4,rr-2,rr-4,'#59cecc');
+              }
+              oval(-6,-51+bob,11,4,'#b7fff0');
+              for (const side of [-1,1]) oval(10*side,-33+bob,3,6,ink);
+            });
           } else if (f.id === 'invader') silver(x, y + bob, 3.5);
           else if (f.story) {
             local(x, y - 38 + bob, 0.97, () => disk(0, 0));
             oval(x, y - 41 + bob, 10, 10, ink);
             oval(x, y - 41 + bob, 6, 6, '#ff5555');
-          } else if (f.index === 3) {
+          } else if (f.index === 3 && u.slot===-1) {
             local(x, y + bob, 2, () => {
               oval(0, -1, 66, 10, '#341c3766');
               for (let side of [-1, 1])
@@ -428,14 +470,18 @@ const BattleView = (() => {
               oval(0, -50, 3, 4, '#67e5da');
             });
           } else {
-            const scale = f.index === 3 ? 7 : 5;
-            const im = field.textures.get(enemyKey(field, f.index)).getSourceImage();
+            const scale = 5;
+            const im = field.textures.get(enemyKey(field,u.slot===-2?0:f.index)).getSourceImage();
             ellipse(x, y, scale * 9, scale * 2, '#2f193451');
             c.drawImage(im, x - 12 * scale, y - 18 * scale + bob, 25 * scale, 19 * scale);
           }
-          const top = f.id === 'giant' ? 171 : f.story ? 101 : f.index === 3 ? 146 : 107;
+          const top = u.slot===-2 ? 108 : f.id === 'giant' ? 171 : f.story ? 101 : f.index === 3 ? 146 : 107;
           block(x, y - top + 8, f.index === 3 ? 95 : f.id === 'giant' ? 78 : 43, y + 11);
-          if (!moving) label(x, y - top, y + 36, '▼ ' + f.name, '#ff9f9c', 14, 1);
+          if (f.extra) {
+            rect(x-32,y+6,64,6,ink);
+            rect(x-31,y+7,Math.ceil(62*u.hp/(u.slot===-2?f.extra.max:f.max-f.extra.max)),4,'#ff7c86');
+          }
+          if (!moving) label(x,y-top,y+37,(isTarget(u)?'▼ ':'')+u.name+(f.extra?' '+u.hp:''),isTarget(u)?gold:'#ffb2ab',15,isTarget(u)?5:1);
           continue;
         }
         let active = u === h;
@@ -446,19 +492,12 @@ const BattleView = (() => {
         if (u.role === 'giant') giant(x, y, 0.74, 'pal', now);
         else person(u.id, x, y, u.dir, 2.45, moving ? (act.struck ? 3 : 1) : now < u.step ? Math.floor(u.walk / 12) % 4 : 0);
         if (!u.slot && f.shoulder) giant(x - 17, y - 43, 0.21, 'pal', now);
-        const near = auto && h.slot === 0 && u.slot > 0 && dist(h, u) <= 108;
-        const badge = active
-          ? '▼ ' + u.name
-          : near
-            ? 'Z 指示'
-            : u.ready !== null
-              ? '待機'
-              : String(u.slot + 1) + ' ' + u.name;
+        const badge = active ? '▼ ' + u.name : u.ready !== null ? '待機' : String(u.slot+1)+' '+u.name;
         block(x, y - 70, 26, y + 16);
         if (a && !a.smash && a.slot === u.slot) {
           ellipse(x, y, 32, 13, '#f2414433', '#ff665f', 3);
           label(x, y - 78, y + 39, '狙い　' + u.name, '#ffae96', 15, 5);
-        } else if (!moving) label(x, y - 77, y + 39, badge, active ? gold : near ? tide : '#fff5df', 14, active ? 3 : 2);
+        } else if (!moving) label(x, y - 77, y + 39, badge, active ? gold : '#fff5df', 14, active ? 3 : 2);
         rect(x - 21, y + 9, 42, 6, ink);
         rect(x - 20, y + 10, Math.floor(40 * u.fill), 4, u.ready !== null ? gold : tide);
         c.globalAlpha = 1;

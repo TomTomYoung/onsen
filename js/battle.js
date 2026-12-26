@@ -21,8 +21,7 @@ const Battle = (() => {
     fight.units.filter((u) => u.hp && u.ready !== null).sort((a, b) => a.ready - b.ready || a.slot - b.slot);
   const wet = () => fight.id === 'giant' && !S.mio.run.dry;
   const isAuto = (u) => auto && u.slot > 0 && u.slot !== fight.focus;
-  const inside = (u, o) => dist(u, o) <= o.range;
-  const seq = ['a', 'w', 's', 'd'];
+  const seq = Commands.keys;
   const human = (role, id, name, x, y, hp, max, mp, ms, fill) => ({
     role,
     id,
@@ -86,7 +85,7 @@ const Battle = (() => {
       fight.pin = false;
       if (auto) focus(0);
       else assign();
-      say(auto ? '仲間は自動で行動。近づいて Z で次の指示。' : 'ゲージが満ちた順に操作。数字キーで交代。');
+      say(auto ? '仲間は自動で行動。数字キーで１回だけ操作。' : 'ゲージが満ちた順に操作。数字キーで交代。');
       render();
     }
   }
@@ -107,7 +106,7 @@ const Battle = (() => {
       human(
         'hero',
         -1,
-        '管理人',
+        Commands.heroName(),
         boss ? 345 : 305,
         boss ? 328 : 254,
         practice ? 64 : S.hp,
@@ -150,6 +149,7 @@ const Battle = (() => {
       id: f.key,
       name: f.name,
       hp: practice ? 300 : f.hp,
+      extra: practice ? {name:'タヌキ',x:545,y:355,hp:40,max:40} : null,
       damage: practice ? 8 : f.power,
       move: f.move,
       enemy,
@@ -168,9 +168,9 @@ const Battle = (() => {
       begin(prev, true);
       return;
     }
-    const boss = id === 'giant',
+    const slime = id === 'slime', boss = id === 'giant',
       alien = id === 'invader';
-    const cam = boss
+    const cam = slime ? { x:144, y:150, sx:1, sy:1 } : boss
       ? { x: 0, y: 70, sx: 960 / 1344, sy: 414 / 800 }
       : alien
         ? { x: 324, y: 115, sx: 960 / 1020, sy: 414 / 520 }
@@ -178,12 +178,12 @@ const Battle = (() => {
     const loc = (n) => ({ x: (n.x - cam.x) * cam.sx, y: (n.y - cam.y) * cam.sy });
     const hero = loc(q),
       enemy = loc(target);
-    const team = [human('hero', -1, '管理人', hero.x, hero.y, q.hp, q.max, q.energy, 2070, 0.75)];
+    const team = [human('hero', -1, Commands.heroName(), hero.x, hero.y, q.hp, q.max, q.energy, 2070, 0.75)];
     if (!boss && !alien && q.ally && !S.mio.joined)
       team.push(human('friend', 0, '澪', hero.x - 53, hero.y + 52, 36, 36, 6, 3180, 0.38));
-    const props = boss
+    const props = slime ? [] : boss
       ? [
-          object('west', 'drain', '対岸の旗', '巨人を呼ぶ', 139, 181, 74),
+          object('west', 'drain', '対岸の旗', '挑発', 139, 181, 74),
           object('disk', 'drain', '円盤', '円盤を押す', 752, 166, 87),
           object('bucket', 'throw', '湯桶', '桶を投げる', 336, 365),
         ]
@@ -197,10 +197,10 @@ const Battle = (() => {
     const d = {
       story: true,
       id,
-      name: boss ? '水路を塞ぐ巨人' : alien ? '誘拐犯の宇宙人' : '円盤の警備機',
-      hp: boss ? 40 : alien ? 68 : 20,
-      damage: boss ? 8 : alien ? 11 : 5,
-      move: boss ? '鉄拳' : alien ? '怪光線' : '電撃',
+      name: slime ? '排水溝のスライム' : boss ? '水路を塞ぐ巨人' : alien ? '誘拐犯の宇宙人' : '円盤の警備機',
+      hp: slime ? 22 : boss ? 40 : alien ? 68 : 20,
+      damage: slime ? 7 : boss ? 8 : alien ? 11 : 5,
+      move: slime ? '体当たり' : boss ? '鉄拳' : alien ? '怪光線' : '電撃',
       units: team,
       enemy,
       cam,
@@ -236,6 +236,16 @@ const Battle = (() => {
     }
     for (const u of d.units) {
       u.dealt ??= 0;
+      if (!u.slot) u.name = Commands.heroName();
+      u.evasion ??= 0;
+      u.preview ??= 'act';
+      // Migrate pre-slot saves without reinterpreting the old physical keys.
+      if (u.queue && !u.queue.command) {
+        const q = u.queue;
+        q.command = ({a:'act',w:'skill',s:'guard',d:'item',z:'act'})[q.key];
+        q.target = q.object || 'enemy';
+        reslot(u,Commands.layout(u));
+      }
       u.taken ??= 0;
       // Legacy saves may contain a route auto-generated for an out-of-range strike.
       if (u.autoPath) u.path = [];
@@ -256,10 +266,11 @@ const Battle = (() => {
       for (const o of d.props) if (o.type !== 'drain') Object.assign(o, spot(o.x, o.y, occupied));
       say(
         d.practice
-          ? '模擬戦　進行・持ち物は変わりません。'
+          ? '模擬戦　W / E で大王・タヌキ・湯桶を選択。Space で技を変更。'
           : wet()
             ? '澪「私が栓を抜きます。あの人を立たせて！」'
-            : '攻撃はどこからでも届く。近くの道具は Z で使える。',
+            : d.id === 'slime' ? '澪の足に巻きついたスライムを「たたかう」で攻撃！'
+              : '矢印で近づく。敵も仕掛けも「たたかう」。W / E で対象変更。',
         3300,
       );
     }
@@ -311,6 +322,7 @@ const Battle = (() => {
         grid[i] = +open(p.x, p.y);
       }
     }
+    if (dist(u,dest) <= radius) return [];
     let root = Math.round(u.x / delta) + w * Math.round(u.y / delta);
     if (!grid[root]) root = [1, -1, w, -w, w + 1, w - 1, -w + 1, -w - 1].map((i) => root + i).find((i) => grid[i]);
     if (!root) return [];
@@ -370,93 +382,154 @@ const Battle = (() => {
       u.step = fight.time + 110;
     }
   }
-  function commands(u) {
-    let def = ['s', '防御', '次の攻撃を軽減'];
-    const drink = ['d', '牛乳', 'HP ＋30　×' + fight.drink, !fight.drink || u.hp >= u.max];
-    if (u.role === 'friend') {
-      const skill = residents[u.id].skill;
-      return [
-        ['a', 'たたかう', '攻撃 8'],
-        [
-          'w',
-          ...skills[skill],
-          (skill === 0 && fight.units[0].hp >= fight.units[0].max) || (skill === 3 && fight.units[0].mp === 6),
-        ],
-        def,
-        drink,
-      ];
-    }
-    if (u.role === 'giant')
-      return [
-        ['a', '右腕で攻撃', '攻撃 12'],
-        ['w', '強打', '気合 −3', u.mp < 3],
-        def,
-        ['d', 'かばう', '管理人を守る'],
-      ];
-    return [
-      ['a', 'たたかう', '気合 ＋1'],
-      ['w', fight.story && !S.mio.fused ? '強打' : '全力パンチ', '気合 −3', u.mp < 3],
-      def,
-      drink,
-    ];
+  // A stable key is stored per target. Never silently fall back to a different
+  // target after the player has committed an action.
+  function enemies() {
+    const f = fight, list = [];
+    const hp = f.hp - (f.extra?.hp || 0);
+    if (hp > 0) list.push({ ...f.enemy, id:'enemy', hp, name:f.name, slot:-1 });
+    if (f.extra?.hp) list.push({ ...f.extra, id:'extra', slot:-2 });
+    return list;
   }
-  function nearby(u, allies = true) {
-    const f = fight;
-    const opts = f.props.filter((o) => !o.spent && inside(u, o)).map((o) => ({ label: o.label, object: o.id }));
-    if (allies && auto && u.slot === 0)
-      for (const a of f.units.slice(1))
-        if (a.hp && dist(u, a) <= 108) opts.push({ ally: a.slot, label: a.name + 'に指示' });
-    return opts;
+  function targets(u,c) {
+    const byRange = p => dist(u,p) <= c.range;
+    if (c.target === 'self') return [u];
+    if (c.target === 'hero') return fight.units[0].hp && byRange(fight.units[0]) ? [fight.units[0]] : [];
+    if (c.target === 'party') return fight.units.filter(t => t.hp && byRange(t));
+    const opts = enemies().filter(byRange);
+    if (c.target === 'either') opts.push(...fight.props.filter(o => !o.spent && byRange(o)));
+    return opts.sort((a,b)=>dist(u,a)-dist(u,b));
+  }
+  const single = c => ['either','enemy'].includes(c.targetKind);
+  function describe(u,id) {
+    const f = fight, c = Commands.catalog(u,!f.story || S.mio.fused)[id];
+    const opts = targets(u,c);
+    const preferred = u.queue?.command === id ? u.queue.target : u.target;
+    const target = opts.find(t=>t.id===preferred) || opts[0];
+    let reason = '';
+    if (!target) reason = c.target === 'hero' ? '用務員が範囲外' : '範囲内に対象なし';
+    else if (c.cost > u.mp) reason = '気合が足りない';
+    else if (id === 'item' && u.role !== 'giant' && (!f.drink || u.hp >= u.max))
+      reason = f.drink ? 'HP満タン' : '牛乳がない';
+    else if (id === 'skill' && u.role === 'friend') {
+      const kind = residents[u.id].skill, h = f.units[0];
+      if (kind === 0 && h.hp >= h.max) reason = 'HP満タン';
+      if (kind === 3 && h.mp >= 6) reason = '気合満タン';
+    }
+    const label = id === 'act' && target?.type ? target.label : c.name;
+    let hint = c.range ? '半径' + c.range : '自分';
+    if (c.cost) hint += '　−' + c.cost;
+    if (id === 'guard') hint = '軽減・気合＋2';
+    if (id === 'item' && u.role !== 'giant') hint = 'HP＋30 ×' + f.drink;
+    if (id === 'dodge') hint = '回避率 75％';
+    if (id === 'sweep') hint = '敵全員 ×' + opts.length + '　−2';
+    if (id === 'act') hint = target?.type ? target.name : '攻撃・操作';
+    return { ...c, id, opts, targetKind:c.target, target, label, hint:reason || hint, reason, key:Commands.shortcut(u,id).toLowerCase() };
+  }
+  function commands(u) {
+    return Commands.layout(u).map(id=>describe(u,id));
+  }
+  function aimed(u,items=commands(u)) {
+    // A queued single-target command owns the cursor until it resolves.
+    const queued = items.find(c => c.id === u.queue?.command && single(c));
+    const pointed = items.find(c => c.key === view?.hoverKey() && single(c));
+    const act = items.find(c => c.id === 'act') || items.find(single);
+    const preview = items.find(c => c.id === u.preview && single(c));
+    const multi = items.find(c => single(c) && c.opts.length > 1);
+    return queued || pointed || (preview?.opts.length > 1 && preview) || multi ||
+      (preview?.opts.length && preview) || (act?.opts.length && act) ||
+      items.find(c => single(c) && c.opts.length) || act || null;
+  }
+  function cycle(dir) {
+    const u = current(), c = aimed(u);
+    if (!c || c.opts.length < 2) return say('切り替えられる対象がありません。');
+    const t = c.opts[(c.opts.indexOf(c.target) + dir + c.opts.length) % c.opts.length];
+    u.target = t.id;
+    u.preview = c.id;
+    if (u.queue?.command === c.id) {
+      u.queue.target = t.id;
+      u.queue.label = t.label || c.name;
+    }
   }
   function cancel(u) {
     u.queue = null;
+    u.preview = 'act';
   }
-  function request(u, key, source = 'input', obj = null) {
-    const item = commands(u).find((a) => a[0] === key);
-    if (!u.hp || (!obj && (!item || item[3]))) {
-      if (item?.[3])
-        say(
-          key === 'w' && u.role !== 'friend'
-            ? '気合が足りない。A で攻撃か S で防御。'
-            : key === 'd' && !fight.drink
-              ? '牛乳を持っていない。'
-              : '今は使えない。',
-        );
+  function reslot(u,list) {
+    if (u.queue) {
+      const index = list.indexOf(u.queue.command);
+      if (index < 0) {
+        cancel(u);
+        if (fight) say('外した技の予約を取り消した。');
+      } else u.queue.key = Commands.keys[index];
+    }
+    if (!list.includes(u.preview)) u.preview = 'act';
+  }
+  function request(u,command,source='input',targetId) {
+    const c = describe(u,command);
+    u.preview = command;
+    if (!u.hp || c.reason) {
+      if (c.reason) say(c.name + '　' + c.reason + (c.opts.length ? '' : '（半径' + c.range + '）'));
       return;
     }
-    cancel(u);
-    u.queue = { key, object: obj?.object, label: obj?.label || item[1], source };
+    const target = targetId == null ? c.target : c.opts.find(t=>t.id===targetId);
+    if (!target) return;
+    u.queue = { command, key:c.key, target:single(c)?target.id:null, label:target.label || c.name, source };
     if (source === 'input' && u === current()) fight.pin = true;
     if (u.ready !== null && !fight.action) execute(u);
-    if (fight) render();
+  }
+  function valid(u) {
+    const r = u.queue;
+    if (!r || !Commands.layout(u).includes(r.command)) return false;
+    const c = describe(u,r.command);
+    return !c.reason && (!single(c) || c.opts.some(t=>t.id===r.target));
   }
   function autoMove(u) {
-    if (u.role === 'friend') {
-      const kind = residents[u.id].skill,
-        h = fight.units[0];
-      if (
-        (kind === 0 && h.hp <= h.max - 12) ||
-        kind === 1 ||
-        (kind === 2 && !h.shield) ||
-        (kind === 3 && h.mp <= 3)
-      )
-        return 'w';
+    const items = commands(u), h = fight.units[0];
+    const usable = id => items.find(c=>c.id===id && !c.reason);
+    const skill = usable('skill');
+    if (u.role === 'giant' && h.hp <= 18 && fight.cover == null && usable('item')) return request(u,'item','cpu');
+    if (u.role === 'friend' && skill && skill.targetKind !== 'enemy') {
+      const kind = residents[u.id].skill;
+      if ((kind === 0 && h.hp <= h.max-12) || (kind === 2 && !h.shield) || (kind === 3 && h.mp<=3))
+        return request(u,'skill','cpu');
     }
-    if (u.role === 'giant' && fight.units[0].hp <= 18 && fight.cover === null) return 'd';
-    if (u.role === 'giant' && u.mp >= 3) return 'w';
-    return 'a';
+    const attacks = items.filter(c=>single(c) && !c.reason);
+    for (const id of ['skill','act','throw']) {
+      const hit = attacks.find(c=>c.id===id)?.opts.find(t=>!t.type);
+      if (hit) return request(u,id,'cpu',hit.id);
+    }
+    if (usable('sweep')) return request(u,'sweep','cpu');
+    if (usable('guard') && !usable('act') && u.mp < 3) return request(u,'guard','cpu');
+    if (!u.path.length) {
+      const nearest = enemies().sort((a,b)=>dist(u,a)-dist(u,b))[0];
+      if (nearest) u.path = routeFor(u,nearest,Commands.shortcut(u,'act') ? 210 : 160);
+    }
   }
-  function damage(n, source) {
+  function damage(n, source, target = enemies()[0]) {
     const f = fight;
-    if (!n) return;
+    if (!n || !target) return;
     f.flinch = f.time + 185;
-    fx(f.enemy, '−' + n, '#ffe38d', 92);
+    f.struck = target.slot;
+    fx(target, '−' + n, '#ffe38d', 92);
     if (wet()) {
-      fx(f.enemy, '全回復', '#80ffcf', 124);
-      say('湯で全回復！　西の旗か東の円盤に近づいて Z。', 3300);
+      fx(target, '全回復', '#80ffcf', 124);
+      say('湯で全回復！　西の旗か東の円盤を「たたかう」で操作。', 3300);
     } else {
-      source.dealt += Math.min(f.hp, n);
-      f.hp = Math.max(0, f.hp - n);
+      const actual = Math.min(target.hp,n);
+      source.dealt += actual;
+      f.hp -= actual;
+      if (target.id === 'extra') f.extra.hp -= actual;
+      if (f.aim && f.aim.enemy === target.slot && target.hp === actual) {
+        f.aim = null;
+        f.cast = 0;
+      }
+      if (f.id === 'slime' && !f.released) {
+        f.released = true;
+        f.cast = f.period - 2800;
+        f.aim = {slot:0, heavy:false, enemy:-1};
+        say('澪が離れた！　スライムが膨らんだ。' + (Commands.shortcut(source,'guard') ? Commands.shortcut(source,'guard') + ' で防御！' : 'Space で防御を装備！'), 2700);
+      }
     }
   }
   function applyObject(o, u) {
@@ -489,72 +562,68 @@ const Battle = (() => {
   }
 
   function execute(u) {
-    const f = fight,
-      r = u.queue,
-      k = r.key,
-      h = f.units[0],
-      main = u.role === 'hero',
-      giant = u.role === 'giant',
-      skill = u.role === 'friend' ? residents[u.id].skill : null;
-    const o = r.object && f.props.find((v) => v.id === r.object);
-    if ((o && (o.spent || !inside(u, o))) || (!o && commands(u).find((v) => v[0] === k)?.[3])) {
+    const f = fight, r = u.queue, id = r.command, h = f.units[0];
+    if (!valid(u)) {
       cancel(u);
       say(u.name + 'の予約を解除。ゲージはそのまま。');
       return;
     }
-
-    const label = r.label;
+    const c = describe(u,id);
+    const target = c.opts.find(t=>t.id===r.target);
+    const main = u.role === 'hero', giant = u.role === 'giant';
     cancel(u);
-    u.last = { key: k, label, source: r.source, time: f.time };
+    u.last = { ...r, time:f.time };
     u.actions++;
     u.fill = 0;
     u.ready = null;
-    const base = f.practice
-      ? 14
-      : f.story
-        ? S.mio.fused
-          ? 14
-          : 12 + (S.mio.run.gloves ? 4 : 0)
-        : 10 + 2 * level();
+    u.mp -= c.cost || 0;
+    const base = f.practice ? 14 : f.story ? S.mio.fused ? 14 : 12 + (S.mio.run.gloves ? 4 : 0) : 10 + 2 * level();
     let hit = 0;
-    say(u.name + '　' + label, 1400);
-    if (o) applyObject(o, u);
-    else if (k === 's') {
+    say(u.name + '　' + r.label, 1400);
+    if (target?.type) applyObject(target,u);
+    else if (id === 'guard') {
       u.guard = true;
       u.mp += 2;
-      fx(u, '防御', '#9ff9ff');
-    } else if (k === 'd') {
+      fx(u,'防御','#9ff9ff');
+    } else if (id === 'dodge') {
+      u.evasion = 75;
+      fx(u,'回避率 75％','#96ffee');
+    } else if (id === 'throw') hit = 10;
+    else if (id === 'sweep') {
+      f.fx.push({burst:true,x:u.x,y:u.y,r:c.range,born:f.time});
+      for (const t of c.opts) damage(12,u,t);
+    } else if (id === 'item') {
       if (giant) {
         f.cover = u.slot;
-        fx(u, 'かばう', '#8df7fd');
+        fx(u,'かばう','#8df7fd');
       } else {
         f.drink--;
         u.hp = Math.min(u.max, u.hp + 30);
-        fx(u, '牛乳 ＋30', '#85ffc0');
+        fx(u,'牛乳 ＋30','#85ffc0');
       }
-    } else if (k === 'a') {
+    } else if (id === 'act') {
       hit = main ? base : giant ? 12 : 8;
       u.mp++;
-    } else if (k === 'w') {
-      if (main || giant) {
-        u.mp -= 3;
-        hit = giant ? 22 : main && f.story && !S.mio.fused ? base + 7 : 2 * base + 4;
-      } else if (skill === 0) {
-        h.hp = Math.min(h.max, h.hp + 16);
-        fx(h, '手当て ＋16', '#a3ffb1');
+    } else if (id === 'skill') {
+      const skill = u.role === 'friend' ? residents[u.id].skill : null;
+      if (main || giant) hit = giant ? 22 : f.story && !S.mio.fused ? base + 7 : 2 * base + 4;
+      else if (skill === 0) {
+        h.hp = Math.min(h.max,h.hp + 16);
+        fx(h,'手当て ＋16','#a3ffb1');
       } else if (skill === 1) hit = 20;
       else if (skill === 2) {
-        for (const t of f.units) t.shield = true;
-        fx(u, '受け流し', '#79ecff');
+        for (const t of c.opts) t.shield = true;
+        fx(u,'受け流し','#79ecff');
       } else {
-        h.mp = Math.min(6, h.mp + 3);
-        fx(h, '気合 ＋3', '#aad9ff');
+        h.mp = Math.min(6,h.mp+3);
+        fx(h,'気合 ＋3','#aad9ff');
       }
     }
-    u.mp = Math.min(6, u.mp);
+    u.mp = Math.min(6,u.mp);
     if (hit) {
-      u.dir = direction(f.enemy.x - u.x, f.enemy.y - u.y);
-      lunge(u.slot, -1, hit, k === 'w');
+      u.dir = direction(target.x-u.x,target.y-u.y);
+      lunge(u.slot, target.slot, hit, id==='skill');
+      if (id === 'throw') f.action.projectile = true;
     }
     if (!f.hp) return end('won');
     if (f.focus === u.slot) {
@@ -568,9 +637,10 @@ const Battle = (() => {
   }
   // Battle coordinates stay authoritative for field commands and for saves. The
   // renderer interpolates a lunge, while every hit resolves once at contact.
+  const enemyAt = slot => slot === -2 ? fight.extra : fight.enemy;
   function lunge(slot, victim, amount, heavy, counter = false) {
-    const f = fight, from = slot < 0 ? f.enemy : f.units[slot];
-    const to = slot < 0 ? f.units[victim] : f.enemy;
+    const f = fight, from = slot < 0 ? enemyAt(slot) : f.units[slot];
+    const to = slot < 0 ? f.units[victim] : enemyAt(victim);
     const len = Math.max(1, dist(from, to));
     const gap = f.id === 'giant' ? 86 : f.index === 3 ? 64 : 39;
     const stop = Math.max(.35, 1 - gap / len);
@@ -592,10 +662,14 @@ const Battle = (() => {
       if (a.slot < 0) {
         const target = f.units[a.victim];
         a.riposte = target.guard && a.heavy;
-        hurt(target, a.amount, a.heavy, false, a.covered);
+        if (!a.heavy && target.evasion && Math.random()*100 < target.evasion) {
+          fx(target,'ミス！','#94ffe5');
+          say(target.name + 'が攻撃をかわした！');
+        } else hurt(target, a.amount, a.heavy, false, a.covered);
+        if (!a.heavy) target.evasion = 0;
         f.turn++;
       } else {
-        damage(a.amount, f.units[a.slot]);
+        damage(a.amount, f.units[a.slot], enemies().find(t=>t.slot===a.victim));
       }
     }
     if (a.elapsed < a.contact + a.hold + a.back) return;
@@ -605,10 +679,11 @@ const Battle = (() => {
     if (f.leaving) return end('fled');
     if (a.riposte && f.units[a.victim].hp) {
       const u = f.units[a.victim];
-      u.dir = direction(f.enemy.x - u.x, f.enemy.y - u.y);
+      const attacker = enemyAt(a.slot);
+      u.dir = direction(attacker.x - u.x, attacker.y - u.y);
       fx(u, '反撃！', '#fff4a9', 108);
       say(u.name + '　反撃！', 1400);
-      lunge(u.slot, -1, 16, true, true);
+      lunge(u.slot, a.slot, 16, true, true);
     }
     if (f.story) save();
   }
@@ -651,7 +726,9 @@ const Battle = (() => {
     if (!f.aim && f.cast >= f.period - (heavy ? 1950 : 1450)) {
       const list = f.units.filter((u) => u.hp > 0);
       // A target slot follows the fighter. Only the scripted smash locks a floor tile.
-      f.aim = { slot: list[(f.turn - 1) % list.length].slot, heavy };
+      const alive = enemies();
+      const attacker = alive[(f.turn - 1) % alive.length];
+      f.aim = { enemy:attacker.slot, slot: list[(f.turn - 1) % list.length].slot, heavy };
     }
     if (f.cast < f.period) return;
     const a = f.aim;
@@ -675,8 +752,9 @@ const Battle = (() => {
     const covered = a.slot === 0 && !!guard?.hp;
     const target = covered ? guard : f.units[a.slot];
     if (covered) f.cover = null;
-    say(f.name + '　' + (a.heavy ? f.move : '攻撃') + ' → ' + target.name, 1100);
-    lunge(-1, target.slot, a.heavy ? f.damage * 2 + 4 : f.damage, a.heavy);
+    const attacker = enemies().find(t=>t.slot===a.enemy) || enemies()[0];
+    say(attacker.name + '　' + (a.heavy ? f.move : '攻撃') + ' → ' + target.name, 1100);
+    lunge(attacker.slot, target.slot, a.heavy ? f.damage * 2 + 4 : f.damage, a.heavy);
     f.action.covered = covered;
   }
 
@@ -690,12 +768,9 @@ const Battle = (() => {
     for (const u of f.units) {
       if (!u.hp) continue;
       walk(u, ms);
-      if (u.queue?.object) {
-        const o = f.props.find((o) => o.id === u.queue.object);
-        if (!o || o.spent || !inside(u, o)) {
-          cancel(u);
-          say('対象から離れたので予約を取り消した。');
-        }
+      if (u.queue && !valid(u)) {
+        cancel(u);
+        say('対象が範囲外か使用済みのため予約を取り消した。');
       }
       if (u.ready === null) {
         const left = (1 - u.fill) * u.ms;
@@ -711,11 +786,8 @@ const Battle = (() => {
     if (f.cast >= f.period) return enemy();
     assign();
     for (const u of waiting()) {
-      if (!u.queue && isAuto(u)) {
-        const key = autoMove(u);
-        u.queue = { key, label: commands(u).find((c) => c[0] === key)[1], source: 'cpu' };
-      }
       if (u.queue) execute(u);
+      else if (isAuto(u)) autoMove(u);
       if (fight !== f || dialog || f.action) return;
     }
     enemy();
@@ -726,7 +798,7 @@ const Battle = (() => {
     }
   }
   function tick(dt) {
-    if (!fight || dialog || document.hidden) return;
+    if (!fight || dialog || StatusMenu.open() || document.hidden) return;
     let n = Math.min(100, dt);
     while (fight && n > 0) {
       step(Math.min(20, n));
@@ -741,12 +813,13 @@ const Battle = (() => {
       : result === 'fled' ? '戦闘から離脱した。報酬はありません。'
       : d.id === 'giant' ? '水路を塞いでいた巨人を倒した。'
       : d.id === 'invader' ? '男の子を襲った宇宙人を倒した。'
+      : d.id === 'slime' ? '澪を助け出した。'
       : '警備機を倒した。　＋30円';
     Music.result(won);
     modal({
       kind: 'done', report: reportCard(d, result, reward), title: result, sub: '',
       rows: d.practice ? [['again', 'もう一度'], ['exit', '本編に戻る']]
-        : [['finish', result === 'lost' ? '再挑戦へ　Z' : 'つづける　Z']],
+        : [['finish', result === 'lost' ? '再挑戦へ　A' : 'つづける　A']],
     });
   }
   function end(result) {
@@ -786,7 +859,7 @@ const Battle = (() => {
     if (result === 'won') return victory(d);
     if (result === 'fled') {
       save();
-      return townReport(d, result, '戦闘から離脱した。報酬はありません。', [['戻る　Z', closePanel]]);
+      return townReport(d, result, '戦闘から離脱した。報酬はありません。', [['戻る　A', closePanel]]);
     }
     S.hp = maxHP();
     S.mp = 6;
@@ -824,72 +897,19 @@ const Battle = (() => {
       kind: 'pause',
       title: '戦闘設定',
       rows,
-      sub: '通常攻撃と大技は移動で避けられません。S で防御。<br>矢印・地面を押して移動。道具のそばで Z。<br>WASD で技の予約、X で取消。赤い地面の予告だけは回避可能。<br>数字キーで交代。オートの仲間には近づいて Z で次の１回を指示。<br>ゲージ順では操作中の人が行動するまで次の人は待機。',
-    });
-  }
-  function order(i) {
-    const a = fight.units[i];
-    const rows = commands(a).map(([k, n, d, off]) => [k, n, d, off]);
-    for (const obj of nearby(a, false)) rows.push(['z' + obj.object, obj.label, '周囲を使う']);
-    rows.push(['clear', 'おまかせ', '指示を解除'], ['resume', '戻る']);
-    modal({
-      kind: 'order',
-      slot: i,
-      title: a.name + 'に指示',
-      sub: '次の１回だけ指定した行動をとり、その後はオートに戻ります。',
-      rows,
-    });
-  }
-  function context(o) {
-    if (o.ally) return order(o.ally);
-    request(current(), 'z', 'input', o);
-  }
-  function nearbyAction() {
-    const options = nearby(current());
-    if (!options.length) {
-      say('目印のある物や、オートの仲間に近づこう。');
-      return;
-    }
-    if (options.length === 1) return context(options[0]);
-    modal({
-      kind: 'choose',
-      title: '近くの対象',
-      sub: '対象を選択',
-      options,
-      rows: options.map((o, i) => [String(i), o.label]).concat([['resume', '戻る']]),
+      sub: '矢印・地面を押して移動。Ａ・Ｓ・Ｄ・Ｆで行動、Ｘで予約取消。<br>「たたかう」で攻撃・仕掛けの操作。Ｗ・Ｅで対象を変更。<br>通常攻撃は移動ではかわせません。「身かわし」で回避率が上がります。赤い円の地点攻撃は範囲の外へ。<br>数字で交代。Space でステータスを開いて技を入れ替え。'
     });
   }
   function option(i) {
-    const d = dialog,
-      row = d?.rows[i];
+    const row = dialog?.rows[i];
     if (!row || row[3]) return;
     const k = row[0];
     if (k === 'finish') return leave(fight.result);
-    if (k === 'mode') {
-      mode();
-      return pause();
-    }
+    if (k === 'mode') { mode(); return pause(); }
     modal();
-    if (k === 'resume') return;
-    if (k === 'again') {
-      end('exit');
-      return practice();
-    }
+    if (k === 'again') { end('exit'); return practice(); }
     if (k === 'exit') return end('exit');
     if (k === 'flee') return end('fled');
-    if (d.kind === 'choose') return context(d.options[Number(k)]);
-    if (d.kind === 'order') {
-      const a = fight.units[d.slot];
-      if (k === 'clear') {
-        cancel(a);
-        say(a.name + 'はオートに戻った。');
-        return;
-      }
-      const o = k[0] === 'z' ? nearby(a, false).find((o) => o.object === k.slice(1)) : null;
-      if (k[0] === 'z' && !o) return;
-      say(a.name + 'に「' + row[1] + '」を指示。');
-      request(a, o ? 'z' : k, 'order', o);
-    }
   }
   function manual(i) {
     const a = fight.units[i];
@@ -899,11 +919,11 @@ const Battle = (() => {
     say(a.name + 'を操作中。' + (auto && i ? '１回行動するとオートに戻ります。' : ''));
   }
   function input(k) {
-    if (!fight) return;
+    if (!fight || StatusMenu.open()) return;
+    if (k===' ') return StatusMenu.show();
     if (dialog) {
-      if (k === 'Escape' || k === 'x' || k === 'p') return dialog.kind === 'done' ? (fight.practice ? end('exit') : leave(fight.result)) : modal();
-      if (k === 'z' || k === 'Enter' || k === ' ') return option(dialog.cursor);
-      if (dialog.kind === 'order' && seq.includes(k)) return option(seq.indexOf(k));
+      if (k === 'Escape' || k === 's' || k === 'x' || k === 'p') return dialog.kind === 'done' ? (fight.practice ? end('exit') : leave(fight.result)) : modal();
+      if (k === 'a' || k === 'Enter' || k === 'z') return option(dialog.cursor);
       if (k.startsWith('Arrow')) {
         const n = dialog.rows.length,
           step = ['ArrowLeft', 'ArrowUp'].includes(k) ? -1 : 1;
@@ -916,14 +936,14 @@ const Battle = (() => {
     }
     if (k === 'p' || k === 'Escape') return pause();
     if (k === 'm') return mode();
-    if (k === 'f' && canFlee() && fight.action && !fight.practice) {
+    if (k === 'r' && canFlee() && fight.action && !fight.practice) {
       fight.leaving = true;
       return say('攻撃が終わったら離脱します。', 1000);
     }
-    if (k === 'f') return fight.practice ? end('exit') : canFlee() ? end('fled') : pause();
+    if (k === 'r') return fight.practice ? end('exit') : canFlee() ? end('fled') : pause();
     if (['1', '2', '3'].includes(k)) manual(Number(k) - 1);
-    else if (k === 'z' || k === 'Enter' || k === ' ') nearbyAction();
-    else if (seq.includes(k)) request(current(), k);
+    else if (k === 'w' || k === 'e') cycle(k === 'w' ? -1 : 1);
+    else if (seq.includes(k)) request(current(), Commands.layout(current())[seq.indexOf(k)]);
     else if (k === 'x') {
       const a = current();
       cancel(a);
@@ -947,32 +967,38 @@ const Battle = (() => {
     } else input(k);
   }
   function point(x, y) {
-    if (!fight || dialog) return;
+    if (!fight || dialog || StatusMenu.open()) return;
     held = {};
     const u = current(),
       obj = fight.props.find((o) => !o.spent && Math.hypot(x - o.x, y - o.y + 12) < 32);
     const a = auto && !u.slot && fight.units.slice(1).find((t) => t.hp && Math.hypot(t.x - x, t.y - 26 - y) < 32);
-    const dest = obj || a || { x, y };
-    u.path = routeFor(u, dest, a ? 78 : obj ? obj.range * 0.67 : 4);
+    const foe = enemies().find(t=>Math.hypot(t.x-x,t.y-24-y)<58);
+    const dest = obj || foe || a || { x, y };
+    if (obj || foe) { u.target = dest.id; u.preview = 'act'; }
+    if (obj && !Commands.shortcut(u,'act')) say('Space で「たたかう」を装備すると操作できます。');
+    u.path = routeFor(u, dest, obj ? obj.range * 0.67 : foe ? 126 : a ? 78 : 4);
     render();
   }
   function blur() {
     held = {};
-    if (fight && !dialog) pause();
+    if (fight && !dialog && !StatusMenu.open()) pause();
   }
   function render() {
-    if (view && fight)
-      view.draw({
-        auto,
-        dialog,
-        commands: commands(current()),
-        near: nearby(current()),
-        waiting: waiting().map((u) => u.slot),
-        wet: wet(),
-        canFlee: canFlee(),
-      });
+    if (!view || !fight) return;
+    const items = commands(current());
+    view.draw({
+      auto,
+      dialog,
+      commands: items,
+      picker: aimed(current(),items),
+      enemies: enemies(),
+      waiting: waiting().map((u) => u.slot),
+      wet: wet(),
+      canFlee: canFlee(),
+    });
   }
-  return { story, town, practice, modeName, mode, tick, key, point, option, input, blur };
+  return { story, town, practice, modeName, mode, tick, key, point, option, input, blur,
+    reslot, refresh:render, release:()=>{held={};} };
 })();
 function reportCard(d, result, reward) {
   const heading = { won: '勝利', lost: '敗北', fled: '離脱' }[result];

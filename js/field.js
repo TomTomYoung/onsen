@@ -95,8 +95,8 @@ function shift(dx, dy) {
   look = direction(dx, dy);
 }
 function walk(ms) {
-  const dx = +!!(keys.ArrowRight || keys.d) - !!(keys.ArrowLeft || keys.a),
-    dy = +!!(keys.ArrowDown || keys.s) - !!(keys.ArrowUp || keys.w);
+  const dx = +!!keys.ArrowRight - !!keys.ArrowLeft,
+    dy = +!!keys.ArrowDown - !!keys.ArrowUp;
   const before = { x: S.x, y: S.y };
   let budget = Math.min(50, ms) * (keys.Shift ? 0.34 : 0.22);
   if (dx || dy) {
@@ -134,6 +134,7 @@ function walk(ms) {
   return moved > 0.1;
 }
 function tapMap(p) {
+  if (StatusMenu.open()) return;
   if (MioField.active()) return MioField.click(p);
   if (lock) return;
   const x = p.x + field.cameras.main.scrollX,
@@ -362,6 +363,7 @@ function worldScene() {
         'px)';
     },
     update(time, dt) {
+      if (StatusMenu.open()) return;
       if (fight) return Battle.tick(dt);
       if (MioField.active()) return MioField.tick(time, dt);
       if (Mio.active() || Mio.wake()) return;
