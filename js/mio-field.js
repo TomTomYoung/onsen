@@ -141,6 +141,7 @@ const MioField = (() => {
   }
   function resume() {
     const q = Q();
+    if (q.map === 'office') Office.fitToFloor(q);
     // Old saves may still face the desk during the opening monologue.
     if (q.map === 'office' && q.step === 'ring' && !q.walked &&
         (q.after === 'ring' || !q.talk.length)) q.dir = 0;

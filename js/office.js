@@ -5,14 +5,22 @@ const Office = (() => {
   const area = 7,
     door = { x: 880, y: 318 },
     street = { x: door.x, y: 345 },
-    exit = { x: 480, y: 490 },
-    inside = { x: exit.x, y: 442 },
+    exit = { x: 480, y: 460 },
+    inside = { x: exit.x, y: 412 },
     phone = { x: 480, y: 254 },
     start = { x: phone.x, y: 351 };
-  const pass = (x, y) =>
-    x >= 160 && x <= 800 && y >= 337 && y <= 482 &&
-    (y >= 349 || (x > 297 && x < 626)) &&
-    (y < 464 || (x > 409 && x < 551));
+  // Use the study at its native width. Keep the field and walking sprites at 1:1.
+  const roomX = 224, roomY = 92, width = 512, height = 350;
+  const sceneCrop = [roomX, roomY, width, height - 10];
+  const minX = roomX + 24, maxX = roomX + width - 24;
+  const minY = x => x > 350 && x < 586 ? 315 : 325;
+  const maxY = x => Math.abs(x - exit.x) < 50 ? 452 : 413;
+  const pass = (x, y) => x >= minX && x <= maxX && y >= minY(x) && y <= maxY(x);
+  // Saves from the wider room may now be outside a wall or in the doorway.
+  function fitToFloor(p) {
+    p.x = Math.max(minX, Math.min(maxX, p.x));
+    p.y = Math.max(minY(p.x), Math.min(maxY(p.x), p.y));
+  }
 
   function canvas(w, h) {
     const a = document.createElement('canvas');
@@ -60,7 +68,7 @@ const Office = (() => {
   // The player can tap the marker or its caption, as well as the object itself.
   function onLabel(id, x, y) {
     if (id === 'phone') return Math.abs(x - phone.x) < 44 && y >= phone.y - 132 && y <= phone.y - 36;
-    if (id === 'exit') return x >= exit.x - 110 && x <= exit.x + 208 && y >= exit.y - 60 && y <= exit.y + 44;
+    if (id === 'exit') return x >= exit.x - 84 && x <= exit.x + 204 && y >= exit.y - 60 && y <= exit.y + 36;
     return false;
   }
   let room;
@@ -73,15 +81,14 @@ const Office = (() => {
     c.fillRect(0, 0, a.width, a.height);
     // Use the study's window and bookshelves with the phone from the foyer.
     c.save();
-    c.translate(128, 32);
-    c.scale(1.375, 1.2);
+    c.translate(roomX, roomY);
+    c.scale(width / 512, height / 400);
     c.drawImage(art.atelier, 512, 0, 512, 400, 0, 0, 512, 400);
-    // Patch the wall and desk behind the receiver with matching strips.
-    for (let x = 224; x <= 292; x += 4) {
-      c.drawImage(art.atelier, 732, 119, 4, 42, x, 119, 4, 42);
-      c.drawImage(art.atelier, 734, 161, 4, 31, x, 161, 4, 31);
-    }
-    c.translate(256, 164);
+    // Extend the lamplight and tabletop across the original typewriter.
+    c.drawImage(art.atelier, 736, 116, 78, 7, 224, 121, 78, 35);
+    c.drawImage(art.atelier, 812, 156, 3, 36, 224, 156, 78, 36);
+    c.translate(256, 170);
+    c.scale(0.56, 0.64);
     c.beginPath();
     const outline = [[-28, -10], [-24, -16], [-21, -16], [-19, -21], [-8, -23],
       [15, -23], [22, -21], [29, -15], [29, -6], [25, -2], [25, 23], [-15, 23],
@@ -92,14 +99,14 @@ const Office = (() => {
     c.drawImage(art.foyers, -130, -116);
     c.restore();
     c.fillStyle = '#462633';
-    c.fillRect(128, 502, 704, 34);
+    c.fillRect(roomX, 435, width, 29);
     c.fillStyle = '#ad643a';
-    c.fillRect(128, 503, 704, 5);
+    c.fillRect(roomX, 436, width, 4);
     c.fillStyle = '#ffca7c';
-    c.fillRect(130, 503, 700, 2);
-    c.drawImage(art.rooms, 513, 542, 218, 88, 371, 448, 218, 88);
+    c.fillRect(roomX + 2, 436, width - 4, 2);
+    c.drawImage(art.rooms, 513, 542, 218, 88, 400, 396, 160, 68);
     room = a;
     return a;
   }
-  return { area, door, street, exit, inside, phone, start, pass, front, left, top, onDoor, onLabel, build };
+  return { area, door, street, exit, inside, phone, start, pass, fitToFloor, sceneCrop, front, left, top, onDoor, onLabel, build };
 })();
