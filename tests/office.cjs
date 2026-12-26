@@ -36,6 +36,8 @@ async function run(browser) {
     await ready();
     assert.match(await p.innerText('#restart'), /勤務初日/);
     await press();
+    assert.equal((await read()).dir, 0);
+    await shot('intro');
     const intro = (await read()).talk.flat().join('');
     assert.match(intro,/一般にも開放/);
     assert.match(intro,/この春、僕は就職に失敗/);
@@ -44,6 +46,7 @@ async function run(browser) {
     await p.waitForFunction(() => Landline.sounding);
     assert.equal((await read()).map, 'office');
     assert.equal((await read()).step, 'ring');
+    assert.equal((await read()).dir, 0);
     assert.match(await p.innerText('#q-act'), /電話に出る/);
     await shot('start');
     await p.reload();
@@ -65,6 +68,7 @@ async function run(browser) {
     await press();
     assert.equal(await p.evaluate(() => Landline.sounding), false);
     const incoming = await read();
+    assert.equal(incoming.dir, 2);
     assert.match(incoming.talk[0][0], /澪/);
     assert.match(incoming.talk.flat().join(''), /ひなた湯/);
     await shot('phone');
