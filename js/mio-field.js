@@ -5,6 +5,7 @@ const MioField = (() => {
   const zones = {
     office: [960, 536, '２号棟１階 ・ 管理室'],
     town: [1536, 1024, 'ひなた団地'],
+    bandai: [960, 536, 'ひなた湯 ・ 番台'],
     bath: [1248, 630, 'ひなた湯 ・ 男湯'],
     women: [1248, 630, 'ひなた湯 ・ 女湯'],
     trail: [1728, 1344, '裏山 ・ 渓流の道'],
@@ -74,10 +75,12 @@ const MioField = (() => {
         return paths.some((line) =>
           line.some((v, i) => i && edgeDist(x, y, line[i - 1], v) < (x >= 760 && x <= 968 ? 49 : 65)),
         );
+      case 'bandai':
+        return Bathhouse.lobbyFloor(x, y);
       case 'bath':
       case 'women':
       case 'hut':
-        return x > 105 && x < 1146 && y >= 219 && y < 593 && ((x - 610) / 227) ** 2 + ((y - 351) / 122) ** 2 > 1;
+        return Bathhouse.floor(q.map, x, y);
       case 'spring':
         if (x < 91 || x > 1250 || y < 128 || y > 855) return false;
         if (x > 990 && x < 1120 && !(y >= 592 && y <= 709)) return false;
@@ -145,6 +148,12 @@ const MioField = (() => {
     if (q.kind === 'main' && q.map === 'town' && q.step === 'climb' && !q.talk.length && !Mio.replaying()) {
       const previous = { x:q.x, y:q.y };
       return roam(true, previous);
+    }
+    // Older rooms had a smaller tub and a walkable spout. Keep the scene and dialogue.
+    if (['bath', 'women', 'hut'].includes(q.map) && !pass(q.x, q.y)) {
+      const atTap = q.y < 305 && Math.abs(q.x - 624) < 135;
+      const [x, y] = atTap ? Bathhouse.besideTap(q.map) : Bathhouse.arrival(q.map);
+      Object.assign(q, { x, y, dir: atTap ? 1 : 2 });
     }
     // Earlier saves could be waiting for a separate trip to the wooden bucket.
     // Finish the exchange without losing the check that the player already made.
@@ -391,7 +400,7 @@ const MioField = (() => {
     ring: '机の電話が鳴っている',
     walkIn: '澪がひなた湯に戻る',
     bench: '長椅子の右端へ回って持ち上げる',
-    scream: '番台へ戻り、右の赤い暖簾から女湯へ！',
+    scream: '下の出口から番台へ戻る',
     slime: '右奥で襲われている澪を助ける',
     meet: 'ひなた湯の前で澪と話す',
     bath: 'ひなた湯に入って男湯を調べる',
@@ -431,6 +440,11 @@ const MioField = (() => {
         : '階段を下りて、ひなた湯の前で澪と話す';
     if (q.map === 'trail' && q.step === 'climb') return '橋を渡り、北東の石段から源泉へ';
     if (q.map === 'town' && stageIs('tap', 'bath')) return 'ひなた湯に入る';
+    if (q.map === 'bandai') {
+      if (q.step === 'scream') return '右の赤い暖簾から女湯へ！';
+      if (q.step === 'report') return '下の玄関から外へ出る';
+      return '左の青い暖簾から男湯へ';
+    }
     if (q.map === 'bath' && q.step === 'report') return '南の出口から澪の所へ戻る';
     if (q.map === 'spring' && stageIs('soak', 'give')) return '北西の源泉小屋へ戻る';
     if (q.map === 'hall' && stageIs('seat')) return '西の扉から客席へ戻る';
@@ -468,23 +482,24 @@ const MioField = (() => {
         add('pipe', 497, 603, '案内板', 'sign', false, 60);
       } else add('stage', 277, 342, '集会室に入る', 'door', true, 90);
     }
-    if (q.map === 'women') add('slime',872,281,'澪を助ける','slime',true,137);
-    if (q.map === 'bath' && s === 'scream') add('curtain',751,553,'女湯に入る','curtain',true,90);
+    if (q.map === 'bandai') {
+      for (const door of Bathhouse.doors) {
+        add(door.id, door.x, door.y, door.label + 'に入る', 'noren', s === door.step, 70);
+      }
+      add('exit', 480, 500, '外へ出る', 'exit', s === 'report', 63);
+    }
+    if (q.map === 'bath' || q.map === 'women') {
+      add('exit', 624, 596, '番台へ戻る', 'exit', stageIs('scream', 'report'), 38);
+      if (q.map === 'women') add('slime', 959, 313, '澪を助ける', 'slime', s === 'slime', 125);
+    }
     if (q.map === 'bath' || q.map === 'hut') {
       const hot = q.map === 'hut';
-      add('exit', 615, 584, '外へ出る', 'exit', stageIs('report', 'downhill'), 63);
-      add(
-        'tap',
-        615,
-        232,
-        hot ? '湯に浸かる' : '湯口を調べる',
-        'spout',
-        hot ? stageIs('soak') : stageIs('tap'),
-        103,
-      );
-      if (hot) add('heal', 926, 347, '澪と話す', 'npc', stageIs('give'), 83, 0);
+      if (hot) add('exit', 615, 584, '外へ出る', 'exit', s === 'downhill', 63);
+      add('tap', ...Bathhouse.tap(q.map), hot ? '湯に浸かる' : '湯口を調べる',
+        'spout', hot ? s === 'soak' : s === 'tap', hot ? 112 : 134);
+      if (hot) add('heal', 926, 347, '澪と話す', 'npc', s === 'give', 83, 0);
       else add('bucket', 955, 412, '桶を調べる', 'bucket', false, 64);
-      if (!q.taken.includes('kit')) add('kit', 220, 350, '救急箱を開ける', 'chest');
+      if (!q.taken.includes('kit')) add('kit', hot ? 220 : 258, 350, '救急箱を開ける', 'chest');
     }
     if (q.map === 'trail') {
       add('south', 252, 1242, '団地へ戻る', 'exit', stageIs('downhill'), 65);
@@ -641,7 +656,7 @@ const MioField = (() => {
           );
         if (!stageIs('bath', 'tap', 'report')) return say('ひなた湯', '臨時休業中。');
         if (s === 'bath') q.step = 'tap';
-        return go('bath', 610, 504);
+        return go('bandai', 480, 420);
       case 'plaza':
         return speak(
           [
@@ -678,9 +693,12 @@ const MioField = (() => {
         }
         if (s === 'tap') return speak(tapLines(), 'scream');
         return say('湯口', '湯は止まったままだ。');
-      case 'curtain':
+      case 'blue':
+        return go('bath', ...Bathhouse.arrival('bath'));
+      case 'red':
+        if (s !== 'scream') return say('用務員', '女湯は澪さんが見てくれてる。僕は男湯だ。');
         q.step = 'slime';
-        return go('women',715,533,2);
+        return go('women', ...Bathhouse.arrival('women'));
       case 'slime':
         return say('用務員','澪さん！','slimeFight');
       case 'bucket':
@@ -690,8 +708,15 @@ const MioField = (() => {
           if (s === 'ring') return say('用務員', '電話に出てからにしよう。');
           return go('town', Office.street.x, Office.street.y, 0);
         }
-        if (q.map === 'bath' && s==='scream') return say('用務員','澪さんの声は右の暖簾の向こうだ。');
-        if (q.map === 'bath') return go('town', 743, 966, 0);
+        if (q.map === 'bath' || q.map === 'women') {
+          if (q.map === 'women') q.step = 'scream';
+          const door = Bathhouse.doors.find((d) => d.map === q.map);
+          return go('bandai', door.x, door.y + 82, 0);
+        }
+        if (q.map === 'bandai') {
+          if (s === 'scream') return say('用務員', '澪さんの声、女湯からだ！');
+          return go('town', 743, 966, 0);
+        }
         if (q.map === 'hut') return go('spring', 231, 259, 0);
         if (q.map === 'hall') return go('stage', 1100, 526, 3);
         return go('town', 270, 379, 0);
@@ -779,7 +804,7 @@ const MioField = (() => {
         if (!stageIs('cabin', 'soak', 'give', 'downhill'))
           return say('源泉小屋', '扉には鍵が掛かっている。澪が鍵を持っている。');
         if (s === 'cabin') q.step = 'soak';
-        return go('hut', 611, 520);
+        return go('hut', ...Bathhouse.arrival('hut'));
       case 'heal':
         if (s !== 'give')
           return say('澪', s === 'downhill' ? 'そろそろ戻りましょう。' : 'あなたもお湯に浸かって。早く。');
@@ -961,7 +986,7 @@ const MioField = (() => {
     q.aim = null;
     if (q.map === 'women') {
       q.step = 'slime';
-      go('women',715,533,2);
+      go('women', ...Bathhouse.arrival('women'));
     } else if (q.map === 'spring') {
       q.step = 'pool';
       q.dry = false;
@@ -1148,6 +1173,13 @@ const MioField = (() => {
       .map((o) => {
         if (o.id === 'office' && Office.onDoor(dest.x, dest.y)) return [o, 0];
         if (q.map === 'office' && Office.onLabel(o.id, dest.x, dest.y)) return [o, 0];
+        if (o.kind === 'noren' && Bathhouse.onCurtain(o, dest.x, dest.y)) return [o, 0];
+        if (o.kind === 'exit' && ['bath', 'women', 'bandai'].includes(q.map) &&
+            Bathhouse.onExit(o, dest.x, dest.y, camera.y)) return [o, 0];
+        if (o.kind === 'spout' && q.map === 'hut' && Bathhouse.inPool(dest.x, dest.y)) return [o, 0];
+        if (o.kind === 'spout' && Math.abs(o.x - dest.x) < 44 && dest.y > o.y - 115 && dest.y <= o.y + 22) return [o, 0];
+        if (o.kind === 'slime' && dest.x >= o.x - 45 && dest.x <= o.x + 75 &&
+            dest.y >= o.y - 150 && dest.y <= o.y + 16) return [o, 0];
         const head = { ...o, y: o.y - (o.kind === 'giant' ? 92 : 37) };
         return [o, Math.min(far(o, dest), far(head, dest))];
       })

@@ -38,7 +38,7 @@ const BattleView = (() => {
           map = MioField.combatBase();
         b.drawImage(map, v.x, v.y, 960 / v.sx, 414 / v.sy, 0, 0, 960, 414);
       } else if (f.index === 3) {
-        b.drawImage(art.rooms, 0, 672, 1247, 573, 0, 0, 960, 414);
+        b.drawImage(Bathhouse.build('bath', true), 0, 24, 1248, 580, 0, 0, 960, 414);
       } else {
         // Keep the matching play equipment, vending machines and fountain on the far side.
         const sx = [0, 947, 480][f.index];

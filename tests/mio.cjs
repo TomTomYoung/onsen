@@ -76,6 +76,7 @@ async function run(browser, alt) {
             [w, h] = {
               office: [960, 536],
               town: [1536, 1024],
+              bandai: [960, 536],
               bath: [1248, 630],
               women: [1248, 630],
               hut: [1248, 630],
@@ -195,11 +196,24 @@ async function run(browser, alt) {
     await talk();
     await is('bath');
     await at(769, 921);
+    await zone('bandai');
+    await shot('bandai');
+    if (alt) {
+      await at(650, 110);
+      await talk();
+      await zone('bandai');
+      await at(480, 501);
+      await zone('town');
+      await at(769, 921);
+      await zone('bandai');
+    }
+    await at(297, 114);
     await zone('bath');
     await shot('bathroom');
     // The empty basin is still a solid obstacle.
     await hold('ArrowUp', 420);
-    assert((await read()).y > 470);
+    assert((await read()).y >= 529);
+    assert.equal(await p.evaluate(() => MioField.pass(624, 237)), false);
     if (alt) {
       await at(955, 412);
       await talk();
@@ -213,11 +227,28 @@ async function run(browser, alt) {
     assert(spout.talk.some(([who, line]) => who === '用務員' && line.includes('一滴も')));
     await talk();
     await is('scream');
-    await walk(885, 355);
-    await walk(867, 510);
-    await at(751,553);
+    await shot('spout');
+    assert(await p.evaluate(() => MioField.pass(S.mio.run.x, S.mio.run.y)));
+    // The return sign follows the bottom edge while the threshold is off screen.
+    await at(878, 506);
+    await zone('bandai');
+    await shot('scream');
+    if (alt) {
+      await afterReload();
+      await at(480, 500);
+      await talk();
+      await is('scream');
+    }
+    await at(650, 80);
     await zone('women');
-    await at(872,281);
+    await shot('women');
+    if (alt) {
+      await at(624, 596);
+      await zone('bandai');
+      await at(650, 120);
+      await zone('women');
+    }
+    await at(959,313);
     await check(()=>S.mio.run.talk.length);
     assert.equal((await read()).talk[0][1],'澪さん！');
     await talk();
@@ -336,7 +367,8 @@ async function run(browser, alt) {
     await walk(188, 357);
     await at(221, 214);
     await zone('hut');
-    await at(615, 232);
+    await shot('hut');
+    await at(615, 350);
     await talk();
     await is('give');
     await at(926, 347);

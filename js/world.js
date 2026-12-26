@@ -5,6 +5,7 @@ const W = 960,
 const point = (key, name, x, y, area = 0) => ({ key, name, x, y, area });
 const places = Object.entries(landmarks).map(([key, [name, , x, y]]) => point(key, name, x, y));
 const gates = doors.map(([x, y], i) => point('d' + (i + 1), i === 5 ? 'ひなた湯' : i + 1 + '号棟', x, y));
+const footbath = point('spa', '足湯で休む', Bathhouse.footbath.x, Bathhouse.footbath.y, 6);
 const hillGate = point('hill','裏山の石段',1460,604);
 const officeGate = point('office', '管理室', Office.door.x, Office.door.y);
 function objects(area) {
@@ -19,19 +20,23 @@ function objects(area) {
     point('exit', '外に出る', Office.exit.x, Office.exit.y, area),
     point('phone', '電話を調べる', Office.phone.x, Office.phone.y + 32, area),
   ];
-  return people.concat(
-    point('exit', '外に出る', 480, 498, area),
-    area === 6 ? [point('spa', '足湯で休む', 480, 375, area)] : [point('tea', 'お茶で休む', 480, 331, area)],
-  );
+  if (area === Bathhouse.menArea) return [
+    point('exit', '番台へ戻る', 480, 511, area),
+    point('soak', '湯に浸かる', 480, 425, area),
+  ];
+  const exit = point('exit', '外に出る', 480, 498, area);
+  if (area === 6) return people.concat(exit, footbath,
+    Bathhouse.doors.map(d => point(d.id, d.label, d.x, d.y, area)));
+  return people.concat(exit, point('tea', 'お茶で休む', 480, 331, area));
 }
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function ground(x, y, area, gridNode = false) {
   if (area === Office.area) return Office.pass(x, y);
   if (isFlat(area)) return apartmentFloor(x, y, area);
+  if (area === 6) return Bathhouse.lobbyFloor(x, y, true);
+  if (area === Bathhouse.menArea) return Bathhouse.floor('bath', x * 1248 / 960, (y - 48) * 630 / 488);
   if (area) {
     if (x < 68 || x > 892 || y < 200 || y > 478) return false;
-    if (area === 6)
-      return ((x - 472) / 190) ** 2 + ((y - 290) / 104) ** 2 > 1 && ((x > 115 && x < 844) || y > 392);
     return !(x > 384 && x < 575 && y > 264 && y < 358);
   }
   // Edge strips under the trees have two paved pedestrian passages to the south.
@@ -168,6 +173,6 @@ function objective() {
   return {
     label: 'ひなた湯でひと休み',
     sub: '営業再開　／　仲間を誘って足湯へ',
-    to: S.area === 6 ? point('spa', '足湯', 480, 375, 6) : gates[5],
+    to: blockFor(S.area) === 6 ? footbath : gates[5],
   };
 }

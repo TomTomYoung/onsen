@@ -38,6 +38,9 @@ const threshold = (area, x, y) => ({ area, x, y });
 function crossing(from, to) {
   if (from === to) return null;
   const outside = () => threshold(0, Office.street.x, Office.street.y);
+  if (from === Bathhouse.menArea) return [threshold(from, 480, 500), threshold(6, Bathhouse.doors[0].x, 270)];
+  if (from === 6 && to === Bathhouse.menArea)
+    return [threshold(6, Bathhouse.doors[0].x, 200), threshold(to, 480, 465)];
   if (from === Office.area) return [threshold(from, Office.exit.x, Office.exit.y - 10), outside()];
   if (from === 0 && to === Office.area) return [outside(), threshold(to, Office.inside.x, Office.inside.y)];
   if (isFlat(from)) return [threshold(from, 480, 505), threshold(blockFor(from), 480, 225)];
@@ -217,6 +220,8 @@ function lifeAt(id, time = S.time, includeParty = true) {
   const scene = includeParty && scenePlaceFor(id, time);
   if (scene)
     return { area: null, k: 'scene', place: scene, label: 'イベント中', moving: false };
+  if (includeParty && S.buddy === id && S.area === Bathhouse.menArea)
+    return { area: 6, x: 300, y: 275, k: 'buddy', place: 'ひなた湯・番台', label: '番台で待っている', moving: false };
   if (includeParty && S.buddy === id)
     return {
       area: S.area, x: S.x, y: S.y, k: 'buddy', place: '同行中', label: 'あなたと同行中', moving: false,

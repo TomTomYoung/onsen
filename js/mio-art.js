@@ -284,8 +284,8 @@ const MioArt = (() => {
       rect(x - 4, y - 8, 9, 5, '#ffc380');
     });
   }
-  function room(spa = false) {
-    c.drawImage(art.rooms, 0, spa ? 632 : 0, 1247, 624, 0, 0, 480, 238);
+  function room() {
+    c.drawImage(art.rooms, 0, 0, 1247, 624, 0, 0, 480, 238);
   }
   function shoe(x, y, z) {
     local(x, y, z, () => {

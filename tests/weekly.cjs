@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const src = ['data', 'office', 'world', 'households', 'apartments', 'week', 'life', 'life-ui', 'field']
+const src = ['data', 'office', 'bathhouse', 'world', 'households', 'apartments', 'week', 'life', 'life-ui', 'field']
   .map((file) => fs.readFileSync(path.join(__dirname, '../js', file + '.js'), 'utf8')).join('\n');
 
 function verify() {
