@@ -77,13 +77,20 @@ function paint(color, by) {
   );
 }
 const outline = '#221c33';
-// DotEditor rows: 0 = protagonist, 1..30 = resident id + 1.
-// Each row group is front, right, back, left. Each direction has four steps.
+// All drawing callers use the same logical 22 × 28 space. Preserve the source
+// resolution when caching frames, including small characters in the story maps.
+function actorDensity() {
+  return art.walkCast ? 3 : 1;
+}
 function drawActor(ctx, id, side = 0, frame = 0) {
-  if (!art.walk) return drawClassicActor(ctx, id, side, frame);
-  const sx = frame * 22;
-  const sy = ((id + 1) * 4 + side) * 28;
-  ctx.drawImage(art.walk, sx, sy, 22, 28, 0, 0, 22, 28);
+  const sheet = art.walkCast || art.walk;
+  if (!sheet) return drawClassicActor(ctx, id, side, frame);
+  const k = actorDensity(), w = 22*k, h = 28*k;
+  // Protagonist first, then residents in ID order. Front, right, back, left.
+  const sx = frame * w;
+  const sy = ((id + 1) * 4 + side) * h;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(sheet, sx, sy, w, h, 0, 0, 22, 28);
 }
 
 // Keep the original palette-based figures for supporting roles and ?sprites=classic.
@@ -304,9 +311,16 @@ function makeTexture(scene, name, fn, w = 22, h = 28) {
   fn(canvas.getContext('2d'));
   scene.textures.addImage(name, canvas);
 }
+function makeActorTexture(scene, key, paintFrame) {
+  const k = actorDensity();
+  makeTexture(scene, key, c => {
+    c.scale(k, k);
+    paintFrame(c);
+  }, 22*k, 28*k);
+}
 function actorKey(scene, id, side = 0, frame = 0) {
   const name = 'c' + id + '_' + side + '_' + frame;
-  makeTexture(scene, name, (c) => drawActor(c, id, side, frame));
+  makeActorTexture(scene, name, (c) => drawActor(c, id, side, frame));
   return name;
 }
 function enemyKey(scene, i) {

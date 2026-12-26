@@ -1449,7 +1449,7 @@ const MioField = (() => {
       painted = tag;
     }
     targets = objects();
-    const frame = timer - lastStep < 115 ? Math.floor(q.walked / 14) % 4 : 0;
+    const frame = timer - lastStep < 115 ? Math.floor(q.walked / (art.walkCast ? 22 : 14)) % 4 : 0;
     const members = Party.story(q);
     const positions = formation(q, q.dir, tail, members.length, pass, 50);
     const followers = members.map((id, i) => ({id, ...positions[i]}));

@@ -56,8 +56,10 @@ const MioArt = (() => {
   }
   function person(n, x, y, d = 0, z = 2, frame = 0) {
     let id = typeof n === 'number' ? n : { dad: 2, girl: 0, boy: -1, parent: 5 }[n];
-    const chip = cache('p' + n + d + frame, 22, 28, () => {
+    const k = typeof n === 'number' ? actorDensity() : 1;
+    const chip = cache('p' + n + d + frame, 22*k, 28*k, () => {
       c.save();
+      c.scale(k,k);
       // Children and parents borrow a palette, not the resident's outfit or props.
       if (typeof n === 'string') drawClassicActor(c, id, d, frame);
       else drawActor(c, id, d, frame);
