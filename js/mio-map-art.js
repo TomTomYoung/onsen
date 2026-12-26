@@ -2,6 +2,8 @@
 const RpgPaint = (() => {
   const ink = '#201c30',
     sun = '#ffda70';
+  // This scene can resume on any line. Keep the cut and the canal in sync.
+  const braced = q => q.step === 'cover' && !q.after && q.hp > 0 && q.talk.length > 3;
   function build(q, [w, h], paths, seats) {
     if (q.map === 'office') return Office.build();
     if (['bandai', 'bath', 'women', 'hut'].includes(q.map)) return Bathhouse.build(q.map);
@@ -232,7 +234,7 @@ const RpgPaint = (() => {
       for (let j = 0; j < 34; j++) for (let y of [47, 450]) bush(j * 20, y, 11 + random() * 8);
       water(498, 0, H, 60);
       for (let j = 0; j < H; j += 15) for (let x of [494, 560]) shape(x - 4, j, 10, 16, '#83766f');
-      if (['pool', 'lure', 'rush', 'dry'].includes(q.step)) {
+      if (['pool', 'lure', 'rush', 'dry'].includes(q.step) || braced(q)) {
         r(498, 239, 60, 233, '#4a4249');
         r(501, 242, 54, 230, '#937366');
         for (let j = 0; j < 22; j++) r(501, 244 + j * 11, 53, 1, '#614954');
@@ -333,22 +335,41 @@ const RpgPaint = (() => {
             r(x - 41, y - 75, 82, 6, ink);
             r(x - 40, y - 74, (80 * q.rush) / 162, 4, '#ff594a');
           }
-          if (wet || s === 'rush' || s === 'dry') disk(527, 198);
-          else disk(598, 96);
-          if (s === 'pool' || (q.after === 'fight' && q.talk.length >= 3)) {
-            const k = q.talk.length === 3 ? Math.min(1, age / 440) : 0;
-            fist(192 + 34 * k, 226 - 27 * k, 0.98);
+          const falling = s === 'cover' && !q.after && q.hp > 0 && q.talk.length === 3;
+          const k = falling ? Math.max(0, 1 - age / 760) : 0;
+          if (braced(q)) {
+            giant(581,260,1.32,'control',t);
           }
-          if (s === 'dry' || ['cover', 'second'].includes(s)) fist(529, 224 + bob, 0.95);
-          if (['cover', 'second', 'pickup', 'cabin'].includes(s)) {
-            const k = s === 'cover' && now.startsWith('円盤が外れた') ? Math.max(0, 1 - age / 760) : 0;
-            giant(354 + k * 102, 315 - k * 55, 0.25 + k * 1.07, 'broken', t);
+          if (wet || s === 'rush' || s === 'dry' || braced(q)) disk(527, 198);
+          else disk(598 - k * 71, 96 + k * 102);
+          if (q.after === 'fight' && q.talk.length <= 5)
+            BattleArt.draw(c,'drone',429,154+bob,64);
+          if (!braced(q) && ['cover', 'second', 'pickup'].includes(s)) {
+            giant(354 + k * 227, 315 - k * 55, 0.25 + k * 1.07, 'broken', t);
           }
-          if (!wet && !['rush', 'dry'].includes(s) && ['cover', 'second'].includes(s)) {
-            line(528, 224, 452, 313, 21, ink);
-            line(528, 224, 452, 313, 17, '#ce4254');
-            line(526, 221, 452, 311, 6, '#ff855d');
-            fist(452 + bob, 313, 0.95);
+          if ((s === 'cover' && !braced(q)) || s === 'second') {
+            // The wrist is still under military control after the rest of the body shrinks.
+            const reaching = s === 'second' || q.talk.length <= 1 || q.hp === 0;
+            if (q.after === 'pickup' && q.talk.length <= 3) {
+              fist(472,320,0.58,'savedHand');
+              if (q.talk.length === 3) {
+                o(498,327,9,6,ink); o(498,327,5,3,'#b38977');
+              } else {
+                r(493,330,8,4,ink); r(505,330,5,4,ink);
+              }
+            } else if (reaching) {
+              const lunge = s === 'cover' && q.talk.length === 1 ? Math.min(1,age / 315) : 1;
+              const x = 528 - 70*lunge, y = 222 + 85*lunge;
+              // The forearm rises out of the water and narrows toward the bracelet.
+              for (const [inset,offset,color] of [[0,0,ink],[2,0,'#891535'],[4,-1,'#c52a36'],[7,-3,'#f64b37']]) {
+                for (let j=0;j<=32;j++) {
+                  const u=j/32, width=13+3*Math.sin(u*Math.PI)-3*u-inset;
+                  o(528+(x-528)*u+offset,218+(y-242)*u+offset,width,width,color);
+                }
+              }
+              for (let i=0;i<3;i++) r(506+i*7,219+i*3,13,1,'#93ece3');
+              fist(x+bob,y,1.12,'reach');
+            } else fist(529,223+bob,1.14);
           }
           if (q.hp === 0 && q.after === 'saveLife' && q.talk.length <= 2) silver(462, 284, 1.24);
           if (s === 'second' && now.startsWith('……どくん')) {
@@ -356,9 +377,14 @@ const RpgPaint = (() => {
             silver(q.x / 2, q.y / 2 - 17, 0.61);
           }
         }
-        if (q.map === 'hut' && ['give', 'downhill'].includes(s)) {
-          giant(338, 175, 0.48, q.talk.length > 2 || !q.talk.length ? 'broken' : 'little', t);
-          if (!q.talk.length || q.talk.length > 2) fist(303, 176, 0.45);
+        if (q.map === 'hut' && s === 'give') {
+          const mended = q.after === 'join' && q.talk.length <= 5;
+          giant(338,175,0.48,mended ? 'little' : 'broken',t);
+          if (!mended) fist(303,176,0.45,'savedHand');
+          if (mended && q.talk.length <= 4) {
+            const h=144+Math.floor(t/74)%13;
+            o(349,h,1.6,2.4,'#5aecfd'); r(349,h-1,1,2,'#fff');
+          }
         }
         if (q.map === 'stage') {
           person('girl', 308, 110, 0, 1.2);
@@ -376,7 +402,7 @@ const RpgPaint = (() => {
         if (q.map === 'hall') {
           if (s === 'kid' || s === 'shoes') {
             silver(232, 121, 0.84);
-            local(456, 63, 0.64, () => disk(0, 0));
+            BattleArt.draw(c,'drone',456,75,52);
           }
           if (s === 'split') line(464, 219, 514, 222, 2, sun);
           if (s === 'duel' || s === 'seat') {
@@ -415,9 +441,9 @@ const RpgPaint = (() => {
             case 'slime':
               person(0,x+24,y-2,3,1.55);
               if (s!=='rescued') {
-                line(x,y-9,x+25,y-6,7,'#58bcd5');
-                o(x,y-9,22,12,ink); o(x,y-12,19,12,'#57d7de');
-                o(x-4,y-14,2,4,ink); o(x+5,y-14,2,4,ink);
+                line(x,y-9,x+25,y-6,7,'#118e9e');
+                line(x,y-11,x+25,y-8,3,'#6afdec');
+                BattleArt.draw(c,'puddle',x,y,52);
               }
               break;
             case 'bucket':
@@ -447,10 +473,7 @@ const RpgPaint = (() => {
               break;
             case 'robot':
               o(x, y, 20, 4, '#24172d70');
-              local(x, y - 23 + bob, 0.54, () => disk(0, 0));
-              o(x, y - 26 + bob, 6, 6, ink);
-              o(x, y - 26 + bob, 4, 4, '#fe5445');
-              r(x - 2, y - 28 + bob, 4, 2, 'white');
+              BattleArt.draw(c,'drone',x,y-6+bob,54);
               break;
             case 'well':
               o(x, y, 19, 11, ink);
@@ -459,12 +482,14 @@ const RpgPaint = (() => {
               break;
             case 'giant':
               {
-                const broken =
-                  s === 'dry' ||
-                  s === 'pool' ||
-                  (q.after === 'fight' && (q.talk.length > 3 || (q.talk.length === 3 && age < 440)));
                 const west = s === 'rush' && q.route === 'call';
-                giant(west ? 165 : x, y, 1.32, broken ? 'broken' : s === 'rush' ? 'stand' : 'angry', t);
+                const calm = s === 'pool' || q.after === 'fight';
+                giant(west ? 165 : x, y, 1.32, calm ? 'normal' : 'control', t);
+                if (q.after === 'fight' && q.talk.length === 1) {
+                  const pulse = 5 + Math.round(2*Math.sin(t/70));
+                  o(x-46,y-47,pulse,pulse,'#ff224ba6');
+                  o(x-46,y-47,3,3,'#ffeaaa');
+                }
               }
               if (wet) {
                 o(x, y - 4, 58, 6, '#54ceb9a9');
@@ -472,10 +497,10 @@ const RpgPaint = (() => {
               }
               break;
             case 'hand':
-              fist(x, y - 6, 0.56);
+              fist(x, y - 6, 0.56,'savedHand');
               break;
             case 'alien':
-              silver(x, y - 3 + bob, 2.8);
+              BattleArt.draw(c,'invader',x,y-3+bob,74);
               break;
             case 'target':
             case 'camera':
@@ -515,7 +540,20 @@ const RpgPaint = (() => {
             person(-1, 0, 18, 0, 1.52);
           });
         else person(-1, q.x / 2, q.y / 2, q.dir, 1.56, frame);
-        if (q.kind === 'main' && S.mio.joined) giant(q.x / 2 - 11, q.y / 2 - 25, 0.21, 'pal', t);
+        if (q.kind === 'main' && S.mio.joined) {
+          const x = q.x / 2 - 11, y = q.y / 2 - 25;
+          const home = q.map === 'town' && q.after === 'plaza';
+          const mx = q.x > 769 ? 354 : 415, my = 474;
+          if (home) person(0,mx,my,mx > q.x/2 ? 3 : 1,1.55);
+          if (home && q.talk.length >= 5) {
+            const jump = q.talk.length === 7 ? Math.min(1, age / 390) : 1;
+            const drop = q.talk.length === 7 ? Math.min(1, age / 500) : 1;
+            giant(x+(mx-x)*jump,y+(my-43-y)*jump-18*Math.sin(Math.PI*jump),.22,'little',t);
+            const sy = my-127+44*drop*drop;
+            shade(mx-25,sy,50,15,'#93432b');
+            text('本日休業',mx,sy+11,10);
+          } else giant(x,y,.21,'little',t);
+        }
         for (const n of objs) {
           const x = n.x / 2,
             y = n.y / 2;
@@ -570,8 +608,7 @@ const RpgPaint = (() => {
           if (n.kind === 'robot') plaque(x, y - 51, '警備機', '#ff9274');
         }
         c.setTransform(2, 0, 0, 2, 0, 0);
-        if (now.startsWith('小指') || now.startsWith('……親指'))
-          handDetail(age, q.map === 'spring' ? 'fingers' : now.startsWith('小指') ? 'hold' : 'grip');
+        if (q.map === 'hut' && q.after === 'join' && q.talk.length <= 4) handDetail();
         if (!q.duel && !q.talk.length && !q.menu) {
           // Guide the player to the nearer staircase while the bath is off screen.
           const stairs = q.map === 'town' && s === 'meet' && q.y <= 620;
@@ -654,5 +691,5 @@ const RpgPaint = (() => {
       c.restore();
     }
   }
-  return { build, draw, minimap };
+  return { build, draw, minimap, braced };
 })();
