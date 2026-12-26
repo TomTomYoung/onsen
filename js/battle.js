@@ -54,6 +54,8 @@ const Battle = (() => {
   }
   function fx(p, text, color = '#fff1a4', dy = 76) {
     fight.fx.push({ x: p.x, y: p.y - dy, text, color, born: fight.time });
+    if (/^(全回復|手当て|牛乳)/.test(text))
+      fight.fx.push({ heal:true, x:p.x, y:p.y, born:fight.time });
   }
   function focus(i, pin = false) {
     const f = fight,
@@ -199,7 +201,7 @@ const Battle = (() => {
     const d = {
       story: true,
       id,
-      name: slime ? '排水溝のスライム' : boss ? '水路を塞ぐ巨人' : alien ? '誘拐犯の宇宙人' : '円盤の警備機',
+      name: slime ? '排水溝のスライム' : boss ? '裏山の巨人' : alien ? '誘拐犯の宇宙人' : '円盤の警備機',
       hp: slime ? 30 : boss ? 40 : alien ? 68 : 20,
       damage: slime ? 7 : boss ? 8 : alien ? 11 : 5,
       move: slime ? '体当たり' : boss ? '鉄拳' : alien ? '怪光線' : '電撃',
@@ -713,7 +715,7 @@ const Battle = (() => {
     u.blink = f.time + 195;
     u.hits++;
     fx(u, n ? '−' + n : '防いだ！', n ? '#ff9c98' : '#a9efff');
-    say(smash ? '巨人の拳が直撃！　' + n + 'ダメージ。右腕は水路に落ちた。'
+    say(smash ? '巨人の拳が直撃！　' + n + 'ダメージ。'
       : u.name + '　' + (n ? n + 'ダメージ' : '攻撃を防いだ！'));
     if (!u.hp) {
       cancel(u);
@@ -740,11 +742,10 @@ const Battle = (() => {
     f.aim = null;
     if (a.smash) {
       f.turn++;
-      f.armAt = f.time;
       f.fx.push({ burst: true, x: a.x, y: a.y, r: a.r, born: f.time });
       const u = f.units[a.slot];
       if (dist(u, a) > a.r) {
-        say('澪「よけた！　円盤に拳が……右腕が水路に落ちたわ！」', 3100);
+        say('澪「よけた！　もう傷が塞がってないわ！」', 2600);
         fx(u, '回避', '#97fff2');
       } else {
         hurt(u, 12, false, true);
@@ -760,6 +761,9 @@ const Battle = (() => {
     say(attacker.name + '　' + (a.heavy ? f.move : '攻撃') + ' → ' + target.name, 1100);
     lunge(attacker.slot, target.slot, a.heavy ? f.damage * 2 + 4 : f.damage, a.heavy);
     f.action.covered = covered;
+    if (a.heavy && attacker.slot === -1 && ['boss','alien','invader'].includes(f.id)) {
+      Object.assign(f.action,{ special:f.id, contact:420, back:100 });
+    }
   }
 
   function step(ms) {
@@ -815,7 +819,7 @@ const Battle = (() => {
     const reward = d.practice ? '模擬戦のため本編への影響はありません。'
       : result === 'lost' ? '倒れてしまった。再挑戦すると体力が回復する。'
       : result === 'fled' ? '戦闘から離脱した。報酬はありません。'
-      : d.id === 'giant' ? '水路を塞いでいた巨人を倒した。'
+      : d.id === 'giant' ? '巨人の動きが止まった。'
       : d.id === 'invader' ? '男の子を襲った宇宙人を倒した。'
       : d.id === 'slime' ? '澪を助け出した。'
       : '警備機を倒した。　＋30円';
@@ -975,9 +979,16 @@ const Battle = (() => {
     if (!fight || dialog || StatusMenu.open()) return;
     held = {};
     const u = current(),
-      obj = fight.props.find((o) => !o.spent && Math.hypot(x - o.x, y - o.y + 12) < 32);
+      obj = fight.props.find(o => !o.spent && (o.id === 'disk'
+        ? Math.abs(x-o.x) < 67 && y >= o.y-69 && y <= o.y+21
+        : Math.hypot(x - o.x, y - o.y + 12) < 32));
     const a = auto && !u.slot && fight.units.slice(1).find((t) => t.hp && Math.hypot(t.x - x, t.y - 26 - y) < 32);
-    const foe = enemies().find(t=>Math.hypot(t.x-x,t.y-24-y)<58);
+    const foe = enemies().find(t => {
+      const dx = Math.abs(t.x-x), dy = t.y-y;
+      if (t.slot === -1 && fight.id === 'giant') return dx < 82 && dy >= -14 && dy < 163;
+      if (t.slot === -1 && fight.id === 'boss') return dx < 122 && dy >= -37 && dy < 131;
+      return Math.hypot(dx,dy-24) < 58 || (dx < 44 && dy >= 0 && dy < 98);
+    });
     const dest = obj || foe || a || { x, y };
     if (obj || foe) { u.target = dest.id; u.preview = 'act'; }
     if (obj && !Commands.shortcut(u,'act')) say('Space で「たたかう」を装備すると操作できます。');

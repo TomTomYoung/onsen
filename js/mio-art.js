@@ -94,109 +94,17 @@ const MioArt = (() => {
     c.drawImage(chip, Math.round(x - z * 11), Math.round(y - z * 28), Math.round(22 * z), Math.round(28 * z));
   }
   function silver(x, y, z = 1) {
-    local(x, y, z, () => {
-      oval(0, -1, 9, 2, '#14143860');
-      for (let k of [-1, 1]) {
-        line(0, -10, k * 6, -2, 5, ink);
-        line(0, -10, k * 6, -2, 3, '#8aabc7');
-        line(0, -12, k * 8, -9, 4, ink);
-        line(0, -12, k * 8, -9, 2, '#e0faff');
-      }
-      oval(0, -11, 5, 7, ink);
-      oval(0, -11, 4, 6, '#75a5c5');
-      oval(0, -10, 2, 3, '#dbffff');
-      oval(0, -21, 11, 10, ink);
-      oval(0, -21, 10, 9, '#8397bb');
-      oval(-1, -23, 9, 7, '#c3eff6');
-      oval(-3, -27, 4, 1, '#fff');
-      for (let k of [-1, 1]) {
-        oval(k * 5, -21, 3, 4, ink);
-        rect(k * 5 - 1, -22, 1, 2, 'white');
-      }
-    });
+    BattleArt.shadow(c, x, y-1, z*10);
+    BattleArt.draw(c, 'shiro', x, y, 24*z);
   }
-  function fist(x, y, s = 1) {
-    local(x, y, s, () => {
-      oval(0, 0, 16, 15, ink);
-      oval(0, 0, 14, 13, '#773350');
-      oval(0, -3, 14, 10, '#e76655');
-      for (let i = 0; i < 4; i++) {
-        let dx = -12 + 8 * i,
-          dy = -5 + Math.abs(1.5 - i) * 2;
-        oval(dx, dy, 5, 9, ink);
-        oval(dx, dy, 4, 7, '#bc4250');
-        oval(dx, dy - 2, 4, 5, '#f47856');
-        rect(dx - 2, dy - 5, 4, 2, '#ffb873');
-      }
-      line(-12, 8, -2, 4, 10, ink);
-      line(-12, 8, -2, 4, 7, '#ea6356');
-      rect(-8, 3, 6, 2, '#ffb978');
-    });
+  function fist(x, y, scale = 1, mode = 'fist') {
+    const width = {fist:29,reach:52,savedHand:36}[mode] * scale;
+    BattleArt.draw(c, mode, x, y + Math.round(scale * (mode === 'savedHand' ? 15 : 25)), width);
   }
   function giant(x, y, z = 1, mode = 'normal', t = 0) {
-    local(x, y, z, () => {
-      const up = mode === 'stand',
-        little = mode === 'little',
-        angry = !little && mode !== 'pal',
-        b = Math.round(Math.sin(t / 320) * 1.5);
-      oval(0, -3, 44, 9, '#17203e66');
-      for (let k of [-1, 1]) {
-        oval(k * 22, -11, 18, 11, ink);
-        oval(k * 22, -11, 16, 9, '#a63850');
-        rect(k * 22 - 12, -10, 24, 7, '#ec5d4d');
-        rect(k * 22 - 6, -5, 4, 3, '#fff0ad');
-      }
-      c.translate(0, b);
-      oval(0, -42, 40, 34, ink);
-      oval(0, -42, 38, 32, '#862e50');
-      oval(-2, -48, 36, 24, '#d7494d');
-      oval(0, -37, 29, 25, '#fc8760');
-      oval(-2, -43, 26, 17, '#ffb269');
-      for (let k of [-1, 1]) {
-        if (k < 0 && mode === 'broken') continue;
-        const a = k * 46,
-          b = up ? -47 : -33;
-        line(k * 25, -56, a, b, 24, ink);
-        line(k * 25, -56, a, b, 20, '#b23c51');
-        line(k * 31, -57, a, b, 12, '#f4614b');
-        oval(a, b - 6, 12, 8, ink);
-        oval(a, b - 7, 11, 6, '#ffb339');
-        rect(a - 8, b - 10, 16, 3, '#fff0ac');
-        fist(a, b + 5, 0.92);
-      }
-      for (let k of [-1, 1]) {
-        for (let j = 0; j < 15; j++) {
-          const a = k * (22 + j),
-            y = -78 - j;
-          oval(a, y, 10 - j * 0.6, 10 - j * 0.6, ink);
-          oval(a, y, 8 - j * 0.51, 8 - j * 0.51, j < 6 ? '#ef9436' : '#ffdf68');
-        }
-        line(k * 21, -66, k * 34, -67, 10, ink);
-        line(k * 21, -66, k * 34, -67, 6, '#ed6757');
-      }
-      oval(0, -72, 31, 25, ink);
-      oval(0, -72, 29, 23, '#95294a');
-      oval(0, -76, 28, 19, '#f55e47');
-      oval(0, -79, 21, 15, ink);
-      oval(0, -79, 19, 13, '#fff5be');
-      oval(0, -78, 10, 12, '#56888a');
-      oval(0, -78, 8, 11, ink);
-      oval(-3, -83, 3, 3, 'white');
-      rect(2, -74, 2, 2, '#5feaff');
-      if (angry)
-        for (let k of [-1, 1]) {
-          line(k * 21, -88, k * 5, -82, 6, ink);
-          line(k * 20, -90, k * 6, -84, 3, '#a0344b');
-        }
-      oval(0, -56, 18, 6, ink);
-      if (!little) for (let i = -2; i <= 2; i++) rect(i * 6 - 2, -60, 5, 4, '#ffebaf');
-      if (little) for (let k of [-1, 1]) oval(k * 16, -65, 2, 5, '#68d9ff');
-      rect(-30, -20, 60, 8, ink);
-      rect(-28, -19, 56, 5, '#294779');
-      rect(-10, -21, 20, 10, ink);
-      rect(-9, -20, 18, 8, sun);
-      rect(-5, -18, 10, 4, '#b55135');
-    });
+    const bob = Math.round(Math.sin(t/320)*1.3*z);
+    if (z > .3) BattleArt.shadow(c,x,y-2,39*z);
+    BattleArt.draw(c,mode,x,y+bob,98*z);
   }
   function rock(x, y, s) {
     local(x, y, s, () => {
@@ -222,22 +130,9 @@ const MioArt = (() => {
       }
     }
   }
-  function disk(x, y) {
-    local(x, y, 1, () => {
-      oval(0, 6, 44, 14, '#11334985');
-      oval(0, 0, 42, 14, ink);
-      oval(0, 0, 40, 12, '#6c638b');
-      oval(0, -4, 39, 9, '#cfd3d6');
-      oval(0, -10, 24, 16, ink);
-      oval(0, -10, 22, 14, '#2879aa');
-      oval(-3, -14, 16, 9, '#62d2ea');
-      rect(-11, -21, 10, 3, 'white');
-      rect(-15, -18, 5, 5, 'white');
-      for (let k = -2; k <= 2; k++) {
-        oval(k * 14, 6 - Math.abs(k) * 2, 4, 3, ink);
-        oval(k * 14, 6 - Math.abs(k) * 2, 3, 2, k === 0 ? '#ff7064' : sun);
-      }
-    });
+  function disk(x,y) {
+    BattleArt.shadow(c,x,y+7,42);
+    BattleArt.draw(c,'wreck',x,y+14,90);
   }
   function marker(x, y, t) {
     y += Math.round(Math.sin(t / 170) * 3);
@@ -246,45 +141,11 @@ const MioArt = (() => {
       if (i > 0 && i < 8) rect(x - 8 + i, y + i, 17 - 2 * i, 1, sun);
     }
   }
-  // Matching inserts. The first closed fist breaks stone, the second holds Mio's finger.
-  function handDetail(t, kind) {
-    const hold = kind !== 'fingers',
-      q = hold ? 4000 : t;
-    local(hold ? 112 : 82, 93, 0.82, () => {
-      rect(-79, -70, 158, 145, ink);
-      rect(-77, -68, 154, 141, sun);
-      rect(-75, -66, 150, 137, '#22445a');
-      for (let j = 0; j < 15; j++) rect(-75, -63 + j * 9, 150, 3, '#244e65');
-      rect(-21, 33, 53, 37, ink);
-      rect(-18, 33, 46, 37, '#c5454a');
-      oval(2, 18, 42, 31, ink);
-      oval(2, 18, 39, 28, '#f17557');
-      if (hold) {
-        line(-74, 5, 49, 5, 23, ink);
-        line(-74, 5, 49, 5, 18, '#db855f');
-        line(-74, 2, 49, 2, 13, '#ffcc96');
-        oval(47, 4, 10, 8, '#ffcc96');
-        rect(41, -2, 11, 6, '#fff0c5');
-      }
-      for (let j = 0; j < 4; j++) {
-        const x = -29 + 18 * j;
-        const p = Math.min(1, Math.max(0, (q - 120 - 170 * j) / 200));
-        const y = (-30 - [0, 15, 19, 11][j]) * (1 - p) + p * (hold ? 14 : 9);
-        const from = hold ? -14 : 15;
-        line(x, from, x, y, 20, ink);
-        line(x, from, x, y, 16, '#b83e52');
-        line(x, from - 2, x - 1, y - 2, 13, '#f0684d');
-        oval(x - 1, y - 2, 7, 8, '#fb8253');
-        rect(x - 5, y - 6, 9, 4, '#ffc680');
-      }
-      const p = kind === 'hold' ? 0 : Math.min(1, Math.max(0, (q - 850) / 210));
-      const x = 48 - 37 * p,
-        y = -19 + 36 * p;
-      line(34, 21, x, y, 21, ink);
-      line(34, 21, x, y, 17, '#bc4250');
-      line(36, 17, x, y - 3, 13, '#ff8352');
-      rect(x - 4, y - 8, 9, 5, '#ffc380');
-    });
+  function handDetail() {
+    rect(26,33,155,106,ink);
+    rect(28,35,151,102,sun);
+    rect(30,37,147,98,'#18384a');
+    BattleArt.draw(c,'grip',105,129,144);
   }
   function room() {
     c.drawImage(art.rooms, 0, 0, 1247, 624, 0, 0, 480, 238);
@@ -431,18 +292,21 @@ const MioArt = (() => {
   }
   function mount(scene, add) {
     if (!S.mio.joined || (Mio.fullSize() && Party.full())) return null;
-    const key = 'giantPal';
-    if (!scene.textures.exists(key)) {
-      const texture = scene.textures.createCanvas(key, 132, 108);
-      c = texture.context;
-      giant(66, 104, 1, 'pal');
-      texture.refresh();
+    for (const form of ['pal','little']) {
+      makeTexture(scene, 'giantPal-' + form, (ctx) => {
+        ctx.imageSmoothingEnabled = false;
+        BattleArt.draw(ctx, form, 66, 104, 98);
+      }, 132, 108);
     }
+    const key = Mio.fullSize() ? 'giantPal-pal' : 'giantPal-little';
     return add(scene.add.image(0, 0, key).setOrigin(0.5, 1));
   }
   function follow(sprite, p) {
     if (!sprite) return;
     const big = Mio.fullSize();
+    const key = big ? 'giantPal-pal' : 'giantPal-little';
+    if (sprite.texture.key !== key) sprite.setTexture(key);
+    sprite.setVisible(!big || !Party.full());
     if (!big) {
       sprite
         .setScale(0.19)

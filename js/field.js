@@ -260,7 +260,8 @@ function worldScene() {
               stage === 0 ? '!' : stage === 1 ? '…' : stage === 2 ? '✓' : S.dates.includes(n.id) ? '♥' : '';
           }
         } else if (i >= 0) {
-          Object.assign(n, figure(n.x, n.y, enemyKey(this, i), 3.4));
+          Object.assign(n, figure(n.x, n.y, enemyKey(this, i), 0.91));
+          n.shadow.setDisplaySize(55, 13);
           this.figures.push(n);
         } else if (n.key.startsWith('d') || ['hill', 'exit', 'bath', 'tea', 'spa', 'soak', 'lobby'].includes(n.key))
           mark = n.name;

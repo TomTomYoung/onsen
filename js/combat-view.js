@@ -293,19 +293,12 @@ const BattleView = (() => {
     }
     MioArt.paint(c, ({ person, disk, giant, local, oval, rect, fist, silver, line }) => {
       if (f.id === 'giant') {
-        if (wet) person(0, 568, 303, 3, 2.35);
-        else {
-          disk(767, 143);
-          person(0, 568, 303, 2, 2.35);
-          if (!a?.smash) {
-            const k = clamp((now - (f.armAt ?? -999)) / 510, 0, 1);
-            fist(768 - 20 * k, 147 + 56 * k, 0.97);
-          }
-        }
+        BattleArt.actor(c,0,568,303,wet,0,false,0,77);
+        if (!wet) disk(767,143);
       }
       if (f.id === 'invader') {
         person('boy', 61, 210, 3, 1.9);
-        person(0, 117, 201, 3, 2.36);
+        BattleArt.actor(c,0,117,201,true,0,false,0,75);
         person('girl', 67, 139, 3, 2);
       }
       for (const o of f.props) {
@@ -341,6 +334,8 @@ const BattleView = (() => {
             oval(0, -8, 13, 9, ink);
             oval(0, -9, 11, 7, '#918ba0');
             rect(-6, -14, 9, 3, '#d5cfd4');
+          } else if (o.id==='bucket' || (o.id==='ammo' && f.index===3)) {
+            BattleArt.draw(c,'bucket',0,0,27);
           } else {
             rect(-14, -15, 28, 16, ink);
             rect(-12, -14, 24, 13, '#c0743e');
@@ -351,8 +346,8 @@ const BattleView = (() => {
               for (let i of [-7, 0, 7]) oval(i, i === 0 ? -21 : -17, 5, 5, i === 0 ? '#dc4963' : '#fafceb');
           }
         });
-        const height = o.id === 'disk' ? 69 : o.id === 'west' ? 64 : 52;
-        block(x, y - height + 7, 26, y + 11);
+        const height = o.id === 'disk' ? 84 : o.id === 'west' ? 64 : 52;
+        block(x, y - height + 7, o.id === 'disk' ? 67 : 26, y + 11);
         label(x, y - height, y + 36, on ? (isTarget(o) ? actCommand.key.toUpperCase()+' ' : '') + o.label : o.name, on ? tide : gold, 15, on ? 4 : 1);
       }
       const act = f.action;
@@ -364,7 +359,9 @@ const BattleView = (() => {
         progress = returning > 0 ? (1 - Math.min(1, returning / back)) ** 2
           : Math.min(1, elapsed / contact) ** 1.4;
         const src = act.slot === -2 ? f.extra : act.slot < 0 ? f.enemy : f.units[act.slot];
-        if (act.projectile) {
+        if (act.special) {
+          progress=0;
+        } else if (act.projectile) {
           if (elapsed < contact) ellipse(src.x+act.dx*progress,src.y+act.dy*progress-28,9,7,'#b9ae99',ink,3);
           progress=0;
         } else if (progress > .05 && progress < .98) {
@@ -393,7 +390,7 @@ const BattleView = (() => {
               const k = clamp((2650 - (f.period - f.cast)) / 880, 0, 1);
               x = Math.round(407 + (x - 407) * k);
               y = Math.round(210 + (y - 210) * k);
-              giant(x, y, 1.67, 'stand', now);
+              giant(x, y, 1.67, 'control', now);
               const t = clamp(1 - (f.period - f.cast) / 390, 0, 1);
               if (t > 0) {
                 const endX = x - 75 + (a.x - x + 75) * t,
@@ -402,82 +399,30 @@ const BattleView = (() => {
                 line(x - 75, y - 70, endX, endY, 18, '#bd384a');
                 fist(endX, endY, 1.6);
               }
-            } else giant(x, y, 1.67, wet ? 'angry' : 'broken', now);
+            } else {
+              giant(x,y,1.67,'control',now);
+              if(wet && !moving){
+                ellipse(x,y-2,82,8,'#208c9e9c');
+                for(let j=-3;j<=3;j++) rect(x+21*j-8,y-2+Math.sin(now/310+j)*3,16,2,'#b3fae6');
+              }
+            }
           } else if (f.id==='slime') {
+            BattleArt.actor(c,0,f.released?795:x+75,f.released?348:y-9,true,0,false,0,74);
             if (!f.released) {
-              person(0,x+69,y-9,3,2.45);
-              line(x,y-14,x+69,y-16,14,'#5edae1');
-            } else person(0,795,348,3,2.45);
-            const sz = f.aim ? 1.3 : 1;
-            local(x,y,sz,()=>{
-              oval(0,1,52,12,'#10344688');
-              for (const [xx,yy,rr] of [[-23,-14,23],[22,-16,22],[2,-30+bob,33]]) {
-                oval(xx,yy,rr+3,rr+2,ink);
-                oval(xx,yy,rr,rr,'#247c9d');
-                oval(xx,yy-4,rr-2,rr-4,'#59cecc');
-              }
-              oval(-6,-51+bob,11,4,'#b7fff0');
-              for (const side of [-1,1]) oval(10*side,-33+bob,3,6,ink);
-            });
-          } else if (f.id === 'invader') silver(x, y + bob, 3.5);
-          else if (f.story) {
-            local(x, y - 38 + bob, 0.97, () => disk(0, 0));
-            oval(x, y - 41 + bob, 10, 10, ink);
-            oval(x, y - 41 + bob, 6, 6, '#ff5555');
-          } else if (f.index === 3 && u.slot===-1) {
-            local(x, y + bob, 2, () => {
-              oval(0, -1, 66, 10, '#341c3766');
-              for (let side of [-1, 1])
-                for (let j = 0; j < 4; j++) {
-                  for (let i = 0; i < 29; i++) {
-                    const t = i / 28,
-                      xx = side * (8 + j * 4 + (j + 1) * 11 * t),
-                      yy =
-                        -11 +
-                        Math.sin(t * 4.6 + j * 0.67 + now / 480) * 6 +
-                        11 * t -
-                        j * 2 -
-                        (j === 3 ? 18 * t * t : 0),
-                      s = 7 - Math.floor(t * 4);
-                    oval(xx, yy, s + 1, s + 1, ink);
-                    oval(xx, yy, s, s, '#a91f4c');
-                    oval(xx, yy - 2, s - 1, s - 2, '#ed4444');
-                    if (i % 6 === 0) oval(xx, yy + s - 2, 2, 1, '#ffc578');
-                  }
-                }
-              oval(0, -26, 31, 27, ink);
-              oval(0, -26, 29, 25, '#a4214a');
-              oval(0, -30, 27, 20, '#ed3c44');
-              for (let k of [-1, 1]) {
-                oval(k * 11, -26, 9, 10, ink);
-                oval(k * 11, -27, 8, 8, '#fff5ce');
-                oval(k * 8, -25, 4, 6, ink);
-                line(k * 3, -31, k * 20, -38, 4, ink);
-              }
-              oval(0, -12, 11, 9, ink);
-              oval(0, -13, 10, 7, '#ff8970');
-              oval(0, -13, 6, 4, ink);
-              rect(-19, -55, 39, 12, ink);
-              rect(-17, -54, 35, 9, '#e89022');
-              for (let i of [-1, 0, 1]) {
-                let yy = i === 0 ? -66 : -62;
-                line(13 * i, -52, 16 * i, yy, 7, ink);
-                line(13 * i, -52, 16 * i, yy, 5, '#ffd251');
-                oval(16 * i, yy, 4, 4, ink);
-                oval(16 * i, yy, 3, 3, '#ffcd40');
-              }
-              rect(-18, -50, 36, 3, '#ffdb59');
-              oval(0, -50, 5, 5, ink);
-              oval(0, -50, 3, 4, '#67e5da');
-            });
+              line(x,y-13,x+75,y-16,13,'#106383');
+              line(x,y-15,x+75,y-18,7,'#52e2d2');
+              line(x+58,y-18,x+86,y-19,4,'#a2feee');
+            }
+            BattleArt.shadow(c,x,y,50);
+            const swollen = f.released && (f.aim || moving);
+            BattleArt.draw(c,swollen?'swollen':'puddle',x,y+Math.round(bob/2),swollen?124:110);
           } else {
-            const scale = 5;
-            const im = field.textures.get(enemyKey(field,u.slot===-2?0:f.index)).getSourceImage();
-            ellipse(x, y, scale * 9, scale * 2, '#2f193451');
-            c.drawImage(im, x - 12 * scale, y - 18 * scale + bob, 25 * scale, 19 * scale);
+            const key = u.slot === -2 ? 'tanuki' : f.story && f.id!=='invader' ? 'drone' : f.id;
+            const wind = a?.heavy && a.enemy===u.slot ? clamp((1950-f.period+f.cast)/470,0,1) : 0;
+            BattleArt.foe(c,key,x,y,now,moving?progress:0,wind);
           }
-          const top = u.slot===-2 ? 108 : f.id === 'giant' ? 171 : f.story ? 101 : f.index === 3 ? 146 : 107;
-          block(x, y - top + 8, f.index === 3 ? 95 : f.id === 'giant' ? 78 : 43, y + 11);
+          const top = u.slot===-2 ? 108 : f.id === 'giant' ? 171 : f.story ? 115 : f.index === 3 ? 151 : 113;
+          block(x, y - top + 8, f.index===3 && u.slot!==-2 ? 131 : f.id==='giant' ? 83 : 51, y + 11);
           if (f.extra) {
             rect(x-32,y+6,64,6,ink);
             rect(x-31,y+7,Math.ceil(62*u.hp/(u.slot===-2?f.extra.max:f.max-f.extra.max)),4,'#ff7c86');
@@ -490,39 +435,31 @@ const BattleView = (() => {
         if (u.guard || u.shield || u.slot === f.cover) ellipse(x, y - 32, 37, 48, '#84eaff59', '#bdffff', 3);
         if (active) ellipse(x, y, 30, 12, '#ffdf7b59', '#ffe375', 4);
         if (u.blink > now) x += Math.sin(now / 11) * 6;
-        if (u.role === 'giant') giant(x, y, 0.74, 'pal', now);
-        else person(u.id, x, y, u.dir, 2.45, moving ? (act.struck ? 3 : 1) : now < u.step ? Math.floor(u.walk / 12) % 4 : 0);
-        if (!u.slot && f.shoulder) giant(x - 17, y - 43, 0.21, 'pal', now);
+        if (u.role === 'giant') giant(x,y,.85,'pal',now);
+        else BattleArt.actor(c,u.id,x,y,(moving?act.targetX:f.enemy.x)<u.x,
+          moving ? progress : 0,u.guard,now<u.step?u.walk/10:0);
+        if (!u.slot && f.shoulder) giant(x-21,y-49,.22,'little',now);
         const badge = active ? '▼ ' + u.name : u.ready !== null ? '待機' : String(u.slot+1)+' '+u.name;
-        block(x, y - 70, 26, y + 16);
+        block(x, y - 83, 36, y + 16);
         if (a && !a.smash && a.slot === u.slot) {
           ellipse(x, y, 32, 13, '#f2414433', '#ff665f', 3);
-          label(x, y - 78, y + 39, '狙い　' + u.name, '#ffae96', 15, 5);
-        } else if (!moving) label(x, y - 77, y + 39, badge, active ? gold : '#fff5df', 14, active ? 3 : 2);
+          label(x, y - 91, y + 39, '狙い　' + u.name, '#ffae96', 15, 5);
+        } else if (!moving) label(x, y - 91, y + 39, badge, active ? gold : '#fff5df', 14, active ? 3 : 2);
         rect(x - 21, y + 9, 42, 6, ink);
         rect(x - 20, y + 10, Math.floor(40 * u.fill), 4, u.ready !== null ? gold : tide);
         c.globalAlpha = 1;
+      }
+      if (act?.special && act.elapsed < act.contact) {
+        BattleArt.special(c,act,f.enemy,act.elapsed/act.contact,act.special);
       }
     });
     for (const e of f.fx) {
       const age = now - e.born;
       c.save();
-      if (e.impact) {
-        const k = Math.min(1, age / 245);
-        const radius = (e.heavy ? 62 : 43) * (1 - (1 - k) ** 3);
-        c.globalAlpha = 1 - k;
-        const shade = e.enemy ? '#ff7057' : '#ffc03f';
-        for (let i = 0; i < 12; i++) {
-          const a = i * Math.PI / 6 + .18, dx = Math.cos(a), dy = Math.sin(a);
-          const reach = (radius + 10) * (i % 2 ? .72 : 1);
-          c.beginPath();
-          c.moveTo(e.x + dx * radius * .44, e.y + dy * radius * .44);
-          c.lineTo(e.x + dx * reach, e.y + dy * reach);
-          c.strokeStyle = i % 2 ? shade : '#fffbe7';
-          c.lineWidth = e.heavy ? 6 : 4;
-          c.stroke();
-        }
-        ellipse(e.x, e.y, 16 * (1 - k), 16 * (1 - k), '#fffbe7');
+      if (e.heal) {
+        BattleArt.heal(c,e.x,e.y,Math.min(1,age/770));
+      } else if (e.impact) {
+        BattleArt.impact(c,e.x,e.y,Math.min(1,age/(e.heavy?340:235)),e.heavy,e.enemy);
       } else if (e.burst) {
         c.globalAlpha = Math.max(0, 1 - age / 460);
         ellipse(e.x, e.y, e.r, e.r, '#ffb05a8a', '#fffcce', 5);

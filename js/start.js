@@ -245,7 +245,7 @@ async function run() {
   resize();
   restore();
   addEventListener('resize', resize);
-  const sheets = ['town', 'rooms', 'baths', 'bandai', 'faces', 'enemies', 'residence', 'utility', 'atelier', 'interests', 'foyers'];
+  const sheets = ['town', 'rooms', 'baths', 'bandai', 'faces', 'enemies', 'residence', 'utility', 'atelier', 'interests', 'foyers', 'battleFoes', 'battleCast'];
   if (new URLSearchParams(location.search).get('sprites') !== 'classic') sheets.push('walk');
   await Promise.all(
     sheets.map(

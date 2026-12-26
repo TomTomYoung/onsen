@@ -295,61 +295,6 @@ function drawClassicActor(ctx, id, side, frame) {
   if (!hero && !view && !back && [1, 2, 4, 6, 8, 9, 14, 19, 21, 27].includes(id))
     lines(6, 4, ['..llhhshhh.', '.lhhhshhhho', 'hhssoffshhs', 'hsofffffoss']);
 }
-const monsters = [
-  [
-    '............o..o........',
-    '...........okooko.......',
-    '..........okykkko..oo...',
-    '..ooooo..okkkkkkoooyko..',
-    '.okyyykookyykkkkkykko...',
-    'okkkkykkkyyyyykkkkyko...',
-    'okooookkykkyyyyyyykko...',
-    'okkkyykkkkkoowyywooko...',
-    '.okkyyykkoooowkwooofo...',
-    '..ooookkkoowwofoowwfo...',
-    '.....okkkyfffooofffo....',
-    '....okkkkyfffrprffo.....',
-    '....okoookkyypppoo......',
-    '....oo..oooooprpo.......',
-    '.............ooo........',
-  ],
-  [
-    '.....ooooooooooo....',
-    '....ohhllllhhhsho...',
-    '...ohhhhhhhhhhsso...',
-    '...ossssssssssso....',
-    '...ofttttttttfo.....',
-    '..otfooooffooofo....',
-    '...otoowofowoofo....',
-    '...offfffotfffo.....',
-    '....otfooowfto......',
-    '..oooofffffoohoo....',
-    '.olhhooyyyohhllho...',
-    'olhhhooyoyohhhhhho..',
-    'offtohoyyyohhoftfo..',
-    'ottohhooooohhhttoo..',
-    '.oohhoddoddohhoo....',
-    '..oooossossoooo.....',
-    '.....ossoosso.......',
-    '....oooo.oooo.......',
-  ],
-  [
-    '.........oooooo.........',
-    '.......owddddddwo.......',
-    '......owfggggggfdo......',
-    '.....owfgoggggogfdo.....',
-    '.....owgooyggyoogdo.....',
-    '.....odgooyggyoogdo.....',
-    '.....odggoogg ooggdo.....',
-    '..oooohgfgfoofgfghoooo..',
-    '.oddddohhhhhhhhhhoddddo.',
-    'owwdddddddddddddddddddwo',
-    'oddyydhhyydhhyydhhyydddo',
-    '.ohhhhhhhhhhhhhhhhhhhho.',
-    '..oooohhfffgffghhhoooo..',
-    '......oooooooooooo......',
-  ],
-];
 function makeTexture(scene, name, fn, w = 22, h = 28) {
   if (scene.textures.exists(name)) return;
   // These textures are immutable. Register once without reading back local file pixels.
@@ -365,36 +310,14 @@ function actorKey(scene, id, side = 0, frame = 0) {
   return name;
 }
 function enemyKey(scene, i) {
-  const name = 'foe' + i,
-    p = {
-      o: outline,
-      k: '#98432a',
-      w: '#fff7d3',
-      f: '#ffca88',
-      g: '#25dbb0',
-      d: '#62c1ef',
-      y: '#ffc52c',
-      h: '#542580',
-      l: '#a35edb',
-      s: '#251b4a',
-      p: '#ffa0af',
-      r: '#d13a59',
-    };
-  makeTexture(
-    scene,
-    name,
-    (c) =>
-      monsters[i].forEach((row, y) =>
-        [...row].forEach((v, x) => {
-          if (p[v]) {
-            c.fillStyle = p[v];
-            c.fillRect(x, y, 1, 1);
-          }
-        }),
-      ),
-    25,
-    19,
-  );
+  const name = 'foe' + i;
+  makeTexture(scene, name, c => {
+    c.imageSmoothingEnabled = false;
+    if (i === 3) {
+      c.scale(.36,.36);
+      BattleArt.foe(c,'boss',133,175,0);
+    } else BattleArt.draw(c, foes[i].key, 48, 77, [80,65,82][i]);
+  }, 96, 80);
   return name;
 }
 // Two original paved stairs linking the upper courtyard and bathhouse forecourt.
