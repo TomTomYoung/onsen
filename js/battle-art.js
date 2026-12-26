@@ -18,7 +18,7 @@ const BattleArt = (() => {
     return [name,[x+66-Math.floor(w/2),y+104-h,w,h]];
   }));
   // A healed hand, cropped from the ally's bare wrist.
-  tiles.savedHand=[417,273,31,35];
+  tiles.savedHand=[414,269,31,36];
   function draw(c,name,x,y,width,flip=false,angle=0) {
     const [sx,sy,w,h]=tiles[name], a=Math.round(width), b=Math.round(a*h/w);
     c.save();
@@ -26,7 +26,17 @@ const BattleArt = (() => {
     c.translate(Math.round(x),Math.round(y)-Math.floor(b/2));
     if (flip) c.scale(-1,1);
     if (angle) c.rotate(angle);
-    c.drawImage(art.battleFoes,sx,sy,w,h,-Math.floor(a/2),-Math.ceil(b/2),a,b);
+    c.translate(-Math.floor(a/2),-Math.ceil(b/2));
+    if (name === 'savedHand') {
+      // The leg and sash sit next to the fist in the source frame.
+      c.scale(a/w,b/h);
+      c.beginPath();
+      c.moveTo(0,11); c.quadraticCurveTo(7,-6,17,3);
+      c.lineTo(23,13); c.lineTo(30,20); c.lineTo(30,26);
+      c.lineTo(19,36); c.lineTo(11,36); c.lineTo(5,31); c.closePath();
+      c.fillStyle='#10162e'; c.fill(); c.clip();
+      c.drawImage(art.battleFoes,sx,sy,w,h,0,0,w,h);
+    } else c.drawImage(art.battleFoes,sx,sy,w,h,0,0,a,b);
     c.restore();
   }
   function shadow(c,x,y,r){
