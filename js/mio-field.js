@@ -114,7 +114,7 @@ const MioField = (() => {
     S.mio.run = {
       kind,
       ...(kind === 'main'
-        ? { map: 'office', ...Office.start, dir: 2, step: 'ring' }
+        ? { map: 'office', ...Office.start, dir: 0, step: 'ring' }
         : { map: 'town', x: 766, y: 600, dir: 1, step: 'theatre' }),
       hp: kind === 'main' ? 32 : S.hp,
       max: kind === 'main' ? 32 : maxHP(),
@@ -138,6 +138,9 @@ const MioField = (() => {
   }
   function resume() {
     const q = Q();
+    // Old saves may still face the desk during the opening monologue.
+    if (q.map === 'office' && q.step === 'ring' && !q.walked &&
+        (q.after === 'ring' || !q.talk.length)) q.dir = 0;
     // Upgrade a saved walk to the mountain without replaying the phone call.
     if (q.kind === 'main' && q.map === 'town' && q.step === 'climb' && !q.talk.length && !Mio.replaying()) {
       const previous = { x:q.x, y:q.y };
