@@ -24,7 +24,7 @@ function objects(area) {
   );
 }
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-function ground(x, y, area) {
+function ground(x, y, area, gridNode = false) {
   if (area === Office.area) return Office.pass(x, y);
   if (isFlat(area)) return apartmentFloor(x, y, area);
   if (area) {
@@ -45,7 +45,10 @@ function ground(x, y, area) {
   if (y > 362 && y < 461 && ((x >= 545 && x < 618) || (x > 914 && x <= 996))) return false;
   if (y > 356 && y < 407 && x >= 618 && x <= 918) return false;
   if (y > 492 && y < 579 && ((x > 541 && x < 703) || (x > 830 && x < 996))) return false;
-  return ((x - 768) / 97) ** 2 + ((y - 475) / 60) ** 2 > 1;
+  // A horizontal grid edge at y=535 clips the fountain between nodes.
+  // Leave 1px for path planning without invalidating existing saved positions.
+  const ry = gridNode ? 61 : 60;
+  return ((x - 768) / 97) ** 2 + ((y - 475) / ry) ** 2 > 1;
 }
 const nodes = new Map();
 function grid(area) {
@@ -54,7 +57,7 @@ function grid(area) {
     height = area ? 108 : 205,
     cells = new Uint8Array(width * height);
   for (let i = 0; i < cells.length; i++)
-    cells[i] = +ground((i % width) * step, Math.floor(i / width) * step, area);
+    cells[i] = +ground((i % width) * step, Math.floor(i / width) * step, area, true);
   const nav = { width, cells };
   nodes.set(area, nav);
   return nav;

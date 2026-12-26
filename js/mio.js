@@ -142,16 +142,27 @@ const Mio = (() => {
       toast('史郎は外出中。' + fmt(m.errand.until) + 'に帰ります。「澪の話」で帰りを待てます。');
     } else waitForReturn();
   }
+  // The story maps own their actors. Shiro's solo errand is free play,
+  // so it must not take Mio away from either her routine or the party.
+  function scenePlace() {
+    const { run, at } = state();
+    if (run) return run.kind === 'show' ? '鈴の発表会' : '早朝の調査';
+    if (at === 'call') return 'ひなた湯';
+    if (['prints', 'race', 'matchedRace', 'class', 'matchedClass', 'video', 'zip', 'away', 'invite',
+      'seats', 'camera', 'album', 'visit', 'reply', 'stay', 'tea', 'dawn'].includes(at))
+      return scenes[at].place;
+    return null;
+  }
+  function nextInterrupt() {
+    if (state()?.errand) return state().errand.until;
+    if (state()?.joined && !grown()) return 1440 + 420;
+    return Infinity;
+  }
   function wake() {
-    if (!lock && !fight && !route && !active() && state()?.errand && S.time >= state().errand.until) {
-      waitForReturn();
-      return true;
-    }
-    if (!lock && !fight && !route && !active() && state()?.joined && !grown() && S.time >= 1440 + 420) {
-      enter('big');
-      return true;
-    }
-    return false;
+    if (lock || fight || route || active() || S.time < nextInterrupt()) return false;
+    if (state().errand) waitForReturn();
+    else enter('big');
+    return true;
   }
   function resume() {
     if (MioField.active()) return MioField.resume();
@@ -549,6 +560,8 @@ const Mio = (() => {
     leave: exit,
     active,
     wake,
+    nextInterrupt,
+    scenePlace,
     resume,
     hub,
     grown,

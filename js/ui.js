@@ -279,7 +279,7 @@ function talk(id) {
   profile(id, false);
 }
 function join(id) {
-  S.buddy = id;
+  changeCompanion(id);
   refresh();
   closePanel();
   toast(
@@ -365,7 +365,7 @@ function profile(id, fromList = true) {
       '<br>' +
       (s === 1 ? r.ask : s === 2 ? 'お願いを解決した。本人に報告しよう。' : '会いに行って話を聞こう。');
     opts.push([
-      s === 1 ? landmarks[r.target][0] + 'へ' : r.first + 'に会いに行く',
+      s === 1 ? landmarks[r.target][0] + 'へ' : lifeAt(id).away ? '戻りを待って会う' : r.first + 'に会いに行く',
       () => follow(id),
       'primary',
     ]);
@@ -386,7 +386,7 @@ function profile(id, fromList = true) {
         ? [
             '同行をやめる',
             () => {
-              S.buddy = null;
+              changeCompanion(null);
               refresh();
               closePanel();
             },
@@ -395,9 +395,12 @@ function profile(id, fromList = true) {
     );
   }
   if (id === 0 && fromList) opts.push([Mio.grown() ? '史郎の外出・夫婦の事情' : '澪の話・翌朝へ', Mio.hub]);
-  if (!fromList) opts.push(...visitOptions(id));
+  if (fromList) {
+    const trip = appointmentOption(id);
+    if (trip) opts.push(trip);
+  } else opts.push(...visitOptions(id));
   opts.push(
-    ['一日の予定', () => agenda(id, () => profile(id, fromList))],
+    ['週間予定', () => agenda(id, () => profile(id, fromList))],
     ['自宅へ', () => toApartment(id)],
     ['戻る', back],
   );
@@ -429,7 +432,7 @@ function book(first = 0) {
       ) +
       '<div class="grid">' +
       faces +
-      '</div><div class="label" style="margin-top:14px">上から１～５号棟、各６人。顔を選ぶと現在地・一日の予定・自宅・同行を確認できます。</div></section>',
+      '</div><div class="label" style="margin-top:14px">上から１～５号棟、各６人。顔を選ぶと現在地・週間予定・自宅・同行を確認できます。</div></section>',
     opts,
     closePanel,
     '',
@@ -564,13 +567,13 @@ function act(n) {
   if (n.id != null) {
     const a = lifeAt(n.id);
     if (a.k === 'bed' && !a.moving) {
-      const t = minutes(households[n.id].wake);
+      const t = nextWake(n.id);
       return dialog(
         residents[n.id].first + 'は眠っている',
         '目覚ましは ' + fmt(t) + ' にセットされている。',
         [
           ['声をかける', () => talk(n.id)],
-          ['起床まで待つ', () => jump(midnight(S.time) + t + (S.time % 1440 >= t ? 1440 : 0))],
+          ['起床まで待つ', () => waitUntil(t)],
           ['戻る', closePanel],
         ],
       );
