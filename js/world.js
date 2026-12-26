@@ -10,7 +10,7 @@ const hillGate = point('hill','裏山の石段',1460,604);
 const officeGate = point('office', '管理室', Office.door.x, Office.door.y);
 function objects(area) {
   const people = residents
-    .filter((r) => r.id !== S.buddy)
+    .filter((r) => !Party.has(r.id))
     .map(home)
     .filter((n) => n.area === area);
   if (isFlat(area)) return people.concat(flatObjects(area));
@@ -127,6 +127,8 @@ function newState() {
     coins: 120,
     wins: [0, 0, 0, 0],
     buddy: null,
+    followers: [],
+    joinedTimes: {},
     stage: Array(30).fill(0),
     track: 0,
     dates: [],

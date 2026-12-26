@@ -246,7 +246,7 @@ const MioField = (() => {
       S.track = null;
       q.freeStarted = true;
     }
-    changeCompanion(0);
+    Party.hike();
     S.hp = Math.max(1, q.hp);
     S.mp = q.energy;
     look = returning ? 3 : 1;
@@ -259,7 +259,12 @@ const MioField = (() => {
     const q = S.mio.hill;
     if (!q || S.area || !reachable(hillGate,92) || fight || active()) return;
     const max = maxHP();
-    changeCompanion(0);
+    if (!Party.hike()) {
+      return exchange(0, old => {
+        Party.add(0, old);
+        climb();
+      });
+    }
     S.mio.hill = null;
     S.mio.run = q;
     Object.assign(q,{map:'trail',x:252,y:1170,dir:2,step:'climb',ally:true,
@@ -1284,8 +1289,7 @@ const MioField = (() => {
     if (walked > 0.01) {
       q.walked += walked;
       lastStep = timer;
-      if (!tail.length || far(q, tail.at(-1)) > 5) tail.push({ x: q.x, y: q.y, dir: q.dir });
-      if (tail.length > 14) tail.shift();
+      recordTrail(tail, q, q.dir, {x:ox, y:oy});
       if (q.step === 'rush') {
         rush(walked);
         if (q.step !== 'rush' || inactive()) return;
@@ -1425,7 +1429,10 @@ const MioField = (() => {
     }
     targets = objects();
     const frame = timer - lastStep < 115 ? Math.floor(q.walked / 14) % 4 : 0;
-    RpgPaint.draw(tex.context, bg, q, camera, timer, frame, targets, tail[0], path.at(-1), timer - lineStart);
+    const members = Party.story(q);
+    const positions = formation(q, q.dir, tail, members.length, pass, 50);
+    const followers = members.map((id, i) => ({id, ...positions[i]}));
+    RpgPaint.draw(tex.context, bg, q, camera, timer, frame, targets, followers, path.at(-1), timer - lineStart);
     sync();
     if (timer - autosave > 1050) {
       save();

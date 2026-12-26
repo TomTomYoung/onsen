@@ -61,7 +61,7 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname, 
     assert.equal((await read()).focus, 1);
     await key('3');
     assert.equal((await read()).focus, 2);
-    await key('f');
+    await key('s');
     assert.equal((await read()).focus, 1);
     await key('r');
     await p.reload(); await resumeSave(p);

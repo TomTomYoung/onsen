@@ -506,9 +506,8 @@ const RpgPaint = (() => {
           person(0, x, y, dt < 510 ? 3 : 2, 1.55, Math.floor(dt / 95) % 4);
           c.restore();
         }
-        if (q.ally && !q.duel && (!S.mio.joined || q.kind === 'show')) {
-          let px = follow && farEnough(follow, q) ? follow : { x: q.x - 46, y: q.y, dir: q.dir };
-          person(0, px.x / 2, px.y / 2, px.dir, 1.5, frame);
+        if (!q.duel) {
+          for (const p of follow) person(p.id, p.x / 2, p.y / 2, p.dir, 1.5, frame);
         }
         if (!q.hp && q.after === 'saveLife')
           local(q.x / 2, q.y / 2 - 12, 1, () => {
@@ -602,9 +601,6 @@ const RpgPaint = (() => {
       },
     );
     c.setTransform(1, 0, 0, 1, 0, 0);
-  }
-  function farEnough(a, b) {
-    return dist(a, b) > 34;
   }
   function minimap(canvas, bg, q, objs) {
     const c = canvas.getContext('2d'),

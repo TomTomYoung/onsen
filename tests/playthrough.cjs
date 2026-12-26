@@ -156,7 +156,11 @@ async function main() {
         advance();
         check(S.stage[id] === 3, 'Could not report ' + id);
         click();
-        check(S.buddy === id, 'Could not recruit ' + id);
+        if (id >= 3) {
+          check(lock && el('overlay').innerText.includes('誰と交代'), 'Missing member selection');
+          click((id - 3) % 3);
+        }
+        check(Party.has(id) && Party.ids().length === Math.min(id + 1, 3), 'Could not recruit ' + id);
         go(places[id % 3]);
         advance();
         win();

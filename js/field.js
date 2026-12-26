@@ -95,6 +95,34 @@ function shift(dx, dy) {
   else if (ground(S.x, S.y + dy, S.area)) S.y += dy;
   look = direction(dx, dy);
 }
+// Record distance along the route, so followers turn at the corner the player
+// actually crossed. The same samples drive the mountain and the normal field.
+function recordTrail(history, actor, dir, before) {
+  if (!history.length) history.push({ ...before, dir });
+  const prev = history.at(-1);
+  const length = dist(prev, actor);
+  if (length < 4) return;
+  history.push({ x:actor.x, y:actor.y, dir, at:(prev.at || 0) + length });
+  while (history.length > 2 && history.at(-1).at - (history[0].at || 0) > 182) history.shift();
+}
+function formation(actor, dir, history, count, pass, spacing) {
+  const positions = [], last = history.at(-1)?.at || 0;
+  const valid = p => pass(p.x, p.y) && dist(actor,p) > spacing * .6 &&
+    positions.every(a => dist(p,a) > spacing * .6);
+  for (let i = 0; i < count; i++) {
+    const gap = spacing * (i+1);
+    let point = history.find(p => last - (p.at || 0) <= gap && valid(p));
+    // At an entrance there is no history yet. Fan out on adjacent floor tiles.
+    if (!point) {
+      for (const [dx,dy] of [[-1,0],[1,0],[0,1],[0,-1],[-2,0],[2,0],[0,2],[0,-2],[0,3],[0,-3]]) {
+        const candidate = {x:actor.x + dx*spacing, y:actor.y + dy*spacing, dir};
+        if (valid(candidate)) { point = candidate; break; }
+      }
+    }
+    positions.push(point || {x:actor.x, y:actor.y, dir});
+  }
+  return positions;
+}
 function walk(ms) {
   const dx = +!!keys.ArrowRight - !!keys.ArrowLeft,
     dy = +!!keys.ArrowDown - !!keys.ArrowUp;
@@ -127,10 +155,7 @@ function walk(ms) {
   const moved = dist(before, S);
   if (moved > 0.1) {
     stepCount += moved;
-    if (!trail.length) trail.push({ x: before.x - 50, y: before.y, look });
-    if (dist(trail.at(-1), S) >= 5) trail.push({ x: S.x, y: S.y, look });
-    while (trail.length > 1 && dist(trail[0], S) > (Mio.fullSize() ? 95 : 52)) trail.shift();
-    if (trail.length > (Mio.fullSize() ? 25 : 16)) trail.shift();
+    recordTrail(trail, S, look, before);
   }
   return moved > 0.1;
 }
@@ -178,7 +203,7 @@ function worldScene() {
       this.layer?.destroy(true);
       this.fx.clear();
       this.layer = this.add.group();
-      this.list = objects(S.area).filter((n) => n.id == null || n.id !== S.buddy);
+      this.list = objects(S.area).filter((n) => n.id == null || !Party.has(n.id));
       const add = (obj) => {
         this.layer.add(obj);
         return obj;
@@ -227,7 +252,7 @@ function worldScene() {
         const i = foes.findIndex((f) => f.key === n.key);
         let mark = '';
         if (n.id != null) {
-          if (n.id !== S.buddy) {
+          if (!Party.has(n.id)) {
             Object.assign(n, figure(n.x, n.y, actorKey(this, n.id)));
             this.figures.push(n);
             const stage = S.stage[n.id];
@@ -252,7 +277,9 @@ function worldScene() {
       };
       this.list.forEach(this.mount);
       this.player = figure(S.x, S.y, actorKey(this, -1, look));
-      this.partner = S.buddy == null || S.area === Bathhouse.menArea ? null : figure(S.x, S.y, actorKey(this, S.buddy, look));
+      const members = S.area === Bathhouse.menArea ? [] : Party.ids();
+      this.partners = members.map(id => ({id, ...figure(S.x, S.y, actorKey(this, id, look))}));
+      this.partner = this.partners[0] || null;
       this.giant = MioArt.mount(this, add);
       this.tick(0, 0);
       hud();
@@ -276,24 +303,15 @@ function worldScene() {
         actor.shadow.setPosition(x, y);
       };
       place(this.player, S, -1, look);
-      let partnerPos;
-      if (this.partner) {
-        const side = [
-          [-47, 0],
-          [47, 0],
-          [0, 35],
-          [0, -35],
-        ].find(([dx, dy]) => ground(S.x + dx, S.y + dy, S.area)) || [0, 0];
-        const p = trail.find((pos) => dist(pos,S) <= 52 && ground(pos.x, pos.y, S.area)) || {
-          x: S.x + side[0],
-          y: S.y + side[1],
-          look,
-        };
-        partnerPos = p;
-        place(this.partner, p, S.buddy, p.look);
-        this.partner.sprite.setAlpha(dist(S, p) < 24 ? 0.42 : 1);
-      }
-      MioArt.follow(this.giant, partnerPos);
+      const large = this.giant && Party.giant();
+      const positions = formation(S, look, trail, this.partners.length + (large ? 1 : 0),
+        (x,y) => ground(x, y, S.area), isFlat(S.area) ? 34 : 51);
+      this.partners.forEach((member, i) => {
+        const p = positions[i];
+        place(member, p, member.id, p.dir);
+        member.sprite.setAlpha(dist(S,p) < 23 ? .4 : 1);
+      });
+      MioArt.follow(this.giant, positions[this.partners.length]);
       for (const f of this.figures) {
         if (f.id != null) {
           poseResident(this, f, time);

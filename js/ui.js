@@ -38,6 +38,8 @@ function restore() {
         mio.run = null;
       }
       S = { ...newState(), ...data, v: 3, mio };
+      Party.normalize();
+      Commands.migrate();
       // The first boot creates a save before any input. Old keys may hold real progress.
       continued = mio.at !== 'call' &&
         !(q?.step === 'ring' && !q.introduced && !q.talk?.length && !q.walked && !q.duel);
@@ -104,13 +106,15 @@ function hud() {
       '<small>' +
       r.first +
       '宅 ・ ' +
-      (S.buddy === r.id ? '同行中' : a.area === S.area ? '在宅' : '留守') +
+      (Party.has(r.id) ? '同行中' : a.area === S.area ? '在宅' : '留守') +
       '　予定 ▾</small>';
   } else if (blockFor(S.area) === 6) {
     el('area').innerHTML = 'ひなた湯<small>' + (S.area === 6 ? '番台' : '男湯') + '</small>';
   } else el('area').innerHTML = 'ひなた団地<small>' + area + '</small>';
   el('stats').innerHTML =
-    (S.buddy != null ? face(S.buddy, 40) : icon('heart', 2)) +
+    (Party.ids().length > 1
+      ? '<i class="team-faces">' + Party.ids().map(id => face(id,32)).join('') + '</i>'
+      : S.buddy != null ? face(S.buddy, 40) : icon('heart', 2)) +
     '<b>Lv.' +
     level() +
     '</b><span>HP ' +
@@ -285,8 +289,15 @@ function talk(id) {
   }
   profile(id, false);
 }
-function join(id) {
-  changeCompanion(id);
+function exchange(id, done, back = closePanel) {
+  const list = Party.ids();
+  dialog(residents[id].first + 'を誘う', '同行できるのは３人までです。誰と交代しますか？',
+    [...list.map(old => [residents[old].name, () => done(old)]), ['やめる', back]], id, back);
+}
+function join(id, replace = null) {
+  if (Party.has(id)) return closePanel();
+  if (Party.full() && replace == null) return exchange(id, old => join(id, old));
+  if (!Party.add(id, replace)) return;
   refresh();
   closePanel();
   toast(
@@ -357,7 +368,7 @@ function profile(id, fromList = true) {
     return dialog(r.name, 'ひなた湯の源泉を調べるため、東の石段で合流する約束をしている。<br>' + lifeHint(id),
       [['澪と裏山へ',Mio.hub,'primary'],['週間予定',()=>agenda(id,()=>profile(id,fromList))],['自宅へ',()=>toApartment(id)],['戻る',back]],0,back);
   const info = job(id),
-    buddy = S.buddy === id;
+    buddy = Party.has(id);
   let txt =
     '<b>' +
     r.quest +
@@ -396,12 +407,12 @@ function profile(id, fromList = true) {
         ? [
             '同行をやめる',
             () => {
-              changeCompanion(null);
+              Party.remove(id);
               refresh();
               closePanel();
             },
           ]
-        : [S.buddy == null ? '仲間に誘う' : '仲間を交代', () => join(id)],
+        : [Party.full() ? '仲間を交代' : '仲間に誘う', () => join(id)],
     );
   }
   if (id === 0 && fromList) opts.push([Mio.grown() ? '史郎の外出・夫婦の事情' : '澪の話・翌朝へ', Mio.hub]);
@@ -430,7 +441,7 @@ function book(first = 0) {
         '<span>' +
         first +
         '<br><small>' +
-        (id === S.buddy ? '同行中' : qstatus(id)) +
+        (Party.has(id) ? '同行中' : qstatus(id)) +
         '</small></span></button>',
     )
     .join('');
@@ -442,13 +453,14 @@ function book(first = 0) {
       ) +
       '<div class="grid">' +
       faces +
-      '</div><div class="label" style="margin-top:14px">上から１～５号棟、各６人。顔を選ぶと現在地・週間予定・自宅・同行を確認できます。</div></section>',
+      '</div><div class="label book-foot">顔を選ぶと現在地・週間予定・自宅・同行を確認できます。<button class="choice" data-party>仲間の編成　P</button></div></section>',
     opts,
     closePanel,
     '',
     6,
     first,
   );
+  el('overlay').querySelector('[data-party]').onclick = () => partyPanel(selected);
 }
 function mapPanel() {
   // Preserve the original three-column navigation for the nine main destinations.
@@ -510,6 +522,41 @@ function mapPanel() {
     3,
   );
 }
+function partyPanel(first = 0) {
+  const ids = Party.ids();
+  const available = id => Party.has(id) || S.stage[id] === 3 || (id === 0 && S.mio.hill);
+  const toggle = id => {
+    const redraw = () => { refresh(); partyPanel(id); };
+    if (Party.has(id)) {
+      Party.remove(id);
+      return redraw();
+    }
+    if (Party.full()) return exchange(id, old => { Party.add(id, old); redraw(); }, () => partyPanel(id));
+    Party.add(id);
+    redraw();
+  };
+  const slots = Array.from({length:Party.size}, (_,i) => {
+    const id = ids[i];
+    const giant = id == null && i === ids.length && Party.giant();
+    const label = giant ? '巨人' : id == null ? '空き' : residents[id].first;
+    const info = giant ? '空き枠で参戦' : id == null ? '同行者を選択' : job(id)[0];
+    return `<div><kbd>${i+2}</kbd>${id == null ? '' : face(id,46)}<span>${label}<small>${info}</small></span></div>`;
+  }).join('');
+  const buttons = residents.map(({id, name, first}) => {
+    const selected = ids.indexOf(id), ready = available(id);
+    const label = selected >= 0 ? '同行中・外す' : ready ? job(id)[0] : '依頼未解決';
+    return `<button class="person${selected >= 0 ? ' in-party' : ''}" data-i="${id}"
+      aria-label="${name}　${label}" ${ready ? '' : 'disabled'}>${face(id,38)}<span>${first}<small>${label}</small></span></button>`;
+  }).join('');
+  const opts = residents.map(r => [r.name, () => toggle(r.id), available(r.id) ? '' : 'off']);
+  panel(`<section class="panel formation">
+    ${heading('仲間の編成', '同行　' + ids.length + ' / ' + Party.size)}
+    <div class="team-line"><div><kbd>1</kbd><span>${Commands.heroName()}<small>用務員　Lv. ${level()}</small></span></div>${slots}</div>
+    <div class="grid">${buttons}</div>
+    <div class="label">${residents.some(r => available(r.id)) ?
+      '顔を選んで加入・解除。満員なら交代する人を選べます。' : '住人のお願いを解決すると、ここから仲間に誘えます。'}
+      <span>Ａ　決定　　 Ｓ　戻る</span></div></section>`, opts, closePanel, '', 6, first);
+}
 function menu() {
   const g = objective();
   const summary = S.mio.hill ? 'ひなた湯は断湯中。澪と源泉を調べるには、東の石段へ。'
@@ -517,13 +564,15 @@ function menu() {
   panel(`<section class="panel sheet main-menu">
     ${heading('メニュー',dayLabel(S.time)+'　'+fmt(S.time)+'　／　'+S.coins+'円')}
     <div class="menu-banner"><div><small>ひなた団地</small><b>${Commands.heroName()}　Lv.${level()}</b>
-    HP　${S.hp} / ${maxHP()}　　 気合　${S.mp} / 6　　 同行　${S.buddy == null?'なし':residents[S.buddy].first}</div></div>
+    HP　${S.hp} / ${maxHP()}　　 気合　${S.mp} / 6　　 同行　${Party.ids().map(id=>residents[id].first).join('・') || 'なし'}</div>
+    <button class="choice" data-party>仲間の編成　P</button></div>
     <div class="menu-mission"><b>${g.label}</b>　${g.sub}<br>${summary}</div>
     @options<div class="label">${storageOK?'自動保存中　／　通常戦は戦闘前から再開':'この環境では自動保存できません。'}</div></section>`,[
       ['ステータス',StatusMenu.show,'primary'],['地図',mapPanel],['住人帳',()=>book(S.buddy??0)],
       ['仲間　'+Battle.modeName(),()=>{Battle.mode();menu();}],['模擬戦',()=>{closePanel();Battle.practice();}],
       ['タイトルへ',()=>StartMenu.show()],
     ],closePanel,'',3);
+  el('overlay').querySelector('[data-party]').onclick = () => partyPanel();
 }
 function finishTarget(key) {
   const list = need(key);
@@ -551,9 +600,9 @@ function act(n) {
   }
   if (n.station) return examine(n);
   if (n.key === 'hill' && S.mio.hill) {
-    const msg = S.buddy == null || S.buddy === 0
+    const msg = !Party.full() || Party.has(0)
       ? '澪「ここを上って、沢に沿って行くと源泉よ」'
-      : residents[S.buddy].first + 'と別れ、澪と合流します。';
+      : '澪と合流するために、交代する人を選びます。';
     return dialog('裏山の石段',msg+'<br>山道の南の石段から団地に戻れます。',
       [['澪と裏山へ',MioField.climb,'primary'],['あとで',closePanel]],0);
   }
@@ -571,8 +620,10 @@ function act(n) {
     S.mp = 6;
     save();
     const opts = [['戻る', closePanel]];
-    if (n.key === 'spa' && S.buddy != null && S.bonds[S.buddy])
-      opts.unshift(['二人で過ごす', () => date(S.buddy)]);
+    if (n.key === 'spa') {
+      const friends = Party.ids().filter(id => S.bonds[id]);
+      opts.unshift(...friends.map(id => [(friends.length > 1 ? residents[id].first + 'と' : '') + '二人で過ごす', () => date(id)]));
+    }
     return dialog(n.name, 'HPと気合がいっぱいになった。', opts);
   }
   const i = foes.findIndex((f) => f.key === n.key);
