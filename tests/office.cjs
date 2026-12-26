@@ -9,7 +9,7 @@ async function run(browser) {
   const p = await browser.newPage({ viewport: { width: 1120, height: 768 } });
   p.setDefaultTimeout(10000);
   p.on('pageerror', (err) => failures.push(err.message));
-  const press = (key = 'z') => p.keyboard.press(key);
+  const press = (key = 'a') => p.keyboard.press(key);
   const read = () => p.evaluate(() => S.mio.run);
   const ready = () => p.waitForFunction(() => typeof field !== 'undefined' && field?.player && S.mio.run);
   async function shot(name) {
@@ -33,8 +33,13 @@ async function run(browser) {
   try {
     await p.goto(game);
     await ready();
-    assert.match(await p.innerText('#q-begin'), /赴任初日/);
+    assert.match(await p.innerText('#q-begin'), /勤務初日/);
     await press();
+    const intro = (await read()).talk.flat().join('');
+    assert.match(intro,/一般にも開放/);
+    assert.match(intro,/この春、僕は就職に失敗/);
+    assert.match(intro,/ひとっ風呂.*募集/);
+    await finishLines();
     await p.waitForFunction(() => Landline.sounding);
     assert.equal((await read()).map, 'office');
     assert.equal((await read()).step, 'ring');
@@ -65,7 +70,7 @@ async function run(browser) {
     await p.reload();
     await ready();
     assert.equal((await read()).step, 'meet');
-    await walk('s', () => S.mio.run.y >= 449);
+    await walk('ArrowDown', () => S.mio.run.y >= 449);
     await press();
     const door = await read();
     assert.equal(door.map, 'town');
@@ -93,6 +98,10 @@ async function run(browser) {
     await shot('arrival');
     assert((await read()).walked - door.walked > 875);
     assert.match(await p.innerText('#q-act'), /澪と話す/);
+    await press();
+    assert.match(await p.innerText('#q-msg'), /悠介君/);
+    await finishLines();
+    await walk('ArrowRight',()=>S.mio.run.x>=927);
     await press();
     assert.match((await read()).talk.flat().join(''), /男湯/);
     await finishLines();
@@ -123,6 +132,7 @@ async function run(browser) {
   await old.goto(game);
   await old.waitForFunction(() => typeof field !== 'undefined' && field?.player && S.mio.run?.step === 'ring');
   await old.click('#q-begin');
+  while (await old.evaluate(()=>S.mio.run.talk.length)) await old.keyboard.press('a');
   const rect = await old.locator('#view canvas').boundingBox();
   const tap = (x, y) => old.mouse.click(rect.x + rect.width * x / 960, rect.y + rect.height * y / 536);
   await tap(480, 143);
@@ -133,11 +143,11 @@ async function run(browser) {
   await old.waitForTimeout(150);
   await tap(480, 179); // The office sign in the center of the horizontally scrolling field.
   await old.waitForFunction(() => S.mio.run.map === 'office');
-  await old.keyboard.press('z');
+  await old.keyboard.press('a');
   for (const [key, stop] of [
-    ['a', () => S.mio.run.x <= 504],
-    ['s', () => S.mio.run.y >= 960],
-    ['d', () => S.mio.run.x >= 794],
+    ['ArrowLeft', () => S.mio.run.x <= 504],
+    ['ArrowDown', () => S.mio.run.y >= 960],
+    ['ArrowRight', () => S.mio.run.x >= 794],
   ]) {
     await old.keyboard.down(key);
     await old.waitForFunction(stop);
@@ -163,9 +173,9 @@ async function run(browser) {
     }, map);
     await past.goto(game);
     await past.waitForFunction(() => typeof field !== 'undefined' && field?.player && S.mio.run?.talk.length);
-    for (let i = 0; i < 5 && await past.evaluate(() => S.mio.run.talk.length); i++)
-      await past.keyboard.press('z');
-    assert.equal(await past.evaluate(() => S.mio.run.step), 'report');
+    for (let i = 0; i < 12 && await past.evaluate(() => S.mio.run.talk.length); i++)
+      await past.keyboard.press('a');
+    assert.equal(await past.evaluate(() => S.mio.run.step), map === 'bath' ? 'scream' : 'report');
     assert.equal(await past.evaluate(() => S.mio.run.map), map);
     await past.close();
   }
@@ -187,18 +197,18 @@ async function run(browser) {
     if (process.env.QA_DIR) await f.screenshot({ path: path.join(process.env.QA_DIR, 'map-' + label + '.png') });
     await f.locator('.map').getByRole('button', { name: label, exact: true }).click();
   }
-  await map('管理人室');
+  await map('管理室');
   await here(7);
   await f.reload();
   await here(7);
-  assert.match(await f.innerText('#area'), /管理人室/);
+  assert.match(await f.innerText('#area'), /管理室/);
   await f.keyboard.press('h');
   assert.match(await f.innerText('#overlay'), /２号棟|2号棟/);
-  await f.keyboard.press('x');
-  await f.keyboard.press('z');
+  await f.keyboard.press('s');
+  await f.keyboard.press('a');
   await here(0);
   assert(await f.evaluate(() => dist(S, Office.door) < 40));
-  await f.keyboard.press('z');
+  await f.keyboard.press('a');
   await here(7);
   await map('２号棟');
   await here(2);

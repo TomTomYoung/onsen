@@ -128,9 +128,11 @@ function listen() {
     b.onclick = fn;
   }
   el('familyBtn').onclick = Mio.hub;
+  el('q-status').onclick = StatusMenu.show;
+  el('tips').onclick = e => { if (e.target.closest('#statusBtn')) StatusMenu.show(); };
   el('action').onclick = interact;
   el('goal').onclick = () => go(objective().to);
-  el('stats').onclick = () => (S.buddy != null ? profile(S.buddy) : menu());
+  el('stats').onclick = StatusMenu.show;
   el('clock').onclick = clockPanel;
   el('homesBtn').onclick = () => directory();
   resize();
@@ -139,13 +141,27 @@ function listen() {
   addEventListener('keydown', (e) => {
     const k = normalized(e);
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (k === 'v' || (e.target === el('music') && ['Enter', ' '].includes(k))) {
+    if (StatusMenu.open()) {
+      if (el('status').querySelector('form')) {
+        if (k === 'Escape') { e.preventDefault(); StatusMenu.key(k); }
+        return;
+      }
+      e.preventDefault();
+      if (!e.repeat || k.startsWith('Arrow')) StatusMenu.key(k);
+      return;
+    }
+    if (k === ' ') {
+      e.preventDefault();
+      if (!e.repeat) StatusMenu.show();
+      return;
+    }
+    if (k === 'v' || (e.target === el('music') && k === 'Enter')) {
       e.preventDefault();
       if (!e.repeat) Music.toggle();
       return;
     }
-    const ok = ['z', 'Enter', ' '].includes(k),
-      x = k === 'x' || k === 'Escape';
+    const ok = ['a', 'z', 'Enter'].includes(k),
+      x = k === 's' || k === 'x' || k === 'Escape';
     if (ok || x || k.startsWith('Arrow')) e.preventDefault();
     if (fight) {
       e.preventDefault();
@@ -163,13 +179,9 @@ function listen() {
       else {
         const delta = {
           ArrowRight: 1,
-          d: 1,
           ArrowLeft: -1,
-          a: -1,
           ArrowDown: cols,
-          s: cols,
           ArrowUp: -cols,
-          w: -cols,
         }[k];
         if (delta) {
           const all = el('overlay').querySelectorAll('[data-i]');
@@ -185,7 +197,7 @@ function listen() {
       }
       return;
     }
-    keys[k] = true;
+    if (k.startsWith('Arrow') || k === 'Shift') keys[k] = true;
     if (e.repeat) return;
     if (ok) interact();
     if (x) {

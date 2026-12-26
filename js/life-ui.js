@@ -104,7 +104,7 @@ function directory(block = blockFor(S.area)) {
       tabs +
       '</div><div class="homes">' +
       list.join('') +
-      '</div><div class="label">各棟３階、各階２戸。留守の家も管理人として訪問できます。</div></section>',
+      '</div><div class="label">各棟３階、各階２戸。留守の家も用務員として訪問できます。</div></section>',
     opts,
     closePanel,
     '',

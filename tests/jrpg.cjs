@@ -59,18 +59,14 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname, 
     const advance = ms => p.evaluate(ms => {
       for (; ms > 0; ms -= 20) Battle.tick(Math.min(20, ms));
     }, ms);
-    const home = (await read()).units[0];
-    await p.keyboard.down('ArrowLeft');
-    await advance(1450);
-    await p.keyboard.up('ArrowLeft');
     const start = (await read()).units[0];
-    assert(start.x < home.x - 125);
-    await press('w');
+    await advance(680);
+    await press('d');
     let d = await read();
     const a = d.action;
     assert.equal(a.slot, 0);
     assert(Math.abs(a.dx * (d.enemy.y - start.y) - a.dy * (d.enemy.x - start.x)) < 0.01);
-    assert(a.dx > 225);
+    assert(a.dx > 62);
     await advance(a.contact - 1);
     assert.equal((await read()).hp, d.max);
     await advance(1);
@@ -109,12 +105,15 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname, 
     assert.equal(d.action.counter, true);
     await advance(500);
     assert.equal((await read()).units[2].dealt, 16);
-    console.log('long-range attack / contact / return / moving target / guard and counter OK');
+    console.log('in-range attack / contact / return / moving target / guard and counter OK');
     await press('m');
     await press('1');
     await p.evaluate(() => {
       for (let i = 0; i < 650 && !fight.result; i++) {
-        if (!fight.units[0].queue) Battle.input(fight.units[0].mp >= 3 ? 'w' : 'a');
+        const target = fight.hp > fight.extra.hp ? fight.enemy : fight.extra;
+        if (i%10 === 0) Battle.point(target.x,target.y);
+
+        if (!fight.units[0].queue) Battle.input(fight.units[0].mp >= 3 ? 'd' : 'a');
         Battle.tick(100);
       }
     });

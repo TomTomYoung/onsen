@@ -84,9 +84,9 @@ const RpgPaint = (() => {
         steps(564, 272, 4);
         return;
       }
-      if (['bath', 'hut'].includes(q.map)) {
+      if (['bath', 'women', 'hut'].includes(q.map)) {
         ctx.drawImage(art.rooms, 0, 632, 1247, 629, 0, 0, W, H);
-        if (q.map === 'bath') {
+        if (q.map !== 'hut') {
           o(305, 173, 90, 53, '#523d3c');
           o(305, 176, 86, 49, '#996c57');
           o(305, 184, 84, 42, '#c7a788');
@@ -433,6 +433,20 @@ const RpgPaint = (() => {
             case 'stairs':
             case 'exit':
               break;
+            case 'curtain':
+              shade(x-32,y-42,65,44,'#9d284c');
+              for(let j=-2;j<=2;j++) r(x+j*12-4,y-40,10,39,'#c73b57');
+              r(x-35,y-44,71,3,ink);
+              plaque(x,y-17,'女湯',sun);
+              break;
+            case 'slime':
+              person(0,x+24,y-2,3,1.55);
+              if (s!=='rescued') {
+                line(x,y-9,x+25,y-6,7,'#58bcd5');
+                o(x,y-9,22,12,ink); o(x,y-12,19,12,'#57d7de');
+                o(x-4,y-14,2,4,ink); o(x+5,y-14,2,4,ink);
+              }
+              break;
             case 'bucket':
               shade(x - 10, y - 12, 21, 14, '#b87732');
               o(x, y - 12, 11, 5, '#f6bb68');
@@ -501,6 +515,12 @@ const RpgPaint = (() => {
           o(end.x / 2, end.y / 2, 10, 4, '#fff5bd');
           o(end.x / 2, end.y / 2, 7, 2, '#32777e');
         }
+        if (q.map==='town' && q.kind==='main' && (s==='bench' || s==='meet' || q.movedBench)) {
+          const x = q.movedBench ? 453 : 450, y = q.movedBench ? 458 : 480;
+          for (const xx of [-19,19]) shade(x+xx,y-6,4,9,'#774932');
+          shade(x-27,y-11,55,8,'#ce8653');
+          r(x-25,y-10,51,2,'#f5c677');
+        }
         if (s === 'walkIn') {
           // Cross the pavement, turn north, then pass behind the entrance curtain.
           const dt = q.enterMs;
@@ -546,7 +566,7 @@ const RpgPaint = (() => {
               north: '源泉',
               hill: '裏山',
               plaza: '澪',
-              tap: '湯口',
+              tap: '湯口', bench:'長椅子', slime:'澪',
               bath: 'ひなた湯',
               exit: '出口',
               cut: '近道',
@@ -619,7 +639,7 @@ const RpgPaint = (() => {
       c.save();
       c.translate(x, y);
       if (q.map === 'town' && ['office', 'bath'].includes(n.id)) {
-        const title = n.id === 'office' ? '管理人室' : 'ひなた湯';
+        const title = n.id === 'office' ? '管理室' : 'ひなた湯';
         c.fillStyle = '#17152fee';
         c.fillRect(-44, -47, 88, 28);
         c.fillStyle = '#fff5cc';
