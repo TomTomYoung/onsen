@@ -129,6 +129,7 @@ const MioField = (() => {
       route: null,
     };
     if (kind === 'main') {
+      S.mio.hill = null;
       S.mio.fused = false;
       S.mio.joined = false;
     }
@@ -137,6 +138,11 @@ const MioField = (() => {
   }
   function resume() {
     const q = Q();
+    // Upgrade a saved walk to the mountain without replaying the phone call.
+    if (q.kind === 'main' && q.map === 'town' && q.step === 'climb' && !q.talk.length && !Mio.replaying()) {
+      const previous = { x:q.x, y:q.y };
+      return roam(true, previous);
+    }
     // Earlier saves could be waiting for a separate trip to the wooden bucket.
     // Finish the exchange without losing the check that the player already made.
     if ((q.step === 'bucket' || q.after === 'bucket') && q.kind === 'main') {
@@ -213,6 +219,46 @@ const MioField = (() => {
       sync();
     } else Landline.ring(stageIs('ring'));
   }
+  // Only story-specific progress travels with the mountain. HP, time, companions,
+  // money, requests and command slots remain authoritative in the live town.
+  function roam(returning = false, previous = null) {
+    const q = Q();
+    q.step = 'climb';
+    q.menu = null;
+    q.ally = true;
+    q.ignore = null;
+    S.mio.hill = q;
+    S.area = 0;
+    S.x = returning ? hillGate.x - 52 : 764;
+    S.y = returning ? 614 : 965;
+    if (previous && ground(previous.x,previous.y,0)) Object.assign(S,previous);
+    if (!q.freeStarted) {
+      if (!returning) S.time = 480;
+      S.track = null;
+      q.freeStarted = true;
+    }
+    changeCompanion(0);
+    S.hp = Math.max(1, q.hp);
+    S.mp = q.energy;
+    look = returning ? 3 : 1;
+    leave('town');
+    save();
+    toast(returning && !previous ? '山道の続きを調べるときは、東の石段へ。'
+      : '自由行動　住人のお願いを聞けます。裏山へは地図から「裏山の石段」を選択。', 6200);
+  }
+  function climb() {
+    const q = S.mio.hill;
+    if (!q || S.area || !reachable(hillGate,92) || fight || active()) return;
+    const max = maxHP();
+    changeCompanion(0);
+    S.mio.hill = null;
+    S.mio.run = q;
+    Object.assign(q,{map:'trail',x:252,y:1170,dir:2,step:'climb',ally:true,
+      hp:S.hp,max,energy:S.mp,talk:[],after:'',menu:null,ignore:null});
+    resume();
+    save();
+    notify('澪と裏山へ。南の石段からいつでも団地に戻れます。');
+  }
   function leave(to) {
     Landline.ring(false);
     const q = Q();
@@ -231,6 +277,7 @@ const MioField = (() => {
     S.mio.run = null;
     closePanel();
     field.populate();
+    if (to === 'town') return;
     if (to === 'morning') Mio.arrive();
     else if (to === 'return') Mio.leave();
     else Mio.enter(to);
@@ -282,7 +329,11 @@ const MioField = (() => {
       q.enterMs = 0;
       return instant('walkIn');
     }
-    if (name === 'climb') { q.ally = true; tail = []; }
+    if (name === 'climb') {
+      if (!Mio.replaying()) return roam();
+      q.ally = true;
+      tail = [];
+    }
     if (name === 'finish') return leave('morning');
 
     if (name === 'ring') Landline.arm();
@@ -304,6 +355,8 @@ const MioField = (() => {
     }
     if (name === 'join') {
       S.mio.joined = true;
+      S.mio.joinDate = midnight(S.time);
+      S.mio.gloves = !!q.gloves;
       q.ally = true;
       q.hp = q.max = maxHP();
       S.hp = q.hp;
@@ -410,7 +463,7 @@ const MioField = (() => {
           'door',
           stageIs('bath', 'tap', 'downhill'),
         );
-        add('hill', 1128, 588, '裏山の石段', 'stairs', stageIs('climb'), 58);
+        add('hill', hillGate.x, hillGate.y, '裏山の石段', 'stairs', stageIs('climb'), 58);
         add('vend', 1150, 524, '牛乳を買う', 'sign');
         add('pipe', 497, 603, '案内板', 'sign', false, 60);
       } else add('stage', 277, 342, '集会室に入る', 'door', true, 90);
@@ -663,6 +716,7 @@ const MioField = (() => {
           }
           return go('trail', 1448, 230, 0);
         }
+        if (s === 'climb' && !Mio.replaying()) return roam(true);
         q.ally = s === 'climb';
         return go('town', 1046, 614, 0);
       case 'north':
@@ -1350,5 +1404,16 @@ const MioField = (() => {
       autosave = timer;
     }
   }
-  return { release:()=>{ pressed={}; }, active, start, resume, tick, click, key, blur: clearWalk, pass, combatEnd, combatBase };
+  function reset() {
+    clearWalk();
+    screen?.destroy();
+    screen = bg = null;
+    lastLine = '';
+    Landline.reset();
+    el('quest').hidden = true;
+    el('game').classList.remove('expedition');
+    field.fx.setVisible(true);
+    field.layer.setVisible(true);
+  }
+  return { reset, climb, task, release:()=>{ pressed={}; }, active, start, resume, tick, click, key, blur: clearWalk, pass, combatEnd, combatBase };
 })();

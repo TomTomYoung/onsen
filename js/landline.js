@@ -37,5 +37,5 @@ const Landline = (() => {
   }
   addEventListener('pagehide', () => ring(false));
   document.addEventListener('visibilitychange', () => { if (document.hidden) ring(false); });
-  return { arm, ring, sample, get ready() { return armed; }, get sounding() { return !!source && audio?.state === 'running'; } };
+  return { arm, ring, sample, reset() { ring(false); armed = false; }, get ready() { return armed; }, get sounding() { return !!source && audio?.state === 'running'; } };
 })();

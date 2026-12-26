@@ -2,7 +2,7 @@
 // One simulation for the trail, hot spring, corridor, town encounters and practice.
 let fight = null;
 function battle(index) {
-  if (!fight && !Mio.active() && S.mio.fused) Battle.town(index);
+  if (!fight && !Mio.active() && (S.mio.fused || (S.mio.hill && index !== 3))) Battle.town(index);
 }
 const Battle = (() => {
   const pref = 'onsen:hinata:party-mode:1';
@@ -100,7 +100,7 @@ const Battle = (() => {
     }
     const f = foes[index],
       boss = index === 3,
-      fullSize = practice || (S.mio.joined && (Mio.grown() || S.time >= 1860));
+      fullSize = practice || Mio.fullSize();
     const enemy = { x: boss ? 480 : 685, y: boss ? 238 : 246 };
     const team = [
       human(
@@ -402,7 +402,7 @@ const Battle = (() => {
   }
   const single = c => ['either','enemy'].includes(c.targetKind);
   function describe(u,id) {
-    const f = fight, c = Commands.catalog(u,!f.story || S.mio.fused)[id];
+    const f = fight, c = Commands.catalog(u,f.practice || S.mio.fused)[id];
     const opts = targets(u,c);
     const preferred = u.queue?.command === id ? u.queue.target : u.target;
     const target = opts.find(t=>t.id===preferred) || opts[0];
@@ -577,7 +577,7 @@ const Battle = (() => {
     u.fill = 0;
     u.ready = null;
     u.mp -= c.cost || 0;
-    const base = f.practice ? 14 : f.story ? S.mio.fused ? 14 : 12 + (S.mio.run.gloves ? 4 : 0) : 10 + 2 * level();
+    const base = Commands.power(u);
     let hit = 0;
     say(u.name + '　' + r.label, 1400);
     if (target?.type) applyObject(target,u);
@@ -602,11 +602,11 @@ const Battle = (() => {
         fx(u,'牛乳 ＋30','#85ffc0');
       }
     } else if (id === 'act') {
-      hit = main ? base : giant ? 12 : 8;
+      hit = base;
       u.mp++;
     } else if (id === 'skill') {
       const skill = u.role === 'friend' ? residents[u.id].skill : null;
-      if (main || giant) hit = giant ? 22 : f.story && !S.mio.fused ? base + 7 : 2 * base + 4;
+      if (main || giant) hit = giant ? 22 : !f.practice && !S.mio.fused ? base + 7 : 2 * base + 4;
       else if (skill === 0) {
         h.hp = Math.min(h.max,h.hp + 16);
         fx(h,'手当て ＋16','#a3ffb1');
@@ -997,7 +997,13 @@ const Battle = (() => {
       canFlee: canFlee(),
     });
   }
-  return { story, town, practice, modeName, mode, tick, key, point, option, input, blur,
+  function reset() {
+    view?.destroy();
+    view = fight = dialog = grid = null;
+    held = {};
+    Music.result(false);
+  }
+  return { reset, story, town, practice, modeName, mode, tick, key, point, option, input, blur,
     reslot, refresh:render, release:()=>{held={};} };
 })();
 function reportCard(d, result, reward) {
@@ -1019,7 +1025,7 @@ function victory(d) {
   const f = foes[index],
     first = !S.wins[index],
     oldLevel = level(),
-    buddy = S.buddy;
+    buddy = S.mio.hill && S.buddy === 0 ? null : S.buddy;
   const list = finishTarget(f.key),
     bond = buddy != null && !S.bonds[buddy];
   S.coins += 60;
@@ -1052,6 +1058,6 @@ function victory(d) {
     '</b>' +
     (list.length ? '<br>報告できる相手　' + list.map((r) => r.first).join('、') : '') +
     (bond ? '<br>住人帳から' + residents[buddy].first + 'と二人で過ごせるようになった。' : '') +
-    (index !== 3 && allKeys() && !S.wins[3] ? '<br>道具がそろった。南のひなた湯へ向かおう。' : '');
+    (!S.mio.hill && index !== 3 && allKeys() && !S.wins[3] ? '<br>道具がそろった。南のひなた湯へ向かおう。' : '');
   townReport(d, 'won', (index === 3 ? '第一話　ひなた湯、営業再開！<br>' : '') + msg, opts);
 }

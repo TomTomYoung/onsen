@@ -227,10 +227,13 @@ async function run(browser, alt) {
     await hit();
     await win();
     await talk();
-    await zone('town');
-    await is('climb');
-    await walk(1046, 788);
-    await at(1128, 588);
+    await check(()=>!lock && !!S.mio.hill && !S.mio.run);
+    assert.deepEqual(await p.evaluate(()=>[S.buddy,S.mio.fused,S.mio.joined,S.area,!!field.partner]),[0,false,false,0,true]);
+    await shot('free');
+    await p.keyboard.press('m');
+    await shot('freeMap');
+    await button('裏山の石段');
+    await button('澪と裏山へ');
     await zone('trail');
     await shot('forest');
     await p.keyboard.press('m');
@@ -514,7 +517,7 @@ async function run(browser, alt) {
     assert.deepEqual(await p.evaluate(() => [S.mio.photo, S.mio.outing, S.mio.separated]), [true, true, false]);
     if (!alt) await couple();
     async function couple() {
-      if (alt) await button('３日目の朝７時まで休む');
+      if (alt) await button('翌朝７時まで休む');
       await button('夫婦の事情');
       await steps('shift lamp blink brighter please2 ask2 visit');
       await reload('reply');
@@ -544,7 +547,7 @@ async function run(browser, alt) {
         menu();
       });
       await button('最初から');
-      await button('記録を消して開始');
+      await p.locator('#restart [data-reset]').click();
       await zone('office');
       assert.deepEqual(
         await p.evaluate(() => [localStorage.getItem('onsen:hinata:1'), S.mio.joined, S.mio.fused, S.mio.at]),

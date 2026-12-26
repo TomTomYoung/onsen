@@ -24,7 +24,10 @@ const Mio = (() => {
   const active = () => !!state()?.at || MioField.active();
   const grown = () => !!state()?.morning;
   const day = () => Math.floor(S.time / 1440) + 1;
-  const ready = () => S.time >= 2 * 1440 + 420;
+  // The clock for the giant and Shiro starts on the actual day of recruitment.
+  const nextMorning = () => (state().joinDate ?? 0) + 1440 + 420;
+  const fullSize = () => state().joined && (grown() || S.time >= nextMorning());
+  const ready = () => S.time >= nextMorning() + 1440;
   function scene(id, part, place, view, who, line, ...options) {
     if (scenes[id]) throw Error('Duplicate story node ' + id);
     scenes[id] = { part, place, view, who, line, options };
@@ -146,7 +149,7 @@ const Mio = (() => {
   // so it must not take Mio away from either her routine or the party.
   function scenePlace() {
     const { run, at } = state();
-    if (run) return run.kind === 'show' ? '鈴の発表会' : '早朝の調査';
+    if (run) return run.kind === 'show' ? '鈴の発表会' : run.freeStarted ? '源泉の調査' : '早朝の調査';
     if (at === 'call') return 'ひなた湯';
     if (['prints', 'race', 'matchedRace', 'class', 'matchedClass', 'video', 'zip', 'away', 'invite',
       'seats', 'camera', 'album', 'visit', 'reply', 'stay', 'tea', 'dawn'].includes(at))
@@ -155,7 +158,7 @@ const Mio = (() => {
   }
   function nextInterrupt() {
     if (state()?.errand) return state().errand.until;
-    if (state()?.joined && !grown()) return 1440 + 420;
+    if (state()?.joined && !grown()) return nextMorning();
     return Infinity;
   }
   function wake() {
@@ -179,6 +182,14 @@ const Mio = (() => {
   }
   function hub() {
     const m = state();
+    if (m.hill) return dialog('澪と裏山へ', (S.buddy === 0
+        ? '「源泉を見に行きましょう。駐輪場の先の石段よ」'
+        : '「先に用事を済ませてきて。東の石段で合流しましょう」') +
+        '<br>源泉を調べるまでは、ひなた湯は臨時休業です。', [
+        ['裏山の石段へ案内', () => go(hillGate), 'primary'],
+        ...(S.buddy === 0 ? [['澪と別れる', () => { changeCompanion(null); closePanel(); refresh(); toast('澪とは東の石段で合流できます。'); }]] : []),
+        ['戻る',closePanel],
+      ], 0);
     if (m.errand) {
       return dialog(
         '史郎は外出中',
@@ -201,7 +212,7 @@ const Mio = (() => {
       options.push([
         '源泉小屋で翌朝７時まで休む',
         () => {
-          jump(Math.max(S.time, 1440 + 420));
+          jump(Math.max(S.time, nextMorning()));
           wake();
         },
       ]);
@@ -213,9 +224,9 @@ const Mio = (() => {
       ]);
       if (!recovered)
         options.push([
-          '源泉小屋で３日目の朝７時まで休む',
+          '源泉小屋で翌朝７時まで休む',
           () => {
-            jump(2880 + 420);
+            jump(nextMorning() + 1440);
             hub();
           },
         ]);
@@ -237,7 +248,7 @@ const Mio = (() => {
         '<br><br>「夫婦の事情」<br>' +
         (love ? '✓ 澪と好意を伝え合った' : '澪を誘って一緒に戦い、「二人で過ごす」で好意を伝える') +
         '<br>' +
-        (recovered ? '✓ 史郎が朝まで外出できる' : '３日目の朝７時から、史郎が朝まで外出できる'),
+        (recovered ? '✓ 史郎が朝まで外出できる' : '巨人が大きくなった翌朝７時から、史郎が朝まで外出できる'),
       options,
       null,
       closePanel,
@@ -251,17 +262,18 @@ const Mio = (() => {
   function arrive() {
     const prior = replay;
     if (!prior) {
-      S.time = 540;
+      S.time = Math.max(540, S.time);
+      changeCompanion(null);
       S.area = 0;
       S.x = 727;
       S.y = 610;
       S.hp = maxHP();
       S.mp = 6;
-      S.track = 0;
+      S.track = activeIds()[0]?.id ?? 0;
       look = 1;
     }
     exit();
-    if (!prior) toast('９時になった。自由に歩けます。続きは上の「澪の話」から。');
+    if (!prior) toast('団地に湯が戻った。巨人は明朝７時に大きくなります。');
   }
   scene(
     'big',
@@ -564,7 +576,8 @@ const Mio = (() => {
     scenePlace,
     resume,
     hub,
-    grown,
+    grown, fullSize, nextMorning,
+    reset: () => { serial++; replay = null; },
     replaying: () => !!replay,
     known: (id) => id === 'call' || Object.hasOwn(scenes, id),
   };

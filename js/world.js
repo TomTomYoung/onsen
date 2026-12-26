@@ -5,6 +5,7 @@ const W = 960,
 const point = (key, name, x, y, area = 0) => ({ key, name, x, y, area });
 const places = Object.entries(landmarks).map(([key, [name, , x, y]]) => point(key, name, x, y));
 const gates = doors.map(([x, y], i) => point('d' + (i + 1), i === 5 ? 'ひなた湯' : i + 1 + '号棟', x, y));
+const hillGate = point('hill','裏山の石段',1460,604);
 const officeGate = point('office', '管理室', Office.door.x, Office.door.y);
 function objects(area) {
   const people = residents
@@ -13,7 +14,7 @@ function objects(area) {
     .filter((n) => n.area === area);
   if (isFlat(area)) return people.concat(flatObjects(area));
   if (area > 0 && area < 6) people.push(point('lobby', '各住戸へ', 480, 212, area));
-  if (area === 0) return people.concat(gates.slice(0, 5), places, officeGate);
+  if (area === 0) return people.concat(gates.slice(0, 5), places, officeGate, S.mio.hill ? [hillGate] : []);
   if (area === Office.area) return [
     point('exit', '外に出る', Office.exit.x, Office.exit.y, area),
     point('phone', '電話を調べる', Office.phone.x, Office.phone.y + 32, area),
@@ -132,7 +133,7 @@ function level() {
   return Math.min(15, 1 + Math.floor((S.done + S.wins.reduce((a, b) => a + b, 0)) / 3));
 }
 function maxHP() {
-  return 48 + level() * 4;
+  return (S.mio.hill ? 28 : 48) + level() * 4;
 }
 function allKeys() {
   return S.wins.slice(0, 3).every((n) => n > 0);
@@ -154,6 +155,7 @@ function objective() {
       to: goalFor(r.id),
     };
   }
+  if (S.mio.hill) return {label:'裏山の石段へ',sub:'源泉の調査　／　駐輪場の先で澪と合流',to:hillGate};
   if (!S.wins[3]) {
     const f = foes.find((f, i) => !S.wins[i]),
       key = f.key === 'boss' ? 'bath' : f.key;
