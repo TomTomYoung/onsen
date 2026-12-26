@@ -24,6 +24,13 @@ const Commands = (() => {
     }
     return list;
   }
+  function power(u) {
+    if (u.role !== 'hero') return u.role === 'giant' ? 12 : 8;
+    if (fight?.practice) return 14;
+    const q = S.mio.run;
+    if (q) return S.mio.fused ? 14 : 12 + (q.gloves ? 4 : 0);
+    return 10 + 2*level() + ((S.mio.hill?.gloves || S.mio.gloves) ? 4 : 0);
+  }
   function layout(u) {
     const list = S.commandSlots?.[u.id];
     return Array.isArray(list) && list.length === keys.length &&
@@ -44,5 +51,5 @@ const Commands = (() => {
     return ({ self:'自分', hero:'用務員', party:'味方全員', all:'敵全員', enemy:'敵１体', either:'敵・仕掛け' })[c.target] +
       (c.range ? '　半径' + c.range : '');
   }
-  return {keys, catalog, layout, equip, shortcut, rangeText, heroName, cleanName};
+  return {keys, power, catalog, layout, equip, shortcut, rangeText, heroName, cleanName};
 })();

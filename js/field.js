@@ -19,6 +19,7 @@ function reachable(n, limit = 0) {
   return true;
 }
 const nearest = () =>
+  (S.mio.hill && !S.area && reachable(hillGate,58) && hillGate) ||
   field.list
     .filter((n) => reachable(n))
     .sort((a, b) => Number(b.id != null) - Number(a.id != null) || dist(a, S) - dist(b, S))[0];
@@ -128,8 +129,8 @@ function walk(ms) {
     stepCount += moved;
     if (!trail.length) trail.push({ x: before.x - 50, y: before.y, look });
     if (dist(trail.at(-1), S) >= 5) trail.push({ x: S.x, y: S.y, look });
-    while (trail.length > 1 && dist(trail[0], S) > (Mio.grown() ? 95 : 52)) trail.shift();
-    if (trail.length > (Mio.grown() ? 25 : 16)) trail.shift();
+    while (trail.length > 1 && dist(trail[0], S) > (Mio.fullSize() ? 95 : 52)) trail.shift();
+    if (trail.length > (Mio.fullSize() ? 25 : 16)) trail.shift();
   }
   return moved > 0.1;
 }
@@ -168,6 +169,8 @@ function worldScene() {
       el('boot').hidden = true;
       listen();
       Mio.resume();
+      if (continued && performance.getEntriesByType('navigation')[0]?.type !== 'reload')
+        StartMenu.show(true);
     },
     populate() {
       trail = [];
@@ -200,6 +203,16 @@ function worldScene() {
         const g = add(this.add.graphics());
         steps(g, 493);
         steps(g, 1046);
+        if (S.mio.hill) {
+          const x=hillGate.x, y=hillGate.y;
+          g.fillStyle(0x353243).fillRect(x-41,y-45,82,48);
+          for (let i=0;i<6;i++) {
+            g.fillStyle(0xb49b79).fillRect(x-36,y-43+i*8,72,6);
+            g.fillStyle(0xf1d9a7).fillRect(x-36,y-43+i*8,72,2);
+          }
+          for (const dx of [-42,36]) g.fillStyle(0x763f30).fillRect(x+dx,y-60,6,64);
+          g.fillStyle(0xffd477).fillTriangle(x-9,y-33,x+9,y-33,x,y-43);
+        }
       }
       this.figures = [];
       const figure = (x, y, key, scale = isFlat(S.area) ? 2 : 3) => {
@@ -223,7 +236,7 @@ function worldScene() {
         } else if (i >= 0) {
           Object.assign(n, figure(n.x, n.y, enemyKey(this, i), 3.4));
           this.figures.push(n);
-        } else if (n.key.startsWith('d') || ['exit', 'bath', 'tea', 'spa', 'lobby'].includes(n.key))
+        } else if (n.key.startsWith('d') || ['hill', 'exit', 'bath', 'tea', 'spa', 'lobby'].includes(n.key))
           mark = n.name;
         const label = document.createElement('button');
         label.className =

@@ -196,7 +196,7 @@ body:has(.expedition):not(:has(#combat:not([hidden]))) #tips span:nth-child(5) {
   display: none;
 }
 body:has(.expedition):not(:has(#combat:not([hidden]))) #tips:after {
-  content: 'Shift 走る　 X 持ち物';
+  content: 'Shift 走る　 I 持ち物';
 }
 #quest:has(#q-card:not([hidden])) .q-foot,
 #quest:has(#q-msg:not([hidden])) .q-foot {

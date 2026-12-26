@@ -1,0 +1,90 @@
+// The full phone -> rescue route runs in mio.cjs. Here start at the last line before control returns.
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const { pathToFileURL } = require('node:url');
+const path = require('node:path');
+const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'../index.html'))).href;
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
+  const errors=[];
+  try {
+    const p=await browser.newPage({viewport:{width:960,height:636}});
+    p.setDefaultTimeout(14000);
+    p.on('pageerror',e=>{errors.push(e.message); console.error(e.message);});
+    const key=k=>p.keyboard.press(k);
+    const button=name=>p.locator('#overlay').getByRole('button',{name}).first().click();
+    const windowAt=async selector=>{
+      await p.waitForSelector(selector);
+      assert.deepEqual(await p.locator(selector).evaluate(v=>[v.offsetLeft,v.offsetTop,v.offsetWidth,v.offsetHeight,v.scrollHeight<=v.clientHeight]),[22,25,916,550,true],selector);
+    };
+    const home=()=>p.waitForFunction(()=>typeof field!=='undefined' && field?.player && !lock && S.mio.hill && !S.mio.run);
+    await p.goto(game);
+    await p.click('#q-begin');
+    await p.evaluate(()=>{
+      S.rate=0;
+      Object.assign(S.mio.run,{step:'report',map:'town',hp:23,energy:4,
+        talk:[['澪','駐輪場の先を、ずっと東。突き当たりに石段があるの。']],after:'climb'});
+    });
+    await key('a'); await home();
+    assert.deepEqual(await p.evaluate(()=>[S.x,S.y,S.hp,S.mp,S.buddy,S.time,!!field.partner,objective().to.key]),[764,965,23,4,0,480,true,'hill']);
+    await p.reload(); await home();
+    await key('Space'); await windowAt('.st-panel');
+    await key('Tab'); await windowAt('.st-panel');
+    assert.match(await p.innerText('#status'),/休業中/);
+    await key('Space');
+    await key('t'); await windowAt('#overlay .sheet'); await button('朝 ７時まで');
+    await p.evaluate(()=>{waitUntil(3*1440+880);});
+    const late=3*1440+880;
+    assert.deepEqual(await p.evaluate(()=>[S.mio.joined,S.mio.fused,S.mio.morning,S.time,!!field.giant]),[false,false,false,late,false]);
+    await p.click('#familyBtn'); await button('澪と別れる');
+    await p.evaluate(()=>enter(6)); assert.match(await p.innerText('#overlay'),/一滴も出ていない/);await key('s');
+    await key('h'); await windowAt('#overlay .units'); await key('s');
+    await key('r'); await windowAt('#overlay .sheet'); await key('s');
+    await p.evaluate(()=>talk(2)); await button('自分で探す');
+    await p.evaluate(()=>act(places.find(n=>n.key==='bike'))); await key('s');
+    await p.evaluate(()=>talk(2)); await button('仲間に誘う');
+    assert.equal(await p.evaluate(()=>S.buddy),2);
+    await p.evaluate(()=>battle(0));
+    assert.match(await p.innerText('.cb-keys'),/強打/);
+    await key('r');await key('a');
+    await key('m'); await windowAt('#overlay .sheet');
+    await button('裏山の石段');await button('あとで');
+    assert.equal(await p.evaluate(()=>S.buddy),2);
+    assert.equal(await p.evaluate(()=>nearest()?.key),"hill"); await key('a'); await button('澪と裏山へ');
+    await p.waitForFunction(()=>S.mio.run?.map==='trail');
+    assert.deepEqual(await p.evaluate(()=>[S.buddy,S.mio.run.ally,S.stage[2],S.mio.run.energy,S.time]),[0,true,3,6,late]);
+    await key('m'); await windowAt('#q-card section'); await key('s');
+    await p.evaluate(()=>Object.assign(S.mio.run,{x:252,y:1236,beaten:['a'],taken:['gloves'],gloves:true,hp:18,energy:1}));
+    await key('a'); await home();
+    await p.reload(); await home();
+    assert.deepEqual(await p.evaluate(()=>[S.hp,S.mp,S.mio.hill.gloves,S.mio.hill.beaten,S.time]),[18,1,true,['a'],late]);
+    assert.equal(await p.evaluate(()=>nearest()?.key),"hill"); await key('a'); await button('澪と裏山へ');
+    assert.deepEqual(await p.evaluate(()=>[S.mio.run.map,S.mio.run.beaten,S.mio.run.taken,S.mio.run.hp]),['trail',['a'],['gloves'],18]);
+    // Finish the late join via the same callbacks the scripted dialogue uses.
+    await p.evaluate(()=>{S.mio.fused=true; Object.assign(S.mio.run,{talk:[['澪','手当てが済んだわ。']],after:'join'});});
+    await key('a');
+    await p.evaluate(()=>Object.assign(S.mio.run,{talk:[['澪','おかえりなさい。']],after:'finish'}));
+    await key('a');
+    const next=4*1440+420;
+    assert.deepEqual(await p.evaluate(()=>[S.time,S.stage[2],S.mio.joined,Mio.fullSize(),Mio.nextInterrupt(),S.buddy]),[late,3,true,false,next,null]);
+    await p.evaluate(t=>waitUntil(t),next-1);assert.equal(await p.evaluate(()=>Mio.fullSize()),false);
+    await p.evaluate(t=>waitUntil(t),next);
+    assert.deepEqual(await p.evaluate(()=>[Mio.fullSize(),S.mio.at]),[true,'big']);
+    console.log('Early town, companion change, requests, interruption, rejoin, conserved time, relative next morning OK');
+    await p.goto(game);
+    await windowAt('#restart section');
+    await p.click('[data-reset]');await key('s');
+    await p.click('[data-return]'); assert.equal(await p.evaluate(()=>S.mio.at),'big');
+    await p.click('#restartBtn'); await key('s');
+    assert.equal(await p.evaluate(()=>S.mio.at),'big');
+    await key('n'); await p.click('[data-reset]');
+    await p.waitForFunction(()=>S.mio.run?.after==='ring');
+    assert.deepEqual(await p.evaluate(()=>[S.done,S.mio.joined,S.mio.fused,S.buddy,S.mio.run.talk.length,!!S.mio.hill,S.coins]),[0,false,false,null,7,false,120]);
+    await key('b'); await key('Space'); await p.click('[data-restart]'); await p.click('[data-reset]');
+    await p.reload();
+    await p.waitForFunction(()=>typeof field!=='undefined' && field?.player && S.mio.run?.after==='ring');
+    assert.deepEqual(await p.evaluate(()=>[!!fight,S.mio.run.map,StatusMenu.open(),document.querySelectorAll('#quest:not([hidden])').length]),[false,'office',false,1]);
+    assert.deepEqual(errors,[]);
+    console.log('Shared window size, continue, cancel and restart from story + combat OK');
+  } finally {await browser.close();}
+})().catch(err=>{console.error(err);process.exitCode=1;});

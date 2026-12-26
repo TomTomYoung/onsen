@@ -298,40 +298,6 @@
 .cb-modal.summary section button { min-width: 180px; }
 
 /* Status stays above both Phaser and the combat canvas. */
-#status {
-  position:absolute; inset:0; z-index:150; display:grid; place-items:center;
-  background:#100e22bf; color:#fff6dc; font:18px/1.4 Dot,sans-serif;
-}
-.st-panel {
-  width:780px; padding:17px 22px; border:2px solid #e6c989; border-radius:7px;
-  box-shadow:0 0 0 5px #16152a,0 12px 26px #100e2580;
-  background:linear-gradient(145deg,#292a4a,#181832 75%);
-}
-.st-head,.st-help,.st-team,.st-slot,.st-list button {display:flex;align-items:center;gap:12px}
-.st-head strong {font-size:26px}
-.st-head span {color:var(--tide);font-size:16px}
-.st-head button,.st-help button,.st-team [data-rename] {margin-left:auto}
-.st-panel button,.st-panel input {
-  border:2px solid #61607e; background:#2c2c48; padding:6px 14px;
-  border-radius:5px; color:inherit; font:inherit; font-size:17px;
-}
-.st-panel .on,.st-panel button:not(:disabled):hover {
-  border-color:#ffdb7d; color:#ffe6a7; background:#61424b;
-}
-.st-team {margin:12px 0;padding-top:12px;border-top:1px solid #716782}
-.st-vitals {padding:8px 14px;background:#14142b;border-radius:4px}
-.st-vitals b {color:#92f2db;margin:0 10px 0 4px}
-.st-body {display:grid;grid-template-columns: 260px 1fr;gap:24px}
-.st-panel h3 {font-size:17px;color:#ffdf94;margin:12px 0 8px}
-.st-list {display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.st-list button {justify-content:space-between}
-.st-slot,.st-list button {height:46px;width:100%}
-.st-slot {margin-bottom:7px}
-.st-slot kbd,.st-list small {background:#151429;color:#ffe1a1;font:700 16px/26px monospace;min-width:27px;border-radius:3px}
-.st-info {background:#101128;padding:11px 14px;font-size:17px;margin:7px 0 12px}
-.st-help {font-size:16px;color:#e2deef}
-.rename {text-align:center;padding:32px}
-.rename input {font-size:24px;width:175px}
 #combat .cb-row {gap:5px}
 #combat .cb-row button {padding:6px 9px}
 #combat .cb-target {font-size:16px;min-width:163px;text-align:center;color:#93f4df}

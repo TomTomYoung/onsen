@@ -128,6 +128,7 @@ function listen() {
     b.onclick = fn;
   }
   el('familyBtn').onclick = Mio.hub;
+  el('restartBtn').onclick = () => StartMenu.show();
   el('q-status').onclick = StatusMenu.show;
   el('tips').onclick = e => { if (e.target.closest('#statusBtn')) StatusMenu.show(); };
   el('action').onclick = interact;
@@ -141,6 +142,15 @@ function listen() {
   addEventListener('keydown', (e) => {
     const k = normalized(e);
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (StartMenu.open()) {
+      e.preventDefault();
+      if (!e.repeat) StartMenu.key(k);
+      return;
+    }
+    if (k === 'n' && !e.repeat && !el('status').querySelector('form')) {
+      e.preventDefault();
+      return StartMenu.show();
+    }
     if (StatusMenu.open()) {
       if (el('status').querySelector('form')) {
         if (k === 'Escape') { e.preventDefault(); StatusMenu.key(k); }

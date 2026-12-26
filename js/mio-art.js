@@ -440,7 +440,7 @@ const MioArt = (() => {
   }
   function follow(sprite, p) {
     if (!sprite) return;
-    const big = Mio.grown();
+    const big = Mio.fullSize();
     if (!big) {
       sprite
         .setScale(0.19)

@@ -1,6 +1,7 @@
 'use strict';
 const el = (id) => document.getElementById(id);
 const saveKey = 'onsen:hinata:office:6';
+let continued = false;
 let S = newState(),
   cancel = null,
   selected = 0,
@@ -35,6 +36,7 @@ function restore() {
         mio.run = null;
       }
       S = { ...newState(), ...data, v: 3, mio };
+      continued = !!localStorage.getItem(saveKey) && !(q?.step === 'ring' && !q.introduced && !q.talk?.length);
     }
   } catch {
     storageOK = false;
@@ -220,6 +222,7 @@ function follow(id) {
   go(goalFor(id));
 }
 function talk(id) {
+  if (!id && S.mio.hill) return Mio.hub();
   const r = residents[id],
     s = S.stage[id],
     t = landmarks[r.target];
@@ -346,6 +349,9 @@ function profile(id, fromList = true) {
   const r = residents[id],
     s = S.stage[id],
     back = fromList ? () => book(id) : closePanel;
+  if (id === 0 && S.mio.hill)
+    return dialog(r.name, 'ひなた湯の源泉を調べるため、東の石段で合流する約束をしている。<br>' + lifeHint(id),
+      [['澪と裏山へ',Mio.hub,'primary'],['週間予定',()=>agenda(id,()=>profile(id,fromList))],['自宅へ',()=>toApartment(id)],['戻る',back]],0,back);
   const info = job(id),
     buddy = S.buddy === id;
   let txt =
@@ -455,6 +461,10 @@ function mapPanel() {
     '５号棟',
     '管理室',
   ];
+  if (S.mio.hill) {
+    dest.push(hillGate);
+    labels.push('裏山の石段');
+  }
   const pos = S.area === Office.area ? officeGate : S.area ? gates[blockFor(S.area) - 1] : S;
   const tags = dest
     .map(
@@ -462,9 +472,9 @@ function mapPanel() {
         '<button class="choice" data-i="' +
         i +
         '" style="left:' +
-        (n === officeGate ? 62 : i === 1 ? 45 : n.x / 15.36) +
+        (n === hillGate ? 90 : n === officeGate ? 62 : i === 1 ? 45 : n.x / 15.36) +
         '%;top:' +
-        (n.y / 10.24 - 5) +
+        (n === hillGate ? 63 : n.y / 10.24 - 5) +
         '%">' +
         labels[i] +
         '</button>',
@@ -480,14 +490,16 @@ function mapPanel() {
       pos.x / 15.36 +
       '%;top:' +
       pos.y / 10.24 +
-      '%"></span></div><div style="flex:1"><span class="label">● 現在地</span><div class="info"><b>ひなた湯を救え</b><br>３種類の敵から道具を取り戻し、銭湯へ。</div>' +
-      foes
+      '%"></span></div><div style="flex:1"><span class="label">● 現在地</span><div class="info">' +
+      (S.mio.hill ? '<b>源泉の調査</b><br>駐輪場の先の石段で澪と合流。山道から引き返すこともできます。</div>山道の宝箱　' +
+        ['milk','fund','gloves'].filter(key=>S.mio.hill.taken.includes(key)).length + ' / 3' :
+        '<b>ひなた湯を救え</b><br>３種類の敵から道具を取り戻し、銭湯へ。</div>' + foes
         .slice(0, 3)
         .map((f, i) => (S.wins[i] ? '<b>✓</b>' : '□') + ' ' + f.loot)
-        .join('<br>') +
+        .join('<br>')) +
       '<div class="info">' +
       g.label +
-      '</div><button class="choice primary" data-i="10">目的地へ案内 ▶</button></div></div></section>',
+      '</div><button class="choice primary" data-i="' + dest.length + '">目的地へ案内 ▶</button></div></div></section>',
     [...dest.map((n) => [n.name, () => go(n)]), ['案内', () => go(g.to)]],
     closePanel,
     '',
@@ -495,66 +507,19 @@ function mapPanel() {
   );
 }
 function menu() {
-  const partner =
-    S.buddy == null ? '一人で行動中' : residents[S.buddy].name + ' と同行中　' + job(S.buddy)[1];
-  const txt =
-    '<section class="sheet panel">' +
-    heading('湯けむり団地', '第一話　ひなた湯を救え！') +
-    '<div class="info">引っ越してきたばかりのあなたは、ひなた団地の住み込みの用務員。<br>お湯は戻ったが湯だこ大王が浴場を占領した！　タヌキ、チンピラ、宇宙人から道具を取り戻し、南のひなた湯に向かおう。住人のお願いを聞くと仲間に誘えます。</div>' +
-    '<div class="info"><b>用務員</b>　Lv.' +
-    level() +
-    '　 HP ' +
-    S.hp +
-    ' / ' +
-    maxHP() +
-    '　 気合 ' +
-    S.mp +
-    ' / 6　 牛乳 ' +
-    S.drinks +
-    '本　 ' +
-    S.coins +
-    '円<br>' +
-    partner +
-    '<br>解決 ' +
-    S.done +
-    ' 件　／　' +
-    (S.wins[3] ? 'ひなた湯 営業中' : '道具 ' + S.wins.slice(0, 3).filter(Boolean).length + ' / 3') +
-    '</div>' +
-    '<p style="font-size:17px">矢印で移動、Aで決定、Sで戻る。Spaceでステータス。Mで地図、Rで住人帳。<br>画面下の旗で自動移動。各棟のお茶で全回復。自販機で牛乳を購入できます。</p><div class="label">' +
-    (storageOK
-      ? 'このブラウザに自動保存　／　通常戦で閉じると戦闘前から再開'
-      : 'この環境では保存できません。閉じると進行状況が失われます。') +
-    '</div>@options</section>';
-  panel(txt, [
-    ['戻る', closePanel],
-    ['地図', mapPanel],
-    ['住人帳', () => book(S.buddy ?? 0)],
-    ['仲間の操作　' + Battle.modeName(), () => {Battle.mode(); menu();}],
-    ['模擬戦', () => {closePanel(); Battle.practice();}],
-    [
-      '最初から',
-      () =>
-        dialog(
-          '初めから遊びますか？',
-          '今の記録は消えます。',
-          [
-            ['やめる', menu],
-            [
-              '記録を消して開始',
-              () => {
-                S = newState();
-                look = 1;
-                refresh();
-                closePanel();
-                Mio.resume();
-              },
-            ],
-          ],
-          null,
-          menu,
-        ),
-    ],
-  ]);
+  const g = objective();
+  const summary = S.mio.hill ? 'ひなた湯は断湯中。澪と源泉を調べるには、東の石段へ。'
+    : S.wins[3] ? 'ひなた湯は営業中。足湯で休めます。' : 'ひなた湯を占拠した湯だこ大王を追い出そう。';
+  panel(`<section class="panel sheet main-menu">
+    ${heading('メニュー',dayLabel(S.time)+'　'+fmt(S.time)+'　／　'+S.coins+'円')}
+    <div class="menu-banner"><div><small>ひなた団地</small><b>${Commands.heroName()}　Lv.${level()}</b>
+    HP　${S.hp} / ${maxHP()}　　 気合　${S.mp} / 6　　 同行　${S.buddy == null?'なし':residents[S.buddy].first}</div></div>
+    <div class="menu-mission"><b>${g.label}</b>　${g.sub}<br>${summary}</div>
+    @options<div class="label">${storageOK?'自動保存中　／　通常戦は戦闘前から再開':'この環境では自動保存できません。'}</div></section>`,[
+      ['ステータス',StatusMenu.show,'primary'],['地図',mapPanel],['住人帳',()=>book(S.buddy??0)],
+      ['仲間　'+Battle.modeName(),()=>{Battle.mode();menu();}],['模擬戦',()=>{closePanel();Battle.practice();}],
+      ['最初から',()=>StartMenu.show()],
+    ],closePanel,'',3);
 }
 function finishTarget(key) {
   const list = need(key);
@@ -581,6 +546,13 @@ function act(n) {
     return talk(n.id);
   }
   if (n.station) return examine(n);
+  if (n.key === 'hill' && S.mio.hill) {
+    const msg = S.buddy == null || S.buddy === 0
+      ? '澪「ここを上って、沢に沿って行くと源泉よ」'
+      : residents[S.buddy].first + 'と別れ、澪と合流します。';
+    return dialog('裏山の石段',msg+'<br>山道の南の石段から団地に戻れます。',
+      [['澪と裏山へ',MioField.climb,'primary'],['あとで',closePanel]],0);
+  }
   if (n.key === 'office') return moveArea(Office.area);
   if (n.key === 'phone') return dialog('管理室の電話', '今は鳴っていない。', [['戻る', closePanel]]);
   if (n.key === 'lobby') return directory(S.area);
@@ -641,6 +613,8 @@ function act(n) {
 }
 function enter(id) {
   if (id !== 6 || S.wins[3]) return moveArea(id);
+  if (S.mio.hill) return dialog('ひなた湯　臨時休業','湯口からはまだ一滴も出ていない。源泉は裏山の上だ。',
+    [['裏山の石段へ案内',()=>go(hillGate),'primary'],['戻る',closePanel]]);
   if (!allKeys()) {
     const i = S.wins.findIndex((w) => !w);
     return dialog(

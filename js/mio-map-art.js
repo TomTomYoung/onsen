@@ -81,7 +81,7 @@ const RpgPaint = (() => {
         window.steps(gfx, 493);
         window.steps(gfx, 1046);
         ctx.restore();
-        steps(564, 272, 4);
+        steps(hillGate.x / 2, hillGate.y / 2 - 22, 4);
         return;
       }
       if (['bath', 'women', 'hut'].includes(q.map)) {
