@@ -576,7 +576,7 @@ const roomNames = {
   entry: '玄関',
 };
 const isFlat = (a) => a >= 10 && a < 40;
-const blockFor = (a) => (isFlat(a) ? residents[a - 10].block : a);
+const blockFor = (a) => (isFlat(a) ? residents[a - 10].block : a === Bathhouse.menArea ? 6 : a);
 const address = (id) => residents[id].block + '号棟 ' + residents[id].room + '号室';
 const flatArea = (id) => id + 10;
 const pad = (n) => String(n).padStart(2, '0');

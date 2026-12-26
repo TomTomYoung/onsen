@@ -4,6 +4,7 @@ const RpgPaint = (() => {
     sun = '#ffda70';
   function build(q, [w, h], paths, seats) {
     if (q.map === 'office') return Office.build();
+    if (['bandai', 'bath', 'women', 'hut'].includes(q.map)) return Bathhouse.build(q.map);
     const img = document.createElement('canvas');
     img.width = w;
     img.height = h;
@@ -82,28 +83,6 @@ const RpgPaint = (() => {
         window.steps(gfx, 1046);
         ctx.restore();
         steps(hillGate.x / 2, hillGate.y / 2 - 22, 4);
-        return;
-      }
-      if (['bath', 'women', 'hut'].includes(q.map)) {
-        ctx.drawImage(art.rooms, 0, 632, 1247, 629, 0, 0, W, H);
-        if (q.map !== 'hut') {
-          o(305, 173, 90, 53, '#523d3c');
-          o(305, 176, 86, 49, '#996c57');
-          o(305, 184, 84, 42, '#c7a788');
-          for (let j = -4; j <= 4; j++) {
-            let v = 76 * Math.sqrt(1 - (j / 4.5) ** 2);
-            r(305 - v, 184 + j * 9, 2 * v, 1, '#966b59');
-          }
-          for (let j = -5; j <= 5; j++) {
-            let v = 39 * Math.sqrt(1 - (j / 5.6) ** 2);
-            r(305 + j * 14, 183 - v, 1, v * 2, '#ab7c64');
-          }
-          o(305, 201, 6, 4, '#916854');
-          shape(284, 107, 47, 23, '#955a3a');
-          r(284, 107, 47, 6, '#dbac68');
-          r(290, 117, 35, 10, '#372a31');
-          r(290, 127, 35, 1, '#edc67c');
-        }
         return;
       }
       if (q.map === 'stage' || q.map === 'hall') {
@@ -433,12 +412,6 @@ const RpgPaint = (() => {
             case 'stairs':
             case 'exit':
               break;
-            case 'curtain':
-              shade(x-32,y-42,65,44,'#9d284c');
-              for(let j=-2;j<=2;j++) r(x+j*12-4,y-40,10,39,'#c73b57');
-              r(x-35,y-44,71,3,ink);
-              plaque(x,y-17,'女湯',sun);
-              break;
             case 'slime':
               person(0,x+24,y-2,3,1.55);
               if (s!=='rescued') {
@@ -547,9 +520,19 @@ const RpgPaint = (() => {
         for (const n of objs) {
           const x = n.x / 2,
             y = n.y / 2;
+          if (n.kind === 'noren') {
+            if (n.main && !q.talk.length && dist(q, n) > n.r) marker(x, y - 21, t);
+            continue;
+          }
+          if (n.id === 'exit' && ['bath', 'women', 'bandai'].includes(q.map)) {
+            const pin = Bathhouse.exitSign(n, cy);
+            plaque(pin.x / 2, pin.y / 2, q.map === 'bandai' ? '玄関' : '番台へ', n.main ? sun : '#fffadc');
+            if (n.main && !q.talk.length) marker(pin.x / 2, pin.y / 2 - 24, t);
+            continue;
+          }
           if (n.main && !q.duel && !q.talk.length) {
             const high =
-              n.kind === 'phone' ? 44 : n.kind === 'giant'
+              n.kind === 'spout' ? 37 : n.kind === 'slime' ? 51 : n.kind === 'phone' ? 44 : n.kind === 'giant'
                 ? 135
                 : n.kind === 'npc'
                   ? 58
@@ -566,7 +549,7 @@ const RpgPaint = (() => {
               north: '源泉',
               hill: '裏山',
               plaza: '澪',
-              tap: '湯口', bench:'長椅子', slime:'澪',
+              tap: q.map === 'hut' ? '源泉' : '湯口', bench:'長椅子', slime:'澪',
               bath: 'ひなた湯',
               exit: '出口',
               cut: '近道',
@@ -604,7 +587,7 @@ const RpgPaint = (() => {
                 plaque(x, y - 28, 'ひなた湯', sun);
                 marker(x, y - 18, t);
               }
-            } else if (x < 12 || x > 468 || y < 8 || y > 265) {
+            } else if (!(first.id === 'exit' && q.map === 'bath') && (x < 12 || x > 468 || y < 8 || y > 265)) {
               const a = Math.atan2(y - 134, x - 240),
                 z = clamp(x, 17, 463),
                 v = clamp(y, 46, 249);
@@ -633,13 +616,13 @@ const RpgPaint = (() => {
     c.fillStyle = '#15172f48';
     c.fillRect(0, 0, w, h);
     for (let n of [...objs, { ...q, kind: 'self' }]) {
-      if (!n.main && !['exit', 'door', 'self', 'robot', 'stairs', 'chest'].includes(n.kind)) continue;
+      if (!n.main && !['exit', 'door', 'noren', 'self', 'robot', 'stairs', 'chest'].includes(n.kind)) continue;
       let x = n.x * k,
         y = n.y * k;
       c.save();
       c.translate(x, y);
-      if (q.map === 'town' && ['office', 'bath'].includes(n.id)) {
-        const title = n.id === 'office' ? '管理室' : 'ひなた湯';
+      if (n.kind === 'noren' || (q.map === 'town' && ['office', 'bath'].includes(n.id))) {
+        const title = n.kind === 'noren' ? n.label.slice(0, 2) : n.id === 'office' ? '管理室' : 'ひなた湯';
         c.fillStyle = '#17152fee';
         c.fillRect(-44, -47, 88, 28);
         c.fillStyle = '#fff5cc';

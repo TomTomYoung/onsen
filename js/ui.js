@@ -24,6 +24,8 @@ function restore() {
       localStorage.getItem('onsen:hinata:mio-rpg:4') ??
       localStorage.getItem('onsen:hinata:1'),
     );
+    // A save from the old single room may land on a bench in the new entrance.
+    if (data?.area === 6 && !ground(data.x, data.y, 6)) Object.assign(data, { x: 480, y: 450 });
     if ([1, 2, 3].includes(data?.v) && data.stage?.length === 30 && ground(data.x, data.y, data.area)) {
       const mio = Mio.fresh(data.v < 3);
       if (data.v === 3 && data.mio && (!data.mio.at || Mio.known(data.mio.at))) Object.assign(mio, data.mio);
@@ -84,9 +86,7 @@ function hud() {
   const n = nearest(),
     g = objective();
   const area = S.area === Office.area ? '管理室' : S.area
-    ? S.area === 6
-      ? 'ひなた湯'
-      : S.area + '号棟　集会室'
+    ? S.area + '号棟　集会室'
     : S.y > 670
       ? '銭湯通り'
       : S.x < 462
@@ -106,6 +106,8 @@ function hud() {
       '宅 ・ ' +
       (S.buddy === r.id ? '同行中' : a.area === S.area ? '在宅' : '留守') +
       '　予定 ▾</small>';
+  } else if (blockFor(S.area) === 6) {
+    el('area').innerHTML = 'ひなた湯<small>' + (S.area === 6 ? '番台' : '男湯') + '</small>';
   } else el('area').innerHTML = 'ひなた団地<small>' + area + '</small>';
   el('stats').innerHTML =
     (S.buddy != null ? face(S.buddy, 40) : icon('heart', 2)) +
@@ -558,10 +560,13 @@ function act(n) {
   if (n.key === 'office') return moveArea(Office.area);
   if (n.key === 'phone') return dialog('管理室の電話', '今は鳴っていない。', [['戻る', closePanel]]);
   if (n.key === 'lobby') return directory(S.area);
+  if (n.key === 'blue') return moveArea(Bathhouse.menArea);
+  if (n.key === 'red') return dialog('女湯', '営業中だ。こちらからは入れない。', [['戻る', closePanel]]);
+  if (n.key === 'exit' && S.area === Bathhouse.menArea) return moveArea(6);
   if (n.key === 'exit') return moveArea(isFlat(S.area) ? blockFor(S.area) : 0);
   if (n.key === 'd6' && need('bath').length) return act(places.find((p) => p.key === 'bath'));
   if (n.key[0] === 'd') return enter(Number(n.key[1]));
-  if (n.key === 'tea' || n.key === 'spa') {
+  if (n.key === 'tea' || n.key === 'spa' || n.key === 'soak') {
     S.hp = maxHP();
     S.mp = 6;
     save();

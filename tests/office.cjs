@@ -191,6 +191,7 @@ async function run(browser) {
       await past.keyboard.press('a');
     assert.equal(await past.evaluate(() => S.mio.run.step), map === 'bath' ? 'scream' : 'report');
     assert.equal(await past.evaluate(() => S.mio.run.map), map);
+    assert(await past.evaluate(() => MioField.pass(S.mio.run.x, S.mio.run.y)));
     await past.close();
   }
   console.log('Legacy follow-up at the spout and in town OK');

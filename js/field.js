@@ -78,7 +78,7 @@ function moveArea(id, at) {
   S.x = arrival.x;
   S.y = arrival.y;
   if (isFlat(id)) S.y = 470;
-  look = was > 0 && !isFlat(id) ? 0 : 2;
+  look = was > 0 && !isFlat(id) && id !== Bathhouse.menArea ? 0 : 2;
   field.populate();
   save();
   field.cameras.main.flash(125, 255, 235, 187);
@@ -142,6 +142,8 @@ function tapMap(p) {
     y = p.y + field.cameras.main.scrollY;
   const candidates = field.list.filter((n) => {
     if (n.key === 'office') return Office.onDoor(x, y);
+    if (n.key === 'blue' || n.key === 'red') return Bathhouse.onCurtain(n, x, y);
+    if (n.key === 'soak') return ((x - 480) / 206) ** 2 + ((y - 338) / 118) ** 2 <= 1;
     if (n.station) return Math.abs(x - n.x) < 65 && y >= n.y - 108 && y <= n.y + 4;
     const height = isFlat(S.area) ? (n.key === 'exit' ? 32 : n.state?.k === 'bed' ? 90 : 58) : 96;
     return Math.abs(x - n.x) < (n.id != null ? 33 : 53) && y >= n.y - height && y <= n.y + 16;
@@ -158,7 +160,6 @@ function worldScene() {
       field = this;
       for (const [id, im] of Object.entries(art)) this.textures.addImage(id, im);
       this.textures.get('rooms').add('hall', 0, 0, 0, 1247, 630);
-      this.textures.get('rooms').add('spa', 0, 0, 632, 1247, 629);
       registerTiles(this);
       this.cameras.main.roundPixels = true;
       this.input.on('pointerdown', tapMap);
@@ -188,13 +189,14 @@ function worldScene() {
         // read local-file image pixels, which breaks re-entry and saved visits.
         if (!this.textures.exists('office')) this.textures.addImage('office', Office.build());
         add(this.add.image(0, 0, 'office').setOrigin(0));
+      } else if (S.area === 6 || S.area === Bathhouse.menArea) {
+        const lobby = S.area === 6, key = lobby ? 'bandaiOpen' : 'mensBath';
+        if (!this.textures.exists(key))
+          this.textures.addImage(key, Bathhouse.build(lobby ? 'bandai' : 'bath', true));
+        const top = lobby ? 0 : 48;
+        add(this.add.image(0, top, key).setOrigin(0).setDisplaySize(960, H - top));
       } else if (S.area) {
-        add(
-          this.add
-            .image(0, 50, 'rooms', S.area === 6 ? 'spa' : 'hall')
-            .setOrigin(0)
-            .setDisplaySize(960, 486),
-        );
+        add(this.add.image(0, 50, 'rooms', 'hall').setOrigin(0).setDisplaySize(960, 486));
       } else {
         add(this.add.image(0, 0, 'town').setOrigin(0));
         if (!this.textures.exists('officeFront')) this.textures.addCanvas('officeFront', Office.front());
@@ -235,7 +237,7 @@ function worldScene() {
         } else if (i >= 0) {
           Object.assign(n, figure(n.x, n.y, enemyKey(this, i), 3.4));
           this.figures.push(n);
-        } else if (n.key.startsWith('d') || ['hill', 'exit', 'bath', 'tea', 'spa', 'lobby'].includes(n.key))
+        } else if (n.key.startsWith('d') || ['hill', 'exit', 'bath', 'tea', 'spa', 'soak', 'lobby'].includes(n.key))
           mark = n.name;
         const label = document.createElement('button');
         label.className =
@@ -250,7 +252,7 @@ function worldScene() {
       };
       this.list.forEach(this.mount);
       this.player = figure(S.x, S.y, actorKey(this, -1, look));
-      this.partner = S.buddy == null ? null : figure(S.x, S.y, actorKey(this, S.buddy, look));
+      this.partner = S.buddy == null || S.area === Bathhouse.menArea ? null : figure(S.x, S.y, actorKey(this, S.buddy, look));
       this.giant = MioArt.mount(this, add);
       this.tick(0, 0);
       hud();
@@ -327,11 +329,13 @@ function worldScene() {
           if (top > 500) top = y - 87;
         }
         if (flat && n.key === 'exit') top = 502;
+        const bathExit = blockFor(S.area) === 6 && n.key === 'exit';
+        if (bathExit) top = 489;
         n.tag.hidden = (!n.mark && !arrow) || x < 17 || x > W - 17 || top < 4 || y > H || (!flat && top < 67);
         if (!n.tag.hidden) {
           n.tag.style.transform =
             'translate(' +
-            clamp(Math.round(x - n.tag.offsetWidth / 2), 5, W - n.tag.offsetWidth - 5) +
+            clamp(Math.round(x + (bathExit ? 138 : 0) - n.tag.offsetWidth / 2), 5, W - n.tag.offsetWidth - 5) +
             'px,' +
             Math.round(top) +
             'px)';

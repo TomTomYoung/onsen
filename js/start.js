@@ -241,7 +241,7 @@ async function run() {
   restore();
   addEventListener('resize', resize);
   await Promise.all(
-    ['town', 'rooms', 'faces', 'enemies', 'residence', 'utility', 'atelier', 'interests', 'foyers'].map(
+    ['town', 'rooms', 'baths', 'bandai', 'faces', 'enemies', 'residence', 'utility', 'atelier', 'interests', 'foyers'].map(
       (key) =>
         new Promise((resolve, reject) => {
           document.documentElement.style.setProperty('--' + key, 'url(' + asset(key) + ')');

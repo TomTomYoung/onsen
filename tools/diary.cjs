@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const src = ['data', 'office', 'world', 'households', 'apartments', 'week', 'life']
+const src = ['data', 'office', 'bathhouse', 'world', 'households', 'apartments', 'week', 'life']
   .map((name) => fs.readFileSync(path.join(__dirname, '../js/' + name + '.js'), 'utf8'))
   .join('\n');
 
