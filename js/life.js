@@ -220,9 +220,9 @@ function lifeAt(id, time = S.time, includeParty = true) {
   const scene = includeParty && scenePlaceFor(id, time);
   if (scene)
     return { area: null, k: 'scene', place: scene, label: 'イベント中', moving: false };
-  if (includeParty && S.buddy === id && S.area === Bathhouse.menArea)
+  if (includeParty && Party.has(id) && S.area === Bathhouse.menArea)
     return { area: 6, x: 300, y: 275, k: 'buddy', place: 'ひなた湯・番台', label: '番台で待っている', moving: false };
-  if (includeParty && S.buddy === id)
+  if (includeParty && Party.has(id))
     return {
       area: S.area, x: S.x, y: S.y, k: 'buddy', place: '同行中', label: 'あなたと同行中', moving: false,
     };
@@ -251,7 +251,7 @@ function lifeAt(id, time = S.time, includeParty = true) {
   let label = e.label, together = false;
   if (e.meeting) {
     const other = scheduleFor(e.partner, time).find((row) => row.meeting === e.meeting);
-    if (includeParty && (S.buddy === e.partner || scenePlaceFor(e.partner, time)))
+    if (includeParty && (Party.has(e.partner) || scenePlaceFor(e.partner, time)))
       label = '一人で' + meetings[e.meeting][3];
     else if (day < other.at + other.duration) label = residents[e.partner].first + 'を待つ';
     else together = day < other.next;
@@ -272,7 +272,7 @@ function where(r) {
 function syncLiving() {
   if (!field) return;
   const visible = residents
-    .filter((r) => S.buddy !== r.id)
+    .filter((r) => !Party.has(r.id))
     .map(home)
     .filter((n) => n.area === S.area);
   if (visible.length !== field.locals.length || visible.some((n, i) => n.id !== field.locals[i].id)) {
@@ -332,26 +332,65 @@ function lifeHint(id) {
     (midnight(next) > midnight(S.time) ? '翌' + weekdays[weekday(next)] + '曜 ' : '') + fmt(next);
 }
 
-// Record only missed activities on the date of dismissal. Completed chores
-// from before joining remain visible. No per-frame log or growing history.
-function changeCompanion(id) {
-  const old = S.buddy;
-  if (old === id) return;
-  if (old != null) {
-    const date = midnight(S.time);
-    if (S.missed?.date !== date) S.missed = { date, tasks: {} };
-    const skipped = S.missed.tasks[old] ??= [];
-    for (const e of scheduleFor(old)) {
-      if (date + e.next > (S.joinedAt ?? date) && date + e.next <= S.time && !skipped.includes(e.at))
-        skipped.push(e.at);
-    }
+// Keep the first follower in the original save field. All membership changes
+// pass through set(), so rearranging an existing member never resets her schedule.
+const Party = (() => {
+  const size = 3;
+  const ids = () => S.buddy == null ? [] : [S.buddy, ...(S.followers || [])];
+  const has = id => S.buddy === id || !!S.followers?.includes(id);
+  const full = () => ids().length >= size;
+  const giant = () => Mio.fullSize() && !full();
+  const since = id => S.joinedTimes?.[id] ?? (S.buddy === id ? S.joinedAt : null);
+  function normalize() {
+    const valid = Array.isArray(S.followers) ? S.followers : [];
+    const members = [...new Set([S.buddy, ...valid])].filter(id => Number.isInteger(id) && residents[id]).slice(0, size);
+    S.buddy = members[0] ?? null;
+    S.followers = members.slice(1);
+    S.joinedTimes = Object.fromEntries(members.map(id => [id, since(id) ?? midnight(S.time)]));
+    delete S.joinedAt;
   }
-  S.buddy = id;
-  S.joinedAt = id == null ? null : S.time;
+  function set(next) {
+    if (next.length > size || new Set(next).size !== next.length ||
+        next.some(id => !Number.isInteger(id) || !residents[id])) return false;
+    const date = midnight(S.time);
+    for (const old of ids()) {
+      if (next.includes(old)) continue;
+      if (S.missed?.date !== date) S.missed = {date, tasks:{}};
+      const skipped = S.missed.tasks[old] ??= [];
+      for (const e of scheduleFor(old)) {
+        if (date + e.next > (since(old) ?? date) && date + e.next <= S.time && !skipped.includes(e.at))
+          skipped.push(e.at);
+      }
+    }
+    S.joinedTimes = Object.fromEntries(next.map(id => [id, since(id) ?? S.time]));
+    S.buddy = next[0] ?? null;
+    S.followers = next.slice(1);
+    return true;
+  }
+  const remove = id => set(ids().filter(other => other !== id));
+  function add(id, replace = null) {
+    if (has(id)) return false;
+    if (replace == null) return set([...ids(), id]);
+    return has(replace) && set(ids().map(other => other === replace ? id : other));
+  }
+  // Mio leads the hike. Her mandatory role ends on returning from the spring.
+  function hike() {
+    return set([0, ...ids().filter(id => id !== 0)]);
+  }
+  function story(q) {
+    if (!q?.ally) return [];
+    if (q.kind === 'show') return [0];
+    if (S.mio.joined) return [];
+    return q.map === 'trail' && !Mio.replaying() ? [0, ...ids().filter(id => id !== 0)].slice(0, size) : [0];
+  }
+  return {size, ids, has, full, giant, since, normalize, set, remove, add, hike, story};
+})();
+function changeCompanion(id) {
+  return id == null ? Party.set([]) : Party.add(id);
 }
 function wasPresent(id, e) {
   if (!e) return false;
   const date = midnight(S.time);
-  if (S.buddy === id && date + e.next > (S.joinedAt ?? date)) return false;
+  if (Party.has(id) && date + e.next > (Party.since(id) ?? date)) return false;
   return !(S.missed?.date === date && S.missed.tasks[id]?.includes(e.at));
 }

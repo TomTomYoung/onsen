@@ -238,7 +238,7 @@ function examine(n) {
     ['戻る', closePanel],
     ['今日の予定', () => agenda(id, closePanel)],
   ];
-  if (S.buddy !== id) opts.push(['会いに行く', () => go(home(residents[id]))]);
+  if (!Party.has(id)) opts.push(['会いに行く', () => go(home(residents[id]))]);
   dialog(
     n.name,
     roomText(id, n.station),

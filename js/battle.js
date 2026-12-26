@@ -100,7 +100,8 @@ const Battle = (() => {
     }
     const f = foes[index],
       boss = index === 3,
-      fullSize = practice || Mio.fullSize();
+      members = practice && !Party.ids().length ? [0, 1, 2] : Party.ids(),
+      fullSize = members.length < Party.size && (practice || Mio.fullSize());
     const enemy = { x: boss ? 480 : 685, y: boss ? 238 : 246 };
     const team = [
       human(
@@ -116,12 +117,11 @@ const Battle = (() => {
         0.71,
       ),
     ];
-    const buddy = practice ? 0 : S.buddy;
-    if (buddy != null)
-      team.push(
-        human('friend', buddy, residents[buddy].first, boss ? 255 : 218, boss ? 275 : 172, 40, 40, 6, 2820, 0.44),
-      );
-    if (fullSize) team.push(human('giant', -2, '巨人', boss ? 445 : 197, boss ? 369 : 345, 48, 48, 6, 3220, 0.26));
+    const positions = boss ? [[255,275], [445,369], [180,368]] : [[218,172], [197,345], [100,229]];
+    members.forEach((id, i) => {
+      team.push(human('friend', id, residents[id].first, ...positions[i], 40, 40, 6, 2820, 0.44 - 0.07*i));
+    });
+    if (fullSize) team.push(human('giant', -2, '巨人', ...positions[Math.max(1,members.length)], 48, 48, 6, 3220, 0.26));
     const props = [
       object(
         'ammo',
@@ -156,7 +156,7 @@ const Battle = (() => {
       units: team,
       props,
       drink: practice ? 4 : S.drinks,
-      shoulder: !fullSize && S.mio.joined,
+      shoulder: !practice && !Mio.fullSize() && S.mio.joined,
     });
   }
   function practice() {
@@ -179,8 +179,10 @@ const Battle = (() => {
     const hero = loc(q),
       enemy = loc(target);
     const team = [human('hero', -1, Commands.heroName(), hero.x, hero.y, q.hp, q.max, q.energy, 2070, 0.75)];
-    if (!boss && !alien && q.ally && !S.mio.joined)
-      team.push(human('friend', 0, '澪', hero.x - 53, hero.y + 52, 36, 36, 6, 3180, 0.38));
+    if (!boss && !alien) Party.story(q).forEach((id,i) => {
+      team.push(human('friend', id, residents[id].first, hero.x - 53 - 45*i, hero.y + (i % 2 ? -52 : 52),
+        36, 36, 6, 3180, 0.38 - 0.06*i));
+    });
     const props = slime ? [] : boss
       ? [
           object('west', 'drain', '対岸の旗', '挑発', 139, 181, 74),
@@ -198,7 +200,7 @@ const Battle = (() => {
       story: true,
       id,
       name: slime ? '排水溝のスライム' : boss ? '水路を塞ぐ巨人' : alien ? '誘拐犯の宇宙人' : '円盤の警備機',
-      hp: slime ? 22 : boss ? 40 : alien ? 68 : 20,
+      hp: slime ? 30 : boss ? 40 : alien ? 68 : 20,
       damage: slime ? 7 : boss ? 8 : alien ? 11 : 5,
       move: slime ? '体当たり' : boss ? '鉄拳' : alien ? '怪光線' : '電撃',
       units: team,
@@ -239,6 +241,7 @@ const Battle = (() => {
       if (!u.slot) u.name = Commands.heroName();
       u.evasion ??= 0;
       u.preview ??= 'act';
+      if (u.queue) u.queue.bank ??= Commands.bank(u);
       // Migrate pre-slot saves without reinterpreting the old physical keys.
       if (u.queue && !u.queue.command) {
         const q = u.queue;
@@ -424,7 +427,7 @@ const Battle = (() => {
     if (id === 'dodge') hint = '回避率 75％';
     if (id === 'sweep') hint = '敵全員 ×' + opts.length + '　−2';
     if (id === 'act') hint = target?.type ? target.name : '攻撃・操作';
-    return { ...c, id, opts, targetKind:c.target, target, label, hint:reason || hint, reason, key:Commands.shortcut(u,id).toLowerCase() };
+    return { ...c, id, opts, targetKind:c.target, target, label, hint:reason || hint, reason, key:Commands.shortcut(u,id)?.toLowerCase() };
   }
   function commands(u) {
     return Commands.layout(u).map(id=>describe(u,id));
@@ -456,7 +459,8 @@ const Battle = (() => {
     u.preview = 'act';
   }
   function reslot(u,list) {
-    if (u.queue) {
+    // A queued command belongs to its original slot, even if another row is visible.
+    if (u.queue && u.queue.bank === Commands.bank(u)) {
       const index = list.indexOf(u.queue.command);
       if (index < 0) {
         cancel(u);
@@ -474,13 +478,13 @@ const Battle = (() => {
     }
     const target = targetId == null ? c.target : c.opts.find(t=>t.id===targetId);
     if (!target) return;
-    u.queue = { command, key:c.key, target:single(c)?target.id:null, label:target.label || c.name, source };
+    u.queue = { command, bank:Commands.bank(u), key:c.key, target:single(c)?target.id:null, label:target.label || c.name, source };
     if (source === 'input' && u === current()) fight.pin = true;
     if (u.ready !== null && !fight.action) execute(u);
   }
   function valid(u) {
     const r = u.queue;
-    if (!r || !Commands.layout(u).includes(r.command)) return false;
+    if (!r || !Commands.layout(u,r.bank)?.includes(r.command)) return false;
     const c = describe(u,r.command);
     return !c.reason && (!single(c) || c.opts.some(t=>t.id===r.target));
   }
@@ -897,7 +901,7 @@ const Battle = (() => {
       kind: 'pause',
       title: '戦闘設定',
       rows,
-      sub: '矢印・地面を押して移動。Ａ・Ｓ・Ｄ・Ｆで行動、Ｘで予約取消。<br>「たたかう」で攻撃・仕掛けの操作。Ｗ・Ｅで対象を変更。<br>通常攻撃は移動ではかわせません。「身かわし」で回避率が上がります。赤い円の地点攻撃は範囲の外へ。<br>数字で交代。Space でステータスを開いて技を入れ替え。'
+      sub: '矢印・地面を押して移動。Ａ・Ｓ・Ｄ・Ｆで行動、Ｘで予約取消。<br>「たたかう」で攻撃・仕掛けの操作。Ｗ・Ｅで対象を変更。<br>通常攻撃は移動ではかわせません。「身かわし」で回避率が上がります。赤い円の地点攻撃は範囲の外へ。<br>１〜４で交代。Ｇで次のスロットへ。Space で技を入れ替え。'
     });
   }
   function option(i) {
@@ -941,7 +945,8 @@ const Battle = (() => {
       return say('攻撃が終わったら離脱します。', 1000);
     }
     if (k === 'r') return fight.practice ? end('exit') : canFlee() ? end('fled') : pause();
-    if (['1', '2', '3'].includes(k)) manual(Number(k) - 1);
+    if (['1', '2', '3', '4'].includes(k)) manual(Number(k) - 1);
+    else if (k === 'g') Commands.switchTo(current());
     else if (k === 'w' || k === 'e') cycle(k === 'w' ? -1 : 1);
     else if (seq.includes(k)) request(current(), Commands.layout(current())[seq.indexOf(k)]);
     else if (k === 'x') {
@@ -1025,13 +1030,13 @@ function victory(d) {
   const f = foes[index],
     first = !S.wins[index],
     oldLevel = level(),
-    buddy = S.mio.hill && S.buddy === 0 ? null : S.buddy;
+    members = d.units.filter(u => u.role === 'friend' && !(S.mio.hill && u.id === 0)).map(u => u.id);
   const list = finishTarget(f.key),
-    bond = buddy != null && !S.bonds[buddy];
+    newBonds = members.filter(id => !S.bonds[id]);
   S.coins += 60;
   S.wins[index]++;
   fight = null;
-  if (buddy != null) S.bonds[buddy]++;
+  for (const id of members) S.bonds[id]++;
   if (level() > oldLevel || index === 3) {
     S.hp = maxHP();
     S.mp = 6;
@@ -1048,7 +1053,13 @@ function victory(d) {
       'primary',
     ]);
   if (list.length) opts.push([list[0].first + 'に報告する', () => follow(list[0].id), 'primary']);
-  if (bond) opts.push([residents[buddy].first + 'と二人で過ごす', () => date(buddy)]);
+  if (newBonds.length === 1) {
+    const id = newBonds[0];
+    opts.push([residents[id].first + 'と二人で過ごす', () => date(id)]);
+  } else if (newBonds.length > 1) {
+    opts.push(['二人で過ごす', () => dialog('二人で過ごす', '誰を誘いますか？',
+      [...newBonds.map(id => [residents[id].name, () => date(id)]), ['戻る', closePanel]])]);
+  }
   opts.push(['戻る', closePanel]);
   const msg =
     (first ? f.clue : '無事に追い払った。') +
@@ -1057,7 +1068,7 @@ function victory(d) {
     (level() > oldLevel ? '　Lv.' + level() + ' に上がった！' : '') +
     '</b>' +
     (list.length ? '<br>報告できる相手　' + list.map((r) => r.first).join('、') : '') +
-    (bond ? '<br>住人帳から' + residents[buddy].first + 'と二人で過ごせるようになった。' : '') +
+    (newBonds.length ? '<br>二人で過ごせる相手　' + newBonds.map(id => residents[id].first).join('・') : '') +
     (!S.mio.hill && index !== 3 && allKeys() && !S.wins[3] ? '<br>道具がそろった。南のひなた湯へ向かおう。' : '');
   townReport(d, 'won', (index === 3 ? '第一話　ひなた湯、営業再開！<br>' : '') + msg, opts);
 }

@@ -178,6 +178,10 @@ function listen() {
     }
     if (MioField.active()) return MioField.key(k, true, e.repeat);
     if (lock) {
+      if (k === 'p' && !e.repeat) {
+        if (el('overlay').querySelector('.formation')) return closePanel();
+        if (el('overlay').querySelector('[data-party]')) return partyPanel();
+      }
       const calendar = el('overlay').querySelector('.schedule');
       if (calendar && (k === 'q' || k === 'e')) return calendar.onDay(k === 'q' ? -1 : 1);
       if (!e.repeat && ok)
@@ -217,6 +221,7 @@ function listen() {
     if (k === 't') clockPanel();
     if (k === 'h') directory();
     if (k === 'r') book();
+    if (k === 'p') partyPanel();
   });
   addEventListener('keyup', (e) => {
     if (fight) Battle.key(normalized(e),false);

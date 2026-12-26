@@ -49,7 +49,7 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname, 
     await key('1');
     await key('Space');
     const slots = await layout();
-    assert.deepEqual(slots,[['item','guard','skill','act'],['act','throw','skill','item'],['act','guard','skill','item']]);
+    assert.deepEqual(slots,[['item','guard','skill','act'],['act','throw','skill','item'],['act','guard','skill','item'],['act','guard','skill','item']]);
     await key('r'); await key('b');
     const label = () => p.innerText('.cb-target');
     assert.match(await label(),/湯だこ大王.*1\/3/);

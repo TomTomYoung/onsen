@@ -51,10 +51,21 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
     await key('m'); await windowAt('#overlay .sheet');
     await button('裏山の石段');await button('あとで');
     assert.equal(await p.evaluate(()=>S.buddy),2);
+    // With a full team, taking Mio along requires choosing who returns home.
+    await p.evaluate(()=>{ S.stage[1]=S.stage[3]=3; Party.add(1); Party.add(3); refresh(); });
     assert.equal(await p.evaluate(()=>nearest()?.key),"hill"); await key('a'); await button('澪と裏山へ');
+    await button('やめる'); assert.deepEqual(await p.evaluate(()=>Party.ids()),[2,1,3]);
+    await key('a'); await button('澪と裏山へ'); await p.click('#overlay [data-i="2"]');
     await p.waitForFunction(()=>S.mio.run?.map==='trail');
+    assert.deepEqual(await p.evaluate(()=>Party.ids()),[0,2,1]);
     assert.deepEqual(await p.evaluate(()=>[S.buddy,S.mio.run.ally,S.stage[2],S.mio.run.energy,S.time]),[0,true,3,6,late]);
     await key('m'); await windowAt('#q-card section'); await key('s');
+    await p.evaluate(()=>Object.assign(S.mio.run,{x:253,y:650}));
+    await p.waitForFunction(()=>fight || document.querySelector('#q-act')?.textContent.includes('警備機'));
+    if (!await p.evaluate(()=>!!fight)) await key('a');
+    await p.waitForFunction(()=>fight?.story);
+    assert.deepEqual(await p.evaluate(()=>fight.units.map(u=>u.id)),[-1,0,2,1]);
+    await key('r'); await key('a'); await p.waitForFunction(()=>!fight);
     await p.evaluate(()=>Object.assign(S.mio.run,{x:252,y:1236,beaten:['a'],taken:['gloves'],gloves:true,hp:18,energy:1}));
     await key('a'); await home();
     await p.reload(); await resumeSave(p); await home();
@@ -67,7 +78,8 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
     await p.evaluate(()=>Object.assign(S.mio.run,{talk:[['澪','おかえりなさい。']],after:'finish'}));
     await key('a');
     const next=4*1440+420;
-    assert.deepEqual(await p.evaluate(()=>[S.time,S.stage[2],S.mio.joined,Mio.fullSize(),Mio.nextInterrupt(),S.buddy]),[late,3,true,false,next,null]);
+    assert.deepEqual(await p.evaluate(()=>[S.time,S.stage[2],S.mio.joined,Mio.fullSize(),Mio.nextInterrupt(),S.buddy]),[late,3,true,false,next,2]);
+    assert.deepEqual(await p.evaluate(()=>Party.ids()),[2,1]);
     await p.evaluate(t=>waitUntil(t),next-1);assert.equal(await p.evaluate(()=>Mio.fullSize()),false);
     await p.evaluate(t=>waitUntil(t),next);
     assert.deepEqual(await p.evaluate(()=>[Mio.fullSize(),S.mio.at]),[true,'big']);

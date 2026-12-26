@@ -312,3 +312,16 @@
 #tips #statusBtn {color:inherit;font-size:inherit}
 #tips #statusBtn:hover {color:#fff4bd}
 #tips {gap:14px}
+
+/* Four independently charged actors fit in the same height as a solo battle. */
+#combat .cb-party.four {gap:2px}
+#combat .four .cb-unit {min-height:0;height:28px;padding:0 7px 4px;font-size:16px;line-height:19px}
+#combat .four .cb-unit kbd {line-height:17px;font-size:14px}
+#combat .four .cb-gauge {height:3px;bottom:0}
+#combat .cb-actions {min-width:0}
+#combat .cb-row {display:grid;grid-template-columns:1fr 122px 36px 144px 36px 74px}
+#combat .cb-row button {height:36px;padding:2px 4px}
+#combat .cb-row>span {font-size:16px;white-space:nowrap;padding-left:0}
+#combat .cb-row .cb-target {min-width:0;white-space:nowrap;font-size:15px}
+#combat .cb-row [data-key="g"] {color:var(--gold);border-color:#be9f69}
+#combat .cb-row [data-key="g"] b {font-weight:400}

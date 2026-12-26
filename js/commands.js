@@ -2,7 +2,15 @@
 // Slot letters belong to the controller, never to a saved action.
 const Commands = (() => {
   const keys = ['a', 's', 'd', 'f'];
-  const defaults = ['act', 'guard', 'skill', 'item'];
+  const presets = [
+    ['act', 'guard', 'skill', 'item'],
+    ['act', 'throw', 'sweep', 'dodge'],
+    ['act', 'guard', 'throw', 'item'],
+    ['act', 'dodge', 'skill', 'sweep'],
+  ];
+  const count = presets.length;
+  const validIndex = i => Number.isInteger(i) && i >= 0 && i < count;
+  const bank = u => validIndex(S.activeSlots?.[u.id]) ? S.activeSlots[u.id] : 0;
   const heroName = () => cleanName(S.heroName) || '悠介';
   const cleanName = value => Array.from(String(value ?? '').replace(/[^\p{L}\p{N}々ー]/gu, '')).slice(0,4).join('');
   function catalog(u, fused = S.mio.fused) {
@@ -31,17 +39,41 @@ const Commands = (() => {
     if (q) return S.mio.fused ? 14 : 12 + (q.gloves ? 4 : 0);
     return 10 + 2*level() + ((S.mio.hill?.gloves || S.mio.gloves) ? 4 : 0);
   }
-  function layout(u) {
-    const list = S.commandSlots?.[u.id];
-    return Array.isArray(list) && list.length === keys.length &&
-      new Set(list).size === list.length && list.every(id => Object.hasOwn(catalog(u), id)) ? list : defaults;
+  function valid(list) {
+    return Array.isArray(list) && list.length === keys.length && new Set(list).size === keys.length &&
+      list.every(id => presets.some(p => p.includes(id)));
+  }
+  function migrate() {
+    // Old saves contain one ASDF row per actor. Preserve it as slot 1.
+    const slots = S.commandSlots, active = S.activeSlots;
+    S.commandSlots = {};
+    S.activeSlots = {};
+    const actor = id => ['-2','-1'].includes(id) || Object.hasOwn(residents,id) && Number.isInteger(residents[id]?.id);
+    for (const [id, index] of Object.entries(active || {})) {
+      if (actor(id) && validIndex(index)) S.activeSlots[id] = index;
+    }
+    for (const [id, value] of Object.entries(slots || {})) {
+      if (!actor(id)) continue;
+      const banks = valid(value) ? [value] : value;
+      S.commandSlots[id] = presets.map((row, i) => valid(banks?.[i]) ? banks[i] : row.slice());
+    }
+  }
+  function layout(u, index = bank(u)) {
+    return S.commandSlots?.[u.id]?.[index] ?? presets[index];
+  }
+  function switchTo(u, index = (bank(u) + 1) % count) {
+    if (!validIndex(index) || bank(u) === index) return;
+    (S.activeSlots ??= {})[u.id] = index;
+    if (fight) Battle.reslot(u, layout(u));
+    save();
   }
   function equip(u, slot, id) {
-    const list = layout(u).slice(), from = list.indexOf(id);
     if (!Object.hasOwn(catalog(u),id) || !keys[slot]) return false;
+    const list = layout(u).slice(), from = list.indexOf(id);
     if (from >= 0) list[from] = list[slot];
     list[slot] = id;
-    (S.commandSlots ??= {})[u.id] = list;
+    const banks = (S.commandSlots ??= {})[u.id] ??= presets.map(row => row.slice());
+    banks[bank(u)] = list;
     if (fight) Battle.reslot(u, list);
     save();
     return true;
@@ -51,5 +83,5 @@ const Commands = (() => {
     return ({ self:'自分', hero:'用務員', party:'味方全員', all:'敵全員', enemy:'敵１体', either:'敵・仕掛け' })[c.target] +
       (c.range ? '　半径' + c.range : '');
   }
-  return {keys, power, catalog, layout, equip, shortcut, rangeText, heroName, cleanName};
+  return {keys, count, bank, switchTo, migrate, power, catalog, layout, equip, shortcut, rangeText, heroName, cleanName};
 })();

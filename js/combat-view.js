@@ -7,16 +7,16 @@ const BattleView = (() => {
     const root = el('combat'),
       tips = el('tips'),
       old = tips.innerHTML;
-    tips.innerHTML = '<span>矢印 移動</span><span><kbd>ASDF</kbd> 技</span><span><kbd>W E</kbd> 対象</span><span><kbd>X</kbd> 取消</span><span><kbd>1〜3</kbd> 交代</span><span><kbd>Space</kbd> ステータス</span><span><kbd>Esc</kbd> 設定</span>';
+    tips.innerHTML = '<span>矢印 移動</span><span><kbd>ASDF</kbd> 技</span><span><kbd>W E</kbd> 対象</span><span><kbd>X</kbd> 取消</span><span><kbd>G</kbd> スロット</span><span><kbd>1〜4</kbd> 交代</span><span><kbd>Space</kbd> ステータス</span><span><kbd>Esc</kbd> 設定</span>';
     root.innerHTML = `<div class="cb-head">
       <div class="cb-enemy"><span><b>${f.name}</b><small></small></span><div><i></i></div></div>
       <div class="cb-risk"><span></span><div><i></i></div></div>
       <button data-key="m"></button><button data-key=" ">ステータス Space</button><button data-key="p">設定</button><button data-key="r">${f.practice ? '終了' : 'にげる'}</button>
     </div><div class="cb-world"><canvas width="960" height="414"></canvas><div class="cb-message"></div></div>
     <div class="cb-base">
-      <div class="cb-party">${f.units.map((u) => `<button class="cb-unit" data-key="${u.slot + 1}"><kbd>${u.slot + 1}</kbd><span>${u.name}</span><span class="cb-stat"></span><span class="cb-queue"></span><div class="cb-gauge"><i></i></div></button>`).join('')}</div>
+      <div class="cb-party${f.units.length===4?' four':''}">${f.units.map((u) => `<button class="cb-unit" data-key="${u.slot + 1}"><kbd>${u.slot + 1}</kbd><span>${u.name}</span><span class="cb-stat"></span><span class="cb-queue"></span><div class="cb-gauge"><i></i></div></button>`).join('')}</div>
       <div class="cb-actions">
-        <div class="cb-row"><span></span><button data-key="w">◀ W</button><b class="cb-target"></b><button data-key="e">E ▶</button><button data-key="x">取消 X</button></div>
+        <div class="cb-row"><span></span><button data-key="g" title="次のスロットへ"><kbd>G</kbd> <b></b></button><button data-key="w">◀ W</button><b class="cb-target"></b><button data-key="e">E ▶</button><button data-key="x">取消 X</button></div>
         <div class="cb-keys">${Commands.keys.map((k) => `<button data-key="${k}"><kbd>${k.toUpperCase()}</kbd> <span></span><small></small></button>`).join('')}</div>
       </div>
     </div>
@@ -158,6 +158,7 @@ const BattleView = (() => {
         bar(row.querySelector('i'), u.fill);
       }
       text($('.cb-row span'), hero.name + '　気合 ' + hero.mp + '/6');
+      text(button('g').querySelector('b'), 'スロット ' + (Commands.bank(hero) + 1));
       const act = commands.find(c=>c.id==='act');
       const selected = commands.find(c=>c.key===hover && c.range) ||
         commands.find(c=>c.id===hero.preview && c.range && (c.targetKind==='all' || c.targetKind==='party' || c.reason)) || picker || commands.find(c=>c.range) || commands[0];

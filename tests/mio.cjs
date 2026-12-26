@@ -253,6 +253,7 @@ async function run(browser, alt) {
     assert.equal((await read()).talk[0][1],'澪さん！');
     await talk();
     await check(()=>fight?.id==='slime');
+    assert.equal(await p.evaluate(()=>fight.max),30);
     await hit();
     await hit('s');
     await check(()=>fight.turn===2);

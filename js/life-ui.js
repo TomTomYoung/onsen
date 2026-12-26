@@ -77,7 +77,7 @@ function directory(block = blockFor(S.area)) {
     const id = r.id,
       h = households[id],
       p = lifeAt(id),
-      here = p.area === flatArea(id) && S.buddy !== id;
+      here = p.area === flatArea(id) && !Party.has(id);
     list.push(
       '<button class="unit" data-i="' +
         opts.length +
@@ -90,7 +90,7 @@ function directory(block = blockFor(S.area)) {
         '</strong><br>' +
         hobbies[h.craft] +
         '　<span class="label">' +
-        (S.buddy === id ? '同行中' : here ? '在宅・' + (p.moving ? '移動中' : p.place) : '外出中') +
+        (Party.has(id) ? '同行中' : here ? '在宅・' + (p.moving ? '移動中' : p.place) : '外出中') +
         '</span><br><small>' +
         h.object +
         '</small></span></button>',
@@ -134,12 +134,12 @@ function waitForResident(id) {
 // The profile offers a single trip to the next shared activity. Keep the
 // ordinary request as the default action, even for a first-time visitor.
 function appointmentOption(id) {
-  if (S.buddy === id) return null;
+  if (Party.has(id)) return null;
   const day = weeklyLife[id].findIndex((d) => d?.am.meeting || d?.pm?.meeting);
   if (day < 0) return null;
   let start = midnight(S.time) + ((day - weekday(S.time) + 7) % 7) * 1440;
   const row = scheduleFor(id, start).find((e) => e.meeting);
-  if (S.buddy === row.partner) return null;
+  if (Party.has(row.partner)) return null;
   if (start + row.next <= S.time) start += 7 * 1440;
   const time = start + meetingTime(row, start);
   const when = time <= S.time ? '今' : dayLabel(time) + ' ' + fmt(time);
@@ -169,14 +169,14 @@ function agenda(id, back = () => profile(id), offset = 0) {
     const at = e.meeting ? meetingTime(e, start) : arrivalTime(e);
     const past = start + e.next <= S.time;
     const place = (e.gate ? '外・' : '') + e.place;
-    const label = e.meeting && S.buddy === e.partner ? '一人で' + meetings[e.meeting][3] : e.label;
+    const label = e.meeting && Party.has(e.partner) ? '一人で' + meetings[e.meeting][3] : e.label;
     rows.push('<button class="period' + (now ? ' present' : '') + '" data-i="' + opts.length +
       '"' + (past ? ' disabled' : '') + '><b>' + fmt(at) + '</b><small>' + place +
       '</small><span>' + label + '</span></button>');
     opts.push([label, () => {
       if (!waitUntil(start + at)) return;
       toast(weekdays[weekday(S.time)] + '曜 ' + fmt(S.time) + '　' + r.first + '　／　' + lifeHint(id), 6500);
-      if (S.buddy === id || (lifeAt(id).area === flatArea(id) && S.area === flatArea(id))) return;
+      if (Party.has(id) || (lifeAt(id).area === flatArea(id) && S.area === flatArea(id))) return;
       const visit = document.createElement('button');
       visit.textContent = lifeAt(id).away ? '戻りを待つ' : '会いに行く';
       visit.onclick = () => {
@@ -188,7 +188,7 @@ function agenda(id, back = () => profile(id), offset = 0) {
   }
   const actions = [
     ['自宅へ行く', () => toApartment(id)],
-    [p.away ? '戻りを待って会う' : '本人に会う', () => go(home(r)), S.buddy === id ? 'off' : ''],
+    [p.away ? '戻りを待って会う' : '本人に会う', () => go(home(r)), Party.has(id) ? 'off' : ''],
     ['住人帳へ', () => profile(id)],
   ];
   const tail = actions.map(([label, , state], i) =>
@@ -197,7 +197,7 @@ function agenda(id, back = () => profile(id), offset = 0) {
   const due = Mio.nextInterrupt();
   const note = due < start + 1440 && due >= S.time
     ? dayLabel(due) + ' ' + fmt(due) + ' に「澪の話」で時間送りが止まります。'
-    : S.buddy === id
+    : Party.has(id)
       ? '同行中は予定を休みます。選ぶと時間だけが進み、別れた時点の予定に戻ります。'
       : '行を選ぶとその時刻まで待ちます。過ぎた予定は翌週を選択。外＝団地外';
   panel(
@@ -296,7 +296,7 @@ function nextReturn(id, time = S.time) {
 function houseAction() {
   if (!isFlat(S.area)) return null;
   const id = S.area - 10, r = residents[id];
-  if (S.buddy === id) return ['同行中の' + r.first, () => profile(id, false)];
+  if (Party.has(id)) return ['同行中の' + r.first, () => profile(id, false)];
   if (lifeAt(id).area === S.area) return [r.first + 'と話す', () => go(home(r))];
   const at = nextReturn(id);
   if (at == null) return ['予定を見る', () => agenda(id, closePanel)];

@@ -428,7 +428,7 @@ const MioArt = (() => {
     }
   }
   function mount(scene, add) {
-    if (!S.mio.joined) return null;
+    if (!S.mio.joined || (Mio.fullSize() && Party.full())) return null;
     const key = 'giantPal';
     if (!scene.textures.exists(key)) {
       const texture = scene.textures.createCanvas(key, 132, 108);
@@ -448,19 +448,7 @@ const MioArt = (() => {
         .setDepth(S.y + 2);
       return;
     }
-    const dest = trail.find((a) => dist(a, S) > 64 && (!p || dist(a, p) > 31) && ground(a.x, a.y, S.area));
-    const offset = [
-      [76, 0],
-      [-76, 0],
-      [0, 66],
-      [0, -66],
-      [53, 0],
-      [-53, 0],
-      [0, 41],
-      [0, -41],
-    ].find(([dx, dy]) => ground(S.x + dx, S.y + dy, S.area) && (!p || dist({ x: S.x + dx, y: S.y + dy }, p) > 28));
-    const x = dest?.x ?? S.x + (offset?.[0] || 0),
-      y = dest?.y ?? S.y + (offset?.[1] || 0);
+    const {x,y} = p || S;
     sprite
       .setScale(isFlat(S.area) ? 0.54 : 0.82)
       .setPosition(x, y)

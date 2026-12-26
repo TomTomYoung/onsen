@@ -182,12 +182,12 @@ const Mio = (() => {
   }
   function hub() {
     const m = state();
-    if (m.hill) return dialog('澪と裏山へ', (S.buddy === 0
+    if (m.hill) return dialog('澪と裏山へ', (Party.has(0)
         ? '「源泉を見に行きましょう。駐輪場の先の石段よ」'
         : '「先に用事を済ませてきて。東の石段で合流しましょう」') +
         '<br>源泉を調べるまでは、ひなた湯は臨時休業です。', [
         ['裏山の石段へ案内', () => go(hillGate), 'primary'],
-        ...(S.buddy === 0 ? [['澪と別れる', () => { changeCompanion(null); closePanel(); refresh(); toast('澪とは東の石段で合流できます。'); }]] : []),
+        ...(Party.has(0) ? [['澪と別れる', () => { Party.remove(0); closePanel(); refresh(); toast('澪とは東の石段で合流できます。'); }]] : []),
         ['戻る',closePanel],
       ], 0);
     if (m.errand) {
@@ -263,7 +263,7 @@ const Mio = (() => {
     const prior = replay;
     if (!prior) {
       S.time = Math.max(540, S.time);
-      changeCompanion(null);
+      Party.remove(0);
       S.area = 0;
       S.x = 727;
       S.y = 610;

@@ -107,9 +107,9 @@ const StatusMenu = (() => {
     const q = S.mio.run;
     const members = [{role:'hero',id:-1,name:Commands.heroName(),hp:q?.hp ?? S.hp,
       max:q?.max ?? maxHP(),mp:q?.energy ?? S.mp,ms:q?2070:2100}];
-    const id = q ? (q.ally ? 0 : null) : S.buddy;
-    if (id != null) members.push({role:'friend',id,name:residents[id].first,hp:q?36:40,max:q?36:40,mp:6,ms:q?3180:2820});
-    if (Mio.fullSize() && !q) members.push({role:'giant',id:-2,name:'巨人',hp:48,max:48,mp:6,ms:3220});
+    for (const id of q ? Party.story(q) : Party.ids())
+      members.push({role:'friend',id,name:residents[id].first,hp:q?36:40,max:q?36:40,mp:6,ms:q?3180:2820});
+    if (!q && Party.giant()) members.push({role:'giant',id:-2,name:'巨人',hp:48,max:48,mp:6,ms:3220});
     return members;
   }
   function show() {
@@ -170,7 +170,9 @@ const StatusMenu = (() => {
     const info=editing ? entries[choice][1] : all[list[slot]];
     const key=Commands.keys[slot].toUpperCase();
     return `<div class="st-setup">
-      <h3>戦闘スロット<small>${editing?key+' に入れる技を選択':'入れ替える枠を選択'}</small></h3>
+      <h3 class="st-banks">スロット
+        ${Array.from({length:Commands.count},(_,i)=>`<button data-bank="${i}" aria-label="スロット${i+1}" aria-pressed="${i===Commands.bank(u)}" class="${i===Commands.bank(u)?'on':''}">${i+1}</button>`).join('')}
+        <button data-next>次へ G</button><small>${editing?key+' に入れる技を選択':'入れ替える枠を選択'}</small></h3>
       <div class="st-slots">${list.map((id,i)=>`<button data-slot="${i}" class="st-slot ${slot===i?'on':''}"><kbd>${Commands.keys[i].toUpperCase()}</kbd><span>${all[id].name}${id==='act'?'・操作':''}</span></button>`).join('')}</div>
       <h3>使える技<small>${list.includes('act')?'装備中の技を選ぶと枠を交換':'仕掛けを使うには「たたかう」を装備'}</small></h3>
       <div class="st-list">${entries.map(([id,c],i)=>`<button data-command="${i}" class="${(editing?choice===i:list[slot]===id)?'on':''}">
@@ -198,7 +200,7 @@ const StatusMenu = (() => {
       <div class="st-nav">${team.map((m,i)=>`<button data-actor="${i}" class="${actor===i?'on':''}">${i+1}　${m.name}</button>`).join('')}
         <button data-tab="0" class="${records?'':'on'}">能力・技</button><button data-tab="1" class="${records?'on':''}">持ち物・記録</button></div>
       <div class="st-body">${portrait(u)}${records?logView(u):skillsView(u)}</div>
-      <div class="st-help">１〜３　仲間　　Tab　切替　　矢印　選択　　Ａ　決定　　Ｓ　戻る${records?'<button data-title>タイトルへ</button>':''}<button data-back>${editing||records?'戻る':'閉じる'}　S</button></div>
+      <div class="st-help">１〜４　メンバー　　Ｇ　スロット　　Tab　表示切替　　矢印　選択　　Ａ　決定${records?'<button data-title>タイトルへ</button>':''}<button data-back>${editing||records?'戻る':'閉じる'}　S</button></div>
     </section>`;
     const canvas=panel.querySelector('canvas');
     if (canvas) {
@@ -233,6 +235,11 @@ const StatusMenu = (() => {
     if (panel.querySelector('form')) return render();
     if (records || editing) {records=editing=false;render();} else close();
   }
+  function changeBank(index) {
+    Commands.switchTo(team[actor], index);
+    records = editing = false;
+    render();
+  }
   function switchTo(i) {
     if (!team[i]) return;
     actor=i;editing=false;render();
@@ -241,7 +248,9 @@ const StatusMenu = (() => {
     const b=e.target.closest('button');
     if (!b || b.disabled) return;
     const d=b.dataset;
-    if ('slot' in d) selectSlot(+d.slot);
+    if ('bank' in d) changeBank(+d.bank);
+    else if ('next' in d) changeBank();
+    else if ('slot' in d) selectSlot(+d.slot);
     else if ('command' in d) selectCommand(+d.command);
     else if ('actor' in d) switchTo(+d.actor);
     else if ('tab' in d) {records=!!+d.tab;editing=false;render();}
@@ -253,7 +262,8 @@ const StatusMenu = (() => {
   function key(k) {
     if (k===' ') return close();
     if (['Escape','s','x'].includes(k)) return back();
-    if (['1','2','3'].includes(k)) return switchTo(+k-1);
+    if (k==='g') return changeBank();
+    if (['1','2','3','4'].includes(k)) return switchTo(+k-1);
     if (k==='Tab') {records=!records;editing=false;return render();}
     if (records) return;
     if (['a','z','Enter'].includes(k)) return editing ? selectCommand(choice) : selectSlot(slot);
