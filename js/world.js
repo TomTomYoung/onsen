@@ -26,6 +26,7 @@ function objects(area) {
   ];
   const exit = point('exit', '外に出る', 480, 498, area);
   if (area === 6) return people.concat(exit, footbath,
+    S.wins[3] ? [point('jobs','浴場の仕事',478,262,6)] : [],
     Bathhouse.doors.map(d => point(d.id, d.label, d.x, d.y, area)));
   return people.concat(exit, point('tea', 'お茶で休む', 480, 331, area));
 }

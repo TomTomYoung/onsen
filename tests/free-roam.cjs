@@ -60,18 +60,18 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
     assert.deepEqual(await p.evaluate(()=>Party.ids()),[0,2,1]);
     assert.deepEqual(await p.evaluate(()=>[S.buddy,S.mio.run.ally,S.stage[2],S.mio.run.energy,S.time]),[0,true,3,6,late]);
     await key('m'); await windowAt('#q-card section'); await key('s');
-    await p.evaluate(()=>Object.assign(S.mio.run,{x:253,y:650}));
+    await p.evaluate(()=>Object.assign(S.mio.run,{x:1640,y:430}));
     await p.waitForFunction(()=>fight || document.querySelector('#q-act')?.textContent.includes('警備機'));
     if (!await p.evaluate(()=>!!fight)) await key('a');
     await p.waitForFunction(()=>fight?.story);
     assert.deepEqual(await p.evaluate(()=>fight.units.map(u=>u.id)),[-1,0,2,1]);
     await key('r'); await key('a'); await p.waitForFunction(()=>!fight);
-    await p.evaluate(()=>Object.assign(S.mio.run,{x:252,y:1236,beaten:['a'],taken:['gloves'],gloves:true,hp:18,energy:1}));
+    await p.evaluate(()=>Object.assign(S.mio.run,{x:320,y:2180,beaten:['drone'],taken:['gloves'],gloves:true,hp:18,energy:1}));
     await key('a'); await home();
     await p.reload(); await resumeSave(p); await home();
-    assert.deepEqual(await p.evaluate(()=>[S.hp,S.mp,S.mio.hill.gloves,S.mio.hill.beaten,S.time]),[18,1,true,['a'],late]);
+    assert.deepEqual(await p.evaluate(()=>[S.hp,S.mp,S.mio.hill.gloves,S.mio.hill.beaten,S.time]),[18,1,true,['drone'],late]);
     assert.equal(await p.evaluate(()=>nearest()?.key),"hill"); await key('a'); await button('澪と裏山へ');
-    assert.deepEqual(await p.evaluate(()=>[S.mio.run.map,S.mio.run.beaten,S.mio.run.taken,S.mio.run.hp]),['trail',['a'],['gloves'],18]);
+    assert.deepEqual(await p.evaluate(()=>[S.mio.run.map,S.mio.run.beaten,S.mio.run.taken,S.mio.run.hp]),['trail',['drone'],['gloves'],18]);
     // Finish the late join via the same callbacks the scripted dialogue uses.
     await p.evaluate(()=>{S.mio.fused=true; Object.assign(S.mio.run,{talk:[['澪','手当てが済んだわ。']],after:'join'});});
     await key('a');

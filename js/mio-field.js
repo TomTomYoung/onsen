@@ -8,48 +8,12 @@ const MioField = (() => {
     bandai: [960, 536, 'ひなた湯 ・ 番台'],
     bath: [1248, 630, 'ひなた湯 ・ 男湯'],
     women: [1248, 630, 'ひなた湯 ・ 女湯'],
-    trail: [1728, 1344, '裏山 ・ 渓流の道'],
+    trail: Yumichi.size,
     spring: [1344, 944, '裏山 ・ 露天風呂'],
     hut: [1248, 630, '源泉小屋'],
     stage: [1248, 850, '集会室 ・ 発表会'],
     hall: [1344, 656, '集会室 ・ 廊下'],
   };
-  // A buried supply pipe follows the stream. Both bridges span its entire width.
-  const paths = [
-    [
-      [252, 1260],
-      [252, 974],
-      [512, 974],
-      [512, 666],
-      [248, 666],
-      [248, 376],
-      [648, 376],
-      [1112, 376],
-      [1448, 376],
-      [1448, 144],
-    ],
-    [
-      [512, 974],
-      [1160, 974],
-      [1160, 720],
-      [1464, 720],
-      [1464, 376],
-    ],
-    [
-      [1160, 974],
-      [1464, 974],
-      [1464, 1180],
-    ],
-    [
-      [248, 376],
-      [248, 172],
-      [512, 172],
-    ],
-    [
-      [1112, 376],
-      [1112, 644],
-    ],
-  ];
   const seats = [];
   for (let y = 375; y <= 645; y += 126) for (let x of [225, 643]) seats.push([x, y, 316, 67]);
   const inBox = (x, y, [a, b, w, h], s = 0) => x >= a - s && x <= a + w + s && y >= b - s && y <= b + h + s;
@@ -59,8 +23,6 @@ const MioField = (() => {
   const dot = (x, y) => ({ x, y });
   const here = () => zones[Q().map];
   const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-  const edgeDist = (x, y, [a, b], [u, v]) =>
-    Math.hypot(x - clamp(x, Math.min(a, u), Math.max(a, u)), y - clamp(y, Math.min(b, v), Math.max(b, v)));
   const stageIs = (...states) => states.includes(Q()?.step);
   function pass(x, y) {
     const q = Q(),
@@ -72,9 +34,7 @@ const MioField = (() => {
       case 'town':
         return ground(x, y, 0);
       case 'trail':
-        return paths.some((line) =>
-          line.some((v, i) => i && edgeDist(x, y, line[i - 1], v) < (x >= 760 && x <= 968 ? 49 : 65)),
-        );
+        return Yumichi.pass(q,x,y);
       case 'bandai':
         return Bathhouse.lobbyFloor(x, y);
       case 'bath':
@@ -141,6 +101,17 @@ const MioField = (() => {
   }
   function resume() {
     const q = Q();
+    // Move old trail saves to a valid landing, retaining loot and open quests.
+    if (q.map === 'trail' && !q.yumichi) {
+      const up = q.step === 'downhill' || q.y < 525;
+      Object.assign(q,{yumichi:true,x:up?2140:320,y:up?240:2110});
+      if(q.duel && !q.duel.result){
+        const d=q.duel;
+        d.cam={x:up?1520:0,y:up?40:1850,sx:1,sy:1};
+        d.enemy={x:up?460:520,y:193};
+        d.units.forEach((u,i)=>Object.assign(u,{x:up?610-i*30:320+i*35,y:230,path:[]}));
+      }
+    }
     // Old saves may still face the desk during the opening monologue.
     if (q.map === 'office' && q.step === 'ring' && !q.walked &&
         (q.after === 'ring' || !q.talk.length)) q.dir = 0;
@@ -267,7 +238,7 @@ const MioField = (() => {
     }
     S.mio.hill = null;
     S.mio.run = q;
-    Object.assign(q,{map:'trail',x:252,y:1170,dir:2,step:'climb',ally:true,
+    Object.assign(q,{map:'trail',yumichi:true,x:320,y:2110,dir:2,step:'climb',ally:true,
       hp:S.hp,max,energy:S.mp,talk:[],after:'',menu:null,ignore:null});
     resume();
     save();
@@ -360,7 +331,12 @@ const MioField = (() => {
     if (name === 'fight') return battle('giant');
     if (name === 'rescue') return battle('invader');
 
+    if (name==='basin') {
+      q.basin=true;
+      return instant('give');
+    }
     if (name === 'saveLife') {
+      Landline.pulse();
       S.mio.fused = true;
       q.hp = 1;
       q.step = 'second';
@@ -368,6 +344,7 @@ const MioField = (() => {
       return say('用務員', '……どくん。どくん。息が、できる。');
     }
     if (name === 'join') {
+      q.taken=q.taken.filter(id=>id!=='arm');
       S.mio.joined = true;
       S.mio.joinDate = midnight(S.time);
       S.mio.gloves = !!q.gloves;
@@ -376,7 +353,7 @@ const MioField = (() => {
       S.hp = q.hp;
       S.mp = 6;
       instant('downhill');
-      return notify('巨人が仲間になった！　今日は肩に乗って同行する。', 5000);
+      return notify('裏山の巨人が仲間になった！　今日は肩に乗って同行する。', 5000);
     }
     if (name === 'transform') {
       q.step = 'foyer';
@@ -437,13 +414,14 @@ const MioField = (() => {
   };
   function task() {
     const q = Q();
+    if(q.map==='hut' && q.step==='give' && q.basin) return '澪に右腕を渡す';
     if (q.map === 'office' && q.step !== 'ring')
       return stageIs('meet') ? '↓ で出口まで歩き、ひなた湯へ向かう' : '管理室を出て団地に戻る';
     if (q.map === 'town' && stageIs('meet') && q.y < 943)
       return q.y <= 620
         ? (q.x < 768 ? '噴水の左の階段を下りて、ひなた湯へ' : '噴水の右の階段を下りて、ひなた湯へ')
         : '階段を下りて、ひなた湯の前で澪と話す';
-    if (q.map === 'trail' && q.step === 'climb') return '橋を渡り、北東の石段から源泉へ';
+    if (q.map==='trail') return Yumichi.objective(q);
     if (q.map === 'town' && stageIs('tap', 'bath')) return 'ひなた湯に入る';
     if (q.map === 'bandai') {
       if (q.step === 'scream') return '右の赤い暖簾から女湯へ！';
@@ -502,39 +480,22 @@ const MioField = (() => {
       if (hot) add('exit', 615, 584, '外へ出る', 'exit', s === 'downhill', 63);
       add('tap', ...Bathhouse.tap(q.map), hot ? '湯に浸かる' : '湯口を調べる',
         'spout', hot ? s === 'soak' : s === 'tap', hot ? 112 : 134);
-      if (hot) add('heal', 926, 347, '澪と話す', 'npc', s === 'give', 83, 0);
+      if (hot) add('heal', 926, 347, q.basin && s==='give'?'右腕を渡す':'澪と話す', 'npc', s === 'give', 83, 0);
       else add('bucket', 955, 412, '桶を調べる', 'bucket', false, 64);
       if (!q.taken.includes('kit')) add('kit', hot ? 220 : 258, 350, '救急箱を開ける', 'chest');
     }
-    if (q.map === 'trail') {
-      add('south', 252, 1242, '団地へ戻る', 'exit', stageIs('downhill'), 65);
-      add('north', 1448, 166, '石段を上る', 'stairs', !stageIs('downhill'), 65);
-      add('sign', 516, 984, '道しるべ', 'sign', false, 55);
-      add('well', 245, 179, '湧き水を飲む', 'well');
-      for (let [id, x, y] of [
-        ['gloves', 1470, 1185],
-        ['milk', 518, 166],
-        ['fund', 1110, 634],
-      ])
-        if (!q.taken.includes(id)) add(id, x, y, '宝箱を開ける', 'chest');
-      for (let [id, x, y] of [
-        ['a', 253, 590],
-        ['b', 1160, 877],
-        ['c', 1448, 306],
-      ])
-        if (!q.beaten.includes(id)) add(id, x, y, '警備機と戦う', 'robot', false, 85);
-    }
+    if(q.map==='trail') Yumichi.objects(q,add);
     if (q.map === 'spring') {
       const first = stageIs('pool', 'lure');
       if (stageIs('pool', 'lure', 'downhill')) add('south', 611, 817, '山道へ戻る', 'exit', stageIs('downhill'));
-      if (stageIs('downhill')) add('cut', 1165, 809, '近道で下山', 'stairs', true);
+      if (stageIs('downhill')) add('cut',1165,809,'手入れ道へ','stairs',true);
       add('hut', 221, 214, '源泉小屋', 'door', stageIs('cabin', 'soak', 'give'), 80);
       if (first || stageIs('rush', 'dry'))
         add(
           'giant',
           first ? 570 : stageIs('dry') ? 912 : 785,
           first ? 475 : stageIs('dry') ? 520 : 565,
-          '巨人に挑む',
+          '巨人に話しかける',
           'giant',
           stageIs('pool', 'dry'),
           first ? 228 : 124,
@@ -605,6 +566,8 @@ const MioField = (() => {
       return say('持ち物', '回復用の牛乳を１本手に入れた。');
     }
     if (n.kind === 'robot') return battle(id);
+    if(q.map==='trail' && (id==='sign' || n.kind==='landmark'))
+      return Yumichi.use(q,id,{say,notify,go});
     switch (id) {
       case 'office':
         return go('office', Office.inside.x, Office.inside.y);
@@ -640,6 +603,7 @@ const MioField = (() => {
             ['澪', 'そういえば、ゆうべ裏山で大きな音がしたの。……ちょっと、主人に電話しますね。'],
             ['澪', 'もしもし、あなた？　ゆうべの音なんだけど……うん。やっぱり、嫌な予感がするの。'],
             ['澪', '私、＠君と上まで見てくるわ。……ええ。着いたら、もう一度かける。'],
+            ['澪', 'あ、番台、お願いね。お湯が戻ったら、私の携帯に電話をください。'],
             ['澪', '＠君。山の上まで、一緒に来てもらえるかしら。'],
             ['用務員', 'はい。道、教えてください。'],
             ['澪', '駐輪場の先を、ずっと東。突き当たりに石段があるの。'],
@@ -652,7 +616,11 @@ const MioField = (() => {
         if (s === 'downhill')
           return speak(
             [
-              ['用務員', 'お湯は戻ったんですけど……湯船にでっかいタコが。あれも、ご親戚で？'],
+              ['澪','あら？　中から、誰か引っ張って……'],
+                ['澪','きゃっ！'],
+                ['ひなた湯','裏山の巨人が澪をかばった！'],
+                ['用務員','……そうそう。それだよ。'],
+                ['用務員', '湯船にでっかいタコが……。あれも、ご親戚で？'],
               ['史郎と巨人', '「違います」'],
               ['用務員', '……胸の中と肩の上から、一緒に返事が来た。'],
               ['澪', 'みんなを噴水の前に集めます。＠君も来てください。'],
@@ -681,17 +649,19 @@ const MioField = (() => {
           return stageIs('soak')
             ? speak(
                 [
-                  ['澪', 'さっきの銀色の人、うちの主人。史郎っていいます。十年前、裏山に落ちてきたの。'],
-                  [
-                    '澪',
-                    'ここの温泉で傷を治したら「とりあえず、ひと晩、泊めてください」って。それから、もう十年。',
-                  ],
-                  [
-                    '史郎',
-                    'ほら、お湯に浸かると、私の体から銀色の糸が伸びるでしょう。これであなたの傷も縫える。そのうち治りますよ。',
-                  ],
-                  ['澪', 'この子もまだ息があるの。あなたもこんなにしぼんじゃったけど、きっともとに戻れるわ。'],
-                ],
+                  ['用務員','……史郎さんも、温かいですか。'],
+              ['澪','十年前、裏山に一人、落ちてきたんです。私が悲鳴を上げたら、あわてて脱ぐんですよ。人間を。'],
+              ['史郎','服も要るって知らなかったから。'],
+              ['澪','ここで傷を治したんです。この人もね。'],
+              ['用務員','僕の傷も、これで治りますか。'],
+              ['史郎','さっきは湯をかけても、傷を縫うものがなかったでしょう。今は私がいます。ほら、銀色の糸が伸びてきた。'],
+              ['史郎','こうやって温泉に浸かっていれば、そのうち治りますよ。しばらく、私もあなたの中にいます。'],
+              ['用務員','しばらくって、どれくらいです？'],
+              ['史郎','とりあえず、ひと晩、泊めてください。'],
+              ['澪','＠君。その人、私にもそう言ったの。'],
+              ['用務員','……それで？'],
+              ['澪','今年で十年です。'],
+            ],
                 'give',
               )
             : say('源泉', '湯に浸かった。体力が全快した。');
@@ -728,13 +698,9 @@ const MioField = (() => {
       case 'hill':
         if (s !== 'climb') return say('裏山への道', 'ひなた湯の様子を確かめてからにしよう。');
         q.ally = true;
-        go('trail', 252, 1170);
-        return notify('澪が同行中。山道の先に、見慣れない機械が浮いている。');
-      case 'sign':
-        return say(
-          '道しるべ',
-          '源泉へは、北の石橋と東の木橋のどちらからでも行けます。東の橋を渡って直進すると作業道具置場。',
-        );
+        q.yumichi=true;
+        go('trail', 320, 2110);
+        return notify('澪が同行中。壊れた石橋の東に空の樋がある。');
       case 'well':
         q.hp = q.max;
         return say('湧き水', '冷たい水を飲んでひと休みした。体力が全快した。');
@@ -744,7 +710,7 @@ const MioField = (() => {
             q.ally = true;
             q.step = 'climb';
           }
-          return go('trail', 1448, 230, 0);
+          q.yumichi=true; return go('trail',2140,235,0);
         }
         if (s === 'climb' && !Mio.replaying()) return roam(true);
         q.ally = s === 'climb';
@@ -756,7 +722,7 @@ const MioField = (() => {
         go('spring', 609, 666);
         return say(
           '澪',
-          '下の団地に湯を送る水路、あの円盤が塞いでる。行き場のない湯が、こっちの露天風呂にあふれて……。',
+          'ここ、私が子供の頃まで使ってたんです。……誰か、入ってる？',
         );
       case 'giant':
         if (s === 'pool') return reveal();
@@ -764,14 +730,14 @@ const MioField = (() => {
         return battle('giant');
       case 'chain':
         return s === 'pool'
-          ? reveal()
+          ? say('澪','あの人、肩にずっとお湯をかけてる。')
           : say(
               '澪',
               '大掃除のときはいつも私が抜く栓なの。今はあの人のお尻の下！　ちょっと立たせてもらえません？',
             );
       case 'west':
       case 'disk':
-        if (s === 'pool') return reveal();
+        if (s === 'pool') return say('用務員','……誰かいる。まず、話を聞いてみよう。');
         return battle('giant');
       case 'mio2':
         return say('澪', s === 'cabin' ? 'あの小屋に湯船があります。急ぎましょう。' : '……はい、もしもし。');
@@ -781,12 +747,13 @@ const MioField = (() => {
           field.cameras.main.shake(230, 0.012);
           return speak(
             [
-              ['澪', '＠君！　胸が……。さっきの右腕が、水路のお湯で……！'],
-              ['澪', 'どうして？　こんなにお湯をかけても血が止まらない……。あっ、あなた！'],
-              [
-                '史郎',
-                '澪、そこをどいて。用務員さん、あなたの心臓がもうすぐ止まる。私と合体させてもらってもいいですか。',
-              ],
+              ['澪','＠君！　胸が……！'],
+              ['澪','どうして？　こんなにお湯をかけても血が止まらない……。'],
+              ['男の声','澪、よせ。人間には、そんなに早く効かない。'],
+              ['澪','あなた！'],
+              ['史郎','初めまして。三浦澪の夫で、史郎といいます。'],
+              ['用務員','……どうも。今日からお世話に……。'],
+              ['史郎','すみません、先に合体させてもらっていいですか。あなた、もう心臓が止まります。'],
               ['用務員', '……お願いします。'],
             ],
             'saveLife',
@@ -795,9 +762,9 @@ const MioField = (() => {
         field.cameras.main.flash(220, 255, 242, 180);
         return speak(
           [
-            ['用務員', '……僕、今、片手で止めました？'],
-            ['胸の中の声', 'ええ。私はあなたの心臓を両手で動かしていますから。'],
-            ['澪', '腕が……ほら、こんなに小さく。私、この子を運ぶから、腕も拾ってきて。'],
+            ['用務員', '…………片手で止まった。今の、史郎さんが？'],
+            ['胸の中の声', '私、今、あなたの心臓を両手で押さえてるんですよ。手が空いてません。'],
+            ['澪', '腕が……ほら、こんなに小さく。＠君、それ、持ってきて。小屋に湯船があります。'],
           ],
           'pickup',
         );
@@ -813,19 +780,34 @@ const MioField = (() => {
       case 'heal':
         if (s !== 'give')
           return say('澪', s === 'downhill' ? 'そろそろ戻りましょう。' : 'あなたもお湯に浸かって。早く。');
+        if(!q.basin) return speak([
+          ['用務員','……澪さん。さっきから、そっちの手、どうしたんですか？'],
+          ['澪','まだ息があったから、連れてきちゃった。'],
+          ['用務員','手拭いの中に……さっきの巨人？'],
+          ['史郎','澪、そいつの肩の印、見えるか？　俺たちと戦ってる軍の兵隊だぞ。'],
+          ['澪','あなた、十年前、このくらいの熱さでよかったっけ。'],
+          ['史郎','……もうちょっと、ぬるめ。'],
+          ['澪','あなたもこんなにしぼんじゃったけど、きっともとに戻れるわ。'],
+          ['澪','＠君、その腕も、こっちにください。'],
+        ],'basin');
         return speak(
           [
-            ['巨人', 'よせ。その手で、おれはそいつの胸を突いた。おまえも襲ったんだぞ。'],
-            ['澪', 'うん。怖かった。……もう、やめてね。'],
-            ['用務員', '澪さん、腕、滑りますよ。僕が押さえます。'],
-            ['用務員', '小指、薬指、中指、人さし指……。'],
-            ['澪', '……親指。五本とも動くね。私の指、握ってる。……あら。痛いの？'],
-            ['巨人', '……おれも、連れてってくれ。今度は、この手でおまえたちを守るから。'],
+            ['巨人','よせ。その手で、わしはそいつの胸を突いたんやぞ。'],
+            ['澪','うん。'],
+            ['巨人','おまえを殺そうとしたんや。'],
+            ['澪','うん。怖かった。……もう、やめてね。'],
+            ['用務員','……うなずいた。澪さん、腕、滑りますよ。僕が押さえます。'],
+            ['用務員','小指、薬指、中指、人さし指……。'],
+            ['澪','……親指。五本とも動くね。私の指、握ってる。あら、泣いてるの？　痛かった？'],
+            ['巨人','胸のこと、すまんかった。……おまえ、さっき、あの人の前に飛び出したやろ。'],
+            ['用務員','うん。'],
+            ['巨人','わしも、あれがやりたい。'],
+            ['巨人','わしも仲間に入れてくれ。'],
           ],
           'join',
         );
       case 'cut':
-        return go('town', 1046, 614, 0);
+        q.yumichi=true; return go('trail',2340,447,0);
       case 'stage':
         q.step = 'find';
         go('stage', 605, 712);
@@ -911,15 +893,22 @@ const MioField = (() => {
   }
   function reveal() {
     Q().step = 'lure';
-    speak(
-      [
-        ['澪', 'すみません。下で、皆さんお待ちなんですけど。'],
-        ['用務員', '腕が……くっついた。あの人、ちぎれた腕をお湯につけただけで。'],
-        ['用務員', '小指、薬指、中指、人さし指……親指。澪さん、下がって！'],
-        ['石段', 'さっきまで二人が立っていた石段を、治ったばかりの拳が砕いた。'],
-      ],
-      'fight',
-    );
+    speak([
+      ['巨人','ふうう……ああ、ええ湯やなあ……。'],
+      ['澪（電話）','あなた？　今、着いたんだけど……うん。すぐ来て。'],
+      ['用務員','あのう、すみません。'],
+      ['巨人','……なんや、おまえは。'],
+      ['用務員','麓のひなた団地で用務員をしてます。あの、そこの円盤、あなたのですか？'],
+      ['巨人','おう。えらいとこに落っこちてなあ。わしは今、ここで傷を治しとるんや。'],
+      ['澪','あのままだと、下のお風呂にお湯が来ないんです。ちょっと、どけていただけません？'],
+      ['巨人','どけるも何も、わしがあれで栓したんや。そないせんと、こっちに湯がたまらん。'],
+      ['巨人','風呂やったら、ここ、入ってええで。ほれ。'],
+      ['澪','……あのおばあちゃん、ここまでは上がって来られないわ。'],
+      ['用務員','じゃあ、下にも少し流れるように、端っこだけ……。'],
+      ['巨人','触んな。'],
+      ['巨人','やっと、肩の痛みが引いてきたとこや。……湯ぅ止める気やったら、おまえもこの石みたいにしたるぞ。'],
+      ['澪','じゃあ、私がやります。'],
+    ],'fight');
   }
   function rush(d) {
     const q = Q();
@@ -938,7 +927,7 @@ const MioField = (() => {
     q.step = 'dry';
     q.aim = null;
     clearWalk();
-    say('澪', 'よけた！　……巨人が滑って、円盤に！　ちぎれた右腕だけ水路に落ちたわ。');
+    say('澪', '今よ！　右腕しか湯に浸かってないわ！');
   }
 
   let cursor = 0,
@@ -953,7 +942,7 @@ const MioField = (() => {
     Battle.story(id, target, prev);
   }
   function combatBase() {
-    return RpgPaint.build(Q(), here(), paths, seats);
+    return RpgPaint.build(Q(), here(), null, seats);
   }
   function combatEnd(d, outcome) {
     const q = Q();
@@ -967,7 +956,7 @@ const MioField = (() => {
     if (outcome === 'fled') {
       q.ignore = d.id;
       save();
-      notify('警備機から離れた。');
+      notify(d.name+'から離れた。');
     } else finishBattle(q, d);
     if (active()) {
       save();
@@ -1002,7 +991,8 @@ const MioField = (() => {
     } else if (q.map === 'hall') {
       q.step = 'duel';
       go('hall', 400, 515, 1);
-    } else go('trail', 252, 1170);
+    } else if (q.step==='downhill') go('trail',2140,240);
+    else go('trail',320,2110);
     notify('体力が回復した。もう一度挑もう。');
   }
   function milk() {
@@ -1029,8 +1019,8 @@ const MioField = (() => {
       q.step = 'cover';
       q.ally = false;
       return speak([
-        ['水路', '円盤が外れた。団地へ湯が流れ出す。石畳の巨人はみるみるうちにしぼんでいく。'],
-        ['澪', 'もしもし？　お湯、出た？　よかった！　こっちもね、あんなに大きかったのが、こんなにちっちゃく……。'],
+        ['水路', '円盤が外れ、湯が麓へ走る。石畳の上で、巨人がみるみるしぼんでいく。'],
+        ['澪', 'はい、ひなた湯です。……出た？　よかった。じゃあ、女湯のほうも見てきてくれる？'],
         ['用務員', '……澪さん、後ろ！'],
       ]);
     }
@@ -1043,9 +1033,13 @@ const MioField = (() => {
       ]);
     }
     q.beaten.push(d.id);
-    S.coins += 30;
     q.ignore = null;
-    return notify('警備機を倒した！　＋30円');
+    if(d.flushed) { q.flushed=true; return say('澪','ほら、横穴へ逃げていく！　女湯にも、ちゃんとお湯を戻してあげなきゃね。'); }
+    if(!Yumichi.foes[d.id] || d.id==='drone') {
+      S.coins+=30;
+      return notify('警備機を倒した！　＋30円');
+    }
+    return notify(d.name+'を倒した。');
   }
   function commands() {
     const q = Q();
@@ -1123,12 +1117,13 @@ const MioField = (() => {
       n = Math.ceil(w / g),
       m = Math.ceil(h / g),
       len = n * m;
-    if (!grids.has(q.map)) {
+    const mapKey = q.map==='trail' ? 'trail'+Yumichi.tag(q) : q.map;
+    if (!grids.has(mapKey)) {
       const a = new Uint8Array(len);
       for (let i = 0; i < len; i++) a[i] = pass((i % n) * g, Math.floor(i / n) * g);
-      grids.set(q.map, a);
+      grids.set(mapKey, a);
     }
-    const ground = grids.get(q.map),
+    const ground = grids.get(mapKey),
       prev = new Int32Array(len),
       queue = new Int32Array(len);
     const coord = (i) => dot((i % n) * g, Math.floor(i / n) * g);
@@ -1294,12 +1289,7 @@ const MioField = (() => {
         rush(walked);
         if (q.step !== 'rush' || inactive()) return;
       }
-      if (q.map === 'trail') {
-        for (const o of objects().filter((o) => o.kind === 'robot')) {
-          if (q.ignore === o.id && far(q, o) > 115) q.ignore = null;
-          if (q.ignore !== o.id && far(q, o) < 58) return battle(o.id);
-        }
-      }
+      if(q.map==='trail' && Yumichi.encounter(q,objects(),{say,battle}))return;
     }
     if (aim && !path.length) {
       const n = objects().find((o) => o.id === aim.id);
@@ -1420,11 +1410,12 @@ const MioField = (() => {
     if (q.talk.length && q.map === 'spring') {
       if (q.step === 'dry') camera = { x: 384, y: 192 };
       if (q.step === 'cover' && q.hp > 0) camera = { x: 384, y: 336 };
-      if (q.after === 'fight') camera = { x: 155, y: 160 };
+      if (q.after === 'fight') camera = { x: 155, y: 157 };
+      if (q.after === 'saveLife' || q.after==='pickup') camera={x:384,y:358};
     }
-    const tag = q.map + q.dry + stageIs('pool', 'lure', 'rush', 'dry') + stageIs('pool', 'lure', 'rush');
+    const tag = q.map + (q.map==='trail'?Yumichi.tag(q)+q.taken.join()+q.beaten.join():'') + q.dry + stageIs('pool', 'lure', 'rush', 'dry') + stageIs('pool', 'lure', 'rush');
     if (!bg || painted !== tag) {
-      bg = RpgPaint.build(q, here(), paths, seats);
+      bg = RpgPaint.build(q, here(), null, seats);
       painted = tag;
     }
     targets = objects();

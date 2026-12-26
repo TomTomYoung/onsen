@@ -151,9 +151,9 @@ const MioArt = (() => {
       oval(0, -37, 29, 25, '#fc8760');
       oval(-2, -43, 26, 17, '#ffb269');
       for (let k of [-1, 1]) {
-        if (k < 0 && mode === 'broken') continue;
+        if (k < 0 && (mode === 'broken' || mode==='soak')) continue;
         const a = k * 46,
-          b = up ? -47 : -33;
+          b = k>0 && mode==='soak' ? -71 : k>0 && mode==='lift' ? -84 : k<0 && ['injured','lift','stand'].includes(mode) ? -13 : up ? -47 : -33;
         line(k * 25, -56, a, b, 24, ink);
         line(k * 25, -56, a, b, 20, '#b23c51');
         line(k * 31, -57, a, b, 12, '#f4614b');
@@ -161,6 +161,24 @@ const MioArt = (() => {
         oval(a, b - 7, 11, 6, '#ffb339');
         rect(a - 8, b - 10, 16, 3, '#fff0ac');
         fist(a, b + 5, 0.92);
+        if (k<0 && ['injured','lift','stand'].includes(mode)) {
+          line(-40,-55,-31,-49,4,ink);
+          line(-31,-49,-38,-44,4,ink);
+          line(-38,-44,-29,-38,4,ink);
+          line(-40,-55,-31,-49,2,'#fff3a7');
+          line(-38,-44,-29,-38,2,'#fff3a7');
+        }
+      }
+      if(mode==='soak'){
+        // From the cracked right shoulder across the body into the east channel.
+        for(const [w,color] of [[23,ink],[19,'#b23c51'],[12,'#f4614b']]){
+          line(-31,-53,-32,-24,w,color);
+          line(-32,-24,49,-12,w,color);
+        }
+        line(-37,-54,-27,-48,3,ink);line(-27,-48,-34,-42,3,ink);
+        line(-37,-54,-27,-48,1,'#fff5b7');
+        fist(50,-9,1);
+        oval(51,-8,19,5,'#72ece899');
       }
       for (let k of [-1, 1]) {
         for (let j = 0; j < 15; j++) {

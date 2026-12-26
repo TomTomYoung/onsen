@@ -262,7 +262,7 @@ function worldScene() {
         } else if (i >= 0) {
           Object.assign(n, figure(n.x, n.y, enemyKey(this, i), 3.4));
           this.figures.push(n);
-        } else if (n.key.startsWith('d') || ['hill', 'exit', 'bath', 'tea', 'spa', 'soak', 'lobby'].includes(n.key))
+        } else if (n.key.startsWith('d') || ['hill', 'exit', 'bath', 'tea', 'spa', 'soak', 'jobs', 'lobby'].includes(n.key))
           mark = n.name;
         const label = document.createElement('button');
         label.className =

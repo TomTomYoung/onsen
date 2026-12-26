@@ -80,7 +80,7 @@ async function run(browser, alt) {
               bath: [1248, 630],
               women: [1248, 630],
               hut: [1248, 630],
-              trail: [1728, 1344],
+              trail: [2560, 2320],
               spring: [1344, 944],
               stage: [1248, 850],
               hall: [1344, 656],
@@ -116,7 +116,7 @@ async function run(browser, alt) {
     }
     async function talk() {
       await check(() => S.mio.run?.talk.length);
-      for (let i = 0; i < 15; i++) {
+      for (let i = 0; i < 24; i++) {
         if (!(await read())?.talk.length) return;
         await p.keyboard.press('a');
       }
@@ -155,7 +155,7 @@ async function run(browser, alt) {
       if (await p.evaluate(() => fight?.result)) {
         assert.equal(await p.evaluate(() => fight.result), 'won');
         await p.locator('#combat .score[data-outcome=won]').waitFor();
-        const firstRobot = await p.evaluate(() => S.mio.run.map === 'trail' && !S.mio.run.beaten.length);
+        const firstRobot = await p.evaluate(() => fight.id === 'drone');
         const coins = await p.evaluate(() => S.coins);
         if (firstRobot && !alt) {
           await p.reload(); await resumeSave(p);
@@ -273,33 +273,68 @@ async function run(browser, alt) {
     await p.locator('#q-card canvas').waitFor();
     await shot('trailMap');
     await p.keyboard.press('m');
-    await walk(252, 979);
-    if (alt) {
-      await walk(611, 974);
-      await walk(997, 974);
-      await at(1160, 877);
-      await fightRobot();
-      await walk(1350, 974);
-      await at(1467, 1182);
-      await check(() => S.mio.run.gloves);
-      await talk();
-      await walk(1464, 957);
-      await walk(1464, 727);
-      await walk(1464, 494);
-    } else {
-      await walk(512, 865);
-      await walk(512, 757);
-      await at(253, 590);
-      await fightRobot();
-      await walk(248, 376);
-      await walk(594, 376);
-      await walk(970, 376);
-      await walk(1312, 376);
-    }
-    await at(1448, 306);
+    await walk(640,2040);
+    await at(840,1840);
+    await talk();
+    await at(840,1840);
     await fightRobot();
-    assert.equal((await read()).beaten.length, 2);
-    await at(1448, 167);
+    await walk(840,1640);
+    if (alt) {
+      await walk(1190,1580);
+      await at(1580,1550);
+      await talk();
+      await at(1680,1700);
+      await talk();
+      await at(1680,1710);
+      await check(()=>S.mio.run.bridge);
+      await walk(2040,1555);
+      await walk(2040,1300);
+      await walk(1850,1080);
+      await walk(1460,1080);
+      await walk(1090,1080);
+      await walk(1000,961);
+      await walk(780,930);
+      await walk(780,680);
+      await walk(1040,640);
+    } else {
+      await walk(487,1580);
+      await walk(260,1430);
+      await at(423,1330);
+      await fightRobot();
+      await walk(600,1120);
+      await walk(924,1080);
+      await walk(1000,961);
+      await at(1000,754);
+      await fightRobot();
+      await walk(1040,640);
+    }
+    await at(1230,640);
+    await check(()=>fight?.id==='large');
+    await shot('large');
+    if (alt) {
+      await p.evaluate(()=>{const o=fight.props.find(o=>o.id==='kettle'); Battle.point(o.x,o.y);});
+      await check(()=>dist(fight.units[0],fight.props[0])<=fight.props[0].range);
+      await p.keyboard.press('a');
+      await check(()=>fight?.result);
+      assert(await p.evaluate(()=>fight.flushed));
+      await p.keyboard.press('a');
+      await talk();
+    } else await win();
+    await walk(1400,466);
+    if (alt) {
+      await walk(1440,224);
+      await walk(1820,190);
+      await walk(1920,380);
+      await walk(2040,430);
+    } else {
+      await at(1670,430);
+      await fightRobot();
+      await walk(1938,430);
+    }
+    await at(1980,601);
+    await talk();
+    await walk(2140,383);
+    await at(2140,145);
     await zone('spring');
     await talk();
     await shot('pool');
@@ -316,7 +351,7 @@ async function run(browser, alt) {
     assert.equal((await read()).duel.hp, 40);
     if (!alt) {
       await p.evaluate(() => {
-        for (let i = 0; i < 210 && fight; i++) Battle.tick(100);
+        for (let i = 0; i < 265 && fight; i++) Battle.tick(100);
       });
       await p.locator('#combat .score[data-outcome=lost]').waitFor();
       await p.keyboard.press('a');
@@ -324,8 +359,10 @@ async function run(browser, alt) {
       await is('pool');
       await at(570, 475);
       await talk();
+      await hit();
     }
     await is('lure');
+    await check(()=>fight.sawHeal && fight.time-fight.foundAt>=2550);
     const mark = alt ? 'disk' : 'west';
     const x = alt ? 752 : 139,
       y = alt ? 166 : 181;
@@ -374,6 +411,10 @@ async function run(browser, alt) {
     await is('give');
     await at(926, 347);
     await talk();
+    assert((await read()).basin);
+    await shot('basin');
+    await at(926,347);
+    await talk();
     await is('downhill');
     await walk(860, 489);
     await at(615, 584);
@@ -382,6 +423,25 @@ async function run(browser, alt) {
     await walk(535, 700);
     await walk(904, 734);
     await at(1165, 809);
+    await zone('trail');
+    await shot('descent');
+    if (alt) {
+      await walk(2020,430);
+      await at(1980,601);
+      await check(()=>S.mio.run.y>1400);
+      await walk(1450,1580);
+      await walk(1680,1650);
+      await walk(1680,1840);
+      await walk(1680,2040);
+    } else {
+      await at(2340,550);
+      await check(()=>S.mio.run.latch);
+      for (const y of [689,895,1101,1307,1513,1719,1925,2040]) await walk(2340,y);
+      await walk(1980,2040);
+      await walk(1590,2040);
+    }
+    for (const x of [1280,900,520]) await walk(x,2040);
+    await at(320,2190);
     await zone('town');
     await walk(1046, 813);
     await at(769, 920);

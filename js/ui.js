@@ -609,6 +609,7 @@ function act(n) {
   if (n.key === 'office') return moveArea(Office.area);
   if (n.key === 'phone') return dialog('管理室の電話', '今は鳴っていない。', [['戻る', closePanel]]);
   if (n.key === 'lobby') return directory(S.area);
+  if (n.key === 'jobs') return BathJobs.menu();
   if (n.key === 'blue') return moveArea(Bathhouse.menArea);
   if (n.key === 'red') return dialog('女湯', '営業中だ。こちらからは入れない。', [['戻る', closePanel]]);
   if (n.key === 'exit' && S.area === Bathhouse.menArea) return moveArea(6);
