@@ -11,7 +11,7 @@ const RpgPaint = (() => {
     const ctx = img.getContext('2d');
     ctx.imageSmoothingEnabled = false;
     ctx.scale(2, 2);
-    MioArt.paint(ctx, ({ rect: r, oval: o, text, local, bush, rock, random, person }) => {
+    MioArt.paint(ctx, ({ rect: r, oval: o, text, local, bush, rock, random, person, line }) => {
       const W = w / 2,
         H = h / 2;
       const shape = (x, y, v, u, c) => {
@@ -137,87 +137,7 @@ const RpgPaint = (() => {
       r(0, 0, W, H, '#244d3b');
       for (let i = 0; i < 1600; i++) bush(random() * W, random() * H, 5 + random() * 18);
       if (q.map === 'trail') {
-        // Draw the same segments as the walkable corridors.
-        function trail(width, col) {
-          ctx.lineJoin = 'round';
-          ctx.lineCap = 'round';
-          ctx.lineWidth = width;
-          ctx.strokeStyle = col;
-          for (const pts of paths) {
-            ctx.beginPath();
-            for (const [x, y] of pts) ctx.lineTo(x / 2, y / 2);
-            ctx.stroke();
-          }
-        }
-        for (let [w, c] of [
-          [103, '#143b36'],
-          [97, '#4f803e'],
-          [90, '#8ab74d'],
-          [83, '#a5bf53'],
-          [75, '#a6754c'],
-          [71, '#dfae6e'],
-          [61, '#eac47d'],
-        ])
-          trail(w, c);
-        for (let i = 0; i < 12000; i++) {
-          const x = Math.floor(random() * W),
-            y = Math.floor(random() * H);
-          r(x, y, random() * 3 + 1, 1, i % 2 ? '#ffe69145' : '#47383e39');
-        }
-        for (const pts of paths)
-          for (let k = 1; k < pts.length; k++) {
-            let [a, b] = pts[k - 1],
-              [x, y] = pts[k],
-              length = Math.hypot(a - x, b - y);
-            for (let j = 0; j < length; j += 16) {
-              const xx = (a + ((x - a) * j) / length) / 2,
-                yy = (b + ((y - b) * j) / length) / 2;
-              for (let f of [-1, 1]) {
-                const tx = xx + ((f * (b - y)) / length) * (40 + random() * 4),
-                  ty = yy + ((f * (x - a)) / length) * (40 + random() * 4);
-                if (
-                  paths.some((l) =>
-                    l.some(
-                      ([u, v], i) =>
-                        i > 0 &&
-                        Math.hypot(
-                          tx - clamp(tx, Math.min(u, l[i - 1][0]) / 2, Math.max(u, l[i - 1][0]) / 2),
-                          ty - clamp(ty, Math.min(v, l[i - 1][1]) / 2, Math.max(v, l[i - 1][1]) / 2),
-                        ) < 34,
-                    ),
-                  )
-                )
-                  continue;
-                if (random() < 0.19) rock(tx, ty, 0.55);
-                else if (random() < 0.25) bush(tx, ty, 6);
-                else {
-                  r(tx, ty, 2, 4, '#45663a');
-                  r(tx - 1, ty, 4, 2, j % 3 ? '#fff4b3' : '#f8878e');
-                }
-              }
-              if (random() < 0.56) o(xx + random() * 32 - 16, yy + random() * 28 - 14, 5, 2, '#d8a466');
-            }
-          }
-        water(380, 0, H, 104);
-        for (let j = 0; j < H; j += 12) for (let x of [379, 485]) rock(x, j, 0.6 + random() * 0.4);
-        for (let j = 0; j < H; j += 10) {
-          r(365, j, 9, 11, ink);
-          r(366, j + 1, 7, 9, '#af7862');
-          r(367, j + 1, 2, 9, '#ffcc84');
-        }
-        bridge(348, 188, 168, true);
-        bridge(348, 487, 168);
-        steps(724, 51, 9);
-        steps(126, 608, 8);
-        for (let [x, y] of [
-          [683, 118],
-          [764, 118],
-          [85, 600],
-          [165, 600],
-          [211, 467],
-          [295, 465],
-        ])
-          lantern(x, y);
+        Yumichi.drawTrail(ctx,q,{rect:r,oval:o,line,text,random,rock,bush,local},{shape,steps,lantern,bridge});
         return;
       }
       for (let j = 54; j < 443; j += 13)
@@ -257,13 +177,6 @@ const RpgPaint = (() => {
         o(296, 225, 11, 4, '#121729');
         o(337, 237, 10, 6, '#784c42');
       }
-      if (['pool', 'lure', 'rush'].includes(q.step))
-        for (let i = 0; i < 24; i++) {
-          const x = 296 + i * 4.1,
-            y = 224 + i * 3.8;
-          o(x, y, 4, 3, ink);
-          o(x, y - 1, 3, 1, '#fcd997');
-        }
       ctx.drawImage(art.town, 520, 656, 496, 291, 35, 5, 143, 103);
       shape(70, 59, 81, 19, ink);
       text('源泉小屋', 110, 72, 11);
@@ -335,30 +248,53 @@ const RpgPaint = (() => {
           }
           if (wet || s === 'rush' || s === 'dry') disk(527, 198);
           else disk(598, 96);
-          if (s === 'pool' || (q.after === 'fight' && q.talk.length >= 3)) {
-            const k = q.talk.length === 3 ? Math.min(1, age / 440) : 0;
-            fist(192 + 34 * k, 226 - 27 * k, 0.98);
+          if (['cover', 'second', 'pickup'].includes(s)) {
+            const k = s==='cover' && now.startsWith('円盤が外れ') ? Math.max(0, 1-age/900) : 0;
+            giant(354+k*102,315-k*55,.25+k*1.07,'broken',t);
           }
-          if (s === 'dry' || ['cover', 'second'].includes(s)) fist(529, 224 + bob, 0.95);
-          if (['cover', 'second', 'pickup', 'cabin'].includes(s)) {
-            const k = s === 'cover' && now.startsWith('円盤が外れた') ? Math.max(0, 1 - age / 760) : 0;
-            giant(354 + k * 102, 315 - k * 55, 0.25 + k * 1.07, 'broken', t);
+          if (['cover','second'].includes(s)) {
+            const hit=q.after==='saveLife', caught=q.after==='pickup';
+            const reach = !hit && !caught ? 0 : Math.min(1,age/160);
+            const scale = caught && q.talk.length<3 ? .26 : .9;
+            const x=452+(q.x/2-452+6)*reach, y=309+(q.y/2-309-12)*reach;
+            if (!caught || q.talk.length===3) {
+              line(528,224,x,y,21,ink);
+              line(528,224,x,y,17,'#ce4254');
+              line(526,221,x,y-2,6,'#ff855d');
+            }
+            fist(x+bob,y,scale);
+            if(hit && q.talk.length<=6) {
+              const n=q.talk.length;
+              const k=n===6?Math.min(1,age/520):1;
+              if(n>4)person('dad',473,358-72*k,2,1.56,Math.floor(t/110)%4);
+              else {
+                const z=n===1?Math.min(1,age/820):0;
+                o(473,262,19,31,'#a7fff662');
+                silver(473+(q.x/2-473)*z,286+(q.y/2-296)*z,1.24-z,t);
+                if(n===4 && age<330)o(473,261,25,35,'#ecffffbd');
+              }
+            }
           }
-          if (!wet && !['rush', 'dry'].includes(s) && ['cover', 'second'].includes(s)) {
-            line(528, 224, 452, 313, 21, ink);
-            line(528, 224, 452, 313, 17, '#ce4254');
-            line(526, 221, 452, 311, 6, '#ff855d');
-            fist(452 + bob, 313, 0.95);
-          }
-          if (q.hp === 0 && q.after === 'saveLife' && q.talk.length <= 2) silver(462, 284, 1.24);
           if (s === 'second' && now.startsWith('……どくん')) {
             o(q.x / 2, q.y / 2 - 22, 14, 10, '#b2fff881');
             silver(q.x / 2, q.y / 2 - 17, 0.61);
           }
         }
-        if (q.map === 'hut' && ['give', 'downhill'].includes(s)) {
-          giant(338, 175, 0.48, q.talk.length > 2 || !q.talk.length ? 'broken' : 'little', t);
-          if (!q.talk.length || q.talk.length > 2) fist(303, 176, 0.45);
+        if (q.map==='hut' && s==='give') {
+          const n=q.talk.length, shown=q.basin || (q.after==='basin' && n<=6);
+          const mending=q.after==='join' && n<=7, healed=mending && n<=6;
+          const x=424,y=160;
+          if(!shown){
+            shade(x-17,y-16,33,16,'#fff4ca');
+            r(x-15,y-13,30,3,'#e8776a');
+          } else {
+            o(x,y,35,13,ink);o(x,y,33,11,'#e5ad61');o(x,y-3,32,9,'#6ee4d4');
+            giant(x,y-1,.29,healed?'little':'broken',t);
+            if(!healed)fist(mending?x-13:x-52,y-4,.34);
+            if(mending && n>=6)for(let i=0;i<9;i++)r(x-16+i%4*2,y-10-(i*11+t/58)%12,2,2,'white');
+            if(healed && n<=5)o(x-4,y-21+(t/52)%12,1,2,'#d0ffff');
+            o(x,y+4,31,6,'#71f1e1a6');
+          }
         }
         if (q.map === 'stage') {
           person('girl', 308, 110, 0, 1.2);
@@ -392,8 +328,8 @@ const RpgPaint = (() => {
             case 'npc':
               person(
                 n.who,
-                x,
-                y,
+                x+(n.id==='chain' && q.after==='fight' && q.talk.length===1 ? 46*Math.min(1,age/480):0),
+                y-(n.id==='chain' && q.after==='fight' && q.talk.length===1 ? 39*Math.min(1,age/480):0),
                 n.id === 'father' ? 3 : n.id === 'double' ? 2 : n.id === 'mio' ? (q.x > n.x ? 1 : 3) : 0,
                 n.who === 'girl' ? 1.35 : 1.55,
               );
@@ -438,7 +374,7 @@ const RpgPaint = (() => {
             case 'flag':
               shade(x - 2, y - 31, 5, 31, '#9c6836');
               if (n.kind === 'sign') {
-                shade(x - 15, y - 28, 30, 17, '#af7143');
+                shade(x - 15, y - 28, 30, 17, n.id==='sign'?'#ec4937':'#af7143');
                 for (let i of [0, 4, 8]) r(x - 10, y - 25 + i, 17 - i, 1, '#612f36');
               } else {
                 shade(x + 1, y - 31, 20, 13, '#b63346');
@@ -446,6 +382,10 @@ const RpgPaint = (() => {
               }
               break;
             case 'robot':
+              if (Yumichi.foes[n.id] && n.id !== 'drone') {
+                Yumichi.monster({rect:r,oval:o,local,line},n.id,x,y,t,n.id==='large'?1.45:.94);
+                break;
+              }
               o(x, y, 20, 4, '#24172d70');
               local(x, y - 23 + bob, 0.54, () => disk(0, 0));
               o(x, y - 26 + bob, 6, 6, ink);
@@ -459,12 +399,18 @@ const RpgPaint = (() => {
               break;
             case 'giant':
               {
-                const broken =
-                  s === 'dry' ||
-                  s === 'pool' ||
-                  (q.after === 'fight' && (q.talk.length > 3 || (q.talk.length === 3 && age < 440)));
-                const west = s === 'rush' && q.route === 'call';
-                giant(west ? 165 : x, y, 1.32, broken ? 'broken' : s === 'rush' ? 'stand' : 'angry', t);
+                const speaking=q.after==='fight', n=q.talk.length;
+                const dx=speaking && n<=6 ? -44*(n===6?Math.min(1,age/400):1) : 0;
+                giant(x+dx,y,1.32,speaking && n<=2?'lift':'injured',t);
+                if(wet){
+                  for(let i=0;i<14;i++){
+                    const a=(t/940+i*.046)%1;
+                    o(x+dx-58+17*a,y-26-44*Math.sin(a*2),2,4,'#a7fffc');
+                  }
+                }
+                if(speaking && n<=2) {
+                  for(let i=0;i<11;i++) rock(x+dx+57+i*6,y-4-((i*13)%8),.24);
+                }
               }
               if (wet) {
                 o(x, y - 4, 58, 6, '#54ceb9a9');
@@ -515,7 +461,7 @@ const RpgPaint = (() => {
             person(-1, 0, 18, 0, 1.52);
           });
         else person(-1, q.x / 2, q.y / 2, q.dir, 1.56, frame);
-        if (q.kind === 'main' && S.mio.joined) giant(q.x / 2 - 11, q.y / 2 - 25, 0.21, 'pal', t);
+        if (q.kind === 'main' && S.mio.joined && q.after!=='plaza') giant(q.x / 2 - 11, q.y / 2 - 25, 0.21, 'pal', t);
         for (const n of objs) {
           const x = n.x / 2,
             y = n.y / 2;
@@ -567,9 +513,69 @@ const RpgPaint = (() => {
             marker(x, y - high, t);
             if (label && y - high - cy / 2 > 49) plaque(x, y - high - 10, label, sun);
           }
-          if (n.kind === 'robot') plaque(x, y - 51, '警備機', '#ff9274');
+          if (n.kind === 'robot' && !q.talk.length)
+            plaque(x,y-52, Yumichi.foes[n.id]?.[0] || '警備機','#ffba9c');
         }
         c.setTransform(2, 0, 0, 2, 0, 0);
+        if(q.map==='town' && q.after==='plaza') {
+          // Keep the lintel, falling sign and both people inside the dialogue-safe area.
+          const n=q.talk.length, k=Math.min(1,age/410);
+          const close=n===8?0:n===7?k:n>=5?1:.86;
+          const leap=n>=8?0:n===7?k:n>=5?1:0;
+          const drop=n===8?0:n===7?k:1;
+          r(0,0,480,268,'#17192c');
+          for(let i=0;i<10;i++){
+            const col=i%2?'#2a2741':'#22243d';
+            r(60-i*3,24+i*18,360+i*6,18,col);
+          }
+          shade(75,22,330,155,'#754638');
+          shade(80,26,320,146,'#e1b276');
+          for(let i=0;i<16;i++)r(82+i*20,26,2,137,'#ae714c');
+          shade(80,127,320,45,'#a09589');
+          for(let j=0;j<3;j++)for(let i=0;i<9;i++)r(81+i*35,129+j*14,34,12,'#d5b99a');
+          shade(152,34,176,98,'#213652');
+          o(240,111,84,16,'#27b8b4');
+          for(let i=0;i<8;i++){
+            const d=i<4?-1:1;
+            let x=240+d*(4+8*(i%4)),y=116;
+            for(let j=1;j<=14;j++){
+              const u=240+d*(8+18*(i%4)+5*Math.sin(j/3+i*2+t/235)),v=116-j*(3+i%3);
+              line(x,y,u,v,10,ink);line(x,y,u,v,7,'#eb735f');
+              if(j%3===0)o(u,v,2,2,'#ffd0ab');
+              x=u;y=v;
+            }
+          }
+          for(const d of [-1,1]){
+            const x=240+d*(122-78*close)-44;
+            shade(x,42,88,90,'#8c4b34');
+            for(let j=0;j<6;j++)r(x+4+j*14,47,11,77,'#d99659');
+            for(const h of [48,116])r(x+2,h,84,5,'#643134');
+          }
+          shade(83,25,314,13,'#5c3432');
+          for(let i=0;i<6;i++) {
+            const x=151+i*30;
+            shade(x,33,28,24,'#b42b40');
+            r(x+1,34,25,2,'#f1735b');
+          }
+          text('ひ な た 湯',240,50,12,'#fff8da');
+          person(-1,194,154,1,1.67);
+          person(0,278,154,n>=5?2:3,1.67);
+          if(n>=5){
+            const y=59+16*drop;
+            if(!drop) for(const dx of [-20,20])line(278+dx,30,278+dx,y,2,ink);
+            else line(258,30,254,41,2,ink);
+            local(278,y,1,()=>{
+              c.rotate((1-drop)*.06+Math.sin(drop*Math.PI)*.2);
+              shade(-28,-9,56,17,'#ffd383');text('営業中',0,4,11,ink);
+            });
+          }
+          const gx=185+93*leap,gy=126-23*leap-Math.sin(leap*Math.PI)*25;
+          giant(gx,gy,.19,leap===1?'lift':'pal',t);
+          if(leap===1){
+            line(270,94,267,86,4,'#ed4e41');
+            fist(267,87,.29);
+          }
+        }
         if (now.startsWith('小指') || now.startsWith('……親指'))
           handDetail(age, q.map === 'spring' ? 'fingers' : now.startsWith('小指') ? 'hold' : 'grip');
         if (!q.duel && !q.talk.length && !q.menu) {
@@ -611,6 +617,7 @@ const RpgPaint = (() => {
     c.drawImage(bg, 0, 0, w, h);
     c.fillStyle = '#15172f48';
     c.fillRect(0, 0, w, h);
+    if(q.map==='trail') Yumichi.mapLabels(c,k,w,q);
     for (let n of [...objs, { ...q, kind: 'self' }]) {
       if (!n.main && !['exit', 'door', 'noren', 'self', 'robot', 'stairs', 'chest'].includes(n.kind)) continue;
       let x = n.x * k,

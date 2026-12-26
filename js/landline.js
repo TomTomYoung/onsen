@@ -37,5 +37,30 @@ const Landline = (() => {
   }
   addEventListener('pagehide', () => ring(false));
   document.addEventListener('visibilitychange', () => { if (document.hidden) ring(false); });
-  return { arm, ring, sample, reset() { ring(false); armed = false; }, get ready() { return armed; }, get sounding() { return !!source && audio?.state === 'running'; } };
+  function pulse(){
+    arm();
+    if(!audio || document.hidden) return;
+    for(const beat of [0,.66]) for(const [offset,hz] of [[0,83],[.145,61]]) {
+      const t=audio.currentTime+beat+offset, osc=audio.createOscillator(), g=audio.createGain();
+      osc.frequency.setValueAtTime(hz,t);
+      osc.frequency.exponentialRampToValueAtTime(39,t+.14);
+      g.gain.setValueAtTime(.001,t);
+      g.gain.exponentialRampToValueAtTime(.38,t+.015);
+      g.gain.exponentialRampToValueAtTime(.001,t+.2);
+      osc.connect(g).connect(audio.destination);
+      osc.start(t);osc.stop(t+.21);
+    }
+  }
+  function knock(){
+    arm();
+    if(!audio || document.hidden)return;
+    for(const dt of [0,.18]){
+      const t=audio.currentTime+dt,osc=audio.createOscillator(),g=audio.createGain();
+      osc.frequency.setValueAtTime(718,t);
+      osc.frequency.exponentialRampToValueAtTime(388,t+.038);
+      g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.0001,t+.12);
+      osc.connect(g).connect(audio.destination);osc.start(t);osc.stop(t+.13);
+    }
+  }
+  return { arm, ring, pulse, knock, sample, reset() { ring(false); armed = false; }, get ready() { return armed; }, get sounding() { return !!source && audio?.state === 'running'; } };
 })();

@@ -168,24 +168,28 @@ const Battle = (() => {
       begin(prev, true);
       return;
     }
+    const trail=Yumichi.foes[id];
     const slime = id === 'slime', boss = id === 'giant',
       alien = id === 'invader';
     const cam = slime ? { x:144, y:150, sx:1, sy:1 } : boss
       ? { x: 0, y: 70, sx: 960 / 1344, sy: 414 / 800 }
       : alien
         ? { x: 324, y: 115, sx: 960 / 1020, sy: 414 / 520 }
-        : { x: clamp(target.x - 480, 0, 768), y: clamp(target.y - 197, 0, 930), sx: 1, sy: 1 };
+        : { x: clamp(target.x - 480, 0, Yumichi.size[0]-960), y: clamp(target.y - 197, 0, Yumichi.size[1]-414), sx: 1, sy: 1 };
     const loc = (n) => ({ x: (n.x - cam.x) * cam.sx, y: (n.y - cam.y) * cam.sy });
     const hero = loc(q),
       enemy = loc(target);
     const team = [human('hero', -1, Commands.heroName(), hero.x, hero.y, q.hp, q.max, q.energy, 2070, 0.75)];
+    if (boss || id==='large') team[0].target='enemy';
     if (!boss && !alien) Party.story(q).forEach((id,i) => {
       team.push(human('friend', id, residents[id].first, hero.x - 53 - 45*i, hero.y + (i % 2 ? -52 : 52),
         36, 36, 6, 3180, 0.38 - 0.06*i));
     });
-    const props = slime ? [] : boss
+    const props = slime ? [] : id==='large'
+      ? [object('kettle','flush','湯の桶','桶を倒す',enemy.x-121,enemy.y-32)]
+      : boss
       ? [
-          object('west', 'drain', '対岸の旗', '挑発', 139, 181, 74),
+          object('west', 'drain', '対岸の旗', '巨人を呼ぶ', 139, 181, 74),
           object('disk', 'drain', '円盤', '円盤を押す', 752, 166, 87),
           object('bucket', 'throw', '湯桶', '桶を投げる', 336, 365),
         ]
@@ -199,10 +203,10 @@ const Battle = (() => {
     const d = {
       story: true,
       id,
-      name: slime ? '排水溝のスライム' : boss ? '水路を塞ぐ巨人' : alien ? '誘拐犯の宇宙人' : '円盤の警備機',
-      hp: slime ? 30 : boss ? 40 : alien ? 68 : 20,
-      damage: slime ? 7 : boss ? 8 : alien ? 11 : 5,
-      move: slime ? '体当たり' : boss ? '鉄拳' : alien ? '怪光線' : '電撃',
+      name: trail ? trail[0] : slime ? '排水溝のスライム' : boss ? '水路を塞ぐ巨人' : alien ? '誘拐犯の宇宙人' : '円盤の警備機',
+      hp: trail ? trail[3] : slime ? 30 : boss ? 40 : alien ? 68 : 20,
+      damage: trail ? trail[4] : slime ? 7 : boss ? 8 : alien ? 11 : 5,
+      move: trail ? trail[5] : slime ? '体当たり' : boss ? '鉄拳' : alien ? '怪光線' : '電撃',
       units: team,
       enemy,
       cam,
@@ -257,6 +261,8 @@ const Battle = (() => {
     fight = d;
     lock = true;
     if (d.story) S.mio.run.duel = d;
+    if(d.id==='giant') d.sawHeal ??= resume;
+
     grid = null;
     if (!resume) {
       const occupied = [];
@@ -266,12 +272,13 @@ const Battle = (() => {
         u.dir = direction(d.enemy.x - u.x, d.enemy.y - u.y);
         occupied.push(u);
       }
-      for (const o of d.props) if (o.type !== 'drain') Object.assign(o, spot(o.x, o.y, occupied));
+      for (const o of d.props) if (!['drain','flush'].includes(o.type)) Object.assign(o, spot(o.x, o.y, occupied));
       say(
         d.practice
           ? '模擬戦　W / E で大王・タヌキ・湯桶を選択。Space で技を変更。'
           : wet()
-            ? '澪「私が栓を抜きます。あの人を立たせて！」'
+            ? '澪「危ない！」　巨人を狙って攻撃しよう。'
+            : d.id==='large' ? '大スライムを倒すか、W / E で湯の桶を選び「たたかう」！'
             : d.id === 'slime' ? '澪の足に巻きついたスライムを「たたかう」で攻撃！'
               : '矢印で近づく。敵も仕掛けも「たたかう」。W / E で対象変更。',
         3300,
@@ -400,7 +407,7 @@ const Battle = (() => {
     if (c.target === 'hero') return fight.units[0].hp && byRange(fight.units[0]) ? [fight.units[0]] : [];
     if (c.target === 'party') return fight.units.filter(t => t.hp && byRange(t));
     const opts = enemies().filter(byRange);
-    if (c.target === 'either') opts.push(...fight.props.filter(o => !o.spent && byRange(o)));
+    if (c.target === 'either') opts.push(...fight.props.filter(o => !o.spent && (o.type!=='drain'||fight.sawHeal) && byRange(o)));
     return opts.sort((a,b)=>dist(u,a)-dist(u,b));
   }
   const single = c => ['either','enemy'].includes(c.targetKind);
@@ -480,7 +487,9 @@ const Battle = (() => {
     if (!target) return;
     u.queue = { command, bank:Commands.bank(u), key:c.key, target:single(c)?target.id:null, label:target.label || c.name, source };
     if (source === 'input' && u === current()) fight.pin = true;
-    if (u.ready !== null && !fight.action) execute(u);
+    if (u.ready !== null && !fight.action && fight.cutAt==null &&
+      !(fight.foundAt!=null && wet() && fight.time-fight.foundAt<2550) &&
+      !(fight.drainAt!=null && fight.time-fight.drainAt<1600)) execute(u);
   }
   function valid(u) {
     const r = u.queue;
@@ -517,8 +526,13 @@ const Battle = (() => {
     f.struck = target.slot;
     fx(target, '−' + n, '#ffe38d', 92);
     if (wet()) {
+      if(!f.sawHeal) {
+        f.sawHeal=true;
+        f.foundAt=f.time;
+      }
+      f.recovery={start:f.time,amount:Math.min(n,f.hp)};
       fx(target, '全回復', '#80ffcf', 124);
-      say('湯で全回復！　西の旗か東の円盤を「たたかう」で操作。', 3300);
+      say('巨人の傷がふさがっていく！', 1200);
     } else {
       const actual = Math.min(target.hp,n);
       source.dealt += actual;
@@ -539,7 +553,11 @@ const Battle = (() => {
   function applyObject(o, u) {
     let f = fight;
     o.spent = true;
-    if (o.type === 'heal') {
+    if(o.type==='flush') {
+      f.flushed=true;
+      f.hp=0;
+      f.aim=null;
+    } else if (o.type === 'heal') {
       for (const t of f.units)
         if (t.hp) {
           t.hp = Math.min(t.max, t.hp + 20);
@@ -558,10 +576,11 @@ const Battle = (() => {
       q.step = 'dry';
       for (const a of f.props) if (a.type === 'drain') a.spent = true;
       f.enemy = { x: 912 * f.cam.sx, y: 450 * f.cam.sy };
+      f.drainAt=f.time;
       f.cast = f.period - 2650;
       f.aim = { x: u.x, y: u.y, r: 91, slot: 0, smash: true };
       view.change();
-      say('澪「抜けた！　拳が来るわよ、よけて！」', 2800);
+      say(q.route==='call'?'用務員「僕も引きます。……せえのっ」':'巨人「こらっ！　わしの船に触んな！」', 1600);
     }
   }
 
@@ -713,7 +732,7 @@ const Battle = (() => {
     u.blink = f.time + 195;
     u.hits++;
     fx(u, n ? '−' + n : '防いだ！', n ? '#ff9c98' : '#a9efff');
-    say(smash ? '巨人の拳が直撃！　' + n + 'ダメージ。右腕は水路に落ちた。'
+    say(smash ? '巨人の拳が直撃！　' + n + 'ダメージ。'
       : u.name + '　' + (n ? n + 'ダメージ' : '攻撃を防いだ！'));
     if (!u.hp) {
       cancel(u);
@@ -740,11 +759,11 @@ const Battle = (() => {
     f.aim = null;
     if (a.smash) {
       f.turn++;
-      f.armAt = f.time;
+      f.smashAt = f.time;
       f.fx.push({ burst: true, x: a.x, y: a.y, r: a.r, born: f.time });
       const u = f.units[a.slot];
       if (dist(u, a) > a.r) {
-        say('澪「よけた！　円盤に拳が……右腕が水路に落ちたわ！」', 3100);
+        say('澪「今よ！　右腕しか湯に浸かってないわ！」', 3100);
         fx(u, '回避', '#97fff2');
       } else {
         hurt(u, 12, false, true);
@@ -767,7 +786,20 @@ const Battle = (() => {
     if (!f || dialog) return;
     f.time += ms;
     f.fx = f.fx.filter((x) => f.time - x.born < 940);
+    if (f.cutAt!=null) {
+      const dt=f.time-f.cutAt;
+      if (dt >= (f.flushed?1280:2240)) end('won');
+      else if(!f.flushed && dt>=1170) say('円盤が樋から外れた。麓へ湯が流れ出す！',1300);
+      return;
+    }
     if (f.action) return animate(ms);
+    if (f.foundAt != null && f.time-f.foundAt<2550 && wet()) {
+      const dt=f.time-f.foundAt;
+      say(dt<1050?'用務員「湯に浸かったら、もう治ってる……！」':'澪「栓があの人のお尻の下に！　ちょっと立たせて！」',dt<1050?1100:2750);
+      return;
+    }
+    if (f.drainAt != null && f.time-f.drainAt<1600) return;
+    if (f.drainAt != null && f.aim?.smash) say('澪「栓が抜けた！　拳が来るわ、赤い円から出て！」',350);
     f.cast += ms;
     for (const u of f.units) {
       if (!u.hp) continue;
@@ -792,7 +824,7 @@ const Battle = (() => {
     for (const u of waiting()) {
       if (u.queue) execute(u);
       else if (isAuto(u)) autoMove(u);
-      if (fight !== f || dialog || f.action) return;
+      if (fight !== f || dialog || f.action || f.cutAt!=null) return;
     }
     enemy();
     if (fight !== f || dialog) return;
@@ -815,6 +847,8 @@ const Battle = (() => {
     const reward = d.practice ? '模擬戦のため本編への影響はありません。'
       : result === 'lost' ? '倒れてしまった。再挑戦すると体力が回復する。'
       : result === 'fled' ? '戦闘から離脱した。報酬はありません。'
+      : d.flushed ? '湯を流すと、大スライムは壁の穴へ逃げ込んだ。'
+      : Yumichi.foes[d.id] && d.id!=='drone' ? d.name+'を倒した。道が開いた。'
       : d.id === 'giant' ? '水路を塞いでいた巨人を倒した。'
       : d.id === 'invader' ? '男の子を襲った宇宙人を倒した。'
       : d.id === 'slime' ? '澪を助け出した。'
@@ -829,6 +863,14 @@ const Battle = (() => {
   function end(result) {
     const d = fight;
     if (!d) return;
+    if(result==='won' && (d.id==='giant'||d.flushed) && d.cutAt==null) {
+      d.cutAt=d.time;
+      d.aim=null;
+      held={};
+      say(d.flushed?'桶の湯が床を伝っていく……':'左手が離れた。円盤が右肩に倒れかかる！',1800);
+      save();
+      return;
+    }
     if (result !== 'exit' && (d.practice || d.story)) {
       if (d.result) return;
       d.result = result;
@@ -853,7 +895,7 @@ const Battle = (() => {
     S.drinks = d.drink;
     if (d.story) {
       const c = d.cam, x = hero.x / c.sx + c.x, y = hero.y / c.sy + c.y;
-      if (MioField.pass(x, y)) Object.assign(S.mio.run, { x, y, dir: hero.dir });
+      if (result!=='fled' && MioField.pass(x, y)) Object.assign(S.mio.run, { x, y, dir: hero.dir });
       Music.field();
       return MioField.combatEnd(d, result);
     }
@@ -888,7 +930,7 @@ const Battle = (() => {
     render();
   }
   function canFlee() {
-    return !fight.story || S.mio.run.map === 'trail';
+    return !fight.story || (S.mio.run.map === 'trail' && !['green','large'].includes(fight.id));
   }
   function pause() {
     const rows = [
@@ -924,6 +966,7 @@ const Battle = (() => {
   }
   function input(k) {
     if (!fight || StatusMenu.open()) return;
+    if (!dialog && fight.cutAt!=null) return;
     if (k===' ') return StatusMenu.show();
     if (dialog) {
       if (k === 'Escape' || k === 's' || k === 'x' || k === 'p') return dialog.kind === 'done' ? (fight.practice ? end('exit') : leave(fight.result)) : modal();
@@ -972,7 +1015,7 @@ const Battle = (() => {
     } else input(k);
   }
   function point(x, y) {
-    if (!fight || dialog || StatusMenu.open()) return;
+    if (!fight || dialog || StatusMenu.open() || fight.cutAt!=null) return;
     held = {};
     const u = current(),
       obj = fight.props.find((o) => !o.spent && Math.hypot(x - o.x, y - o.y + 12) < 32);

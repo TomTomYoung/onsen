@@ -1,0 +1,10 @@
+#bathJob{width:960px;height:600px;background:#17172d;color:var(--cream);display:grid;grid-template-rows:52px 460px 88px}
+#bathJob .j-top,#bathJob .j-foot{display:flex;align-items:center;gap:18px;padding:6px 16px;background:var(--win-surface);border-block:2px solid #68688d;font-size:20px}
+#bathJob .j-top b{color:#ffdb79;font-size:23px;margin-right:auto}
+#bathJob button{color:#ffedbc;white-space:nowrap;background:#232844;border:2px solid #d9be89;border-radius:5px;padding:6px 14px;min-width:134px;font-size:19px}
+#bathJob button:disabled{opacity:.48}
+#bathJob button:hover{background:#47416b}
+#j-map{width:100%;height:100%;image-rendering:pixelated;touch-action:none;cursor:pointer}
+#j-map[width="384"]{width:742px;justify-self:center;box-shadow:0 0 0 3px #937b57,0 0 0 8px #37355b}
+#j-msg{flex:1;line-height:1.46;font-size:20px;overflow-wrap:anywhere}
+#j-time{font-variant-numeric:tabular-nums;color:#98f4e8;min-width:75px}

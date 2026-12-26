@@ -94,8 +94,10 @@ const BattleView = (() => {
         aim = f.aim;
       const name = f.practice ? '模擬戦　' : '';
       text($('.cb-enemy b'), f.extra ? '模擬戦　敵合計' : f.name);
-      text($('.cb-enemy small'), f.hp + ' / ' + f.max);
-      bar($('.cb-enemy i'), f.hp / f.max);
+      const recovery = wet && f.recovery ? clamp((f.time-f.recovery.start-220)/480,0,1) : 1;
+      const displayed = f.hp - Math.round((1-recovery)*(f.recovery?.amount||0));
+      text($('.cb-enemy small'), displayed + ' / ' + f.max);
+      bar($('.cb-enemy i'), displayed / f.max);
       $('.cb-risk').classList.toggle('danger', !!aim);
       text(
         $('.cb-risk span'),
@@ -108,7 +110,7 @@ const BattleView = (() => {
               '秒'
           : name +
               (wet
-                ? '湯に浸かるたびに全快'
+                ? (f.sawHeal ? '湯に浸かるたびに全快' : '次の攻撃まで')
                 : f.cast < 0
                   ? '足止め中'
                   : f.turn % 3 === 0
@@ -124,7 +126,7 @@ const BattleView = (() => {
         now < f.until
           ? f.note
           : wet
-            ? (Commands.shortcut(hero,'act') ? '西の旗か東の円盤を選び、「たたかう」で操作' : 'Space で「たたかう」を装備し、旗か円盤を操作')
+            ? !f.sawHeal ? '巨人を狙って攻撃しよう' : (Commands.shortcut(hero,'act') ? '西の旗か東の円盤を選び、「たたかう」で操作' : 'Space で「たたかう」を装備し、旗か円盤を操作')
             : aim
               ? aim.smash ? '赤い円の外へ移動！' : f.units[aim.slot].name + ' が狙われている！　' + (Commands.shortcut(f.units[aim.slot],'guard') ? Commands.shortcut(f.units[aim.slot],'guard') + ' 防御' : 'Space で防御を装備')
               : f.shoulder && !f.rescued
@@ -292,14 +294,56 @@ const BattleView = (() => {
       ellipse(p.x, p.y, 8, 5, '#fff39b44', ink);
     }
     MioArt.paint(c, ({ person, disk, giant, local, oval, rect, fist, silver, line }) => {
+      if(f.flushed){
+        const p=f.props.find(o=>o.type==='flush'), e=f.enemy, k=clamp((now-f.cutAt)/1240,0,1);
+        const reach=Math.min(1,k*2.5);
+        local(p.x,p.y,1,()=>{c.rotate(1.45*reach);rect(-16,-25,32,23,'#9c572e');rect(-16,-20,32,3,'#ffde6a');});
+        for(let j=0;j<50*reach;j++) oval(p.x+(e.x-p.x)*j/50,p.y+(e.y-p.y)*j/50+Math.sin(j)*5,9,6,'#72efe3a8');
+        oval(e.x+94,e.y-52,32,21,ink);
+        const run=clamp((k-.37)/.63,0,1);
+        if(run<1)Yumichi.monster({local,rect,oval,line},'large',e.x+94*run,e.y-49*run,now,2.2*(1-run));
+      }
       if (f.id === 'giant') {
-        if (wet) person(0, 568, 303, 3, 2.35);
-        else {
-          disk(767, 143);
-          person(0, 568, 303, 2, 2.35);
-          if (!a?.smash) {
-            const k = clamp((now - (f.armAt ?? -999)) / 510, 0, 1);
-            fist(768 - 20 * k, 147 + 56 * k, 0.97);
+        const run = f.foundAt==null ? (f.sawHeal?1:0) : clamp((now-f.foundAt-640)/1540,0,1);
+        const pull = wet ? 0 : clamp((now-(f.drainAt??-2000))/1400,0,1);
+        const mx = 568 - 418*run, my = 303 - 62*run + 36*Math.sin(Math.PI*run);
+        if (!wet && pull<1) {
+          const z=1-pull;
+          oval(413,193,183*z,61*z,'#42bdae');
+          for(let j=0;j<72;j++) {
+            const theta=j*.37+now/100;
+            oval(414+2.4*j*z*Math.sin(theta),193+.8*j*z*Math.cos(theta),6,2,'#ccfff5');
+          }
+        }
+        if(run>0){
+          const x=423-232*pull,y=201+45*pull;
+          for(let i=0;i<26;i++){
+            const k=i/25,px=mx+(x-mx)*k,py=my-27+(y-my+27)*k+Math.sin(k*3.14)*15;
+            oval(px,py,6,4,ink);oval(px,py,4,2,gold);
+          }
+          if(pull>0) local(x,y,1,()=>{c.rotate(pull*5);rect(-15,-11,30,22,ink);rect(-13,-9,26,18,'#a85b37');oval(-11,0,6,10,'#f6c375');});
+        }
+        person(0, mx, my, run<1?3:1, 2.35, Math.floor(now/97)%4);
+        if(!wet) {
+          const dt=f.cutAt==null ? -1 : now-f.cutAt;
+          const tip=clamp(dt/840,0,1), roll=clamp((dt-850)/780,0,1);
+          oval(737,204,57,23,'#239fba');
+          if(dt>=0) {
+            giant(651-102*roll,233+28*roll,1.67,dt>=840?'broken':'soak',now);
+            if(dt>=840) {
+              line(608+90*roll,145+52*roll,735,207,34,ink);
+              line(608+90*roll,145+52*roll,735,207,27,'#e55543');
+              fist(739,205+bob,1.46);
+              for(let i=0;i<17;i++)rect(605+100*roll*Math.cos(i*1.85),146+84*roll*Math.sin(i*1.85),6,6,'#fff490');
+            }
+          }
+          local(752-58*pull-38*tip+201*roll,166-61*pull+42*tip-48*Math.sin(roll*Math.PI),1.5,()=>{
+            c.rotate(-1.32*pull+1.48*tip+roll*6.12);disk(0,0);
+          });
+          if(dt>1050) {
+            const y=clamp((dt-1050)/750,0,1)*211;
+            rect(716,203,78,y,'#239fbabd');
+            for(let i=0;i<46;i++)rect(718+i*41%68,203+((i*39+now*.21)%y),5,10,'#98fff0');
           }
         }
       }
@@ -309,7 +353,7 @@ const BattleView = (() => {
         person('girl', 67, 139, 3, 2);
       }
       for (const o of f.props) {
-        if (o.spent) continue;
+        if (o.spent || (o.id==='west' && !f.sawHeal)) continue;
         const x = o.x,
           y = o.y,
           on = actCommand?.opts.includes(o);
@@ -317,6 +361,11 @@ const BattleView = (() => {
         ellipse(x, y, 26, 10, on ? '#87fff6bd' : '#17142b49', on ? tide : gold, 3);
         local(x, y, 1.5, () => {
           if (o.id === 'disk') disk(0, -6);
+          else if(o.type==='flush'){
+            rect(-14,-21,28,21,ink);rect(-12,-20,24,18,'#b96b39');oval(0,-18,13,5,'#ffe389');
+            oval(0,-18,11,3,'#5edbdc');rect(-12,-8,24,2,'#ffe389');
+            for(let i=0;i<3;i++)oval(-6+i*6,-27-bob-i,2,4,'#ebfff6ae');
+          }
           else if (o.id === 'west') {
             rect(-6, -36, 4, 36, ink);
             rect(-5, -35, 2, 34, gold);
@@ -390,19 +439,21 @@ const BattleView = (() => {
           if (now < f.flinch && f.struck === u.slot) x += Math.sin(now / 14) * 7;
           if (f.id === 'giant') {
             if (a?.smash) {
-              const k = clamp((2650 - (f.period - f.cast)) / 880, 0, 1);
+              const k = clamp((now-(f.drainAt??-2000))/1250, 0, 1);
               x = Math.round(407 + (x - 407) * k);
               y = Math.round(210 + (y - 210) * k);
               giant(x, y, 1.67, 'stand', now);
               const t = clamp(1 - (f.period - f.cast) / 390, 0, 1);
               if (t > 0) {
-                const endX = x - 75 + (a.x - x + 75) * t,
+                const endX = x + 75 + (a.x - x - 75) * t,
                   endY = y - 70 + (a.y - y + 70) * t;
-                line(x - 75, y - 70, endX, endY, 24, ink);
-                line(x - 75, y - 70, endX, endY, 18, '#bd384a');
+                line(x + 75, y - 70, endX, endY, 24, ink);
+                line(x + 75, y - 70, endX, endY, 18, '#bd384a');
                 fist(endX, endY, 1.6);
               }
-            } else giant(x, y, 1.67, wet ? 'angry' : 'broken', now);
+            } else giant(x, y, 1.67, wet?'injured':'soak', now);
+          } else if(Yumichi.foes[f.id] && f.id!=='drone') {
+            Yumichi.monster({local,rect,oval,line},f.id,x,y,now,f.id==='large'?2.25:1.65);
           } else if (f.id==='slime') {
             if (!f.released) {
               person(0,x+69,y-9,3,2.45);
