@@ -65,7 +65,6 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname, 
     assert.equal((await read()).focus, 1);
     await key('r');
     await p.reload(); await resumeSave(p);
-    if (await p.isVisible('#q-begin')) await p.click('#q-begin');
     await p.waitForSelector('#q-drill');
     await key('b');
     assert.equal(await p.evaluate(() => Battle.modeName()), 'ゲージ順');

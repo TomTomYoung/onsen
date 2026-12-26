@@ -34,7 +34,7 @@ async function run(browser) {
   try {
     await p.goto(game);
     await ready();
-    assert.match(await p.innerText('#q-begin'), /勤務初日/);
+    assert.match(await p.innerText('#restart'), /勤務初日/);
     await press();
     const intro = (await read()).talk.flat().join('');
     assert.match(intro,/一般にも開放/);

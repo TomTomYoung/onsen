@@ -168,8 +168,6 @@ const MioField = (() => {
     el('game').classList.add('expedition');
     el('quest').hidden = false;
     if (Mio.replaying() && stageIs('ring')) Landline.arm();
-    elQ('begin').hidden = !(stageIs('ring') && !q.talk.length && !Landline.ready);
-    elQ('begin').onclick = begin;
     elQ('drill').onclick = () => {
       Landline.ring(false);
       clearWalk();
@@ -203,7 +201,6 @@ const MioField = (() => {
   }
   function begin() {
     Landline.arm();
-    elQ('begin').hidden = true;
     const q = Q();
     if (stageIs('ring') && !q.introduced && !q.talk.length) {
       q.introduced = true;
@@ -1141,7 +1138,7 @@ const MioField = (() => {
   }
   function click(p) {
     const q = Q();
-    if (!q || q.duel || q.menu || stageIs('walkIn') || !elQ('begin').hidden) return;
+    if (!q || q.duel || q.menu || stageIs('walkIn')) return;
     if (q.talk.length) return interact();
     let dest = dot(p.x + camera.x, p.y + camera.y);
     const ranked = objects()
@@ -1172,10 +1169,6 @@ const MioField = (() => {
     const q = Q(),
       back = k === 's' || k === 'x' || k === 'Escape',
       ok = ['a', 'z', 'Enter'].includes(k);
-    if (!elQ('begin').hidden) {
-      if (ok && down && !repeat) begin();
-      return;
-    }
     if (stageIs('walkIn')) return;
     if (!down) {
       delete pressed[k];
@@ -1378,7 +1371,7 @@ const MioField = (() => {
         delete q.enterMs;
         instant('bath');
       }
-    } else if (!inactive() && elQ('begin').hidden) move(ms);
+    } else if (!inactive()) move(ms);
     if (!active() || fight) return;
     const [width, height] = here();
     camera = {
@@ -1415,5 +1408,5 @@ const MioField = (() => {
     field.fx.setVisible(true);
     field.layer.setVisible(true);
   }
-  return { reset, climb, task, release:()=>{ pressed={}; }, active, start, resume, tick, click, key, blur: clearWalk, pass, combatEnd, combatBase };
+  return { begin, reset, climb, task, release:()=>{ pressed={}; }, active, start, resume, tick, click, key, blur: clearWalk, pass, combatEnd, combatBase };
 })();

@@ -547,7 +547,8 @@ async function run(browser, alt) {
         localStorage.setItem('onsen:hinata:1', 'old-file');
         menu();
       });
-      await button('最初から');
+      await button('タイトルへ');
+      await p.getByRole('button', { name: '最初から', exact:true }).click();
       await p.locator('#restart [data-reset]').click();
       await zone('office');
       assert.deepEqual(

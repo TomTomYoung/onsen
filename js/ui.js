@@ -520,7 +520,7 @@ function menu() {
     @options<div class="label">${storageOK?'自動保存中　／　通常戦は戦闘前から再開':'この環境では自動保存できません。'}</div></section>`,[
       ['ステータス',StatusMenu.show,'primary'],['地図',mapPanel],['住人帳',()=>book(S.buddy??0)],
       ['仲間　'+Battle.modeName(),()=>{Battle.mode();menu();}],['模擬戦',()=>{closePanel();Battle.practice();}],
-      ['最初から',()=>StartMenu.show()],
+      ['タイトルへ',()=>StartMenu.show()],
     ],closePanel,'',3);
 }
 function finishTarget(key) {

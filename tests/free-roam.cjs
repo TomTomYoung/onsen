@@ -76,12 +76,14 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
     await windowAt('#restart section');
     await p.click('[data-reset]');await key('s');
     await p.click('[data-return]'); assert.equal(await p.evaluate(()=>S.mio.at),'big');
-    await p.click('#restartBtn'); await key('s');
+    await key('Space'); await key('Tab'); await p.click('[data-title]');
+    await p.click('[data-reset]'); await key('s'); await key('s'); await key('Space');
     assert.equal(await p.evaluate(()=>S.mio.at),'big');
     await key('n'); await p.click('[data-reset]');
     await p.waitForFunction(()=>S.mio.run?.after==='ring');
     assert.deepEqual(await p.evaluate(()=>[S.done,S.mio.joined,S.mio.fused,S.buddy,S.mio.run.talk.length,!!S.mio.hill,S.coins]),[0,false,false,null,7,false,120]);
-    await key('b'); await key('Space'); await p.click('[data-restart]'); await p.click('[data-reset]');
+    await key('b'); await key('Space'); await key('Tab'); await p.click('[data-title]');
+    await p.click('[data-reset]'); await p.click('[data-reset]');
     await p.reload(); await resumeSave(p);
     await p.waitForFunction(()=>typeof field!=='undefined' && field?.player && S.mio.run?.after==='ring');
     assert.deepEqual(await p.evaluate(()=>[!!fight,S.mio.run.map,StatusMenu.open(),document.querySelectorAll('#quest:not([hidden])').length]),[false,'office',false,1]);

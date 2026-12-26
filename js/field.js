@@ -169,7 +169,7 @@ function worldScene() {
       el('boot').hidden = true;
       listen();
       Mio.resume();
-      if (continued) StartMenu.show(true);
+      StartMenu.show(continued ? 'title' : 'first');
     },
     populate() {
       trail = [];
