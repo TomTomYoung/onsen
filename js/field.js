@@ -210,10 +210,11 @@ function worldScene() {
       };
       if (isFlat(S.area)) renderApartment(this, add, S.area);
       else if (S.area === Office.area) {
-        // Register the painted room as a static texture. CanvasTexture tries to
-        // read local-file image pixels, which breaks re-entry and saved visits.
-        if (!this.textures.exists('office')) this.textures.addImage('office', Office.build());
-        add(this.add.image(0, 0, 'office').setOrigin(0));
+        // "office" is the raw artwork. Cache the full field with its own key so
+        // the desk and doorway line up with the same coordinates as the story.
+        const key = 'officeField';
+        if (!this.textures.exists(key)) this.textures.addImage(key, Office.build());
+        add(this.add.image(0, 0, key).setOrigin(0));
       } else if (S.area === 6 || S.area === Bathhouse.menArea) {
         const lobby = S.area === 6, key = lobby ? 'bandaiOpen' : 'mensBath';
         if (!this.textures.exists(key))

@@ -236,6 +236,14 @@ async function run(browser) {
   });
   await f.goto(game); await resumeSave(f);
   const here = (id) => f.waitForFunction((n) => typeof field !== 'undefined' && field?.player && !lock && S.area === n, id);
+  async function checkOffice() {
+    await here(7);
+    // The raw 512 x 342 asset starts at a different origin from the playable room.
+    assert.deepEqual(await f.evaluate(() => {
+      const bg = field.layer.getChildren().find(obj => obj.texture?.getSourceImage() === Office.build());
+      return bg && [bg.getTopLeft().x, bg.getTopLeft().y, bg.displayWidth, bg.displayHeight];
+    }), [0, 0, 960, 536], 'free roam must display the same centered office as the story');
+  }
   await here(0);
   async function map(label) {
     await f.keyboard.press('m');
@@ -243,9 +251,9 @@ async function run(browser) {
     await f.locator('.map').getByRole('button', { name: label, exact: true }).click();
   }
   await map('管理室');
-  await here(7);
+  await checkOffice();
   await f.reload(); await resumeSave(f);
-  await here(7);
+  await checkOffice();
   assert.match(await f.innerText('#area'), /管理室/);
   await f.keyboard.press('h');
   assert.match(await f.innerText('#overlay'), /２号棟|2号棟/);
@@ -254,7 +262,7 @@ async function run(browser) {
   await here(0);
   assert(await f.evaluate(() => dist(S, Office.door) < 40));
   await f.keyboard.press('a');
-  await here(7);
+  await checkOffice();
   await map('２号棟');
   await here(2);
   assert.equal(await f.evaluate(() => residents.length), 30);
