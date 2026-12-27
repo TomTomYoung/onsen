@@ -25,6 +25,13 @@ const EpisodeGames=(()=>{
       if(alt&&!(p%2))opt(alt,()=>t.note=hint);
     }
     switch(step.task){
+      case 'invitation':
+        ask('朔が玄関で待っている。台所からだしの匂いがする。');
+        opt('お邪魔します',()=>{f.dinner=true;done()});opt('また今度',()=>{delete f.dinner;done()});break;
+      case 'homeSpell':
+        ask(t.note||'玲子「先に会っておきたい人がいる」','移動呪文　ルーラ');
+        opt('うち',done,true);opt('王都',()=>t.note='玲子「兵隊に見つかっちゃう」');
+        opt('魔王城',()=>t.note='玲子「その前に会わなきゃいけない奴がいる」');break;
       case 'seats':{
         const left=3-(t.failed||0);
         const seats=[1,2,3,4];
@@ -108,14 +115,14 @@ const EpisodeGames=(()=>{
           ['蘭　奥の二十人が動けない','パネルに接近','階段へ戻る'],
           ['蘭　閉じた展示パネル','持ち上げる','体当たり'],
           ['蘭　非常階段に救護員がいる','二十人を誘導'],
-          ['放送室　蘭「もう少しだけ、延ばして！」','同じ行を読み直す','回答期限を読む'],
+          ['蘭「もう少しだけ、延ばして！」　悠介「……要求は、次の通りであります」','同じ行を読み直す','回答期限を読む'],
           ['蘭　車いすが通れない','展示台を動かす','パネルを戻す'],
           ['蘭　通路がつながった','残り二十人を誘導']
         ];
         const [q,right,wrong]=turns[p];
         v.move=[['swat',668,362,p>1?'swat^':'swat',112],['F',p<4?490:p<7?554:690,402,'F',103]];
-        v.place=[0,2,6].includes(p)?'放送室　悠介':'十二階　蘭';
-        ask(t.note||q,p===0||p===2||p===6?'悠介　放送中':'蘭　十二階','保護　'+(p<6?0:20)+' / 40',p<6?'電池　■■■':'電池　■');
+        v.place=[0,2,6].includes(p)?'放送室　悠介':'十二階・蘭';
+        ask(t.note||q,p===0||p===2||p===6?'悠介　放送中':'蘭　十二階','保護　'+(p<6?0:20)+' / 40','原稿　残り '+(p===0?3:p<3?2:1)+'枚',p<6?'電池　■■■':'電池　■');
         const miss=()=>{t.note='避難が止まった。'+q};
         if(wrong&&p%2)opt(wrong,miss);
         opt(right,()=>{if(p===8){f.saved=40;done()}else phase(p+1)},true);
@@ -154,7 +161,7 @@ const EpisodeGames=(()=>{
         const m=t.mask||0,all=count(m)===names.length;
         ask(gates?(all?'増援が止まった。まだ兵がリサをかばっている。':'門が開いている限り、増援が来る！'):'栞が悪魔を引きつけている。客を出口へ！',
           ...names.map((s,i)=>s+'　'+(m>>i&1?(gates?'閉鎖':'避難済'):(gates?'増援':'客'))));
-        names.forEach((s,i)=>{if(!(m>>i&1))opt(s+(gates?'を閉じる':'を引く'),()=>{
+        names.forEach((s,i)=>{if(!(m>>i&1))opt(s+(gates?'を閉じる':'の椅子を引く'),()=>{
           t.mask=m|1<<i;
           if(!gates&&count(t.mask)===2){f.guests=2;done()}
         })});
@@ -278,8 +285,13 @@ const EpisodeGames=(()=>{
         v.move=[['reel',480,272,'reel',shown<50?1:shown===50?2:shown<59?3:4]];
         const desc=i=>i===60?'誰もいない階段':i>=59?'父が枠を出た':i>50?'父が走っている':i===50?'初めて父の顔が見えた':i===49?'一階へ下りた':'箪笥で顔が見えない';
         const title=d.sheet?'第'+i+'枚　'+desc(i):'焼き枠　'+(d.wide?'全景':'左右に覆い');
-        ask(t.note||title,'残り '+d.left+' 秒',d.sheet||'未露光','渡した紙　'+d.last+' 枚目');
-        v.detail='母「'+(d.last>=51&&d.wide?'あの人、こっちに走ってきたのね。':d.last>=50?'顔が見えたわ。':'もう、お父さんの顔、見えた？')+'」';
+        ask(!d.sheet&&d.left===1&&!d.wide?'残り1秒 → 0秒　この先は焼き直せません':!d.sheet&&i===30?'30秒 → 29秒　試し焼きでも一秒進みます':t.note||title,'残り '+d.left+' 秒',d.sheet||'未露光','渡した紙　'+d.last+' 枚目');
+        v.detail='母「'+(d.last>=51&&d.wide&&!f.sawRun?'あの人、こっちに走ってきたのね。':d.last>=50?'顔が見えたわ。':'もう、お父さんの顔、見えた？')+'」';
+        if(d.wide&&d.last>=51&&!f.sawRun){
+          ask('母「あの人、こっちに走ってきたのね」','残り '+d.left+' 秒','渡した紙　'+d.last+' 枚目');
+          opt('母とうなずき合う',()=>{f.sawRun=true;delete t.note});
+          break;
+        }
         if(d.sheet==='露光済み')opt('乾かす',()=>{d.sheet='乾燥済み';delete t.note});
         else if(d.sheet==='乾燥済み')opt('手渡す',()=>{
           d.last=i;delete d.sheet;
@@ -289,10 +301,10 @@ const EpisodeGames=(()=>{
         });
         else{
           if(wide&&d.left===1)opt('最後の一枚を母へ',()=>{d.mother=true;done()});
-          else opt('一枚焼く',()=>{d.left--;d.sheet='露光済み';delete t.note});
+          else opt('この枠で焼く',()=>{d.left--;d.sheet='露光済み';delete t.note});
           if(!wide){
-            opt('覆いを外す',()=>{d.wide=true;go(11)},i===50);
-            opt('母に預ける',()=>go(7));
+            opt('覆いを外してネガを見る',()=>{d.wide=true;go(11)},i===50);
+            opt('母に残りを預ける',()=>go(7));
           }else opt('誕生日に続きを焼く',()=>{d.later=f.later=true;go(7)});
           opt('写真の確認',()=>t.note='第'+d.last+'枚　'+desc(d.last)+'。');
         }

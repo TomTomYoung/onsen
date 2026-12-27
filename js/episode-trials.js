@@ -63,6 +63,35 @@ const EpisodeTrials=(()=>{
       return;
     }
     switch(name){
+      case 'chairman':{
+        // A free ally can attack the hand holding a party member. Damage
+        // to the chairman himself is only possible between grabs.
+        life('三人');
+        const hp=t.hp??100,grab=p===0||p===2,side=p===0?'右手':'左手';
+        const held=p===0?'登':'直美';
+        const mark=p===0?[451,301]:[272,310];
+        pose('yaku',p===0?451:p===5?525:361,374,'yaku-',114);
+        pose('mourning',p===2?272:p===5?468:218,379,'mourning-',110);
+        pose('P',p===4?489:165,403,'P',119);
+        pose('ret',grab?mark[0]:-150,mark[1],'ret',71);
+        enemy('big','死蝋会会長',hp);
+        msg(grab?held+'がつかまれた。動ける二人で手を離させろ！':p===4?'会長の両手が登を塞ぐ！':p===5?'もう片方の手も迫っている。':'会長が身を起こした！',
+          '悠介　行動可','直美　'+(p===2?'拘束':'行動可'),'登　'+(!p?'拘束':'行動可'));
+        if(grab){
+          v.scene={grip:mark[0],left:p===2};
+          v.detail=side+'で'+held+'を拘束中';
+          act(side,()=>{next(p+1);attack(side+'が緩んだ。'+held+'が自由になった。')},true);
+          act(p===0?'左手':'右手',()=>hit(30,held+'はまだつかまれている！'));
+        }else if(p<4){
+          act('本体',()=>{t.hp=hp-50;next(p+1);attack('手を離した隙に本体に50のダメージ！')},true);
+          act('右手',()=>{next(p-1);hit(15,'会長がまた手を伸ばした。')});
+          act('左手',()=>{next(p-1);hit(15,'会長がまた手を伸ばした。')});
+        }else if(p===4){
+          move('悠介が右手を退ける');
+          hint('登が踏み込む','両手をどけなければ正面に入れない。');
+        }else act('直美が左手を受け流す',()=>{f.chairmanFree=true;done()});
+        break;
+      }
       case 'negative':{
         const frame=t.frame??1,w=t.width||0,open=frame===2&&w===4;
         const reveals=['新聞の範囲','白い星','星のついた袖','母の顔','開いた鉄扉'];
@@ -74,18 +103,24 @@ const EpisodeTrials=(()=>{
         pose('passage',frame===3?-400:551,377,'passage',98);
         v.scene={negative:frame,width:w};
         v.detail=frame===2?'左端を少女の両手に合わせた。右の枠を動かせる。':detail[frame];
-        if(frame<3)act('一コマ送る',()=>{t.frame=frame+1},frame===1);
-        if(frame>1)act('戻す',()=>{t.frame=frame-1},frame===3);
+        if(frame<3)act('一コマ送る',()=>{t.frame=frame+1;t.crop=false},frame===1);
+        if(frame>1)act('戻す',()=>{t.frame=frame-1;t.crop=false},frame===3);
         if(frame===2&&w<4)act('枠を広げる',()=>{t.width=w+1},true);
         act('紫乃に見せる',()=>{
+          if(t.crop){t.note='紫乃「このとき、私の手は？」';return}
           if(open){f.proof=true;done();return}
-          t.note='紫乃「'+(frame===1?'ここまでは覚えてる':frame===3?'この前の写真、もう一度見ていい？':replies[w])+'」';
+          t.note='紫乃「'+(frame===1?'ここまでは覚えてる':frame===3?'手を放した瞬間に落ちたのかもしれない':replies[w])+'」';
         },open);
+        if(open){
+          v.scene.crop=t.crop;
+          act(t.crop?'両手も入れる':'母だけを拡大',()=>{t.crop=!t.crop});
+          if(t.crop)v.solution=v.options.length-1;
+        }
         break;
       }
       case 'breaker':{
         pose('H',444,373,'H+');v.scene={breaker:p};
-        msg(['夏帆が自分の輪を外した。時報の前に、どの状態を残す？','黒い電源線が暗くなった。夏帆の輪は手元にある。','時報。赤いマイク線が抜けた。夏帆が階段の下に戻った。'][p],
+        msg(['夏帆が自分の輪を外した。切ってから輪を掛ける。','黒い電源線が暗くなった。夏帆の輪は手元にある。','本線なし・予備切れ。赤いマイク線が抜け、夏帆が階段の下に戻った。'][p],
           '本線　'+(p?'切':'入'),'予備　'+(p===2?'０':'残りわずか'),'記憶保持　'+(p===2?'遮断器':'手元'));
         if(!p){
           move('遮断器を切る');
@@ -216,15 +251,283 @@ const EpisodeTrials=(()=>{
         else act('封印する',()=>{f.passengers=0;done()});
         break;
       }
-      case 'carriers':{
+      case 'employees':{
+        const released=p>=4;
+        const title=['社員が大黒の前に転送される。里奈の目の前で攻撃が始まる！','悠介が社員をかばった。二人を呼べるのは里奈だ。','二人が里奈の元へ来たが、カメの印は天井にある。','律が三秒戻し、源がカメを取り返した！　印が床に戻った。','里奈と花の転送で二人とも園庭に着いた。'];
+        msg(title[p],'社員　'+(released?'園庭':'室内 2人'),p<3?'カメ　天井':'カメ　床',released?'能力 2 / 5':'能力 5 / 5');
+        pose('doc',released?-140:p>0?236:563,339,'doc',98);
+        pose('tech',released?-160:p>0?126:414,302,'tech',94);
+        pose('circle',405,p<3?202:391,'circle',111);
+        pose('P',p===1?442:297,390,'P',113);
+        v.detail=['悠介','里奈','おやつ防衛軍','里奈 ＋ 花','試作機の印が三つ消えた'][p];
+        if(released)act('次の段階へ',()=>{f.staffHome=2;done()});
+        else{
+          move(['かばう','退勤させる','カメを取り返す','お迎え'][p]);
+          act(p===2?'お迎え':'大黒を攻撃',()=>next(0,p===2?'印が天井にある。二人はまだ室内だ。':'花が社員を飛ばし、律が三秒戻した。大黒も社員も無傷だ。'));
+        }
+        break;
+      }
+      case 'soundcheck':case 'curtain':{
+        const last=name==='curtain',need=last?3:1,m=t.audio||0;
+        const cleared=m===need;
+        life();pose('P',223,385,'P',109);
+        pose('speaker',m&1?-160:482,361,'speaker',110);
+        if(last)pose('speaker_2',m&2?-140:843,363,'speaker',110);
+        pose('demon',cleared?654:688,379,p?'demon^':cleared?'demon':'demon?',140);
+        msg(!cleared?'スピーカーから声がする。本体はまだ姿を見せない。':!last?'本体が現れた。栞がマイクを構える。':p?'律子のマイクが光った！':'幕の奥に本体が現れた。',last?'魔法少女リッちゃん':'栞',p?'封印　可能':'封印　不可','音源　残り '+((last?2:1)-(m&1)-(m>>1)));
+        if(!cleared){
+          for(let j=0;j<(last?2:1);j++)if(!(m>>j&1))act((last?['左','右'][j]+'の':'')+'スピーカーを壊す',()=>{t.audio=m|1<<j;attack('声が一つ消えた！')});
+          act('悪魔を狙う',()=>hit(27,'響く声に惑わされた！'));
+        }else if(!last)act('マイクを構える',()=>{f.mimicStopped=true;done()});
+        else if(!p)fight('demon','幕の悪魔',()=>next(1),{guard:'悠介が守る',strike:'律子が攻撃',warning:'幕を降ろす'});
+        else act('封印',()=>{f.ritsukoHP=1;done()});
+        break;
+      }
+      case 'assembly':{
         life();
-        pose('robot',p?-220:550,372,'robot-',122);pose('robot_2',745,353,'robot-',126);
-        pose('F',319,333,'F',105);
-        msg(p?'二台目が紬に向いた！':'先頭の一台が腕を振り上げた。','運搬機　'+(2-p)+' 台','悠介　打撃','紬　捕獲');
-        fight(p?'robot_2':'robot','運搬機',()=>p?done():next(1),{guard:p?'捕獲アームを払う':'打撃を受ける',strike:'駆動部を壊す',warning:p?'捕獲':'打撃',max:50});
+        const second=p>=2;
+        pose('robot',p===1||p===4?465:678,372,p===1||p===4?'robot-':'robot',117);
+        pose('tech',p===2?770:-144,331,'q19-',103);
+        pose('H',second?370:176,383,'H');
+        msg(['機械兵が検品台を通過する。','検品台に一台止まっている。','二列目の修理機が遮断機を上げた。','修理機が停止した。二列目を止めよう。','二台目が検品台で止まった。','返送した二台が後続を塞いだ。'][p],
+          second?'二列目':'一列目',p===1||p===4?'遮断機　閉':'遮断機　開','返送 '+(p<2?0:p<5?1:2)+' / 2');
+        if(p===5)act('奥の扉を開ける',()=>{f.returnedMachines=2;done()});
+        else if(p===2){
+          fight('tech','修理機',()=>next(3),{max:50,guard:'腕を押さえる',strike:'修理機を倒す'});
+          hint('遮断機を下ろす','修理機がすぐに上げ直した。');
+        }else if(p===1||p===4){move('返送');act('通過',()=>next(p-1))}
+        else {move('遮断機を下ろす');hint('返送','検品台に機体がない。')}
+        break;
+      }
+      case 'sea':{
+        life();
+        msg(['整備槽に水が流れ込んでいる。','魚男の傷がふさがっていく。','水位が下がった。銀の仕込み槍を構える。'][p],'海伯爵',p===2?'整備槽　排水済':'整備槽　満水','装備　銀の仕込み槍');
+        if(p<2)enemy('mer','海伯爵',p===1?50:100);
+        if(!p){move('排水弁を開ける','',2);move('魚男を攻撃','',1);v.solution=0}
+        else if(p===1)move('水が流れ込む','水で全快した！　先に排水弁を。',0);
+        else fight('mer','海伯爵',()=>{f.pearl=true;done()},{guard:'尾を受け流す',strike:'串刺し',warning:'尾びれの一撃'});
+        break;
+      }
+      case 'orchestra':{
+        const m=t.coats||0,n=(m&1)+(m>>1&1)+(m>>2&1);
+        const health=t.crowd??100;
+        v.vitals=['住人',health,100];
+        for(let i=0;i<3;i++)pose('coat'+i,m>>i&1?-150:419+140*i,377,'suit',104);
+        pose('skel',748,320,'skel',135);pose('orb',n===3?535:-130,363,'orb*',49);
+        msg(health?n===3?'最後の一着から心臓が転がり出た！':'金管楽器が響いている。給水塔の陰には逃げ遅れた住人がいる。':'住人が倒れた。屋上の入口からやり直す。','楽団服　残り '+(3-n),'指揮者　'+(n===3?'心臓露出':'復活'));
+        if(!health)act('やり直す',()=>{run.task={phase:0}});
+        else if(n===3)act('心臓を狙う',()=>{f.crowd=health;done()});
+        else{
+          for(const [i,side] of ['左','中央','右'].entries())if(!(m>>i&1))act(side+'の楽団服',()=>{t.coats=m|1<<i;t.crowd=Math.max(0,health-12)});
+          act('指揮者を狙う',()=>{t.crowd=Math.max(0,health-29);t.note='骨が集まり、指揮者が復活した！'});
+        }
+        break;
+      }
+      case 'mist':{
+        life();
+        const hp=t.hp??100;
+        const limit=3-[1,2,4].filter(i=>(f.sealed||0)&i).length;
+        const left=limit-(t.used||0);
+        const rows=['浩がマントを広げた。','浩が霧になった。棺の蓋が開いている。','浩が姿を現した。残りの力を削ろう。','浩が最後の鐘を鳴らそうとしている。'];
+        msg(rows[p],'霧　残り '+left+' 回','玉座の鎖　'+(p===3?'狙える':'届かない'));
+        pose('vamp',736,382,p===1?'vamp?':'vamp',155);
+        pose('coffin',p===1?544:-180,384,'coffin',114);
+        if(p===1){
+          enemy('vamp','浩',hp);
+          act('開いた棺を攻撃',()=>{t.used=(t.used||0)+1;next(2,'回復が止まった。')},true);
+          act('霧を攻撃',()=>{t.used=(t.used||0)+1;t.hp=100;next(0,'霧が棺に戻り、浩が全快した。')});
+        }else if(p===3){
+          enemy('vamp','浩',0);
+          act('たたかう　玉座の鎖',()=>{f.chainCut=true;f.chimes=2;done()});
+          hint('浩を討つ','最後の鐘が先だ。用務員で鎖を切る！');
+        }else fight('vamp','城主・浩',()=>{if(!p){t.hp=50;next(left?1:2)}else if(left){t.hp=1;next(1)}else next(3)},{floor:p?0:50,guard:'槍で受ける',strike:'渚と攻める',warning:'吸血'});
+        break;
+      }
+      case 'lantern':{
+        life();const lit=p===0||p===2;
+        if(!p)v.detail='たたかう　→　行灯を消す';
+        pose('lamp',p===3?-100:477,356,'lamp',92);
+        pose('shade',lit?283:-200,369,'shade');
+        msg(['雪「灯りを消して！」','雪が動けるようになった。夜叉丸が火打ち石を持ち直す。','行灯に火が戻りかけている。','行灯はもう点かない。'][p],'雪　'+(lit?'夜叉丸の追撃':'行動可能'),p===3?'行灯　破壊':p===2?'再点火予告':lit?'行灯　点灯':'行灯　消灯');
+        if(p!==3)enemy('red','夜叉丸',t.hp??100);
+        if(!p){move('行灯を消す');act('本体を攻撃',()=>hit(28,'雪の影に斬られた！'))}
+        else if(p===1)act('雪と斬り込む',()=>{t.hp=50;next(2)});
+        else if(p===2){move('行灯を倒す');act('本体を追う',()=>next(0,'再点火された。雪の影が動く！'))}
+        else fight('red','夜叉丸',()=>{f.locks=1;done()},{guard:'刀を払う',strike:'影を断つ'});
+        break;
+      }
+      case 'mirrors':{
+        life();const hp=t.twins??=[100,100];
+        const split=hp.includes(0);
+        for(let i=0;i<2;i++)pose(i?'ninja_2':'ninja',p?530+103*i:420+i*340,374,hp[i]?i?'ninja':'ninja-':'ninja^',123);
+        pose('mirror',p?-200:594,329,'mirror',120);
+        msg(split?'残った右近が次の手で分裂する！':'二人の右近が刀を構えている。','左　'+hp[0],p?'仕切り　開':'仕切り　閉','右　'+hp[1]);
+        const drift=()=>{
+          if(!hp[0]&&!hp[1]){f.locks=2;f.innerOpen=true;done();return}
+          if(split){hp.fill(100);hit(20,'分裂して二人に戻った！')}
+        };
+        if(!p)act('仕切りを上げる',()=>{next(1);drift()},true);
+        else act('霞斬り',()=>{hp.forEach((h,i)=>hp[i]=Math.max(0,h-50));drift()},true);
+        for(const i of [0,1])if(hp[i])act((i?'右':'左')+'の右近',()=>{hp[i]=Math.max(0,hp[i]-50);drift()});
+        break;
+      }
+      case 'trap':{
+        life();msg(p?'長い柄が挟まり、槍蔵が中央に姿を出した。':'敷居の左右から穂先が出た。','槍蔵　'+(p?'露出':'床下'),p?'落とし戸　閉':'槍の予告　←　→');
+        pose('spearMan',p?609:-140,366,'ninja',129);
+        pose('blade',p?-150:424,345,'blade',88);pose('blade2',p?-150:596,345,'blade',88);
+        enemy('spearMan','槍蔵',t.hp??100);
+        if(!p){move('落とし戸を下ろす');act('穴を攻撃',()=>hit(26,'反対側から槍が出た！'))}
+        else act('槍蔵を攻撃',()=>{t.hp=(t.hp??100)-50;if(t.hp)next(0,'槍蔵が床下に潜った。');else{f.locks=3;done()}});
+        break;
+      }
+      case 'drum':{
+        life();pose('gor',664,368,'gor',159);
+        const left=t.turns??2;
+        msg(['大膳が牢へ向けて太鼓を振り上げた。','太鼓が二か所を照らしている。','石灯籠が落ちた。小さな破片が悠介に当たる。'][p],
+          '外錠　あと一つ',p===2?'標的　石灯籠':'標的　牢',p===2?'結　無事':'残り '+left+' 手');
+        const delay=()=>{t.turns=left-1;if(!t.turns){t.turns=2;next(0,'牢が投げられた。投げる直前からやり直す。')}};
+        if(!p){act('太鼓を調べる',()=>{t.phase=1;delay()},true);act('攻撃を続ける',delay)}
+        else if(p===1){act('石灯籠',()=>{t.life-=10;next(2)},true);act('牢',delay)}
+        else fight('gor','猿飛大膳',()=>{f.locks=4;done()},{guard:'太鼓を押さえる',strike:'雪と斬り込む',warning:'屋根投げ'});
+        break;
+      }
+      case 'chief':{
+        life();
+        const trapped=p===0||p===2;
+        pose('door',trapped?228:-170,379,'door',104);
+        pose('F',p===0?228:393,384,'F',98);pose('H',p===2?228:503,363,'H',98);
+        msg(['結「内側の錠はもう外してある！　そこの取っ手を引いて！」','格子が開き、雪が戻った。','今度は悠介が閉じ込められた。','術が封じられ、もう牢へは飛ばされない。'][p],'格子　'+(trapped?'閉':'開'),p===3?'牢送り　封印':p===2?'雪が操作':'悠介が操作');
+        if(p!==3)enemy('ninja','荒井剛',p<2?100:50);
+        if(!p){move('取っ手を引く');act('剛に攻撃',()=>hit(32,'格子が閉じている！'))}
+        else if(p===1)act('二人で反撃',()=>{next(2);t.hp=50});
+        else if(p===2){move('術封じの札を貼る');hint('取っ手を引く','開いた瞬間にまた飛ばされた。内側の札を使おう。')}
+        else fight('ninja','荒井剛',()=>{f.chief=true;done()},{guard:'術を防ぐ',strike:'雪と挟む'});
+        break;
+      }
+      case 'bikes':{
+        life();const stopped=p===1||p===2;
+        pose('teen',p===2?-160:840,374,'teen',109);pose('bike',stopped?-150:462,345,'bike',86);
+        msg(!p?'相手のセコンドが荷台から自転車を渡そうとしている。':'今なら大男のふところに入れる。','街頭予選 1','補給　'+(p===1?'一手停止':p===2?'停止':'継続'));
+        enemy('wres','自転車使い',100);
+        if(!p){move('荷台を閉じる');move('セコンドを倒す','',2);v.solution=0;act('打撃',()=>hit(40,'新しい自転車で全体攻撃！'))}
+        else{act('投げ',()=>{f.wins=1;done()});act('待つ',()=>next(p===1?0:2))}
+        break;
+      }
+      case 'counterkick':{
+        life();
+        msg(['構えた足の向こうに相手セコンドがいる。','台車が二人の間を塞いだ。','相手が仰向けに倒れている！'][p],'街頭予選 2',p?'回復　遮断':'回復　可能',p===2?'転倒':'打撃 → 蹴り返し');
+        pose('cart',p?669:380,344,'seat',110);
+        pose('teen',543,379,p===2?'teen^':'teen',114);enemy('teen','蹴りの名手',p===2?50:100);
+        if(!p){move('台車を動かす');hint('投げ','セコンドがすぐに回復させた。')}
+        if(p===1)move('投げ');
+        if(p===2){act('打撃',()=>{f.wins=2;done()});act('待つ',()=>next(1,'相手が立ち上がった。'))}
+        else act('打撃',()=>hit(34,'蹴り返された！'));
+        break;
+      }
+      case 'qualifier':{
+        life('梢');const count=t.count||0;
+        pose('F',502,380,p?'F':'F^',118);pose('wres',620,367,p>=2?'wres^':'wres',138);
+        msg(['相棒が悠介の前に立った。梢の両肩がついた！','梢が身をひねって立ち上がった。','元セコンドの肩がついた。','敵の相棒が割り込もうとしている。','審判が床をたたく。'][p],
+          '街頭予選 3',!p?'梢　'+count+' / 3':p===4?'相手　'+count+' / 3':'元タッグ王者');
+        enemy('wres','元セコンド',t.hp??100);
+        if(!p){
+          act('肩を上げる',()=>{t.count=0;next(1)},true);
+          act('耐える',()=>{t.count=count+1;if(t.count===3){t.life=0;t.note='スリー！　赤旗からもう一度。'}});
+        }else if(p===1){
+          move('投げ');
+          act('打撃',()=>{t.hp=(t.hp??100)-25;if(t.hp===0){f.wins=3;f.qualifier='HP';done()}});
+        }else if(p===2)move('押さえ込む');
+        else if(p===3){move('相棒を止める');act('見守る',()=>next(1,'相棒が梢を引き離した。'))}
+        else act('押さえ続ける',()=>{t.count=count+1;if(t.count===3){f.wins=3;f.qualifier='pin';done()}});
+        break;
+      }
+      case 'tower':case 'rearGuard':case 'guardhouse':{
+        life();
+        if(name==='tower'){
+          pose('knight',672,377,'knight',123);msg('時計塔の番人が進路を塞ぐ。','夜明けまで','鐘　0 / 3');
+          fight('knight','時計塔の番人',()=>{f.chimes=1;done()},{guard:'槍で止める',strike:'串刺し'});break;
+        }
+        if(name==='rearGuard'){
+          pose('lookout',722,374,'suit',111);msg('見張りが戸の向こうへ走る。','負傷者一人','避難中　二人');
+          fight('lookout','見張り',()=>{f.rescued=3;done()},{max:50,guard:'戸を守る',strike:'勝手口へ抜ける'});break;
+        }
+        msg('門から警備員が飛び出した。','常世荘','正門');
+        fight('swat','警備員',done,{guard:'盾を受ける',strike:'横へ回り込む',warning:'体当たり'});
+        break;
+      }
+      case 'carry':{
+        life();v.detail=t.caught?'たたかう　→　解放レバー':'';
+        const captured=t.caught;
+        pose('F',captured?673:292,captured?289:348,'F',92);
+        pose('robot',p?-140:523,378,'robot-',111);
+        pose('robot_2',730,367,'robot-',132);
+        msg(captured?'紬が荷台に乗せられた。捕まえた機体に攻撃できない！':p?'二台目が紬に向いた！':'一台目が打撃を繰り出す。','残り '+(2-p)+' 台',captured?'紬　捕獲中':'紬　無事');
+        if(captured){
+          act('解放レバー',()=>{t.caught=false;t.ready=true;t.note='紬が降りた。駆動部が見える！'},true);
+          hint('機体を攻撃','先に紬を降ろそう。');
+        }else if(p&&!t.ready){
+          act('捕獲アームを払う',()=>{t.ready=true},true);
+          act('悠介を守る',()=>{t.caught=true});
+        }else fight(p?'robot_2':'robot','運搬機',()=>p?done():next(1),{guard:'打撃を受ける',strike:'駆動部を壊す',warning:'打撃',max:50});
+        break;
+      }
+      case 'banquet':{
+        const mask=t.gifts||0;
+        msg('席と同じ紋の土産を置くと、その客は呼び戻されない。','魚　'+(mask&1?'真珠':'空席'),'拳　'+(mask&2?'ベルト':'空席'),'譜面台　'+(mask&4?'楽譜':'空席'));
+        for(const [i,label] of ['真珠を置く','ベルトを置く','楽譜を置く'].entries()){
+          pose('gift'+i,mask>>i&1?349+i*173:-130,296,['gem','o14','o21'][i],57);
+          if(!(mask>>i&1))act(label,()=>{t.gifts=mask|1<<i});
+        }
+        act('時計塔へ',()=>{f.gifts=mask;done()});break;
+      }
+      case 'crypt':{
+        life();
+        const mask=t.sealed||0,n=[1,2,4].filter(m=>m&mask).length;
+        const guest=['海伯爵','拳闘王','指揮者'];
+        const pending=[0,1,2].find(i=>!(((f.gifts??7)|(t.beaten||0))>>i&1));
+        msg(!p?'銀の槍で棺を縫い留めれば、浩の回復を減らせる。':p===1?'番兵が棺から起き上がった。':p===2?'番兵を倒した。蓋が開いている。':pending===undefined?'客席は静まり返った。浩が待っている。':'手土産のない席から招待客が立ち上がった。','鐘　'+(p===3?2:1)+' / 3','封じた棺 '+n+' / 3','回復　残り '+(3-n)+' 回');
+        for(let i=0;i<3;i++)pose('lid'+i,p===3?-160:403+174*i,305,mask>>i&1?'coffin^':'coffin',94);
+        pose('guard',p===1?686:p===3&&pending!==undefined?710:-150,375,p===3?['mer','wolf','skel'][pending]||'ninja':'ninja',129);
+        if(!p){
+          for(let i=0;i<3;i++)if(!(mask>>i&1))act('棺 '+(i+1)+' を開ける',()=>{t.box=i;next(1)});
+          act('玉座を開ける',()=>{f.sealed=mask;f.chimes=2;next(3)});
+        }else if(p===1)fight('guard','番兵',()=>next(2),{max:50,guard:'槍を構える',strike:'番兵を打つ'});
+        else if(p===2)act('銀の槍で封じる',()=>{t.sealed=mask|1<<t.box;next(0)});
+        else if(pending!==undefined)fight('guard',guest[pending],()=>{t.beaten=(t.beaten||0)|1<<pending;next(3)},{guard:'受け流す',strike:'招待客を退ける'});
+        else act('玉座の間へ',()=>{f.guestsFought=t.beaten||0;done()});
+        break;
+      }
+      case 'screen':{
+        msg('天井が下りている。検査鏡で二人の顔を確かめる。','残り '+(3-(t.shots||0))+' 手',p?'悠介　透明':'悠介','紫乃');
+        pose('P',266,397,p?'H?':'H',108);
+        act('紫乃に変装する',()=>go(21),true);
+        act('仕切りを外す',()=>go(22));
+        if(!p)move('透明になる','検査鏡「人がいません」');
+        else act('姿を戻す',()=>next(0));
+        act('そのまま撮る',()=>{
+          t.shots=(t.shots||0)+1;
+          if(t.shots===3){t.shots=0;next(0,'天井が落ちた。撮影台からやり直す。')}
+          else t.note=p?'人がいません。悠介側の出口が開かない。':'顔が異なる。どちらの戸も開かない。';
+        });break;
+      }
+      case 'escort':{
+        const count=p+1;
+        msg(p===2?'三人が廊下にそろった。':'朔が遅れている。赤い灯りが襖の前で光った。','廊下 '+count+' / 3');
+        pose('H',155,348,'H');pose('F',p>=1?236:525,357,'F');pose('guy',p>=2?318:753,380,'guy',98);
+        if(p<2){move(p?'朔を待つ':'静香を待つ');hint('リモコンを押す','まだ中に人がいる')}
+        else act('三人で確認する',()=>{f.escaped=3;done()});
+        break;
+      }
+      case 'ticket':{
+        msg(p?'初日の最前列。用務員が座った直後の写真だ。':'栞「初めて来た日、お客さん何人いた？」',...(p?['客','用務員','客']:['半券','初日の客席']));
+        for(let i=0;i<3;i++)pose('memory'+i,p?326+143*i:-190,369,['W','H','guy'][i],93);
+        act('三人',()=>{f.frontRow=true;done()},true);
+        for(const label of ['一人','二人'])act(label,()=>next(0,'栞「違うよ。半券、まだ持ってる？」'));
+        act(p?'半券を閉じる':'最前列を思い出す',()=>next(1-p));
         break;
       }
       case 'target':{
+        v.detail='たたかう　→　機械の手の端子に接続';
         const health=t.doll??100;
         v.vitals=['救助人形',health,100];
         v.scene={beam:!!health&&p<2};
@@ -267,7 +570,7 @@ const EpisodeTrials=(()=>{
           fight('guard','見張り',()=>next(2),{max:50,guard:'盾で受ける',strike:'体当たり'});
         }else{
           pose('gov',584,336,'gov',102);
-          msg('鍵がかかっている。中に大臣がいるはずだ。','蘭','メイク室');
+          msg('鍵がかかっている。中に大臣がいるはずだ。','蘭','最上階・メイク室');
           act('戸越しに呼ぶ',()=>{f.rescuedMinister=true;done()});
         }break;
       }
@@ -491,13 +794,27 @@ const EpisodeTrials=(()=>{
       text(x+87,422,name,16,color);text(x+223,422,'HP '+hp+' / '+max,15);
     };
     const s=v.scene||{};
+    if(s.grip){
+      const x=s.grip,y=331;
+      // Pixel claws close over the restrained ally without hiding their face.
+      for(const [dy,color] of [[6,'#241923'],[0,'#4f4033'],[-4,'#92926c']]){
+        line(s.left?742:567,307+dy,x+57,343+dy,color,20);
+        line(x+59,343+dy,x+20,y+dy,color,29);
+      }
+      box(x-30,y-13,62,41,'#291c20');box(x-26,y-9,54,33,'#7d8159');
+      for(let i=0;i<4;i++){
+        const dx=x-29+i*15,dy=y-12+Math.abs(1-i)*3;
+        box(dx,dy,16,30,'#372a2c');box(dx+3,dy+3,11,22,'#adb07c');
+        box(dx+3,dy+20,8,6,'#ebe1bd');box(dx+5,dy+26,4,4,'#b64c4a');
+      }
+    }
     if(s.negative){
       const right=s.negative===2?[438,629,638,664,807][s.width]:797;
-      box(0,160,130,275,'#07081de8');box(right,160,960-right,275,'#07081df9');
+      box(0,160,s.crop?495:130,275,'#07081de8');box(right,160,960-right,275,'#07081df9');
       c.strokeStyle='#f7e9ce';c.lineWidth=3;c.strokeRect(130,172,right-130,247);
       if(s.negative===2&&s.width)text(622,285,'★',15);
       if(s.negative===2&&s.width===4)text(739,204,'開いた鉄扉');
-      text(288,201,s.negative===1?'片手は扉':'両手は巡査の胸');
+      if(!s.crop)text(288,201,s.negative===1?'片手は扉':'両手は巡査の胸');
     }
     if(s.breaker!=null){
       box(534,189,232,149,'#363d51');box(543,198,213,131,'#141c2c');

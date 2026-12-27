@@ -16,7 +16,7 @@ const Akane = (() => {
   let run,step,prev,ctx,clock,raf,token=0,index=0,focus,seconds=0,history=[];
   const pad=n=>String(n).padStart(2,'0');
   const script=()=>chapters[run.ch].steps;
-  const fresh=(ch=0,flags={})=>({version:3,ch,pos:0,flags,frame:{cam:[480,259,1],cast:{}}});
+  const fresh=(ch=0,flags={})=>({version:4,ch,pos:0,flags,frame:{cam:[480,259,1],cast:{}}});
   const shortTitle=n=>book?chapters[n].title:n===18?'あたしと組んでくれる？':chapters[n].title;
   function enter(view){
     previousMusic=Music.cue;
@@ -138,9 +138,19 @@ const Akane = (() => {
       4:[6,10,13,17,18,19,21,26],7:[3,4,5,6],9:[11],11:[8,9],15:[6,7,8],
       17:[5,6,7,11,12,13,14,15],19:[6,7],20:[1,3,6,8,9,10],23:[2],26:[11,12,13,14,15],28:[3,5],30:[31]
     };
-    const changed=revised[book?.k]?.includes(state.ch+1);
-    run=state.version===3||state.version===2&&!changed?state:fresh(state.ch,state.flags);
-    run.version=3;
+    const expanded={
+      2:[6,7,15],3:[1,3,4,5,6,7,9,11,12,17,22,23,24],4:[6,18,20,22],5:[5],6:[4,8],
+      7:[1,3,4,5],8:[2,3,6,10],9:[2,3,4,6,7,10,11],10:[3,10],11:[8],
+      12:[1,4,6,7],13:[3],14:[3,4],15:[1,3,5,6,8],16:[5,6,7,9],
+      17:[1,4,5,8,11,13],18:[6,9],19:[2,3,8,11,12,13],20:[2,3,4,5,6,7,8],21:[1,2,3,4,6,7,8,9,10,11],
+      22:[1,6],23:[2,6],24:[7,13,15],25:[1,6],26:[3,4,5,6,7,8,12,16],
+      27:[1,2,3,4,5,7,9],28:[12],29:[4,5,6,8,11,12,13],30:[6,21,22,31,35]
+    };
+    const k=book?.k||2;
+    const changed=state.version<4&&expanded[k]?.includes(state.ch+1)||
+      state.version<3&&revised[k]?.includes(state.ch+1);
+    run=state.version>=2&&!changed?state:fresh(state.ch,state.flags);
+    run.version=4;
     root.innerHTML='<div class="ak-loading">' + (book?.full||'野中 茜') + '　　読み込み中…</div>';
     try{if(!isMio())await (book?EpisodeArt.load(book):AkaneArt.load())}catch(err){
       if(key===token) root.innerHTML='<div class="ak-loading">画像を読み込めませんでした。 <button data-cmd="retry">再試行</button> <button data-cmd="back">戻る</button></div>';
@@ -158,6 +168,61 @@ const Akane = (() => {
     bar();
     play();
     raf=requestAnimationFrame(tick);
+  }
+  // A battle uses the actions available on this turn. The order belongs to
+  // this save, so remapping in the theatre never changes the party's setup.
+  let binding=-1;
+  const fighting=()=>!!step?.options&&!!(step.stats||step.vitals||step.opponent||step.music==='battle');
+  const bindings=()=>run.flags.actionKeys||[0,1,2,3];
+  function showKeys(){
+    if(!fighting())return;
+    const order=bindings();
+    root.querySelectorAll('[data-pick]').forEach((button,i)=>{
+      if(i>=4)return;
+      button.setAttribute('aria-keyshortcuts','ASDF'[order.indexOf(i)]);
+      button.title='ASDF'[order.indexOf(i)]+'　'+step.options[i][0];
+    });
+    const tag=$('.ak-head span');
+    tag.textContent=pad(run.ch+1)+'　'+run.frame.place.slice(0,10)+'　｜ '+step.options.slice(0,4).map((_,i)=>'ＡＳＤＦ'[order.indexOf(i)]).join(' ')+'　ＷＥ 選択';
+    tag.style.fontSize='15px';
+  }
+  function pauseMenu(){
+    const box=$('.ak-dark');
+    box.style.cssText='background:#081026f7;font-size:18px;gap:10px;overflow:auto;z-index:3;text-align:center';
+    box.replaceChildren();
+    const row=text=>{const node=document.createElement('div');node.textContent=text;box.append(node)};
+    row('一時停止　／　第'+pad(run.ch+1)+'場　'+shortTitle(run.ch));
+    if(fighting()){
+      const {stats:s,vitals,opponent}=step;
+      const hp=([name,h,m])=>name+'　HP '+h+' / '+m;
+      const bars=s?[[Commands.heroName(),s.life,90],[s.enemy,s.hp,s.max]]:[vitals,opponent].filter(Boolean);
+      if(bars.length)row(bars.map(hp).join('　　'));
+      row(binding<0?'技の配置　入れ替えるキーを二つ選択':'ＡＳＤＦ'[binding]+' と入れ替えるキーを選択');
+      const keys=document.createElement('div');
+      keys.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px';
+      bindings().forEach((n,i)=>{
+        const b=document.createElement('button');
+        b.dataset.bind=i;
+        b.style.cssText='font-size:17px;padding:8px;background:'+(i===binding?'#863f4f':'#253458');
+        b.textContent='ＡＳＤＦ'[i]+'　'+(step.options[n]?.[0]||'第'+(n+1)+'枠　空き');
+        keys.append(b);
+      });
+      box.append(keys);
+      row('Ｗ・Ｅ／矢印で選択　決定は Enter　中断は Esc');
+    }else row(run.frame.place);
+    const back=document.createElement('button');
+    back.dataset.cmd='pause';back.textContent='スペースで再開';box.append(back);
+  }
+  function remap(i){
+    if(binding<0)binding=i;
+    else{
+      const order=bindings();
+      [order[i],order[binding]]=[order[binding],order[i]];
+      run.flags.actionKeys=order;
+      binding=-1;
+      checkpoint();
+    }
+    pauseMenu();
   }
   function bar(){
     const cmd=(name,txt)=>{const b=$('[data-cmd="'+name+'"]');if(b)b.textContent=txt};
@@ -291,7 +356,7 @@ const Akane = (() => {
       foot.innerHTML='<small>'+(book?.full||'野中 茜')+'　　'+pad(run.ch+1)+' / '+chapters.length+'</small><div>'+(step.caption||frame.place)+'</div>';
     }else if(step.options){
       foot.innerHTML='<b>'+step.body+'</b><div class="ak-actions">'+step.options.map(([s],i)=>'<button data-pick="'+i+'">'+s+'</button>').join('')+'</div>';
-      select(0);
+      select(0);showKeys();
     }else if(step.film){
       foot.innerHTML='<b>鉄平　　左右で映像を送って、Ａで止める。</b><div class="ak-actions"><button data-cmd="rew">◀</button><input type="range" aria-label="映像の時刻" min="0" max="8" value="0" step=".1"><button data-cmd="fwd">▶</button><button data-cmd="freeze">止める</button></div>';
       $('input').oninput=e=>seek(+e.target.value);
@@ -406,7 +471,7 @@ const Akane = (() => {
       case 'start':return start(fresh(run.ch));
       case 'next':return start(fresh(nextChapter(),run.flags));
       case 'retry':return start(run);
-      case 'pause':paused=!paused;Music.scene(paused?'quiet':run.frame.music);break;
+      case 'pause':paused=!paused;binding=-1;if(paused)pauseMenu();else showKeys();Music.scene(paused?'quiet':run.frame.music);break;
       case 'auto':auto=!auto;break;
       case 'chain':continuous=!continuous;break;
       case 'rate':speed=speed===4?1:speed*2;break;
@@ -418,6 +483,10 @@ const Akane = (() => {
   }
   root.addEventListener('click',e=>{
     const b=e.target.closest('button');
+    if(paused){
+      if(b?.hasAttribute('data-bind'))return remap(+b.dataset.bind);
+      if(b?.dataset.cmd!=='pause')return;
+    }
     if(b?.hasAttribute('data-mode'))return switchMode(+b.dataset.mode);
     if(b?.dataset.cmd)return cmd(b.dataset.cmd);
     if(b?.hasAttribute('data-pick'))return pick(+b.dataset.pick);
@@ -425,7 +494,7 @@ const Akane = (() => {
   });
   root.addEventListener('pointermove',e=>{
     const b=e.target.closest('[data-pick]');
-    if(b&&(e.movementX||e.movementY))select([...root.querySelectorAll('[data-pick]')].indexOf(b));
+    if(!paused&&b&&(e.movementX||e.movementY))select([...root.querySelectorAll('[data-pick]')].indexOf(b));
   });
   addEventListener('keydown',e=>{
     if(!open()||e.metaKey||e.ctrlKey||e.altKey)return;
@@ -441,6 +510,21 @@ const Akane = (() => {
       do n=(n+(k==='e'?1:modes.length-1))%modes.length;while(!modes[n]);
       return switchMode(n);
     }
+    if((mode==='story'||paused)&&(k===' '||paused&&k==='escape'))return cmd('pause');
+    const hot='asdf'.indexOf(k);
+    if(paused){
+      if(fighting()&&hot>=0)remap(hot);
+      return;
+    }
+    if(mode==='story'&&fighting()){
+      if(k==='w'||k==='e')return select(index+(k==='w'?-1:1));
+      if(hot>=0){
+        const i=bindings()[hot];
+        if(hot===0&&index!==0)return pick(index);
+        if(i<step.options.length)pick(i);
+        return;
+      }
+    }
     if(mode==='story'&&k==='s'&&step.cancel!=null)return advance(step.cancel);
     if(['s','escape','x'].includes(k))return back();
     if(mode==='loading')return;
@@ -450,8 +534,7 @@ const Akane = (() => {
       if(k==='pageup')return cmd('up');
       if(k==='pagedown')return cmd('down');
     }
-    if(mode==='story'&&k===' ')return cmd('pause');
-    if(paused)return;
+
     if(mode==='story'&&k==='backspace'&&watching&&history.length){
       auto=false;bar();run=history.pop();return play();
     }
