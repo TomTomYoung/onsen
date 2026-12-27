@@ -4,284 +4,73 @@ const RpgPaint = (() => {
     sun = '#ffda70';
   // This scene can resume on any line. Keep the cut and the canal in sync.
   const braced = q => q.step === 'cover' && !q.after && q.hp > 0 && q.talk.length > 3;
-  function build(q, [w, h], paths, seats) {
+  function build(q, [w, h], seats) {
     if (q.map === 'office') return Office.build();
+    if (q.map === 'town') return FieldArt.town(true);
     if (['bandai', 'bath', 'women', 'hut'].includes(q.map)) return Bathhouse.build(q.map);
     const img = document.createElement('canvas');
     img.width = w;
     img.height = h;
-    const ctx = img.getContext('2d');
-    ctx.imageSmoothingEnabled = false;
-    ctx.scale(2, 2);
-    MioArt.paint(ctx, ({ rect: r, oval: o, text, local, bush, rock, random, person }) => {
-      const W = w / 2,
-        H = h / 2;
-      const shape = (x, y, v, u, c) => {
-        r(x, y, v, u, ink);
-        r(x + 1, y + 1, v - 2, u - 2, c);
-      };
-      const steps = (x, y, n) => {
-        for (let j = 0; j < n; j++) {
-          shape(x - 26, y + j * 6, 52, 7, '#a89b8e');
-          r(x - 24, y + j * 6 + 1, 48, 1, '#efdbc4');
-          r(x - 24, y + j * 6 + 5, 48, 1, '#695262');
-          r(x - 28, y + j * 6, 4, 6, '#5e535e');
-          r(x + 24, y + j * 6, 4, 6, '#5e535e');
-        }
-      };
-      function water(x, y, len, wide) {
-        r(x - 6, y, wide + 12, len, ink);
-        r(x, y, wide, len, '#124267');
-        r(x + 6, y, wide - 12, len, '#23718b');
-        r(x + 10, y, wide - 20, len, '#239ea3');
-        for (let i = 0; i < len; i++) {
-          const v = x + random() * (wide - 18) + 3,
-            z = y + random() * len;
-          r(v, z, random() * 13 + 2, 1, ['#69cdd4', '#1d8897', '#b8ebce'][i % 3]);
-          if (i % 11 === 0) o(v, z, 7, 2, '#19768f');
+    const c = img.getContext('2d');
+    c.drawImage(art[q.map + 'Map'], 0, 0, w, h);
+    if (q.map === 'stage') {
+      FieldArt.plate(c, 624, 87, 'ひなた団地　手話劇 発表会', '#772939', 25, 434);
+      FieldArt.plate(c, 1155, 471, '廊下', '#392842', 18, 76);
+      MioArt.paint(c, ({person}) => {
+        const audience = [[0,2,'parent'],[1,2,'boy'],[2,1,13],[2,2,7],[3,1,6],
+          [4,0,8],[4,3,'parent'],[5,2,9],[5,3,2]];
+        for (const [bank,index,id] of audience) seated(c,person,id,seats[bank],index);
+      });
+    } else if (q.map === 'hall') {
+      FieldArt.plate(c, 100, 412, '客席', '#452433', 19, 78);
+    } else if (q.map === 'trail') {
+      for (const [x,y] of [[666,361],[1053,361],[666,951],[1053,951]])
+        FieldArt.prop(c,4,x,y,49,75);
+    } else if (q.map === 'spring') {
+      // The dry image is registered to the rock rim. Only the basin changes.
+      if (q.dry || q.step === 'dry') c.drawImage(art.dryPool, 230, 219);
+      FieldArt.plate(c,222,111,'源泉小屋','#743c24',16,96);
+      if (!['pool','lure','rush','dry'].includes(q.step) && !braced(q)) {
+        // The sluice opens only after the saucer has fallen. Preserve the footbridge.
+        for (const [top,height] of [[476,101],[729,215]]) {
+          c.drawImage(art.springMap,1001,209,106,height,1001,top,106,height);
         }
       }
-      function bridge(x, y, w, stone = false) {
-        r(x, y - 31, w, 67, '#10233866');
-        for (let j = 0; j < w; j += 12) {
-          shape(x + j, y - 26, 13, 54, stone ? '#8a7470' : '#985433');
-          r(x + j + 1, y - 23, 10, 42, stone ? '#ad9e89' : '#c27e42');
-          r(x + j + 1, y - 23, 2, 42, stone ? '#e9d3b2' : '#f3b562');
-          for (let i = 0; i < 10; i++)
-            r(x + j + 3 + random() * 6, y - 22 + random() * 41, 1, random() * 6, '#67433164');
+      if (['pool','lure','rush'].includes(q.step)) {
+        c.save();
+        c.translate(557,464);
+        c.rotate(.63);
+        for (let i=0; i<27; i++) {
+          c.beginPath();
+          c.ellipse(i*11, 0, 7, i%2 ? 2 : 4, 0, 0, Math.PI*2);
+          c.strokeStyle='#251929'; c.lineWidth=5; c.stroke();
+          c.strokeStyle=i%2 ? '#a67240' : '#f4d392'; c.lineWidth=2; c.stroke();
         }
-        for (let v of [y - 28, y + 23]) {
-          shape(x - 3, v, w + 6, 7, '#803f2c');
-          r(x - 2, v + 1, w + 4, 2, '#ffa55a');
-          for (let j = 0; j <= w; j += 24) {
-            shape(x - 3 + j, v - 7, 7, 17, '#aa593a');
-            r(x - 2 + j, v - 6, 5, 4, '#ffd479');
-          }
-        }
+        c.restore();
       }
-      function lantern(x, y) {
-        o(x, y, 10, 3, '#18163870');
-        r(x - 3, y - 28, 6, 28, '#452b30');
-        r(x - 1, y - 24, 2, 21, '#cc7140');
-        shape(x - 7, y - 39, 15, 17, '#ff8638');
-        r(x - 4, y - 36, 9, 10, '#fff17c');
-        shape(x - 10, y - 42, 21, 5, '#485166');
-        r(x - 6, y - 45, 13, 4, '#3b4155');
-        r(x - 3, y - 48, 7, 4, '#f6c955');
-      }
-      if (q.map === 'town') {
-        ctx.drawImage(art.town, 0, 0, W, H);
-        ctx.save();
-        ctx.scale(0.5, 0.5);
-        ctx.drawImage(Office.front(), Office.left, Office.top);
-        const gfx = {
-          fillStyle(col) {
-            ctx.fillStyle = '#' + col.toString(16).padStart(6, '0');
-            return this;
-          },
-          fillRect: (...a) => ctx.fillRect(...a),
-        };
-        window.steps(gfx, 493);
-        window.steps(gfx, 1046);
-        ctx.restore();
-        steps(hillGate.x / 2, hillGate.y / 2 - 22, 4);
-        return;
-      }
-      if (q.map === 'stage' || q.map === 'hall') {
-        r(0, 0, W, H, '#734442');
-        for (let j = 0; j < H; j += 8)
-          for (let i = -32; i < W; i += 48) {
-            const x = i + (j % 16 ? 24 : 0);
-            r(x, j, 47, 7, ['#bb7449', '#c57f4b', '#d79350', '#d59354'][Math.floor(random() * 4)]);
-            r(x + 1, j, 46, 1, '#efab64');
-            r(x + random() * 27, j + 2 + random() * 4, random() * 16, 1, '#86513860');
-          }
-        ctx.drawImage(art.rooms, 0, 0, 1247, 208, 0, 0, W, 101);
-        for (let x of [0, W - 28]) for (let y = 87; y < H; y += 32) shape(x, y, 28, 32, '#673b32');
-        if (q.map === 'hall') {
-          shape(273, 166, 111, 58, '#412e38');
-          shape(279, 162, 99, 52, '#ba7551');
-          for (let i = 0; i < 8; i++) shape(285 + 11 * i, 171, 11, 24, i % 2 ? '#866255' : '#cc935a');
-          shape(30, 220, 44, 40, '#291d31');
-          text('客席', 51, 243, 11);
-          return;
-        }
-        shape(53, 22, 514, 107, '#592e34');
-        r(58, 26, 504, 86, '#f3c478');
-        for (let i = 0; i < 25; i++) r(61 + i * 20, 26, 2, 86, '#f9dca4');
-        for (let i = 0; i < 8; i++)
-          for (let x of [55 + i * 13, 552 - i * 13]) {
-            r(x, 27, 15, 83 - i * 7, '#831938');
-            r(x, 28, 8, 81 - i * 7, '#cc3952');
-          }
-        shape(164, 43, 285, 35, '#ffffd8');
-        text('ひなた団地　手話劇 発表会', 307, 67, 15, '#fca23d');
-        shape(46, 109, 530, 19, '#9e593e');
-        r(47, 110, 528, 4, '#ffc776');
-        r(278, 129, 36, 291, '#833144');
-        r(280, 129, 32, 291, '#c34947');
-        r(284, 129, 2, 291, '#eea05e');
-        r(306, 129, 2, 291, '#eea05e');
-        for (const [x, y] of seats)
-          for (let j = 0; j < 4; j++) {
-            const xx = x / 2 + j * 40,
-              yy = y / 2;
-            shape(xx, yy, 37, 33, '#72273e');
-            shape(xx + 2, yy + 1, 33, 21, '#a84250');
-            if ((xx + yy * 2) % 7 < 3 && yy > 200) person(1 + j, xx + 18, yy + 19, 2, 1.37);
-            shape(xx, yy + 18, 37, 14, '#983641');
-            r(xx + 2, yy + 19, 33, 2, '#f18b6e');
-          }
-        shape(553, 244, 48, 34, '#2d2230');
-        text('廊下', 577, 266, 11);
-        return;
-      }
-      r(0, 0, W, H, '#244d3b');
-      for (let i = 0; i < 1600; i++) bush(random() * W, random() * H, 5 + random() * 18);
-      if (q.map === 'trail') {
-        // Draw the same segments as the walkable corridors.
-        function trail(width, col) {
-          ctx.lineJoin = 'round';
-          ctx.lineCap = 'round';
-          ctx.lineWidth = width;
-          ctx.strokeStyle = col;
-          for (const pts of paths) {
-            ctx.beginPath();
-            for (const [x, y] of pts) ctx.lineTo(x / 2, y / 2);
-            ctx.stroke();
-          }
-        }
-        for (let [w, c] of [
-          [103, '#143b36'],
-          [97, '#4f803e'],
-          [90, '#8ab74d'],
-          [83, '#a5bf53'],
-          [75, '#a6754c'],
-          [71, '#dfae6e'],
-          [61, '#eac47d'],
-        ])
-          trail(w, c);
-        for (let i = 0; i < 12000; i++) {
-          const x = Math.floor(random() * W),
-            y = Math.floor(random() * H);
-          r(x, y, random() * 3 + 1, 1, i % 2 ? '#ffe69145' : '#47383e39');
-        }
-        for (const pts of paths)
-          for (let k = 1; k < pts.length; k++) {
-            let [a, b] = pts[k - 1],
-              [x, y] = pts[k],
-              length = Math.hypot(a - x, b - y);
-            for (let j = 0; j < length; j += 16) {
-              const xx = (a + ((x - a) * j) / length) / 2,
-                yy = (b + ((y - b) * j) / length) / 2;
-              for (let f of [-1, 1]) {
-                const tx = xx + ((f * (b - y)) / length) * (40 + random() * 4),
-                  ty = yy + ((f * (x - a)) / length) * (40 + random() * 4);
-                if (
-                  paths.some((l) =>
-                    l.some(
-                      ([u, v], i) =>
-                        i > 0 &&
-                        Math.hypot(
-                          tx - clamp(tx, Math.min(u, l[i - 1][0]) / 2, Math.max(u, l[i - 1][0]) / 2),
-                          ty - clamp(ty, Math.min(v, l[i - 1][1]) / 2, Math.max(v, l[i - 1][1]) / 2),
-                        ) < 34,
-                    ),
-                  )
-                )
-                  continue;
-                if (random() < 0.19) rock(tx, ty, 0.55);
-                else if (random() < 0.25) bush(tx, ty, 6);
-                else {
-                  r(tx, ty, 2, 4, '#45663a');
-                  r(tx - 1, ty, 4, 2, j % 3 ? '#fff4b3' : '#f8878e');
-                }
-              }
-              if (random() < 0.56) o(xx + random() * 32 - 16, yy + random() * 28 - 14, 5, 2, '#d8a466');
-            }
-          }
-        water(380, 0, H, 104);
-        for (let j = 0; j < H; j += 12) for (let x of [379, 485]) rock(x, j, 0.6 + random() * 0.4);
-        for (let j = 0; j < H; j += 10) {
-          r(365, j, 9, 11, ink);
-          r(366, j + 1, 7, 9, '#af7862');
-          r(367, j + 1, 2, 9, '#ffcc84');
-        }
-        bridge(348, 188, 168, true);
-        bridge(348, 487, 168);
-        steps(724, 51, 9);
-        steps(126, 608, 8);
-        for (let [x, y] of [
-          [683, 118],
-          [764, 118],
-          [85, 600],
-          [165, 600],
-          [211, 467],
-          [295, 465],
-        ])
-          lantern(x, y);
-        return;
-      }
-      for (let j = 54; j < 443; j += 13)
-        for (let i = 33; i < 635; i += 24) {
-          const x = i + (j % 2) * 10;
-          r(x, j, 24, 13, '#665263');
-          r(x + 1, j, 23, 12, ['#b18f82', '#bf9d86', '#dbb297', '#bb9380'][Math.floor(random() * 4)]);
-          r(x + 1, j, 21, 1, '#ecc99a');
-          r(x + 3 + random() * 10, j + 4 + random() * 5, 5, 1, '#90655785');
-        }
-      for (let j = 0; j < 34; j++) for (let x of [23, 646]) bush(x, 14 * j, 9 + random() * 13);
-      for (let j = 0; j < 34; j++) for (let y of [47, 450]) bush(j * 20, y, 11 + random() * 8);
-      water(498, 0, H, 60);
-      for (let j = 0; j < H; j += 15) for (let x of [494, 560]) shape(x - 4, j, 10, 16, '#83766f');
-      if (['pool', 'lure', 'rush', 'dry'].includes(q.step) || braced(q)) {
-        r(498, 239, 60, 233, '#4a4249');
-        r(501, 242, 54, 230, '#937366');
-        for (let j = 0; j < 22; j++) r(501, 244 + j * 11, 53, 1, '#614954');
-      }
-      bridge(480, 325, 96, true);
-      for (let j = 0; j < 57; j++) {
-        const a = (j / 57) * 2 * Math.PI;
-        rock(286 + Math.cos(a) * 140, 207 + Math.sin(a) * 77, 1 + random() * 0.35);
-      }
-      o(286, 207, 137, 75, ink);
-      o(286, 208, 134, 72, q.dry ? '#786572' : '#0b5170');
-      o(286, 214, 132, 66, q.dry ? '#a6907f' : '#1b929a');
-      o(286, 220, 127, 58, q.dry ? '#c0a895' : '#5bcfb6');
-      for (let j = 0; j < 230; j++) {
-        const x = random() * 228 - 114,
-          y = random() * 100 - 50;
-        if ((x / 119) ** 2 + (y / 53) ** 2 < 1)
-          r(286 + x, 217 + y, random() * 11 + 2, 1, q.dry ? '#a68578' : j % 2 ? '#b3fae6' : '#1b9699');
-      }
-      if (q.dry) {
-        o(296, 224, 14, 7, ink);
-        o(296, 225, 11, 4, '#121729');
-        o(337, 237, 10, 6, '#784c42');
-      }
-      if (['pool', 'lure', 'rush'].includes(q.step))
-        for (let i = 0; i < 24; i++) {
-          const x = 296 + i * 4.1,
-            y = 224 + i * 3.8;
-          o(x, y, 4, 3, ink);
-          o(x, y - 1, 3, 1, '#fcd997');
-        }
-      ctx.drawImage(art.town, 520, 656, 496, 291, 35, 5, 143, 103);
-      shape(70, 59, 81, 19, ink);
-      text('源泉小屋', 110, 72, 11);
-      steps(306, 388, 10);
-      steps(581, 393, 9);
-      for (let [x, y] of [
-        [182, 119],
-        [420, 110],
-        [189, 311],
-        [278, 389],
-        [335, 389],
-        [595, 104],
-      ])
-        lantern(x, y);
-    });
+    }
     return img;
+  }
+  // A seated character's torso is behind the backrest, never on top of a chair.
+  function seated(c,person,id,[x,y],index) {
+    const xx = x + index*79 + 39;
+    person(id,xx,y+44,2,id === 'boy' ? 2.35 : 2.85);
+    c.drawImage(art.stageMap,xx-35,y+5,70,47,xx-35,y+5,70,47);
+  }
+  function ripples(c,x,y,t) {
+    c.save();
+    for (let i=0;i<3;i++) {
+      const a = (t/1720+i/3)%1;
+      c.beginPath();
+      c.ellipse(x,y-5,41+26*a,4+8*a,0,.08,Math.PI-.08);
+      c.strokeStyle='rgba(180,255,244,'+(1-a)+')';
+      c.lineWidth=1.5; c.stroke();
+    }
+    for (let i=0;i<23;i++) {
+      c.fillStyle = i%2 ? '#d7fbf0' : '#65d9cf';
+      c.fillRect(x-49+i*4.3,y-5+Math.sin(t/265+i*7)*2,2+i%4,1);
+    }
+    c.restore();
   }
 
   function draw(c, bg, q, cam, t, frame, objs, follow, end, age) {
@@ -301,14 +90,12 @@ const RpgPaint = (() => {
         line,
         text,
         local,
-        rock,
         person,
         silver,
         fist,
         giant,
         disk,
         marker,
-        shoe,
         handDetail,
       }) => {
         function shade(x, y, w, h, col) {
@@ -387,7 +174,7 @@ const RpgPaint = (() => {
           }
         }
         if (q.map === 'stage') {
-          person('girl', 308, 110, 0, 1.2);
+          person('girl', 308, 116, 0, 1.22);
           if (s === 'foyer') {
             const x = q.found === 'wing' ? 515 : 264;
             person(0, x - 29, 160, 1, 1.55);
@@ -395,8 +182,11 @@ const RpgPaint = (() => {
             else silver(x, 147, 0.95);
           }
           if (s === 'seat') {
-            person(0, 264, 198, 2, 1.5);
-            person('dad', 335, 198, 2, 1.5);
+            c.save();
+            c.scale(.5,.5);
+            seated(c,person,0,[225,375],3);
+            seated(c,person,'dad',[643,375],0);
+            c.restore();
           }
         }
         if (q.map === 'hall') {
@@ -423,7 +213,6 @@ const RpgPaint = (() => {
                 n.id === 'father' ? 3 : n.id === 'double' ? 2 : n.id === 'mio' ? (q.x > n.x ? 1 : 3) : 0,
                 n.who === 'girl' ? 1.35 : 1.55,
               );
-              if (n.id === 'father') shoe(x, y, 0.54);
               break;
             case 'phone':
               if (s === 'ring' && !q.talk.length && Math.floor(t / 270) % 5 < 3) {
@@ -447,28 +236,29 @@ const RpgPaint = (() => {
               }
               break;
             case 'bucket':
-              shade(x - 10, y - 12, 21, 14, '#b87732');
-              o(x, y - 12, 11, 5, '#f6bb68');
-              o(x, y - 12, 9, 3, '#754735');
-              r(x - 10, y - 5, 21, 3, '#ffdb88');
+              FieldArt.prop(c,7,x,y,25,21);
               break;
             case 'chest':
-              shade(x - 14, y - 20, 28, 21, '#813842');
-              r(x - 14, y - 19, 28, 7, '#ce5431');
-              r(x - 14, y - 18, 28, 2, '#ffae47');
-              for (let i of [-11, 8]) r(x + i, y - 20, 3, 21, '#f8c557');
-              r(x - 14, y - 12, 28, 2, ink);
-              shade(x - 3, y - 13, 6, 6, sun);
+              if (n.id === 'kit') FieldArt.prop(c,8,x,y,32,26);
+              else FieldArt.prop(c,1,x,y,37,31);
               break;
             case 'sign':
+              if (n.id === 'pipe') FieldArt.prop(c,9,x+17,y,40,47);
+              else if (n.id !== 'vend') FieldArt.prop(c,3,x,y,39,42);
+              else {
+                // A lit button and milk label on the machine, clear of the delivery slot.
+                r(x+1,y-33,11,3,'#fafeef');
+                r(x+2,y-32,9,1,'#6fd9ef');
+                text('牛乳',x+6,y-21,7,'#fffef5');
+              }
+              break;
             case 'flag':
-              shade(x - 2, y - 31, 5, 31, '#9c6836');
-              if (n.kind === 'sign') {
-                shade(x - 15, y - 28, 30, 17, '#af7143');
-                for (let i of [0, 4, 8]) r(x - 10, y - 25 + i, 17 - i, 1, '#612f36');
-              } else {
-                shade(x + 1, y - 31, 20, 13, '#b63346');
-                r(x + 3, y - 30, 17, 2, '#ffbc6b');
+              shade(x-1,y-34,2,34,'#89502f');
+              for (let j=0;j<21;j++) {
+                const dy = Math.sin(j*.35+t/240)*1.3;
+                r(x+j,y-33+dy,1,12,'#a22039');
+                r(x+j,y-32+dy,1,8,'#e54940');
+                r(x+j,y-32+dy,1,1,sun);
               }
               break;
             case 'robot':
@@ -476,9 +266,8 @@ const RpgPaint = (() => {
               BattleArt.draw(c,'drone',x,y-6+bob,54);
               break;
             case 'well':
-              o(x, y, 19, 11, ink);
-              o(x, y, 16, 8, '#34c1be');
-              rock(x - 11, y - 6, 0.63);
+              FieldArt.prop(c,0,x,y+6,55,49);
+              c.save(); c.translate(x,y-5); c.scale(.21,.22); ripples(c,0,0,t); c.restore();
               break;
             case 'giant':
               {
@@ -492,8 +281,8 @@ const RpgPaint = (() => {
                 }
               }
               if (wet) {
-                o(x, y - 4, 58, 6, '#54ceb9a9');
-                r(x - 44, y - 4, 76, 1, '#befff7');
+                o(x,y-6,51,7,'#249e9eb0');
+                ripples(c,x,y-2,t);
               }
               break;
             case 'hand':
@@ -514,10 +303,9 @@ const RpgPaint = (() => {
           o(end.x / 2, end.y / 2, 7, 2, '#32777e');
         }
         if (q.map==='town' && q.kind==='main' && (s==='bench' || s==='meet' || q.movedBench)) {
-          const x = q.movedBench ? 453 : 450, y = q.movedBench ? 458 : 480;
-          for (const xx of [-19,19]) shade(x+xx,y-6,4,9,'#774932');
-          shade(x-27,y-11,55,8,'#ce8653');
-          r(x-25,y-10,51,2,'#f5c677');
+          const progress = !q.movedBench ? 0 : q.after === 'walkIn' && q.talk.length === 5
+            ? Math.min(1,age/750) : 1;
+          FieldArt.prop(c,5,450+3*progress,480-22*progress,56,32,Math.sin(progress*Math.PI)*9);
         }
         if (s === 'walkIn') {
           // Cross the pavement, turn north, then pass behind the entrance curtain.
@@ -539,7 +327,7 @@ const RpgPaint = (() => {
             c.rotate(-Math.PI / 2);
             person(-1, 0, 18, 0, 1.52);
           });
-        else person(-1, q.x / 2, q.y / 2, q.dir, 1.56, frame);
+        else person(-1, q.x / 2, q.y / 2, q.dir, q.map === 'bath' ? 1.5 : 1.56, frame);
         if (q.kind === 'main' && S.mio.joined) {
           const x = q.x / 2 - 11, y = q.y / 2 - 25;
           const home = q.map === 'town' && q.after === 'plaza';
@@ -600,6 +388,12 @@ const RpgPaint = (() => {
             if (q.map === 'office' && n.id === 'exit') {
               plaque(x + 52, y - 10, '出口', sun);
               if (dist(q, n) > n.r) marker(x, y - 26, t);
+              continue;
+            }
+            // Keep Suzu and the centre of the stage clear during the chase.
+            if (n.id === 'double') {
+              plaque(x-62,y-44,label,sun);
+              marker(x-21,y-45,t);
               continue;
             }
             marker(x, y - high, t);
@@ -691,5 +485,5 @@ const RpgPaint = (() => {
       c.restore();
     }
   }
-  return { build, draw, minimap, braced };
+  return { build, draw, minimap, braced, ripples };
 })();

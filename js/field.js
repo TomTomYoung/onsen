@@ -166,13 +166,18 @@ function tapMap(p) {
   const x = p.x + field.cameras.main.scrollX,
     y = p.y + field.cameras.main.scrollY;
   const candidates = field.list.filter((n) => {
+    if (n.key === 'lobby') return Math.abs(x-n.x) <= 58 && y >= 72 && y <= n.y + 12;
     if (n.key === 'office') return Office.onDoor(x, y);
     if (n.key === 'blue' || n.key === 'red') return Bathhouse.onCurtain(n, x, y);
     if (n.key === 'soak') return ((x - 480) / 206) ** 2 + ((y - 338) / 118) ** 2 <= 1;
+    if (n.station === 'bed' && y >= n.y-117 && y <= n.y && Math.abs(x-n.x) < 60) return true;
     if (n.station) return Math.abs(x - n.x) < 65 && y >= n.y - 108 && y <= n.y + 4;
-    const height = isFlat(S.area) ? (n.key === 'exit' ? 32 : n.state?.k === 'bed' ? 90 : 58) : 96;
+    const height = isFlat(S.area) ? (n.key === 'exit' ? 32 : n.state?.k === 'bed' ? 136 : 82) : 96;
     return Math.abs(x - n.x) < (n.id != null ? 33 : 53) && y >= n.y - height && y <= n.y + 16;
   });
+  // The tool remains selectable even when its owner stands beside the worktop.
+  const tool = field.list.find(n => n.prop && Math.abs(x-n.prop.x) <= 25 && Math.abs(y-n.prop.y) <= 21);
+  if (tool) return go(tool);
   const person = candidates.find((n) => n.id != null);
   if (person) return go(person);
   const target = candidates.sort((a, b) => dist(a, { x, y: y + 32 }) - dist(b, { x, y: y + 32 }))[0];
@@ -184,8 +189,6 @@ function worldScene() {
     create() {
       field = this;
       for (const [id, im] of Object.entries(art)) this.textures.addImage(id, im);
-      this.textures.get('rooms').add('hall', 0, 0, 0, 1247, 630);
-      registerTiles(this);
       this.cameras.main.roundPixels = true;
       this.input.on('pointerdown', tapMap);
       this.cursor = this.add.graphics().setDepth(1).setVisible(false);
@@ -222,27 +225,16 @@ function worldScene() {
         const top = lobby ? 0 : 48;
         add(this.add.image(0, top, key).setOrigin(0).setDisplaySize(960, H - top));
       } else if (S.area) {
-        add(this.add.image(0, 50, 'rooms', 'hall').setOrigin(0).setDisplaySize(960, 486));
+        const key = 'common-' + S.area;
+        if (!this.textures.exists(key)) this.textures.addImage(key, FieldArt.common(S.area));
+        add(this.add.image(0, 0, key).setOrigin(0));
       } else {
-        add(this.add.image(0, 0, 'town').setOrigin(0));
-        if (!this.textures.exists('officeFront')) this.textures.addCanvas('officeFront', Office.front());
-        add(this.add.image(Office.left, Office.top, 'officeFront').setOrigin(0));
-        const g = add(this.add.graphics());
-        steps(g, 493);
-        steps(g, 1046);
-        if (S.mio.hill) {
-          const x=hillGate.x, y=hillGate.y;
-          g.fillStyle(0x353243).fillRect(x-41,y-45,82,48);
-          for (let i=0;i<6;i++) {
-            g.fillStyle(0xb49b79).fillRect(x-36,y-43+i*8,72,6);
-            g.fillStyle(0xf1d9a7).fillRect(x-36,y-43+i*8,72,2);
-          }
-          for (const dx of [-42,36]) g.fillStyle(0x763f30).fillRect(x+dx,y-60,6,64);
-          g.fillStyle(0xffd477).fillTriangle(x-9,y-33,x+9,y-33,x,y-43);
-        }
+        const key = S.mio.hill ? 'townHill' : 'townOpen';
+        if (!this.textures.exists(key)) this.textures.addImage(key, FieldArt.town(!!S.mio.hill));
+        add(this.add.image(0, 0, key).setOrigin(0));
       }
       this.figures = [];
-      const fieldScale = isFlat(S.area) ? 2 : 3;
+      const fieldScale = S.area === Bathhouse.menArea ? 3 * Bathhouse.menScale : 3;
       const figure = (x, y, key, scale = fieldScale / actorDensity()) => {
         const shadow = add(this.add.ellipse(x, y, fieldScale * 16, fieldScale * 4, 0x321b30, 0.32).setDepth(3));
         const sprite = add(this.add.image(x, y, key).setScale(scale).setOrigin(0.5, 0.95).setDepth(y));
@@ -295,7 +287,7 @@ function worldScene() {
         S.area ? 0 : clamp(Math.round(S.x - W / 2), 0, 1536 - W),
         S.area ? 0 : clamp(Math.round(Math.max(S.y - 435, Math.min(153, S.y - 265))), 0, 1024 - H),
       );
-      const stride = art.walkCast ? (isFlat(S.area) ? 15 : 21) : 13;
+      const stride = art.walkCast ? (S.area === Bathhouse.menArea ? 16 : 21) : 13;
       const frame = walking ? Math.floor(stepCount / stride) % 4 : 0;
       const place = (actor, p, id, dir) => {
         const x = Math.round(p.x),
@@ -309,7 +301,7 @@ function worldScene() {
       place(this.player, S, -1, look);
       const large = this.giant && Party.giant();
       const positions = formation(S, look, trail, this.partners.length + (large ? 1 : 0),
-        (x,y) => ground(x, y, S.area), isFlat(S.area) ? 34 : 51);
+        (x,y) => ground(x, y, S.area), 51);
       this.partners.forEach((member, i) => {
         const p = positions[i];
         place(member, p, member.id, p.dir);
@@ -348,7 +340,7 @@ function worldScene() {
           (flat ? (n.id != null ? 86 : 26) : n.id != null ? 116 : arrow ? 103 : n.key === 'exit' ? 40 : 90);
         if (flat && n.id != null) {
           top = y + 8;
-          if (top > 500) top = y - 87;
+          if (top > 500) top = y - 106;
         }
         if (flat && n.key === 'exit') top = 502;
         const bathExit = blockFor(S.area) === 6 && n.key === 'exit';
@@ -368,6 +360,7 @@ function worldScene() {
       const fx = this.fx;
       fx.clear();
       if (isFlat(S.area)) homeEffects(fx, time);
+      if (S.area === 6 || S.area === Bathhouse.menArea) Bathhouse.steam(fx, time, S.area === 6);
       if (!S.area) {
         for (let i = 0; i < 25; i++) {
           const a = (i * 0.619 + time / 1600) % 1,
@@ -397,7 +390,7 @@ function worldScene() {
         'translate(' +
         Math.round(S.x - cam.scrollX - 10) +
         'px,' +
-        Math.round(S.y - cam.scrollY - (isFlat(S.area) ? 70 : 101) + 3 * Math.sin(time / 220)) +
+        Math.round(S.y - cam.scrollY - (S.area === Bathhouse.menArea ? 80 : 101) + 3 * Math.sin(time / 220)) +
         'px)';
     },
     update(time, dt) {

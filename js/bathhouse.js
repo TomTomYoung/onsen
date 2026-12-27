@@ -6,6 +6,7 @@ const Bathhouse = (() => {
     { id: 'blue', map: 'bath', label: '男湯', step: 'tap', x: 297, y: 190 },
     { id: 'red', map: 'women', label: '女湯', step: 'scream', x: 650, y: 190 },
   ];
+  const menScale = 960 / 1248;
   const menArea = 8, footbath = { x: 152, y: 327 };
   const arrival = (map) => map === 'hut' ? [620, 542] : [624, 551];
   const tap = (map) => map === 'hut' ? [610, 454] : [624, 245];
@@ -56,20 +57,19 @@ const Bathhouse = (() => {
     }
     if (!open) return;
     // The communal footbath runs alongside the left bench, clear of both doors.
-    c.save();
-    c.translate(footbath.x, footbath.y);
-    for (const [dx, dy, w, h, color] of [
-      [-43, -45, 90, 85, '#3e2221'], [-41, -43, 86, 81, '#814229'],
-      [-42, -44, 88, 72, '#ad5d2b'], [-42, -44, 88, 70, '#ecb35f'],
-      [-41, -43, 86, 2, '#ffe7aa'], [-35, -37, 74, 56, '#5e3223'],
-    ]) {
-      c.fillStyle = color;
-      c.fillRect(dx, dy, w, h);
+    FieldArt.prop(c, 6, footbath.x, footbath.y + 43, 102, 91);
+  }
+  function steam(g, time, lobby) {
+    const x = lobby ? footbath.x + 12 : 480, y = lobby ? footbath.y - 10 : 306;
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8 + time / 2700) % 1;
+      const px = x + Math.cos(i*3.75) * (lobby ? 27 : 126) + Math.sin(a*6) * 5;
+      g.fillStyle(0xfff9f2, .28 * (1-a)).fillCircle(px, y-a*55, 3+9*a);
     }
-    c.drawImage(art.bandai, 548, 955, 151, 73, -32, -34, 68, 50);
-    c.fillStyle = '#512621';
-    for (let dx = -34; dx < 46; dx += 10) c.fillRect(dx, 29, 2, 9);
-    c.restore();
+    if (!lobby) for (let i=0; i<3; i++) {
+      const a = (i / 3 + time / 2300) % 1;
+      g.lineStyle(2,0xf3fffe,.83*(1-a)).strokeEllipse(480,297,12+143*a,6+33*a);
+    }
   }
   function fillTub(c) {
     // Use the spring's reflections only inside the inner rim. Keep the rear spout.
@@ -78,6 +78,16 @@ const Bathhouse = (() => {
     c.ellipse(621, 377, 226, 104, 0, 0, 2 * Math.PI);
     c.clip();
     c.drawImage(art.bandai, 451, 900, 318, 146, 395, 273, 452, 208);
+    c.lineWidth = 11;
+    c.strokeStyle = '#17385888';
+    c.stroke();
+    for (const r of [15,32,46]) {
+      c.beginPath();
+      c.ellipse(623,323,r,r*.35,0,.18,Math.PI-.2);
+      c.strokeStyle = '#c0fff2cc';
+      c.lineWidth = 2;
+      c.stroke();
+    }
     c.restore();
     c.drawImage(art.bandai, 611, 860, 25, 59, 608, 254, 31, 74);
   }
@@ -96,5 +106,5 @@ const Bathhouse = (() => {
     }
     return canvas;
   }
-  return { doors, menArea, footbath, arrival, tap, besideTap, onCurtain, exitSign, onExit, lobbyFloor, inPool, floor, build };
+  return { doors, menArea, menScale, steam, footbath, arrival, tap, besideTap, onCurtain, exitSign, onExit, lobbyFloor, inPool, floor, build };
 })();

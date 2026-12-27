@@ -37,7 +37,7 @@ function ground(x, y, area, gridNode = false) {
   if (area === Bathhouse.menArea) return Bathhouse.floor('bath', x * 1248 / 960, (y - 48) * 630 / 488);
   if (area) {
     if (x < 68 || x > 892 || y < 200 || y > 478) return false;
-    return !(x > 384 && x < 575 && y > 264 && y < 358);
+    return !(x > 390 && x < 570 && y > 285 && y < 390);
   }
   // Edge strips under the trees have two paved pedestrian passages to the south.
   if (y < 327 || y > 987 || x < 40 || x > 1496) return false;

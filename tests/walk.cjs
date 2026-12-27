@@ -75,8 +75,9 @@ async function check() {
   }
   assert.equal(images.size, 496);
   for (const role of ['boy', 'girl', 'dad', 'parent']) {
-    const ctx = person(role, 3, 0);
-    assert.ok(ctx.painted && !ctx.crop);
+    const row = ['girl','boy','dad','parent'].indexOf(role);
+    for (let d = 0; d < 4; d++)
+      assert.deepEqual(person(role,d,0).crop, [art.castExtras, (d === 3 ? 1 : d)*66, row*84, 66,84,0,0,22,28]);
   }
   const dot = await boot('?sprites=dot');
   assert.equal(dot.art.walkCast,undefined);
