@@ -3,7 +3,7 @@
 // Only the theatre cursor, choices and local scene clock advance here.
 const MioTheatre = (() => {
   const resident = residents[0];
-  function prepare() {
+  function prepare(playable=false) {
     const chapters=[];
     let steps;
     function chapter(title) {
@@ -34,7 +34,7 @@ const MioTheatre = (() => {
     const spring=(step,x,y,dir,lines,after,extra)=>field('裏山の源泉','spring',step,x,y,dir,lines,after,
       {sawSpring:true,...extra});
     const hall=(step,x,y,dir,lines,after)=>field('集会室の廊下','hall',step,x,y,dir,lines,after,{kind:'show'});
-    const cut = (caption,hit) => add({caption,ms:920,hit,sound:'metal',music:'battle'});
+    const cut = (duel,caption,hit) => add(playable?{duel}:{caption,ms:920,hit,sound:'metal',music:'battle'});
     chapter('勤務初日・澪からの電話');
     field('管理室','office','ring',Office.start.x,Office.start.y,0,l.intro(),'ring');
     field('管理室・電話','office','ring',Office.start.x,Office.start.y,2,l.phone(),'meet');
@@ -45,7 +45,7 @@ const MioTheatre = (() => {
     field('ひなた湯・男湯','bath','tap',520,235,1,l.tap(),'scream');
     chapter('女湯のスライム');
     field('ひなた湯・女湯','women','slime',871,316,1,l.slime(),'slimeFight');
-    cut('澪に絡みついたスライムを倒す',[959,296]);
+    cut('slime','澪に絡みついたスライムを倒す',[959,296]);
     field('ひなた湯・女湯','women','rescued',896,316,1,l.rescued(),'outside');
     chapter('澪と裏山へ');
     town('report',764,965,1,l.report(),'climb');
@@ -56,15 +56,18 @@ const MioTheatre = (() => {
     spring('lure',536,660,2,l.giant(),'fight');
     chapter('巨人を栓から動かす');
     spring('lure',536,660,2,l.plug());
-    ask('澪が栓を抜けるように、巨人を立たせる。',[['対岸から呼ぶ','west'],['円盤を押す','east']]);
-    label('west');
-    spring('rush',210,546,1,[['対岸の旗','巨人がこちらを向いた。澪が栓を抜く。']],'',{route:'call',rush:94,aim:{x:205,y:423},music:'battle'});
-    jump('dry');
-    label('east');
-    spring('rush',985,550,2,[['円盤','巨人が円盤の方へ踏み出した。澪が栓を抜く。']],'',{route:'push',rush:94,aim:{x:995,y:403},music:'battle'});
-    label('dry');
-    spring('dry',781,573,1,l.dried(),'',{dry:true,music:'battle'});
-    cut('湯の引いた露天風呂で巨人を止める',[913,451]);
+    // In play mode the player must actually reach the flag or the saucer.
+    if(!playable){
+      ask('澪が栓を抜けるように、巨人を立たせる。',[['対岸から呼ぶ','west'],['円盤を押す','east']]);
+      label('west');
+      spring('rush',210,546,1,[['対岸の旗','巨人がこちらを向いた。澪が栓を抜く。']],'',{route:'call',rush:94,aim:{x:205,y:423},music:'battle'});
+      jump('dry');
+      label('east');
+      spring('rush',985,550,2,[['円盤','巨人が円盤の方へ踏み出した。澪が栓を抜く。']],'',{route:'push',rush:94,aim:{x:995,y:403},music:'battle'});
+      label('dry');
+      spring('dry',781,573,1,l.dried(),'',{dry:true,music:'battle'});
+    }
+    cut('giant','湯の引いた露天風呂で巨人を止める',[913,451]);
 
     chapter('右腕と水路');
     spring('cover',635,665,1,l.fall(),'',{dry:true,music:'battle'});
@@ -80,7 +83,7 @@ const MioTheatre = (() => {
     field('噴水広場','town','plaza',710,585,1,l.plaza(),'finish',{joined:true});
     chapter(resident.quest);
     field('噴水広場','town','plaza',710,585,1,[['澪',resident.ask]],'',{joined:true});
-    add({caption:'遊び場でタヌキから手ぬぐいを取り返した。',ms:1600});
+    add(playable?{duel:'tanuki'}:{caption:'遊び場でタヌキから手ぬぐいを取り返した。',ms:1600});
     field('噴水広場','town','plaza',710,585,1,[['澪',resident.thanks]],'',{joined:true});
 
     chapter('翌朝の用務員室');
@@ -124,7 +127,7 @@ const MioTheatre = (() => {
     label('hold');hall('talk',974,477,3,l.holdBack(),'rope');
     label('rope');hall('rope',377,355,3,l.rope(),'split');
     hall('duel',1006,526,3,l.split(),'rescue');
-    cut('男の子から離れた宇宙人を倒す',[957,415]);
+    cut('invader','男の子から離れた宇宙人を倒す',[957,415]);
     hall('seat',490,450,3,l.rescuedBoy());
     chapter('家族写真');
     scenes('seats','camera','album');

@@ -117,7 +117,7 @@ const Battle = (() => {
   function mode() {
     auto = !auto;
     try {
-      localStorage.setItem(pref, auto ? 'auto' : 'manual');
+      if (!EventPlay.current) localStorage.setItem(pref, auto ? 'auto' : 'manual');
     } catch {}
     if (fight) {
       // A mode change is explicit. Keep an order the player has already given.
@@ -991,6 +991,7 @@ const Battle = (() => {
     const reward = d.practice ? '模擬戦のため本編への影響はありません。'
       : result === 'lost' ? '倒れてしまった。再挑戦すると体力が回復する。'
       : result === 'fled' ? '戦闘から離脱した。報酬はありません。'
+      : d.id === 'tanuki' ? '桜色の手ぬぐいを取り戻した。'
       : d.id === 'giant' ? '巨人の動きが止まった。'
       : d.id === 'invader' ? '男の子を襲った宇宙人を倒した。'
       : d.id === 'slime' ? '澪を助け出した。　Space → 武器で、武器の購入と装備ができます。'
@@ -1000,13 +1001,13 @@ const Battle = (() => {
     modal({
       kind: 'done', report: reportCard(d, result, reward), title: result, sub: '',
       rows: d.practice ? [['again', 'もう一度'], ['exit', '本編に戻る']]
-        : [['finish', result === 'lost' ? '再挑戦へ　A' : 'つづける　A']],
+        : [['finish', result === 'lost' ? '再挑戦へ　A' : result === 'fled' && EventPlay.duel ? '場面一覧へ　A' : 'つづける　A']],
     });
   }
   function end(result) {
     const d = fight;
     if (!d) return;
-    if (result !== 'exit' && (d.practice || d.story)) {
+    if (result !== 'exit' && (d.practice || d.story || EventPlay.duel)) {
       if (d.result) return;
       d.result = result;
       if (d.story) save();
@@ -1026,6 +1027,7 @@ const Battle = (() => {
       lock = MioField.active();
       return;
     }
+    if (EventPlay.duel) return EventPlay.send(result==='won'?'won':result==='lost'?'retry':'back');
     const hero = d.units[0];
     S.drinks = d.drink;
     if (d.story) {

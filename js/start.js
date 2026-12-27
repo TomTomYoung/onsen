@@ -253,7 +253,7 @@ function listen() {
 }
 async function run() {
   resize();
-  restore();
+  if (!EventPlay.current) restore();
   addEventListener('resize', resize);
   const sheets = ['town', 'rooms', 'office', 'baths', 'bandai', 'faces', 'enemies', 'residence', 'utility', 'atelier', 'interests', 'foyers', 'battleFoes', 'battleCast'];
   sheets.push('stageMap', 'hallMap', 'ridgeSoil','ridgeFlora','ridgeTransit','ridgeLand0','ridgeLand1','ridgeLand2','ridgeRooms','ridgeHide0','ridgeHide1','ridgeHide2','ridgeTools','ridgeFoes', 'akD', 'springMap', 'dryPool', 'fieldProps', 'homeProps', 'castExtras');

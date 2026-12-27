@@ -47,3 +47,31 @@ body:has(#akane:not([hidden])) #tips {display:none}
 #akane .ak-foot .ak-actions button {font-size:19px;padding:7px 12px}
 .ak-line>span {min-width:0}
 #akane .ak-list header button {min-height:43px;min-width:46px}
+
+.ak-tabs {display:flex;gap:6px;margin-top:5px}
+#akane .ak-tabs button {padding:5px 14px;font-size:18px}
+#akane .ak-tabs button[aria-pressed=true] {border-color:#ffcf84;background:#713c52;color:#ffe1a0}
+#akane .ak-grid.ak-fights {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#akane .ak-fights button {height:145px;padding:12px 20px;gap:12px;font-size:23px}
+#akane .ak-fights b {color:#ffb5c6;font-size:23px}
+#akane .ak-fights small {display:block;margin-top:14px;letter-spacing:0;color:#ede4f1}
+#akane .ak-fights .ak-all {grid-column:1/-1;height:72px;font-size:20px}
+#akane .ak-maps button {height:67px}
+#akane .ak-maps button b {min-width:50px;font-size:15px;color:#ffcd86}
+.ak-play {position:fixed;inset:0;background:#101426;display:flex;flex-direction:column;z-index:210}
+.ak-play>div {display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,24px);padding:5px;background:#1b213b;color:#fce6be;font-size:clamp(14px,2vw,19px)}
+.ak-play span {color:#f6bacc;font-size:.9em}
+.ak-play strong {font-weight:400}
+.ak-play button {font:inherit;border:1px solid #db9cb0;border-radius:4px;padding:4px 12px;background:#49304b;color:#fff3db;cursor:pointer}
+.ak-play button:hover,.ak-play button:focus-visible {border-color:#ffdb90;background:#7a4054}
+.ak-play iframe {width:100%;flex:1;min-height:0;border:0}
+@media(max-width:640px){.ak-play span{display:none}.ak-play>div{justify-content:space-between}}
+.event-preview #fieldUI header {align-items:center;white-space:nowrap}
+.event-preview #fieldUI .place {font-size:16px;gap:6px;padding:0 8px}
+.event-preview #fieldUI .place span {gap:6px}
+.event-preview #fieldUI .place small {font-size:14px;padding-left:6px}
+.event-preview #fieldUI #clock {font-size:16px;padding:0 10px}
+.event-preview #fieldUI nav button {font-size:16px;padding:0 8px;gap:5px}
+#akane .ak-grid.ak-checkpoints button {height:49px}
+#akane .ak-fights small+small {margin-top:7px;color:#ffce91}
+.event-preview #familyBtn.event-goal {background:#714153;outline:2px solid #ffcf84}

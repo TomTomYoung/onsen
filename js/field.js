@@ -224,6 +224,7 @@ function worldScene() {
       this.populate();
       el('boot').hidden = true;
       listen();
+      if (EventPlay.current) return EventPlay.boot();
       Mio.resume();
       StartMenu.show(continued ? 'title' : 'first');
       if (Akane.direct) Akane.theatre(Akane.direct);

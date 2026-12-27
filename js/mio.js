@@ -258,6 +258,7 @@ const Mio = (() => {
     );
   }
   function subEnd() {
+    if (EventPlay.current && !replay) return EventPlay.send('back');
     exit();
     if (!wake()) hub();
   }
