@@ -459,9 +459,12 @@ const BattleView = (() => {
         if (active) ellipse(x, y, 30, 12, '#ffdf7b59', '#ffe375', 4);
         if (u.blink > now) x += Math.sin(now / 11) * 6;
         if (u.role === 'giant') giant(x,y,.85,'pal',now);
+        else if (u.form || (moving && act.kick)) {
+          AkaneArt.battlePose(c,moving && act.kick ? 'yKick' : u.form,x,y,(moving?act.targetX:f.enemy.x)<u.x);
+        }
         else BattleArt.actor(c,u.id,x,y,(moving?act.targetX:f.enemy.x)<u.x,
           moving ? progress : 0,u.guard,now<u.step?u.walk/10:0);
-        if (!u.guard && (!moving || act.weapon)) {
+        if (!u.form && !u.guard && (!moving || act.weapon)) {
           const id=moving?act.weapon:Weapons.get(u).id;
           WeaponArt.held(c,id,x,y,(moving?act.targetX:f.enemy.x)<u.x,moving?progress:0,moving);
         }
@@ -475,6 +478,14 @@ const BattleView = (() => {
         rect(x - 21, y + 9, 42, 6, ink);
         rect(x - 20, y + 10, Math.floor(40 * u.fill), 4, u.ready !== null ? gold : tide);
         c.globalAlpha = 1;
+      }
+      if (act?.beam && Math.abs(act.elapsed-act.contact)<105) {
+        const hero=f.units[act.slot],dx=act.targetX-hero.x,dy=act.targetY-hero.y;
+        const scale=560/(Math.hypot(dx,dy)||1);
+        c.save();c.beginPath();c.moveTo(hero.x,hero.y-39);
+        c.lineTo(hero.x+dx*scale,hero.y-39+dy*scale);
+        c.strokeStyle='#279cff';c.lineWidth=10;c.stroke();
+        c.strokeStyle='#fffbd5';c.lineWidth=5;c.stroke();c.restore();
       }
       if (act?.special && act.elapsed < act.contact) {
         BattleArt.special(c,act,f.enemy,act.elapsed/act.contact,act.special);

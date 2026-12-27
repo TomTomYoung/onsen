@@ -31,6 +31,19 @@ const Music = (() => {
       for (const a of Object.values(tracks)) { a.pause(); a.volume = 0; }
       return;
     }
+    if (wanted === 'quiet') {
+      const levels = Object.values(tracks).map(a=>[a,a.volume]);
+      const start = performance.now();
+      fadeTimer = setInterval(()=>{
+        const remaining = Math.max(0,1-(performance.now()-start)/550);
+        for (const [a,v] of levels) {
+          a.volume=v*remaining;
+          if (!remaining) a.pause();
+        }
+        if (!remaining) clearInterval(fadeTimer);
+      },16);
+      return;
+    }
     const a = track(wanted);
     if (a.paused) a.play().then(() => { blocked = false; label(); }).catch(e => {
       if (a === tracks[wanted] && e.name !== 'AbortError') { blocked = true; label(); }
@@ -81,6 +94,7 @@ const Music = (() => {
       switchTo(victory ? 'victory' : 'town');
     },
     field() { if (!victory) switchTo('town'); },
+    scene(key) { if (['town','battle','quiet','victory'].includes(key)) switchTo(key); },
     get cue() { return wanted; },
   };
 })();

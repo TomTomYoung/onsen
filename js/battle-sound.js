@@ -68,7 +68,7 @@ const BattleSound = (() => {
   // Build short mono effects once. Keep noise independent of combat RNG.
   function render(kind) {
     const rate = 24000, tau = 2*Math.PI;
-    const seconds = {swing:.15, sweep:.25, snap:.16, fire:.49, guard:.32, metal:.29, heavy:.34, slash:.21}[kind] || .19;
+    const seconds = {engine:1.12, brake:.48, bell:1, swing:.15, sweep:.25, snap:.16, fire:.49, guard:.32, metal:.29, heavy:.34, slash:.21}[kind] || .19;
     const buf = ctx.createBuffer(1, Math.ceil(rate*seconds), rate);
     const data = buf.getChannelData(0);
     let seed = 137, low = 0, mid = 0;
@@ -82,7 +82,14 @@ const BattleSound = (() => {
       const ring = (hz, decay) => Math.sin(tau*hz*t)*Math.exp(-decay*t);
       const knock = (base, bend) => Math.sin(tau*(base*t + .012*bend*(1-Math.exp(-t/.012))));
       let v;
-      if (kind === 'swing' || kind === 'sweep') {
+      if (kind === 'engine') {
+        const phase=tau*(38*t+33*t*t);
+        v=(.33*Math.sin(phase)+.24*Math.sin(phase*2)+low*1.6)*(.5+.5*Math.sin(phase*3))*(.65+s);
+      } else if (kind === 'brake') {
+        v=(.23*Math.sin(tau*(1090*t-627*t*t))+.65*air)*Math.sin(Math.PI*s);
+      } else if (kind === 'bell') {
+        v=.41*ring(1175,4)+.19*ring(2354,6)+.12*ring(3527,8);
+      } else if (kind === 'swing' || kind === 'sweep') {
         const wind = Math.sin(Math.PI*s);
         v = wind*wind*(1.8*low + air*(.22+.9*s));
       } else if (kind === 'snap') {

@@ -31,6 +31,14 @@ const Commands = (() => {
       list.skill = {name, desc, target:['hero','enemy','party','hero'][kind], range:[320,280,320,320][kind]};
       if (kind === 2) list.skill.desc = '範囲内の味方の次の被害を半減する。';
     }
+    if (u.role === 'hero' && S.akane?.done) {
+      list.claw = {name:'挟み止め',target:'enemy',range:245,cost:2,
+        desc:'ガニメデキャンサーに変身。狙った敵の通常攻撃の予告を止める。'};
+      list.cannon = {name:'貫通砲',target:'enemy',range:560,cost:3,
+        desc:'テッポウウオに変身。狙った敵と同じ直線上の敵を撃つ。'};
+      list.tsubame = {name:'ツバメキック',target:'enemy',range:290,cost:3,
+        desc:'茜と特訓した両足蹴り。敵１体に強力な一撃。'};
+    }
     return list;
   }
   function power(u, weapon = Weapons.get(u)) {
@@ -39,9 +47,10 @@ const Commands = (() => {
     const gloves = S.mio.run?.gloves || S.mio.hill?.gloves || S.mio.gloves;
     return (fight?.practice || S.mio.fused ? 12 : 10) + 2*growth + (gloves?4:0) + weapon.atk;
   }
-  function valid(list) {
+  function valid(list, actorId) {
     return Array.isArray(list) && list.length === keys.length && new Set(list).size === keys.length &&
-      list.every(id => presets.some(p => p.includes(id)));
+      list.every(id => presets.some(p => p.includes(id)) ||
+        (actorId === '-1' && S.akane?.done && ['claw','cannon','tsubame'].includes(id)));
   }
   function migrate() {
     // Old saves contain one ASDF row per actor. Preserve it as slot 1.
@@ -54,8 +63,8 @@ const Commands = (() => {
     }
     for (const [id, value] of Object.entries(slots || {})) {
       if (!actor(id)) continue;
-      const banks = valid(value) ? [value] : value;
-      S.commandSlots[id] = presets.map((row, i) => valid(banks?.[i]) ? banks[i] : row.slice());
+      const banks = valid(value,id) ? [value] : value;
+      S.commandSlots[id] = presets.map((row, i) => valid(banks?.[i],id) ? banks[i] : row.slice());
     }
   }
   function layout(u, index = bank(u)) {
