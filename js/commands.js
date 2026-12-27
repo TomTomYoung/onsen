@@ -14,8 +14,9 @@ const Commands = (() => {
   const heroName = () => cleanName(S.heroName) || '悠介';
   const cleanName = value => Array.from(String(value ?? '').replace(/[^\p{L}\p{N}々ー]/gu, '')).slice(0,4).join('');
   function catalog(u, fused = S.mio.fused) {
+    const weapon = Weapons.get(u);
     const list = {
-      act: {name:'たたかう', target:'either', range:240, desc:'敵を攻撃して気合＋1。仕掛けなら操作。'},
+      act: {name:'たたかう', target:'either', range:weapon.range, desc:weapon.name+'で攻撃。気合＋'+(weapon.id==='bat'?2:1)+'。仕掛けは半径240で操作。'},
       guard: {name:'防御', target:'self', desc:'次の攻撃を軽減。大技なら反撃。気合＋2。'},
       skill: {name:u.role === 'hero' && fused ? '全力パンチ' : '強打',
         target:'enemy', range:190, cost:3, desc:'敵１体に強力な一撃。'},
@@ -32,12 +33,11 @@ const Commands = (() => {
     }
     return list;
   }
-  function power(u) {
-    if (u.role !== 'hero') return u.role === 'giant' ? 12 : 8;
-    if (fight?.practice) return 14;
-    const q = S.mio.run;
-    if (q) return S.mio.fused ? 14 : 12 + (q.gloves ? 4 : 0);
-    return 10 + 2*level() + ((S.mio.hill?.gloves || S.mio.gloves) ? 4 : 0);
+  function power(u, weapon = Weapons.get(u)) {
+    const growth = level(u.id)-1;
+    if (u.role !== 'hero') return (u.role === 'giant' ? 12 : 8) + growth + weapon.atk;
+    const gloves = S.mio.run?.gloves || S.mio.hill?.gloves || S.mio.gloves;
+    return (fight?.practice || S.mio.fused ? 12 : 10) + 2*growth + (gloves?4:0) + weapon.atk;
   }
   function valid(list) {
     return Array.isArray(list) && list.length === keys.length && new Set(list).size === keys.length &&
