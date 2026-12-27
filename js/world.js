@@ -15,7 +15,7 @@ function objects(area) {
     .filter((n) => n.area === area);
   if (isFlat(area)) return people.concat(flatObjects(area));
   if (area > 0 && area < 6) people.push(point('lobby', '各住戸へ', 480, 212, area));
-  if (area === 0) return people.concat(gates.slice(0, 5), places, officeGate, S.mio.hill ? [hillGate] : []);
+  if (area === 0) return people.concat(gates.slice(0, 5), places, officeGate, (S.mio.hill || S.mio.joined) ? [hillGate] : []);
   if (area === Office.area) return [
     point('exit', '外に出る', Office.exit.x, Office.exit.y, area),
     point('phone', '電話を調べる', Office.phone.x, Office.phone.y + 32, area),

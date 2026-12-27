@@ -64,6 +64,7 @@ const weeklyLife = (() => {
   const outside = (k, label) => ({ k, label });
   const home = (label) => ({ k: 'living', label });
   const desk = (label) => ({ k: 'project', label });
+  const hike = (mount,place,label) => ({k:'away',mount,place:'裏山・'+place,label});
   const out = (place, label) => ({ k: 'away', place, label });
   const meet = (key) => ({ meeting: key });
   const day = (am, pm, extra = {}) => ({ am, pm, ...extra });
@@ -102,7 +103,7 @@ const weeklyLife = (() => {
       day(outside(12, '子供の安全教室'), desk('航が送った星を調べる')),
       rest(home('寮の七海と電話'), meet('stars'), '星形のオムライス')],
     ['香織',
-      day(hall('お祓いの相談日'), shop('双子のノートを買う')),
+      day(hike('shrine','森の稲荷社','稲荷社のお祓い'), shop('双子のノートを買う')),
       day(meet('books'), desk('読書会の謎を作る')),
       shift(900, 1630, '隣町', '出張のお祓い'),
       day(outside(10, '新刊を読む'), home('双子の宿題を見る')),
@@ -193,7 +194,7 @@ const weeklyLife = (() => {
       shift(1010, 1910, '市民会館', '弟子の独演会を手伝う'),
       rest(home('健と舞台写真を整理'), home('昼寝をする'), '蓮根のきんぴら')],
     ['泉',
-      day(outside(13, '航平と虫探し'), desk('虫の絵に名前を付ける')),
+      day(hike('oak','クヌギ林','航平と虫探し'), desk('虫の絵に名前を付ける')),
       day(out('印章店', '洋に木札を頼む'), outside(3, '枯れ葉を集める')),
       day(meet('garden'), home('航平の画用紙を綴じる')),
       day(outside(1, '鉢の寄せ植え'), hall('園芸当番の相談')),
@@ -214,7 +215,7 @@ const weeklyLife = (() => {
       day(desk('創のマフラーを編む'), outside(10, 'ベンチで糸をほどく')),
       rest(meet('relay'), home('創と色当て遊び'), 'キャベツの重ね煮', 20)],
     ['渚',
-      day(home('凪の自宅学習'), outside(0, '水しぶきを撮る')),
+      day(home('凪の自宅学習'), hike('falls','大滝','水しぶきを撮る')),
       day(shop('現像を受け取る'), desk('凪と絵日記を貼る')),
       day(outside(14, '瓶越しに空を撮る'), home('凪と昼寝')),
       day(out('浩の工房', '防水ケースの試用'), outside(5, 'ラムネ瓶を集める')),
@@ -273,7 +274,7 @@ const weeklyLife = (() => {
       day(out('写真店', '古い乾板を預かる'), desk('乳剤の傷を調べる')),
       day(outside(20, '昔と同じ構図を探す'), hall('復元写真の受け渡し')),
       day(shop('台紙と額を選ぶ'), home('潤の下宿に荷造り')),
-      day(desk('退色した写真を補正'), outside(8, '正と建物を記録')),
+      day(desk('退色した写真を補正'), hike('inn','旧ひなた温泉旅館','正と建物を記録')),
       day(hall('家族写真の相談会'), outside(0, '噴水前の記念撮影')),
       rest(home('母のアルバムを読む'), meet('sumo'), '豆ご飯と卵焼き')],
     ['円',

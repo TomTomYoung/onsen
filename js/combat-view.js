@@ -100,7 +100,7 @@ const BattleView = (() => {
       text(
         $('.cb-risk span'),
         aim
-          ? (aim.smash ? '地点攻撃' : aim.heavy ? f.move : '攻撃') +
+          ? (aim.smash ? '地点攻撃' : f.ridge ? MountainCombat.list[aim.enemy===-2?f.extra.species:f.species][3] : aim.heavy ? f.move : '攻撃') +
               ' → ' +
               f.units[aim.slot].name +
               '　' +
@@ -301,6 +301,11 @@ const BattleView = (() => {
         BattleArt.actor(c,0,117,201,true,0,false,0,75);
         person('girl', 67, 139, 3, 2);
       }
+      if(f.dryUntil>now){
+        rect(0,0,960,414,'#c9955340');
+        label(480,36,64,'水が戻るまで '+Math.ceil((f.dryUntil-now)/1000)+'秒',gold,16,4);
+      }
+      if(f.eruptAt && f.eruptAt-now<1700)ellipse(f.props[0].x,f.props[0].y,120,88,'#ff604042','#ff9078',3);
       for (const o of f.props) {
         if (o.spent) continue;
         const x = o.x,
@@ -309,7 +314,8 @@ const BattleView = (() => {
         if (isTarget(o)) ellipse(x,y,36,16,'#ffdf6a66','#fff191',4);
         ellipse(x, y, 26, 10, on ? '#87fff6bd' : '#17142b49', on ? tide : gold, 3);
         local(x, y, 1.5, () => {
-          if (o.id === 'disk') disk(0, -6);
+          if (o.type==='ridge')MountainArt.tool(c,o.tool,0,0,42);
+          else if (o.id === 'disk') disk(0, -6);
           else if (o.id === 'west') {
             rect(-6, -36, 4, 36, ink);
             rect(-5, -35, 2, 34, gold);
@@ -382,7 +388,10 @@ const BattleView = (() => {
         if (u.enemy) {
           if (isTarget(u)) ellipse(x,y,u.slot===-1 && f.index===3?97:45,16,'#ffc13558','#ffe887',4);
           if (now < f.flinch && f.struck === u.slot) x += Math.sin(now / 14) * 7;
-          if (f.id === 'giant') {
+          if(f.ridge){
+            const i=u.slot===-2?f.extra.species:f.species;
+            MountainArt.foe(c,i,x,y,now,1.1,moving?progress:0,a?.enemy===u.slot ? .65 : 0,x<f.units[0].x);
+          }else if (f.id === 'giant') {
             if (a?.smash) {
               const k = clamp((2650 - (f.period - f.cast)) / 880, 0, 1);
               x = Math.round(407 + (x - 407) * k);
@@ -422,7 +431,7 @@ const BattleView = (() => {
             const wind = a?.heavy && a.enemy===u.slot ? clamp((1950-f.period+f.cast)/470,0,1) : 0;
             BattleArt.foe(c,key,x,y,now,moving?progress:0,wind);
           }
-          const top = u.slot===-2 ? 108 : f.id === 'giant' ? 171 : f.story ? 115 : f.index === 3 ? 151 : 113;
+          const top = f.ridge?MountainArt.width[u.slot===-2?f.extra.species:f.species]+15:u.slot===-2 ? 108 : f.id === 'giant' ? 171 : f.story ? 115 : f.index === 3 ? 151 : 113;
           block(x, y - top + 8, f.index===3 && u.slot!==-2 ? 131 : f.id==='giant' ? 83 : 51, y + 11);
           if (f.extra) {
             rect(x-32,y+6,64,6,ink);
@@ -431,6 +440,7 @@ const BattleView = (() => {
           if (!moving) label(x,y-top,y+37,(isTarget(u)?'▼ ':'')+u.name+(f.extra?' '+u.hp:''),isTarget(u)?gold:'#ffb2ab',15,isTarget(u)?5:1);
           continue;
         }
+        if(u.swallowed>now)continue;
         let active = u === h;
         if (!u.hp) c.globalAlpha = 0.35;
         if (u.guard || u.shield || u.slot === f.cover) ellipse(x, y - 32, 37, 48, '#84eaff59', '#bdffff', 3);
@@ -440,7 +450,7 @@ const BattleView = (() => {
         else BattleArt.actor(c,u.id,x,y,(moving?act.targetX:f.enemy.x)<u.x,
           moving ? progress : 0,u.guard,now<u.step?u.walk/10:0);
         if (!u.slot && f.shoulder) giant(x-21,y-49,.22,'little',now);
-        const badge = active ? '▼ ' + u.name : u.ready !== null ? '待機' : String(u.slot+1)+' '+u.name;
+        const badge = u.bound>now?'拘束中':u.poison?'毒 ×'+u.poison:active ? '▼ ' + u.name : u.ready !== null ? '待機' : String(u.slot+1)+' '+u.name;
         block(x, y - 83, 36, y + 16);
         if (a && !a.smash && a.slot === u.slot) {
           ellipse(x, y, 32, 13, '#f2414433', '#ff665f', 3);

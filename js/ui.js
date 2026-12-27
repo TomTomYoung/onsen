@@ -481,7 +481,7 @@ function mapPanel() {
     '５号棟',
     '管理室',
   ];
-  if (S.mio.hill) {
+  if (S.mio.hill || S.mio.joined) {
     dest.push(hillGate);
     labels.push('裏山の石段');
   }
@@ -512,7 +512,7 @@ function mapPanel() {
       pos.y / 10.24 +
       '%"></span></div><div style="flex:1"><span class="label">● 現在地</span><div class="info">' +
       (S.mio.hill ? '<b>源泉の調査</b><br>駐輪場の先の石段で澪と合流。山道から引き返すこともできます。</div>山道の宝箱　' +
-        ['milk','fund','gloves'].filter(key=>S.mio.hill.taken.includes(key)).length + ' / 3' :
+        Mountain.state().loot.length + ' / 27' :
         '<b>ひなた湯を救え</b><br>３種類の敵から道具を取り戻し、銭湯へ。</div>' + foes
         .slice(0, 3)
         .map((f, i) => (S.wins[i] ? '<b>✓</b>' : '□') + ' ' + f.loot)
@@ -603,12 +603,15 @@ function act(n) {
     return talk(n.id);
   }
   if (n.station) return examine(n);
-  if (n.key === 'hill' && S.mio.hill) {
+  if (n.key === 'hill' && (S.mio.hill || S.mio.joined)) {
+    const express = Mountain.state().links.includes(5) ? [['ロープウェイで山頂駅へ',()=>MioField.climb(true)]] : [];
+    if (!S.mio.hill) return dialog('裏山の石段','わんぱくの森、轟ヶ渓谷、地獄谷を今の仲間と探索できます。',
+      [['裏山を歩く',()=>MioField.climb(),'primary'], ...express, ['戻る',closePanel]]);
     const msg = !Party.full() || Party.has(0)
       ? '澪「ここを上って、沢に沿って行くと源泉よ」'
       : '澪と合流するために、交代する人を選びます。';
     return dialog('裏山の石段',msg+'<br>山道の南の石段から団地に戻れます。',
-      [['澪と裏山へ',MioField.climb,'primary'],['あとで',closePanel]],0);
+      [['澪と裏山へ',()=>MioField.climb(),'primary'],...express,['あとで',closePanel]],0);
   }
   if (n.key === 'office') return moveArea(Office.area);
   if (n.key === 'phone') return dialog('管理室の電話', '今は鳴っていない。', [['戻る', closePanel]]);

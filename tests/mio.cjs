@@ -80,7 +80,7 @@ async function run(browser, alt) {
               bath: [1248, 630],
               women: [1248, 630],
               hut: [1248, 630],
-              trail: [1728, 1344],
+              ...Mountain.zones,
               spring: [1344, 944],
               stage: [1248, 850],
               hall: [1344, 656],
@@ -155,7 +155,7 @@ async function run(browser, alt) {
       if (await p.evaluate(() => fight?.result)) {
         assert.equal(await p.evaluate(() => fight.result), 'won');
         await p.locator('#combat .score[data-outcome=won]').waitFor();
-        const firstRobot = await p.evaluate(() => S.mio.run.map === 'trail' && !S.mio.run.beaten.length);
+        const firstRobot = await p.evaluate(() => S.mio.run.map === 'woods' && !S.mio.run.beaten.length);
         const coins = await p.evaluate(() => S.coins);
         if (firstRobot && !alt) {
           await p.reload(); await resumeSave(p);
@@ -267,39 +267,48 @@ async function run(browser, alt) {
     await shot('freeMap');
     await button('裏山の石段');
     await button('澪と裏山へ');
-    await zone('trail');
+    await zone('woods');
     await shot('forest');
-    await p.keyboard.press('m');
-    await p.locator('#q-card canvas').waitFor();
-    await shot('trailMap');
-    await p.keyboard.press('m');
-    await walk(252, 979);
-    if (alt) {
-      await walk(611, 974);
-      await walk(997, 974);
-      await at(1160, 877);
-      await fightRobot();
-      await walk(1350, 974);
-      await at(1467, 1182);
-      await check(() => S.mio.run.gloves);
-      await talk();
-      await walk(1464, 957);
-      await walk(1464, 727);
-      await walk(1464, 494);
-    } else {
-      await walk(512, 865);
-      await walk(512, 757);
-      await at(253, 590);
-      await fightRobot();
-      await walk(248, 376);
-      await walk(594, 376);
-      await walk(970, 376);
-      await walk(1312, 376);
+    async function onward(map,stop='north'){
+      await zone(map);
+      for(let n=0;n<16;n++){
+        await p.keyboard.press('m');
+        const canvas=p.locator('#q-card canvas');
+        await canvas.waitFor();
+        if(!n)await shot(map+'Map');
+        await canvas.evaluate((c,id)=>{
+          const q=S.mio.run;
+          const dest=Mountain.objects(q).find(o=>o.id===id);
+          const rect=c.getBoundingClientRect();
+          c.dispatchEvent(new MouseEvent('click',{clientX:rect.left+dest.x*420/2880*rect.width/764,
+            clientY:rect.top+dest.y*rect.height/2400}));
+        },stop);
+        // Advance the ordinary movement loop, including collisions and encounters.
+        await p.evaluate(map=>{
+          for(let k=0;k<320 && !fight && S.mio.run.map===map && !S.mio.run.talk.length;k++)MioField.tick(k*60,60);
+        },map);
+        if(await p.evaluate(()=>!!fight)){
+          await fightRobot();
+          continue;
+        }
+        if((await read()).map!==map || (await read()).talk.length)return;
+        throw Error('Unreachable '+stop+' on '+map);
+      }
+      throw Error('Too many encounters on '+map);
     }
-    await at(1448, 306);
-    await fightRobot();
-    assert.equal((await read()).beaten.length, 2);
-    await at(1448, 167);
+    await onward('woods');
+    if(alt){
+      await onward('trail','gloves');
+      assert((await read()).gloves);
+      await talk();
+    }else{
+      await onward('trail','milk');
+      assert((await read()).taken.includes('milk'));
+      await talk();
+    }
+    await onward('trail');
+    await onward('vents');
+    assert((await read()).beaten.length>=6);
     await zone('spring');
     await talk();
     await shot('pool');
