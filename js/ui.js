@@ -575,8 +575,9 @@ function menu() {
   panel(`<section class="panel sheet main-menu">
     ${heading('メニュー',dayLabel(S.time)+'　'+fmt(S.time)+'　／　'+S.coins+'円')}
     <div class="menu-banner"><div><small>ひなた団地</small><b>${Commands.heroName()}　Lv.${level()}</b>
-    HP　${S.hp} / ${maxHP()}　　 気合　${S.mp} / 6　　 同行　${Party.ids().map(id=>residents[id].first).join('・') || 'なし'}</div>
-    <button class="choice" data-party>仲間の編成　P</button></div>
+    HP　<span data-menu-hp>${S.hp}</span> / ${maxHP()}　　 気合　${S.mp} / 6　　 同行　${Party.ids().map(id=>residents[id].first).join('・') || 'なし'}</div>
+    <div class="menu-shortcuts"><button class="choice" data-bag>持ち物　I</button>
+      <button class="choice" data-party>仲間の編成　P</button></div></div>
     <div class="menu-mission"><b>${g.label}</b>　${g.sub}<br>${summary}</div>
     @options<div class="label">${storageOK?'自動保存中　／　通常戦は戦闘前から再開':'この環境では自動保存できません。'}</div></section>`,[
       ['ステータス',StatusMenu.show,'primary'],['地図',mapPanel],['住人帳',()=>book(S.buddy??0)],
@@ -584,6 +585,7 @@ function menu() {
       ['タイトルへ',()=>StartMenu.show()],
     ],closePanel,'',3);
   el('overlay').querySelector('[data-party]').onclick = () => partyPanel();
+  el('overlay').querySelector('[data-bag]').onclick = StatusMenu.bag;
 }
 function finishTarget(key) {
   const list = need(key);
@@ -661,7 +663,7 @@ function act(n) {
     };
     return dialog(
       '自販機',
-      '冷たい牛乳　１本50円　／　戦闘中にHPを30回復。<br>所持金 ' + S.coins + '円　　牛乳 ' + S.drinks + '本',
+      '冷たい牛乳　１本50円　／　HPを最大30回復。戦闘外は「持ち物」から飲めます。<br>所持金 ' + S.coins + '円　　牛乳 ' + S.drinks + '本',
       [
         ['１本買う', buy, S.coins < 50 ? 'off' : 'primary'],
         ['戻る', closePanel],
