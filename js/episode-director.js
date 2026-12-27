@@ -13,7 +13,7 @@ const EpisodeDirector=(()=>{
     '7.5':['guy','送信機を狙う','手錠を掛ける','o15'],
     '8.3':['kappa','水を受け流す','船着き場を抜ける'],
     '8.10':['kappa','水の腕を切る','長を打つ'],
-    '9.2':['teddy','号令の前に止める','玩具を倒す'],
+    '9.2':['teddy','投げた玩具を防ぐ','玩具を倒す'],
     '9.10':['gov','社員をかばう','社員を退勤させる'],
     '9.11':['gov','源をかばう','カメを取り返す'],
     '10.10':['B_2','笑美をかばう','千代を押し返す'],
@@ -21,14 +21,14 @@ const EpisodeDirector=(()=>{
     '15.8':['swat','盾を受け流す','蘭と背後を取る'],
     '16.5':['q9','吸い込みに耐える','蛇の口を打つ'],
     '17.13':['wolf','鉄球を転がす','左前脚を崩す'],
-    '19.2':['demon','客の椅子を引く','口を封じる'],
+    '19.2':['demon','悪魔の口を塞ぐ','栞の封印'],
     '19.8':['demon','スピーカーを切る','本物の声を届ける','speaker'],
     '19.12':['demon','出口を開ける','幕を封じる'],
     '21.1':['mer','排水弁を開く','海伯爵を討つ'],
     '21.3':['wolf','ゴングを外す','踏み込んで打つ','o14'],
     '21.4':['skel','音の間を待つ','心臓を狙う','orb'],
     '21.9':['vamp','鎖を外す','玉座を崩す'],
-    '24.13':['school','門の鎖を下ろす','兵を切り離す'],
+    '24.13':['school','リサの剣を受ける','剣を弾く'],
     '26.3':['red','行灯を消す','影を断つ','lamp'],
     '26.4':['ninja','仕切りを上げる','本体を打つ'],
     '26.12':['sam','行灯を消す','影から抜ける','lamp'],
@@ -77,6 +77,7 @@ const EpisodeDirector=(()=>{
   const voices={'登':'yaku','大庭':'cop','母':'W','ヨシオ':'sword','父':'D','娘':'school','千夏':'K','美代':'lil','誠一':'guy','犬養':'suit','会長':'big','祖母':'gran','凛':'school','浩':'vamp','千代':'school','杏':'K','七海':'school','白井':'ins','長':'kappa','純':'D','老人':'oldm','重吉':'oldm','俊':'guy','剛':'guy','航平':'kid2'};
   function compile(book,shot,i){
     const id=book.k+'.'+(i+1),date=shot.date;
+    shot=EpisodeScenes.amend(id,shot);
     const steps=[],add=(...args)=>steps.push(...args);
     const exists=key=>shot.actors.split(' ').some(x=>x.split(',')[0].replace(/[-!?*^+]/g,'')===key.split('_')[0]);
     const obj=closeups[id]&&exists(closeups[id])?closeups[id]:'object';
@@ -132,20 +133,8 @@ const EpisodeDirector=(()=>{
       const stats={enemy,hp,max:100,life:90,energy:0};
       const action={foe,music:'battle'};
       pan(foe,620,{...action,stats,zoom:1.24,sound:'sweep'});
-      add({label:'defend'});
-      const tell=id==='30.30'||last?'ヨシオは　おおきく　ふりかぶった！':enemy+'　／　'+move;
-      choice(tell,[[defend,'block'],['正面から攻める','miss']],{...action,stats});
-      add({label:'miss'},{...action,stats,attack:true,counter:true,ms:630,sound:ranged?'fire':'heavy',ranged});
-      const hurt={...stats,life:34};
-      choice('体勢を崩した。もう一撃来る！',[[defend,'wounded'],['攻め続ける','down']],{...action,stats:hurt});
-      add({label:'down'},{...action,attack:true,counter:true,ms:590,sound:'heavy',stats:{...hurt,life:0}});
-      choice('もう一度、相手の初動から。',[['構え直す','defend']]);
-      for(let x of [true,false]){
-        const state=x?hurt:stats;
-        add({label:x?'wounded':'block'});
-        add({...action,attack:true,counter:true,ranged,impact:part||'lead',ms:660,stats:state,sound:'guard'});
-        choice('今なら動ける。',[[strike,'hit']],{...action,stats:{...state,energy:1}});
-      }
+      const tell=first||last||id==='30.6'?'ヨシオは　おおきく　ふりかぶった！':enemy+'　／　'+move;
+      add({task:'duel',id,...action,stats,defend,strike,tell,ranged,part});
       const defeated=!first&&!['9.10','21.9','24.13','30.31'].includes(id);
       add({label:'hit'},{...action,ms:650,attack:true,impact:part||foe,sound:'heavy',flash:true});
       pan(foe,590,{...action,stats:{...stats,hp:first?50:0},takeDown:defeated,zoom:1.17,
@@ -158,6 +147,12 @@ const EpisodeDirector=(()=>{
         choice('どう答える？',[[love,'love','love'],['友人として過ごす','friends','friends']]);
         add({label:'love'});pan('partner',660,{zoom:1.52,light:true,sound:'bell'});
         say('',yes);add({to:'end'},{label:'friends'});pan('wide');say('',no);add({label:'end'});return;
+      }
+      if(shot.game){
+        add({task:shot.game,...(id==='27.8'||id==='26.15'||id==='6.6'?{music:'battle'}:{})});
+        if(id==='17.10')for(let j=1;j<=3;j++)pan('wide',340,{sound:'wood',caption:'拍手　'+j});
+        else pan('wide',460,{sound:['4.15','25.9'].includes(id)?'snap':'bell',flash:id==='4.15'});
+        return;
       }
       if(battles[id])return fight();
       if(id==='30.14'||id==='30.28'||id==='30.29'){
@@ -200,13 +195,6 @@ const EpisodeDirector=(()=>{
         add({label:'print'});
         return;
       }
-      if(id==='17.10'){
-        puzzle(shot.puzzle);
-        for(let j=0;j<3;j++)pan('wide',340,{sound:'wood',caption:'拍手　'+(j+1)});
-        return;
-      }
-      if(id==='4.15')pan('wide',420);
-
       const focus=obj==='object'&&!shot.actors.match(/[!*]|o\d|tag|panel|photo|note|card|ret|door|mirror|path|p\d|camera/)?'wide':obj;
       if(shot.cue||shot.puzzle||acting[id])pan(id==='4.15'?'wide':focus,510,{light:true,zoom:1.36});
       if(shot.puzzle)puzzle(shot.puzzle);
@@ -227,12 +215,6 @@ const EpisodeDirector=(()=>{
       }
       before='';
     }
-    if(id==='10.5'){
-      choice('階段に笑美の手提げが落ちている。',[['地下へ急ぐ'],['先に別棟を捜す','delay','late']]);
-      add({to:'stairs'},{label:'delay'});
-      say('','別棟の部屋を一つずつ開けて回った。誰もいない。遠くで夕方の放送が鳴る。');
-      add({label:'stairs'});
-    }
     if(id==='25.1'){
       add({to:'skip',when:'played'});
       choice('総集編で再生する、ひかりとの記憶',[['まだ二人で会っていない'],['友人','skip','friendBefore'],['好意を伝えた','skip','loveBefore']]);
@@ -240,6 +222,7 @@ const EpisodeDirector=(()=>{
     }
     for(const line of shot.script){
       if(line===null){cue();continue}
+      if(typeof line==='object'&&!Array.isArray(line)){add(line);continue}
       const [who,body]=Array.isArray(line)?line:['',line];
       if(id==='10.7'&&body.startsWith('真ん中を皿'))continue;
       say(who,body);

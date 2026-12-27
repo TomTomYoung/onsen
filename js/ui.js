@@ -236,6 +236,8 @@ function follow(id) {
   go(goalFor(id));
 }
 function talk(id) {
+  if(id===18&&!S.stage[id]&&!S.episodes?.[19]?.met&&!S.episodes?.[19]?.done)
+    return dialog('４号棟の玄関','玄関に「写真を撮ってくれる人、募集」のビラが貼ってある。',[Akane.episodeOption(19),['戻る',closePanel]]);
   if (!id && S.mio.hill) return Mio.hub();
   const r = residents[id],
     s = S.stage[id],
@@ -265,6 +267,7 @@ function talk(id) {
             field.populate();
           },
         ],
+        ...(id===2?[Akane.episodeOption(3)]:[]),
         ...visitOptions(id),
         ['断る', closePanel],
       ],
@@ -285,7 +288,7 @@ function talk(id) {
     const raised = rewards.filter(r=>r.up).map(r=>
       (r.id===-1?Commands.heroName():r.id===-2?'巨人':residents[r.id].first)+' Lv.'+r.after.lv);
     S.coins += 80;
-    S.bonds[id] = 0;
+    if(!S.episodes?.[id+1]?.done)S.bonds[id] = 0;
     S.track = activeIds()[0]?.id ?? null;
     S.hp = maxHP();
     S.mp = 6;
@@ -393,7 +396,9 @@ function profile(id, fromList = true) {
     '　' +
     info[1];
   let opts = [];
-  if (s < 3) {
+  if(id===18&&s===0&&!S.episodes?.[19]?.met&&!S.episodes?.[19]?.done){
+    txt='砂場の掲示板　／　写真を撮ってくれる人、募集<br>すべり台のそばで栞のビラを調べよう。';
+  }else if (s < 3) {
     txt +=
       '<br>' +
       (s === 1 ? r.ask : s === 2 ? 'お願いを解決した。本人に報告しよう。' : '会いに行って話を聞こう。');
@@ -429,7 +434,7 @@ function profile(id, fromList = true) {
   }
   if (id === 0 && s === 3) opts.push(['イベント確認', () => Akane.theatre(1)]);
   if (id === 1 && s === 3) opts.push(Akane.option());
-  if (id >= 2 && s === 3) opts.push(Akane.episodeOption(id+1));
+  if (id >= 2 && (s === 3 || id === 2 || id === 18)) opts.push(Akane.episodeOption(id+1));
   if (id === 0 && fromList) opts.push([Mio.grown() ? '史郎の外出・夫婦の事情' : '澪の話・翌朝へ', Mio.hub]);
   if (fromList) {
     const trip = appointmentOption(id);
@@ -656,6 +661,7 @@ function act(n) {
       ['あとで', closePanel],
     ]);
   }
+  if (n.key === 'slide'&&!S.episodes?.[19]?.done)return Akane.episodeOption(19)[1]();
   if (n.key === 'bath') return enter(6);
   if (n.key === 'vend') {
     const buy = () => {
