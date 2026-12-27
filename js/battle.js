@@ -22,7 +22,7 @@ const Battle = (() => {
   const wet = () => fight.id === 'giant' && !S.mio.run.dry;
   const isAuto = (u) => auto && u.slot > 0 && u.slot !== fight.focus;
   const seq = Commands.keys;
-  const human = (role, id, name, x, y, hp, max, mp, ms, fill) => ({
+  const human = (role, id, name, x, y, fill, hp, max, mp = 6) => ({
     role,
     id,
     name,
@@ -31,7 +31,6 @@ const Battle = (() => {
     hp,
     max,
     mp,
-    ms,
     fill,
     ready: null,
     queue: null,
@@ -112,18 +111,17 @@ const Battle = (() => {
         Commands.heroName(),
         boss ? 345 : 305,
         boss ? 328 : 254,
+        0.71,
         practice ? 64 : S.hp,
         practice ? 64 : maxHP(),
         practice ? 6 : S.mp,
-        2100,
-        0.71,
       ),
     ];
     const positions = boss ? [[255,275], [445,369], [180,368]] : [[218,172], [197,345], [100,229]];
     members.forEach((id, i) => {
-      team.push(human('friend', id, residents[id].first, ...positions[i], 40, 40, 6, 2820, 0.44 - 0.07*i));
+      team.push(human('friend', id, residents[id].first, ...positions[i], 0.44 - 0.07*i));
     });
-    if (fullSize) team.push(human('giant', -2, '巨人', ...positions[Math.max(1,members.length)], 48, 48, 6, 3220, 0.26));
+    if (fullSize) team.push(human('giant', -2, '巨人', ...positions[Math.max(1,members.length)], 0.26));
     const props = [
       object(
         'ammo',
@@ -182,10 +180,10 @@ const Battle = (() => {
     const loc = (n) => ({ x: (n.x - cam.x) * cam.sx, y: (n.y - cam.y) * cam.sy });
     const hero = loc(q),
       enemy = loc(target);
-    const team = [human('hero', -1, Commands.heroName(), hero.x, hero.y, q.hp, q.max, q.energy, 2070, 0.75)];
+    const team = [human('hero', -1, Commands.heroName(), hero.x, hero.y, 0.75, q.hp, q.max, q.energy)];
     if (!boss && !alien) Party.story(q).forEach((id,i) => {
       team.push(human('friend', id, residents[id].first, hero.x - 53 - 45*i, hero.y + (i % 2 ? -52 : 52),
-        36, 36, 6, 3180, 0.38 - 0.06*i));
+        0.38 - 0.06*i));
     });
     const props = slime ? [] : boss
       ? [
@@ -204,8 +202,8 @@ const Battle = (() => {
       story: true,
       id,
       name: slime ? '排水溝のスライム' : boss ? '裏山の巨人' : alien ? '誘拐犯の宇宙人' : '円盤の警備機',
-      hp: slime ? 30 : boss ? 40 : alien ? 68 : 20,
-      damage: slime ? 7 : boss ? 8 : alien ? 11 : 5,
+      hp: slime ? 30 : boss ? 100 : alien ? 68 : 20,
+      damage: slime ? 7 : boss ? 10 : alien ? 11 : 5,
       move: slime ? '体当たり' : boss ? '鉄拳' : alien ? '怪光線' : '電撃',
       units: team,
       enemy,
@@ -216,7 +214,7 @@ const Battle = (() => {
     };
     if(ridge){
       if(q.kind==='hike' && Party.giant()){
-        team.push(human('giant',-2,'巨人',hero.x-88,hero.y+68,48,48,6,3220,.26));
+        team.push(human('giant',-2,'巨人',hero.x-88,hero.y+68,.26));
       }
       d.shoulder=S.mio.joined && !Mio.fullSize();
       MountainCombat.setup(d,target,object);
@@ -248,6 +246,10 @@ const Battle = (() => {
       d.units.forEach((u, i) => (u.slot = i));
     }
     for (const u of d.units) {
+      if (!resume) {
+        if (u.role !== 'hero') u.hp = u.max = Growth.allyMax(u.id,d.story);
+        u.ms = Weapons.interval(Weapons.baseTime(u.id,d.story),Weapons.get(u));
+      }
       u.dealt ??= 0;
       if (!u.slot) u.name = Commands.heroName();
       u.evasion ??= 0;
@@ -421,7 +423,7 @@ const Battle = (() => {
     if (c.target === 'hero') return fight.units[0].hp && byRange(fight.units[0]) ? [fight.units[0]] : [];
     if (c.target === 'party') return fight.units.filter(t => t.hp && byRange(t));
     const opts = enemies().filter(byRange);
-    if (c.target === 'either') opts.push(...fight.props.filter(o => !o.spent && byRange(o)));
+    if (c.target === 'either') opts.push(...fight.props.filter(o => !o.spent && dist(u,o)<=240));
     return opts.sort((a,b)=>dist(u,a)-dist(u,b));
   }
   const single = c => ['either','enemy'].includes(c.targetKind);
@@ -447,7 +449,7 @@ const Battle = (() => {
     if (id === 'item' && u.role !== 'giant') hint = 'HP＋30 ×' + f.drink;
     if (id === 'dodge') hint = '回避率 75％';
     if (id === 'sweep') hint = '敵全員 ×' + opts.length + '　−2';
-    if (id === 'act') hint = target?.type ? target.name : '攻撃・操作';
+    if (id === 'act') hint = target?.type ? target.name : Weapons.get(u).name+'　'+c.range;
     return { ...c, id, opts, targetKind:c.target, target, label, hint:reason || hint, reason, key:Commands.shortcut(u,id)?.toLowerCase() };
   }
   function commands(u) {
@@ -528,13 +530,16 @@ const Battle = (() => {
     if (usable('guard') && !usable('act') && u.mp < 3) return request(u,'guard','cpu');
     if (!u.path.length) {
       const nearest = enemies().sort((a,b)=>dist(u,a)-dist(u,b))[0];
-      if (nearest) u.path = routeFor(u,nearest,Commands.shortcut(u,'act') ? 210 : 160);
+      if (nearest) u.path = routeFor(u,nearest,Commands.shortcut(u,'act') ? Math.max(80, Weapons.get(u).range-30) : 160);
     }
   }
-  function damage(n, source, target = enemies()[0]) {
+  function damage(n, source, target = enemies()[0], pierce = false) {
     const f = fight;
     if (!n || !target) return;
-    if(f.ridge)n=MountainCombat.mitigate(f,target,source,n);
+    if (f.ridge) {
+      const adjusted = MountainCombat.mitigate(f,target,source,n);
+      n = pierce ? Math.max(n,adjusted) : adjusted;
+    }
     f.flinch = f.time + 185;
     f.struck = target.slot;
     fx(target, '−' + n, '#ffe38d', 92);
@@ -631,7 +636,7 @@ const Battle = (() => {
       }
     } else if (id === 'act') {
       hit = base;
-      u.mp++;
+      u.mp += Weapons.get(u).id==='bat'?2:1;
     } else if (id === 'skill') {
       const skill = u.role === 'friend' ? residents[u.id].skill : null;
       if (main || giant) hit = giant ? 22 : !f.practice && !S.mio.fused ? base + 7 : 2 * base + 4;
@@ -652,6 +657,14 @@ const Battle = (() => {
       u.dir = direction(target.x-u.x,target.y-u.y);
       lunge(u.slot, target.slot, hit, id==='skill');
       if (id === 'throw') f.action.projectile = true;
+      if (id === 'act') {
+        const a = f.action;
+        a.weapon = Weapons.get(u).id;
+        if (a.weapon === 'fire' || a.weapon === 'sling') {
+          a.projectile = true;
+          a.contact = a.weapon==='fire' ? 440 : 260;
+        }
+      }
     }
     if (!f.units[0].hp) return end('lost');
     if (!f.hp) return end('won');
@@ -699,7 +712,14 @@ const Battle = (() => {
         if (!a.heavy) target.evasion = 0;
         f.turn++;
       } else {
-        damage(a.amount, f.units[a.slot], enemies().find(t=>t.slot===a.victim));
+        const source = f.units[a.slot], all = enemies(), target = all.find(t=>t.slot===a.victim);
+        const radius = ({fire:155, broom:100, paddle:125})[a.weapon];
+        if (target) damage(a.amount, source, target, a.weapon==='wrench');
+        if (target && radius) {
+          f.fx.push({burst:true, fire:a.weapon==='fire', x:target.x,y:target.y,r:radius,born:f.time});
+          for (const other of all) if (other!==target && dist(other,target)<=radius)
+            damage(a.weapon==='fire'?a.amount:Math.ceil(a.amount/2), source, other);
+        }
       }
     }
     if (a.elapsed < a.contact + a.hold + a.back) return;
@@ -852,7 +872,7 @@ const Battle = (() => {
       : result === 'fled' ? '戦闘から離脱した。報酬はありません。'
       : d.id === 'giant' ? '巨人の動きが止まった。'
       : d.id === 'invader' ? '男の子を襲った宇宙人を倒した。'
-      : d.id === 'slime' ? '澪を助け出した。'
+      : d.id === 'slime' ? '澪を助け出した。　Space → 武器で、武器の購入と装備ができます。'
       : d.ridge ? d.name+'を倒した。　＋'+d.reward+'円'+(d.stolen?'　盗まれた小銭を取り戻した。':'')
       : '警備機を倒した。　＋30円';
     Music.result(won);
@@ -1060,7 +1080,7 @@ function reportCard(d, result, reward) {
   return `<div class="score" data-outcome="${result}">
     <div class="score-title"><small>${d.practice ? '模擬戦' : '戦闘結果'}</small><strong>${heading}</strong><span>${d.name}</span></div>
     <div class="score-row score-legend"><span>仲間</span><span>残り HP</span><span>行動</span><span>与ダメージ</span><span>被ダメージ</span></div>
-    ${rows}<div class="score-reward">${reward}</div>
+    ${rows}${result==="won"?Growth.report(d):""}<div class="score-reward">${reward}</div>
   </div>`;
 }
 function townReport(d, result, reward, options) {
@@ -1072,15 +1092,16 @@ function victory(d) {
   const index = d.index;
   const f = foes[index],
     first = !S.wins[index],
-    oldLevel = level(),
     members = d.units.filter(u => u.role === 'friend' && !(S.mio.hill && u.id === 0)).map(u => u.id);
   const list = finishTarget(f.key),
     newBonds = members.filter(id => !S.bonds[id]);
   S.coins += 60;
   S.wins[index]++;
+  d.growth = Growth.plan(d.units.map(u=>u.id), Growth.reward(d));
+  Growth.award(d.growth);
   fight = null;
   for (const id of members) S.bonds[id]++;
-  if (level() > oldLevel || index === 3) {
+  if (index === 3) {
     S.hp = maxHP();
     S.mp = 6;
   }
@@ -1108,7 +1129,6 @@ function victory(d) {
     (first ? f.clue : '無事に追い払った。') +
     '<br><b>＋60円' +
     (first ? '　' + f.loot + 'を取り戻した！' : '') +
-    (level() > oldLevel ? '　Lv.' + level() + ' に上がった！' : '') +
     '</b>' +
     (list.length ? '<br>報告できる相手　' + list.map((r) => r.first).join('、') : '') +
     (newBonds.length ? '<br>二人で過ごせる相手　' + newBonds.map(id => residents[id].first).join('・') : '') +
