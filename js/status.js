@@ -6,6 +6,7 @@ const StartMenu = (() => {
   let mode, index, previous, fromTitle;
   const open = () => !layer.hidden;
   function show(screen = 'title') {
+    if (EventPlay.current) return EventPlay.send('back');
     if (!field || open()) return;
     previous = document.activeElement;
     Landline.ring(false);

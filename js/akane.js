@@ -10,7 +10,8 @@ const Akane = (() => {
   const direct=eventName==='mio'?1:eventName==='akane'?2:null;
   const person=k=>k===1?MioTheatre:EpisodeBooks[k]||null;
   const isMio=()=>book===MioTheatre;
-  let previousMusic;
+  let previousMusic, viewMode=0, returnIndex=0;
+  let modes, maps, fights;
   let watching=false, auto=false, continuous=false, speed=1, mode='', paused=false;
   let run,step,prev,ctx,clock,raf,token=0,index=0,focus,seconds=0,history=[];
   const pad=n=>String(n).padStart(2,'0');
@@ -29,6 +30,7 @@ const Akane = (() => {
   function clear(){
     token++;
     cancelAnimationFrame(raf);
+    EventPlay.close();
     MioTheatre.release();
     root.replaceChildren();
     paused=false;
@@ -57,8 +59,17 @@ const Akane = (() => {
   }
   // A chapter is compiled once and its instruction positions are stable across reloads.
   function choose(k){
+    viewMode=0;
     book=person(k);
     chapters=isMio()?book.prepare():book?EpisodeDirector.prepare(book):AkaneStory;
+    maps=EventPlay.mapsFor(k-1);
+    // In the other books the battles already form part of the stage script.
+    // Index the original chapters so their routes and choices still apply.
+    fights=isMio()?EventPlay.battles:chapters.flatMap((c,ch)=>
+      c.steps.some(s=>book?s.stats:s.music==='battle'||s.fx?.[0]==='impact')?[{ch}]:[]);
+    const request=EventPlay.requestFor(k-1);
+    if(!isMio()&&request)fights.unshift(request);
+    modes=EventPlay.current?['場面一覧']:[isMio()?'場面のみ':'場面一覧',fights.length?'戦闘込み':null,'直前のマップから'];
   }
   function pageControls(count,limit){
     return count>limit?'<button data-cmd="up" aria-label="前のページ">▲</button> <button data-cmd="down" aria-label="次のページ">▼</button> ':'';
@@ -77,15 +88,38 @@ const Akane = (() => {
       }).join('')}</div><div class="ak-note">↑↓←→ 選択　　Ａ 決定　　Ｓ 戻る　　確認中は本編のセーブに影響しません</div></section>`;
     select(initial);
   }
+  function switchMode(n){
+    if(viewMode===n)return;
+    viewMode=n;
+    if(isMio())chapters=MioTheatre.prepare(n===1);
+    list();
+  }
+  function tabs(){
+    return `<div class="ak-tabs" role="group" aria-label="再生方法">${modes.map((title,i)=>title&&
+      `<button data-mode="${i}" aria-pressed="${i===viewMode}">${title}</button>`).join('')}</div>`;
+  }
+  function entries(){
+    if(viewMode===2)return `<div class="ak-grid ak-maps${isMio()?' ak-checkpoints':''}">${maps.map((p,i)=>
+      `<button data-pick="${i}" data-play="${p.key}"><b>Lv.${p.loadout.level}</b>${p.title}</button>`).join('')}</div>`;
+    if(viewMode===1&&!isMio())return `<div class="ak-grid ak-maps">${fights.map((p,i)=>
+      p.enemy!=null?`<button data-pick="${i}" data-play="${p.key}"><b>依頼</b>${p.title}</button>`:
+      `<button data-pick="${i}"><b>${pad(p.ch+1)}</b>${shortTitle(p.ch)}</button>`).join('')}</div>`;
+    if(viewMode===1)return `<div class="ak-grid ak-fights">${EventPlay.battles.map((p,i)=>
+      `<button data-pick="${i}" data-play="${p.key}"><b>${pad(p.ch+1)}</b><span>${p.title}
+        <small>${p.key==='tanuki'?'悠介・茜・直美・巨人':'悠介 １人'}</small><small>${EventPlay.description(p)}</small></span></button>`).join('')}
+      <button data-pick="${EventPlay.battles.length}" class="ak-all">▶ 全23場面を戦闘込みで連続再生</button></div>`;
+    return `<div class="ak-grid">${chapters.map((c,i)=>`<button data-pick="${i}"><b>${pad(i+1)}</b>${shortTitle(i)}</button>`).join('')}
+      <button data-pick="${chapters.length}" class="ak-all">▶ ${book?"選択に沿って連続再生":"全23場面を自動再生"}</button></div>`;
+  }
   function list(initial=0){
     clear();
     Music.scene('town');
     mode='list';
+    const note=['場面を選んで再生',isMio()?'クリア想定の編成で戦闘　勝つと続きを再生':'戦闘のある場面を再生','実際のマップを歩いてイベントを開始'][viewMode];
     root.innerHTML=`<section class="ak-list"><header><div><small>イベント確認　／　${book?.full||'野中 茜'}</small>
-      <h2>${book?.title||'今度はあたしを倒してくれ'}</h2></div><div>${pageControls(chapters.length+1,24)}${fromCatalogue?'<button data-cmd="catalogue">人物一覧</button> ':''}<button data-cmd="exit">${StartMenu.open()?"タイトルへ":"団地へ"}</button></div></header>
-      <div class="ak-grid">${chapters.map((c,i)=>`<button data-pick="${i}"><b>${pad(i+1)}</b>${shortTitle(i)}</button>`).join('')}
-      <button data-pick="${chapters.length}" class="ak-all">▶ ${book?"選択に沿って連続再生":"全23場面を自動再生"}</button></div>
-      <div class="ak-note">場面を選んで再生　／　本編のセーブに影響しません　／　Ｓ 戻る</div></section>`;
+      ${tabs()}</div><div>${viewMode?'':pageControls(chapters.length+1,24)}${fromCatalogue?'<button data-cmd="catalogue">人物一覧</button> ':''}<button data-cmd="exit">${StartMenu.open()?"タイトルへ":"団地へ"}</button></div></header>
+      ${entries()}
+      <div class="ak-note">${note}　／　${modes.length>1?'Ｑ・Ｅ 切替　／　':''}本編のセーブに影響しません　／　Ｓ 戻る</div></section>`;
     select(initial);
   }
   function theatre(k=2){
@@ -185,6 +219,21 @@ const Akane = (() => {
     if(pos===-1)throw Error('Unknown story jump '+label);
     run.pos=pos;
   }
+  function interactive(p){
+    mode='interactive';
+    cancelAnimationFrame(raf);
+    EventPlay.launch(p,action=>{
+      EventPlay.close();
+      root.focus({preventScroll:true});
+      if(action!=='won'||viewMode!==1)return list(returnIndex);
+      mode='story';
+      const key=token;
+      run.pos++;
+      play();
+      // A continuous reel may already have started the next chapter's loop.
+      if(key===token&&mode==='story')raf=requestAnimationFrame(tick);
+    });
+  }
   function play(){
     while(true){
       step=script()[run.pos];
@@ -195,6 +244,7 @@ const Akane = (() => {
       if(!f||(f[0]==='!'?!run.flags[f.slice(1)]:run.flags[f]))locate(step.to);
       else run.pos++;
     }
+    if(step.duel)return interactive(EventPlay.battles.find(p=>p.key===step.duel));
     prev=run.frame;
     const frame=run.frame=isMio()?book.frame(prev,step):book?EpisodeArt.frame(chapters[run.ch],prev,step):{
       map:step.map||prev.map,place:step.place||prev.place,
@@ -278,15 +328,18 @@ const Akane = (() => {
   function pick(i){
     if(mode==='catalogue'){choose(i+1);return list()}
     if(mode==='list'){
-      auto=continuous=i===chapters.length;
-      return start(fresh(continuous?0:i));
+      returnIndex=i;
+      if(viewMode===2)return interactive(maps[i]);
+      if(viewMode===1&&fights[i]?.enemy!=null)return interactive(fights[i]);
+      auto=continuous=i===(viewMode===1?fights:chapters).length;
+      return start(fresh(continuous?0:viewMode===1?fights[i].ch:i));
     }
     if(mode==='story')advance(i);
   }
   function back(){
     if(!watching||mode==='catalogue')return close();
     if(mode==='list')return fromCatalogue?catalogue((book?.k||2)-1):close();
-    list(run.ch);
+    list(viewMode?returnIndex:run.ch);
   }
   function cmd(c){
     switch(c){
@@ -317,6 +370,7 @@ const Akane = (() => {
   }
   root.addEventListener('click',e=>{
     const b=e.target.closest('button');
+    if(b?.hasAttribute('data-mode'))return switchMode(+b.dataset.mode);
     if(b?.dataset.cmd)return cmd(b.dataset.cmd);
     if(b?.hasAttribute('data-pick'))return pick(+b.dataset.pick);
     if(mode==='story'&&e.target===ctx.canvas&&!step.options&&!step.film)advance();
@@ -330,10 +384,20 @@ const Akane = (() => {
     e.stopImmediatePropagation();e.preventDefault();
     const k=e.key.toLowerCase();
     if(e.repeat&&!k.startsWith('arrow'))return;
+    if(mode==='interactive'){
+      if(k==='backspace')return back();
+      return document.querySelector('.ak-play iframe')?.focus();
+    }
+    if(mode==='list'&&(k==='q'||k==='e')){
+      let n=viewMode;
+      do n=(n+(k==='e'?1:modes.length-1))%modes.length;while(!modes[n]);
+      return switchMode(n);
+    }
     if(['s','escape','x'].includes(k))return back();
     if(mode==='loading')return;
     if(k==='v')return Music.toggle();
     if(mode==='list'||mode==='catalogue'){
+      if(mode==='list'&&viewMode&&(k==='pageup'||k==='pagedown'))return select(k==='pageup'?0:-1);
       if(k==='pageup')return cmd('up');
       if(k==='pagedown')return cmd('down');
     }
@@ -342,7 +406,8 @@ const Akane = (() => {
     if(mode==='story'&&k==='backspace'&&watching&&history.length){
       auto=false;bar();run=history.pop();return play();
     }
-    const d={arrowleft:-1,arrowright:1,arrowdown:['list','catalogue'].includes(mode)?3:1,arrowup:['list','catalogue'].includes(mode)?-3:-1,tab:1}[k];
+    const columns=mode==='catalogue'?3:mode==='list'?(viewMode===1&&isMio()?2:3):1;
+    const d={arrowleft:-1,arrowright:1,arrowdown:columns,arrowup:-columns,tab:1}[k];
     if(d)return mode==='story'&&step.film?seek(seconds+d*.5):select(index+d);
     if(['a','z','enter',' '].includes(k)){
       if(mode==='done')return root.querySelectorAll('[data-pick]')[index]?.click();

@@ -104,7 +104,7 @@ const MioField = (() => {
     path = [];
     aim = null;
   };
-  function start(kind = 'main') {
+  function start(kind = 'main', checkpoint = null, encounter = null) {
     S.mio.at = null;
     S.mio.run = {
       kind,
@@ -122,14 +122,18 @@ const MioField = (() => {
       ally: kind === 'show',
       dry: false,
       route: null,
+      ...checkpoint,
     };
-    if (kind === 'main') {
+    if (checkpoint) {
+      S.hp = S.mio.run.hp = S.mio.run.max = maxHP();
+    } else if (kind === 'main') {
       S.mio.hill = null;
       S.mio.fused = false;
       S.mio.joined = false;
       S.mio.run.hp = S.mio.run.max = maxHP();
     }
     resume();
+    if (encounter) battle(encounter);
     save();
   }
   function resume() {
@@ -295,6 +299,7 @@ const MioField = (() => {
     go('town',1046,614,0);
   }
   function leave(to) {
+    if (EventPlay.current && (to === 'morning' || to === 'return')) return EventPlay.send('back');
     Landline.ring(false);
     const q = Q();
     clearWalk();
@@ -365,7 +370,8 @@ const MioField = (() => {
       return instant('walkIn');
     }
     if (name === 'climb') {
-      if (!Mio.replaying()) return roam();
+      if (EventPlay.current) EventPlay.climb(q);
+      else if (!Mio.replaying()) return roam();
       q.ally = true;
       tail = [];
     }

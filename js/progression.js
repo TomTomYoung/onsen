@@ -103,7 +103,7 @@ const Growth = (() => {
       '</b>'+info.join('')+'</div>';
   }
   const allyMax = (id,story) => (id===-2?48:story?36:40) + (level(id)-1)*3;
-  return {cap,scale,limit,at,progress,restore,plan,award,reward,report,allyMax};
+  return {cap,scale,limit,minimum:lv=>threshold[lv],at,progress,restore,plan,award,reward,report,allyMax};
 })();
 
 const Weapons = (() => {
