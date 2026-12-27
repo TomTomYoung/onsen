@@ -23,7 +23,7 @@ const BattleSound = (() => {
     return () => on;
   }
   const soundOn = toggle('attackSound', '攻撃音');
-  const voiceOn = toggle('battleVoice', '掛け声');
+  const voiceOn = toggle('battleVoice', '声・鳴き声');
   function arm() {
     try {
       if (!ctx) {
@@ -44,9 +44,9 @@ const BattleSound = (() => {
       if (!channel || channel === entry.channel) entry.source.stop();
     }
   }
-  function play(buffer, level, speed, clip) {
+  function play(buffer, level, speed, clip, channel = clip ? 'battleVoice' : 'attackSound') {
     const source = ctx.createBufferSource(), gain = ctx.createGain();
-    const entry = {source, channel: clip ? 'battleVoice' : 'attackSound'};
+    const entry = {source, channel};
     source.buffer = buffer;
     source.playbackRate.value = speed;
     gain.gain.value = level;
@@ -132,5 +132,14 @@ const BattleSound = (() => {
     const [kind, pitch] = timbres[action.weapon] || (action.heavy ? ['heavy',1] : ['hit',1]);
     effect(kind, action.slot < 0 ? .32 : .38, pitch);
   }
-  return { swing, impact, effect, stop };
+  const levels = {cry:.26, effort:.21, launch:.16, impact:.38};
+  function enemy(f, slot, stage, heavy = false) {
+    const voice = stage === 'cry' || stage === 'effort';
+    if (!(voice ? voiceOn() : soundOn()) || document.hidden || !ctx || ctx.state === 'closed') return;
+    const id = EnemySound.key(f, slot);
+    const key = [id, stage, heavy].join('/');
+    if (!cache.has(key)) cache.set(key, EnemySound.render(ctx, id, stage, heavy));
+    play(cache.get(key), levels[stage], 1, null, voice ? 'battleVoice' : 'attackSound');
+  }
+  return { swing, impact, effect, enemy, stop };
 })();

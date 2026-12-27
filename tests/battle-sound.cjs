@@ -56,6 +56,7 @@ const game=pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'..
       return {before,after};
     };
     await p.waitForTimeout(200);
+    assert.deepEqual(await p.evaluate(()=>events.splice(0).map(e=>e.duration)), [.78]);
     await p.keyboard.press('a');
     await p.keyboard.press('x');
     assert.deepEqual(await p.evaluate(()=>events),[]);
