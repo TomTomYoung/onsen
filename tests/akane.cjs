@@ -38,7 +38,7 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
             const range=$('input');range.value=5.8;range.dispatchEvent(new Event('input'));
           }
           const choices=document.querySelectorAll('#akane .ak-actions [data-pick]');
-          if(alt&&choices.length>1&&!used.has(msg)){
+          if(!msg.includes('再装填')&&alt&&choices.length>1&&!used.has(msg)){
             used.add(msg);choices[1].click();
           }else key('a');
         }
@@ -75,6 +75,7 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
     });
     await p.getByText('もう一つの話',{exact:true}).click();
     await p.getByText('手伝う',{exact:true}).click();
+    await p.getByText('出発する',{exact:true}).click();
     await p.waitForSelector('.ak-foot');
     await p.keyboard.press('a');
     await p.waitForSelector('.ak-line');

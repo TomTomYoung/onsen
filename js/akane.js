@@ -16,7 +16,7 @@ const Akane = (() => {
   let run,step,prev,ctx,clock,raf,token=0,index=0,focus,seconds=0,history=[];
   const pad=n=>String(n).padStart(2,'0');
   const script=()=>chapters[run.ch].steps;
-  const fresh=(ch=0,flags={})=>({ch,pos:0,flags,frame:{cam:[480,259,1],cast:{}}});
+  const fresh=(ch=0,flags={})=>({version:2,ch,pos:0,flags,frame:{cam:[480,259,1],cast:{}}});
   const shortTitle=n=>book?chapters[n].title:n===18?'あたしと組んでくれる？':chapters[n].title;
   function enter(view){
     previousMusic=Music.cue;
@@ -66,7 +66,7 @@ const Akane = (() => {
     // In the other books the battles already form part of the stage script.
     // Index the original chapters so their routes and choices still apply.
     fights=isMio()?EventPlay.battles:chapters.flatMap((c,ch)=>
-      c.steps.some(s=>book?s.stats:s.music==='battle'||s.fx?.[0]==='impact')?[{ch}]:[]);
+      c.steps.some(s=>book?s.stats||s.music==='battle':s.music==='battle'||s.fx?.[0]==='impact')?[{ch}]:[]);
     const request=EventPlay.requestFor(k-1);
     if(!isMio()&&request)fights.unshift(request);
     modes=EventPlay.current?['場面一覧']:[isMio()?'場面のみ':'場面一覧',fights.length?'戦闘込み':null,'直前のマップから'];
@@ -132,7 +132,9 @@ const Akane = (() => {
     clear();
     mode='loading';
     const key=token;
-    run=state;
+    // Older saves used absolute offsets into a different script.
+    // Retain the chapter, route and earned flags; restart only the current scene.
+    run=state.version===2?state:fresh(state.ch,state.flags);
     root.innerHTML='<div class="ak-loading">' + (book?.full||'野中 茜') + '　　読み込み中…</div>';
     try{if(!isMio())await (book?EpisodeArt.load(book):AkaneArt.load())}catch(err){
       if(key===token) root.innerHTML='<div class="ak-loading">画像を読み込めませんでした。 <button data-cmd="retry">再試行</button> <button data-cmd="back">戻る</button></div>';
@@ -185,6 +187,8 @@ const Akane = (() => {
       const id=book.k-1,progress=(S.episodes??={})[book.k]??={};
       if(more&&next!==chapters.length-1)return start(fresh(next,run.flags));
       delete progress.run;
+      delete progress.reserved;
+      delete progress.at;
       if(run.ch===chapters.length-1){
         const love=run.flags.love;
         if(!(love?S.dates:S.friends).includes(id)){
@@ -211,7 +215,7 @@ const Akane = (() => {
     const flags=run.flags;
     S.akane={done:true,flags};
     S.bonds[1]+=Number(!!flags.riverDone)+Number(!!flags.roofDone);
-    close();refresh();
+    close();save();refresh();
     dialog('野中 茜','今日も百食、売り切れました。……で、これは百一食目。<br>半分こしよ。<br><span class="label">ステータスで「挟み止め」「貫通砲」「ツバメキック」を装備できます。</span>',null,1);
   }
   function locate(label){
@@ -236,14 +240,27 @@ const Akane = (() => {
   }
   function play(){
     while(true){
+      if(run.leave)run.pos=script().length;
       step=script()[run.pos];
       if(!step)return finish();
+      if(step.restart){
+        delete run.flags.redCore;
+        return start(fresh(run.ch,run.flags));
+      }
+      if(step.record){
+        EpisodeScenes.record(step.record,run);
+        if(!watching&&step.record==='metRitsuko')S.episodes[19].met=true;
+        run.pos++;continue;
+      }
       if(step.label){run.pos++;continue}
       if(!step.to)break;
       const f=step.when;
       if(!f||(f[0]==='!'?!run.flags[f.slice(1)]:run.flags[f]))locate(step.to);
       else run.pos++;
     }
+    if(step.task)step=EpisodeGames.view(step,run);
+    if(step.stats&&!step.task&&step.takeDown!==undefined&&run.flags.lastLife!=null)
+      step={...step,stats:{...step.stats,life:run.flags.lastLife}};
     if(step.duel)return interactive(EventPlay.battles.find(p=>p.key===step.duel));
     prev=run.frame;
     const frame=run.frame=isMio()?book.frame(prev,step):book?EpisodeArt.frame(chapters[run.ch],prev,step):{
@@ -253,6 +270,7 @@ const Akane = (() => {
           [10,11,13,16,17,18,21,23].includes(run.ch+1)?'quiet':'town'),
       cast:AkaneArt.pose(step.map?{}:prev.cast,step.cast)
     };
+    if(step.place)frame.place=step.place;
     Music.scene(frame.music);
     if(step.map||step.cut)prev=frame;
     clock=0;seconds=0;index=0;
@@ -261,6 +279,7 @@ const Akane = (() => {
     if(step.sound)BattleSound.effect(step.sound,step.sound==='engine'?.23:.32);
     const foot=$('.ak-foot');
     foot.className='ak-foot';
+    foot.dataset.task=step.task||'';
     if(step.ms){
       foot.classList.add('ak-between');
       foot.innerHTML='<small>'+(book?.full||'野中 茜')+'　　'+pad(run.ch+1)+' / '+chapters.length+'</small><div>'+(step.caption||frame.place)+'</div>';
@@ -280,7 +299,7 @@ const Akane = (() => {
       $('.ak-line b').textContent=named(step.who);
       $('.ak-text').textContent=named(step.body);
     }
-    if(!step.ms||step.cut)checkpoint();
+    if(!step.ms||step.cut||step.map)checkpoint();
     draw();
   }
   function seek(v){
@@ -300,6 +319,15 @@ const Akane = (() => {
       history.push(structuredClone(run));
       if(history.length>75)history.shift();
     }
+    if(step.task){
+      const old=step;
+      step.act(n);
+      if(old.task==='duel'&&run.task){
+        const hurt=run.task.life<old.stats.life;
+        BattleSound.effect(hurt?'heavy':run.task.energy?'guard':'sweep',.29);
+      }else if(run.task)BattleSound.effect(['prints','wide','seats','camera'].includes(step.task)?'snap':'wood',.25);
+      return play();
+    }
     if(flag)run.flags[flag]=true;
     if(typeof target==='number'){run.next=target-1;run.pos++;return play()}
     if(target)locate(target);else run.pos++;
@@ -307,7 +335,11 @@ const Akane = (() => {
   }
   function draw(){
     if(isMio())return book.draw(ctx,run.frame.scene,step,clock);
-    if(book)return EpisodeArt.draw(ctx,book,chapters[run.ch],run.frame,prev,step,step.ms?Math.min(1,clock/step.ms):1,performance.now(),step.stats);
+    if(book){
+      const duration=step.ms||(step.attack?510:step.move?350:0);
+      EpisodeArt.draw(ctx,book,chapters[run.ch],run.frame,prev,step,duration?Math.min(1,clock/duration):1,performance.now(),step.stats);
+      EpisodeGames.draw(ctx,step);return;
+    }
     AkaneArt.draw(ctx,run.frame,prev,step,step.ms?Math.min(1,clock/step.ms):1,performance.now(),seconds);
   }
   let lastTime=0;
@@ -317,6 +349,7 @@ const Akane = (() => {
     const dt=Math.min(90,t-lastTime);
     lastTime=t;
     if(paused||document.hidden)return;
+    if(step.task==='search')run.flags.searchMs+=Math.max(0,dt);
     clock+=dt*speed;
     const autoplay=auto&&(watching||!step.options&&!step.film);
     if(step.film&&autoplay)seek(Math.min(5.8,clock/1000));
@@ -337,6 +370,7 @@ const Akane = (() => {
     if(mode==='story')advance(i);
   }
   function back(){
+    if(!watching&&mode==='story'&&step.task)checkpoint();
     if(!watching||mode==='catalogue')return close();
     if(mode==='list')return fromCatalogue?catalogue((book?.k||2)-1):close();
     list(viewMode?returnIndex:run.ch);
@@ -393,6 +427,7 @@ const Akane = (() => {
       do n=(n+(k==='e'?1:modes.length-1))%modes.length;while(!modes[n]);
       return switchMode(n);
     }
+    if(mode==='story'&&k==='s'&&step.cancel!=null)return advance(step.cancel);
     if(['s','escape','x'].includes(k))return back();
     if(mode==='loading')return;
     if(k==='v')return Music.toggle();
@@ -418,24 +453,14 @@ const Akane = (() => {
     choose(2);
     const a=S.akane;
     if(a?.done)return theatre();
-    if(!a?.reserved){
-      if(Party.has(1))return dialog('野中 茜','仕込みの間はいったん同行を外して、うちの工房に寄ってね。',[['戻る',()=>profile(1)]],1);
-      let t=S.time;
-      for(;t<S.time+8*1440;t++){
-        const p=lifeAt(1,t);
-        if(p.label==='屋台の仕込み'&&!p.moving&&p.area===11)break;
-      }
-      if(t!==S.time||S.area!==11||!reachable(lifeAt(1),90)){
-        return dialog('野中 茜','お祭りの屋台、手伝ってくれない？　仕込みの時間に、うちの工房に来てよ。<br>'+dayLabel(t)+'　'+fmt(t)+'　１号棟102号室',
-          [['仕込みに会いに行く',()=>{if(waitUntil(t))go(home(residents[1]))},'primary'],['戻る',closePanel]],1);
-      }
-      return dialog('野中 茜','祭りの初日、四時に荷捌き場ね。ソース運ぶの手伝ってくれる？',
-        [['手伝う',()=>{S.akane={reserved:true};save();story()},'primary'],['また今度',closePanel]],1);
-    }
-    if(!S.mio.fused)return dialog('野中 茜','祭りの手伝いは予約済み。先にひなた湯の裏山を調べよう。',null,1);
+    if(!a?.run)return EpisodeVisits.open(2,()=>launchAkane(null));
+    launchAkane(a.run);
+  }
+  function launchAkane(saved){
+    choose(2);
     closePanel();
     enter(false);
-    start(a.run?structuredClone(a.run):fresh(0,{away:!!S.mio.separated}));
+    start(saved?structuredClone(saved):fresh(0,{away:!!S.mio.separated}));
   }
   function episodeOption(k){
     const b=EpisodeBooks[k],p=S.episodes?.[k],id=k-1;
@@ -443,18 +468,26 @@ const Akane = (() => {
       closePanel();
       choose(k);
       enter(false);
-      start(p?.run?structuredClone(p.run):fresh(ch,{played:true,loveBefore:S.dates.includes(id),friendBefore:S.friends.includes(id)}));
+      start(p?.run?structuredClone(p.run):fresh(ch,{played:true,withoutShiro:!S.mio.fused||S.mio.separated,known:S.stage[id]>0||!!p?.met,loveBefore:S.dates.includes(id),friendBefore:S.friends.includes(id)}));
     }
+    if(p?.run&&[4,15,17].includes(k)&&S.mio.separated)return [b.name+'の話を再開',()=>dialog(b.full,'史郎が戻ってから再開しよう。',null,id)];
     if(p?.run)return [b.name+'の話を再開',()=>launch(0)];
     if(p?.follow!==undefined)return [k===10?'笑美と常世荘へ':'花壇の鍵を使う',()=>launch(p.follow)];
+    if(k===29&&p?.done&&p.flags?.later&&p.flags.darkroom.left>0){
+      return ['暗室の続き・後日談',()=>dialog(b.full,'広い枠　残り '+p.flags.darkroom.left+' 秒',[
+        ['母と続きを焼く',()=>{
+          const flags=structuredClone(p.flags);
+          delete flags.later;delete flags.darkroom.later;
+          p.run=fresh(12,flags);launch(12);
+        }],['二人で過ごす',()=>launch(b.shots.length-1)],['戻る',()=>profile(id)]],id)];
+    }
     if(p?.done)return [b.name+'の後日談',()=>dialog(b.full,b.title+(
       p.chiyo?' <br>千代も仲間になった。通常戦で空きがあれば加勢してくれます。':''),[
       ...(p.chiyo?[[p.rest?'千代に加勢を頼む':'千代に休んでもらう',()=>{p.rest=!p.rest;save();profile(id)}]]:[]),
       ['二人で過ごす',()=>launch(b.shots.length-1)],['イベント確認',()=>theatre(k)],['戻る',()=>profile(id)]],id)];
     if(p?.missed)return ['イベント確認',()=>theatre(k)];
-    return ['もう一つの話',()=>dialog(b.full,b.title+'<br>'+b.shots[0].loc,[
-      ['始める',()=>launch(0),'primary'],['また今度',closePanel]],id)];
+    return [p?.reserved?'予約した回に出発':k===19?'砂場の掲示板':'もう一つの話',()=>EpisodeVisits.open(k,()=>launch(0))];
   }
   return {open,theatre,catalogue,episodeOption,direct,watching:()=>open()&&watching,
-    option:()=>[S.akane?.done?'イベント確認':S.akane?.run?'茜の話を再開':'もう一つの話',story]};
+    option:()=>[S.akane?.done?'イベント確認':S.akane?.run?'茜の話を再開':S.akane?.reserved?'予約した回に出発':'もう一つの話',story]};
 })();

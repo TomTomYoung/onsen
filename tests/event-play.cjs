@@ -176,7 +176,8 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
       await click('.ak-people [data-pick="'+id+'"]');await tab(2);await choose('story'+id);
       f=await room();
       await f.click('#goal');await f.getByText('もう一つの話',{exact:true}).click();
-      await f.getByText(id===1?'手伝う':'始める',{exact:true}).click();
+      await f.getByText(id===1?'手伝う':'この回を予約する',{exact:true}).click();
+      await f.getByText('出発する',{exact:true}).click();
       await f.waitForSelector('#akane .ak-foot');
       await leave();await key('s');
     }

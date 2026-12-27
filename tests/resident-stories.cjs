@@ -48,6 +48,21 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
         if($('.ak-text')||options.length)n++;
         if(options.length>1)metrics.choices++;
         const t=$('.ak-foot').innerText;
+        const action=$('.ak-foot').dataset.task;
+        if(action){
+          // Select the published solution for each puzzle, via the actual button.
+          const label={
+            seats:['席 2','席 4','撮影'],orders:['菓子職人','老人','斉'],letters:['三点を照合'],
+            broadcast:['声明を読む','体当たり','釈放要求を読む','パネルに接近','持ち上げる','二十人を誘導','同じ行を読み直す','展示台を動かす','残り二十人を誘導'],
+            stage:['拍手を三回'],twins:['しゃがむ'],statues:['香織に回り道を頼む'],
+            camera:['左の窓','中央の窓','カメラを引く'],ringMatch:['投げ','押さえ込む','打撃'],
+            bus:['扉を押さえる','窓の手を払う','扉を押さえる']
+          }[action];
+          if(label){
+            const found=label.map(s=>options.find(b=>b.textContent===s)).find(b=>b&&!visits.has(b.textContent));
+            if(found){visits.add(found.textContent);found.click();continue}
+          }
+        }
         if(options.length>1&&shot.puzzle){
           const best=options.find(b=>b.textContent===shot.puzzle[1]);
           if(best){if(!visits.has(t)){visits.add(t);options.find(b=>b!==best).click()}else best.click();continue}
@@ -71,10 +86,14 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
    document.querySelector('#q-begin').click();
    S.mio=Mio.fresh(true);
    S.stage[9]=3;
+   S.mio.morning=true;
+   S.time=EpisodeVisits.work(9,S.time).from;
+   const loc=lifeAt(9);Object.assign(S,{area:loc.area,x:loc.x,y:loc.y,rate:0});
    profile(9,false);
  });
  await p.getByText('もう一つの話',{exact:true}).click();
- await p.getByText('始める',{exact:true}).click();
+ await p.getByText('この回を予約する',{exact:true}).click();
+ await p.getByText('出発する',{exact:true}).click();
  await p.waitForSelector('.ak-line');
  await p.keyboard.press('a');
  const line=await p.locator('#akane .ak-text').innerText();

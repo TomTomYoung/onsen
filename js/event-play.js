@@ -48,7 +48,7 @@ const EventPlay = (() => {
       entry('ask',first+'の依頼を聞く',0),
       entry('target',landmarks[target][0]+'で依頼を進める',1),
       entry('report',first+'に報告する',2),
-      entry('story',first+'の物語を始める',3),
+      id===18?entry('story','砂場で栞の募集を見る',0):entry('story',first+'の物語を始める',3),
       {...entry('date',first+'と二人で過ごす',3),date:true},
     ];
     const enemy=foes.findIndex(f=>f.key===target);
@@ -102,18 +102,23 @@ const EventPlay = (() => {
     S.track=id;
     S.stage[id]=stage;
     S.done=stage===3?3:2;
+    if(id===18&&current.key!=='story18')S.episodes={19:{met:true}};
     if(date)S.bonds[id]=1;
     S.rate=0;
-    if(stage===1){
+    if(id===18&&current.key==='story18'){
+      S.area=0;
+      [S.x,S.y]=approaches.slide;
+      look=3;
+    }else if(stage===1){
+
       [S.x,S.y]=approaches[r.target];
       const goal=goalFor(id);
       look=direction(goal.x-S.x,goal.y-S.y);
     }else{
       // Use an actual occupied slot, including Akane's workshop reservation.
-      const plan=scheduleFor(id,S.time);
-      const at=plan.find(e=>e.k==='desk'&&e.label===households[id].work)||plan.find(e=>e.k==='table');
-      S.time=midnight(S.time)+arrivalTime(at);
-      S.area=at.dest.area;
+      S.time=EpisodeVisits.work(id,S.time).from;
+      const dest=lifeAt(id,S.time,false);
+      S.area=dest.area;
       S.x=480; S.y=465; look=2;
     }
     Party.set(allies);
