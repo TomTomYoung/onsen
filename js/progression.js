@@ -1,8 +1,8 @@
 'use strict';
 // Cumulative experience is the only saved source of a character's level.
 const Growth = (() => {
-  const cap = 99, threshold = [0, 0];
-  for (let l = 1; l < cap; ++l) threshold.push(threshold[l] + Math.min(150, 20 + 10*l));
+  const cap = 99, scale = 10, threshold = [0, 0];
+  for (let l = 1; l < cap; ++l) threshold.push(threshold[l] + scale * Math.min(150, 20 + 10*l));
   const limit = threshold[cap];
   const xp = (id = -1) => S.experience[id] || 0;
   function at(total) {
@@ -23,9 +23,11 @@ const Growth = (() => {
   const valid = id => Number.isInteger(id) && id >= -2 && id < residents.length;
   function restore(data) {
     const scores = {};
+    // Convert the previous EXP units exactly once, preserving level and bar fill.
+    S.expScale = scale;
     if (data.experience) {
       for (const [id, value] of Object.entries(data.experience))
-        if (valid(+id) && Number.isFinite(value)) scores[+id] = clamp(Math.floor(value),0,limit);
+        if (valid(+id) && Number.isFinite(value)) scores[+id] = clamp(Math.floor(value * (data.expScale===scale ? 1 : scale)),0,limit);
     } else {
       // The old town earned a level every three wins or completed requests.
       const count = S.done + S.wins.reduce((a,b)=>a+b,0);
@@ -35,11 +37,11 @@ const Growth = (() => {
       // Estimate 22 EXP per encounter. v1/v2 started in town without this story.
       const steps = q?.kind === 'main' ? q.beaten?.length || 0 : 0;
       const joined = data.v === 3 && S.mio.joined;
-      const mountain = joined ? threshold[6] : steps * 22 +
-        (S.mio.hill || q?.freeStarted || steps || q?.step === 'report' ? 20 : 0);
+      const mountain = joined ? threshold[6] : scale * (steps * 22 +
+        (S.mio.hill || q?.freeStarted || steps || q?.step === 'report' ? 20 : 0));
       const partial = old === 15 ? 0 : Math.floor((count%3)*(threshold[old+1]-threshold[old])/3);
       scores[-1] = Math.min(limit,Math.max(threshold[old]+partial, mountain));
-      scores[0] = Math.min(scores[-1], joined ? threshold[5] : steps*22);
+      scores[0] = Math.min(scores[-1], joined ? threshold[5] : scale*steps*22);
       // Account for the larger maximum without reviving a defeated hero.
       S.experience = scores;
       const max = maxHP();
@@ -60,9 +62,15 @@ const Growth = (() => {
     }
     S.experience = scores;
   }
-  const reward = d => d.practice || Mio.replaying() ? 0 :
-    d.ridge ? 11 + Math.floor(d.reward / 5) :
-    ({slime:20, giant:60, invader:55, tanuki:16, punk:21, alien:26, boss:65})[d.id] ?? 18;
+  const ridgeXp = coins => 11 + Math.floor(coins / 5);
+  const townXp = key => ({slime:20, giant:60, invader:55, tanuki:16, punk:21, alien:26, boss:65})[key] ?? 18;
+  function reward(d) {
+    if (d.practice || Mio.replaying()) return 0;
+    // Defeated members retain their slots, including reinforcements.
+    const base = d.ridge ? ridgeXp(d.reward) : townXp(d.id);
+    return (d.escorts || []).reduce((sum,e)=>sum + (d.ridge ?
+      ridgeXp(MountainCombat.list[e.species][4]) : townXp(e.key)),base);
+  }
   // Previewing a saved result must never pay out. Commit alongside the other
   // rewards when leaving a story result, or on victory in the town.
   function plan(ids, amount) {
@@ -95,7 +103,7 @@ const Growth = (() => {
       '</b>'+info.join('')+'</div>';
   }
   const allyMax = (id,story) => (id===-2?48:story?36:40) + (level(id)-1)*3;
-  return {cap,limit,at,progress,restore,plan,award,reward,report,allyMax};
+  return {cap,scale,limit,at,progress,restore,plan,award,reward,report,allyMax};
 })();
 
 const Weapons = (() => {

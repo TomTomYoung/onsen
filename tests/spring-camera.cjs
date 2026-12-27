@@ -1,0 +1,101 @@
+// Enter from the actual north exit. Inspect the source rectangle used for each shot.
+const {chromium} = require('playwright');
+const {resumeSave} = require('./resume.cjs');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const {pathToFileURL} = require('node:url');
+const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'../index.html'))).href;
+(async()=>{
+  const browser = await chromium.launch({executablePath:process.env.CHROME || undefined});
+  try {
+    const p = await browser.newPage({viewport:{width:1280,height:800}});
+    p.setDefaultTimeout(8000);
+    const errors=[];
+    p.on('pageerror', e=>errors.push(e.message));
+    await p.addInitScript(()=>{
+      window.shots=[];
+      const proto=CanvasRenderingContext2D.prototype, draw=proto.drawImage;
+      proto.drawImage=function(img,...args){
+        if (this.canvas.width===960 && this.canvas.height===536 && img.width===1344 && args.length===8) {
+          const [x,y,w]=args, z=960/w;
+          shots.push([Math.round(x+w/2), Math.round(y+230/z), +z.toFixed(2)]);
+        }
+        return draw.call(this,img,...args);
+      };
+    });
+    await p.goto(game);
+    await p.click('#q-begin');
+    const approach=()=>p.evaluate(()=>{
+      Object.assign(S.mio.run,{map:'vents',step:'climb',x:2350,y:191,dir:2,talk:[],after:'',ally:true,dry:false});
+      MioField.tick(0,0);
+    });
+    const press=()=>p.keyboard.press('z');
+    const settled=async()=>{
+      await p.waitForFunction(()=>!document.querySelector('#quest').classList.contains('panning'));
+      await p.waitForFunction(()=>window.shots.length);
+    };
+    const shot=async(speaker,text,x,y)=>{
+      await settled();
+      const msg=p.locator('#q-msg');
+      await msg.waitFor({state:'visible'});
+      assert.equal(await msg.locator('b').innerText(),speaker);
+      assert.equal(await msg.locator('p').innerText(),text);
+      assert.deepEqual(await p.evaluate(()=>shots.at(-1).slice(0,2)),[x,y]);
+      assert(!await p.locator('.q-nav').isVisible());
+      assert(!await p.locator('#q-act').isVisible());
+    };
+    await approach();
+    await press();
+    await shot('悠介','あ、あれは……',572,623);
+    await p.mouse.move(640,400);
+    await p.evaluate(()=>{
+      window.cameraTestDistance=0;
+      let x=640,y=400;
+      addEventListener('pointermove',e=>{
+        cameraTestDistance+=Math.hypot(x-e.clientX,y-e.clientY);
+        x=e.clientX; y=e.clientY;
+      });
+    });
+    await press();
+    await shot('悠介','（な、なんだあの化け物……）',570,374);
+    assert(await p.evaluate(()=>shots.some(([,y])=>y>390 && y<615)));
+    await press();
+    await shot('悠介','（温泉に浸かってる……？）',570,374);
+    await press();
+    await shot('澪','見て……！',570,374);
+    await press();
+    await shot('澪','あのUFOが水路を塞いでしまってる……',1054,372);
+    assert(await p.evaluate(()=>shots.some(([x])=>x>600 && x<1020)));
+    await press();
+    await settled();
+    assert.equal(await p.evaluate(()=>cameraTestDistance),0);
+    assert.match(await p.innerText('#q-act'),/巨人に話しかける/);
+    assert.equal(await p.evaluate(()=>shots.at(-1)[2]),1);
+    console.log('1280x800, first line to free movement: Z x 5, no pointer travel');
+    await approach(); await press();
+    assert.equal(await p.evaluate(()=>S.mio.run.talk.length),0);
+    // A save from the former single-line explanation migrates only once.
+    await p.evaluate(()=>{
+      const q=S.mio.run;
+      delete q.sawSpring;
+      q.talk=[['澪','下の団地に湯を送る水路、あの円盤が塞いでる。']];
+      S.heroName='太郎';
+      save();
+    });
+    await p.reload(); await resumeSave(p);
+    await shot('太郎','あ、あれは……',572,623);
+    await p.click('#q-msg');
+    await press();
+    await shot('太郎','（な、なんだあの化け物……）',570,374);
+    await p.reload(); await resumeSave(p);
+    await shot('太郎','（な、なんだあの化け物……）',570,374);
+    await p.emulateMedia({reducedMotion:'reduce'});
+    await p.setViewportSize({width:800,height:450});
+    for(let i=0;i<3;i++) await p.click('#q-msg');
+    await shot('澪','あのUFOが水路を塞いでしまってる……',1054,372);
+    await p.click('#q-msg'); await p.click('#q-act');
+    assert.equal(await p.evaluate(()=>S.mio.run.after),'fight');
+    assert.deepEqual(errors,[]);
+    console.log('Spring revisit, legacy save, fast advance, resume, reduced motion and next event OK');
+  } finally {await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

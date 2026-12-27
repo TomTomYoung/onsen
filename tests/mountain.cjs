@@ -175,12 +175,12 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
         Battle.story(o.id,o);
         const f=fight,h=f.units[0],prop=f.props[0];
         if(!MioField.pass(prop.x+f.cam.x,prop.y+f.cam.y))throw Error('tool inaccessible '+o.id);
-        if(f.species===19)f.extra.hp-=5,f.hp-=5;
+        if(f.species===19)f.escorts[0].hp-=5,f.hp-=5;
         if(f.species===14)f.hp-=5;
         f.cast=f.period-10;
         tick(860);
         if(!f.turn || f.turn<2)throw Error('stuck '+i);
-        if(i===0||i===13)if(!f.extra)throw Error('no reinforcement');
+        if(i===0||i===13)if(!f.escorts[0])throw Error('no reinforcement');
         if(i===10&&!f.units[1].swallowed)throw Error('no swallow');
         if(i===12&&!h.bound)throw Error('no net');
         if(i===3&&!h.poison)throw Error('no poison');
@@ -196,7 +196,7 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
         if(!prop.spent)throw Error('unused tool '+i+' '+prop.tool);
         objects.add(prop.tool);
         if(i===22&&!(f.dryUntil>f.time))throw Error('not drained');
-        if(i===16&&!f.extra)throw Error('no split');
+        if(i===16&&!f.escorts[0])throw Error('no split');
         Battle.reset();q.duel=null;
       }
       return [attacks.size,objects.size];

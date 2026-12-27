@@ -28,7 +28,10 @@ const RpgPaint = (() => {
       // The dry image is registered to the rock rim. Only the basin changes.
       if (q.dry || q.step === 'dry') c.drawImage(art.dryPool, 230, 219);
       FieldArt.plate(c,222,111,'源泉小屋','#743c24',16,96);
-      if (!['pool','lure','rush','dry'].includes(q.step) && !braced(q)) {
+      if (['pool','lure','rush','dry'].includes(q.step) || braced(q)) {
+        // The dry bed starts directly under the wedged saucer.
+        c.drawImage(art.springMap,1001,490,106,76,1001,402,106,76);
+      } else {
         // The sluice opens only after the saucer has fallen. Preserve the footbridge.
         for (const [top,height] of [[476,101],[729,215]]) {
           c.drawImage(art.springMap,1001,209,106,height,1001,top,106,height);
@@ -72,11 +75,11 @@ const RpgPaint = (() => {
   }
 
   function draw(c, bg, q, cam, t, frame, objs, follow, end, age) {
-    const { x: cx, y: cy } = cam;
-    c.setTransform(1, 0, 0, 1, 0, 0);
+    const { x: cx, y: cy, zoom = 1 } = cam;
+    c.setTransform(zoom, 0, 0, zoom, -cx * zoom, -cy * zoom);
     c.imageSmoothingEnabled = false;
-    c.drawImage(bg, cx, cy, 960, 536, 0, 0, 960, 536);
-    c.setTransform(2, 0, 0, 2, -cx, -cy);
+    c.drawImage(bg, cx, cy, 960/zoom, 536/zoom, cx, cy, 960/zoom, 536/zoom);
+    c.scale(2, 2);
     const s = q.step,
       wet = ['pool', 'lure'].includes(s),
       now = q.talk[0]?.[1] || '';
@@ -220,6 +223,7 @@ const RpgPaint = (() => {
                 n.who,
                 x,
                 y,
+                n.id === 'chain' && q.sawSpring ? 2 :
                 n.id === 'father' ? 3 : n.id === 'double' ? 2 : n.id === 'mio' ? (q.x > n.x ? 1 : 3) : 0,
                 n.who === 'girl' ? 1.35 : 1.55,
               );
@@ -283,11 +287,20 @@ const RpgPaint = (() => {
               {
                 const west = s === 'rush' && q.route === 'call';
                 const calm = s === 'pool' || q.after === 'fight';
-                giant(west ? 165 : x, y, 1.32, calm ? 'normal' : 'control', t);
+                if (wet) {
+                  // Sink the legs under the surface while keeping the bracelet in view.
+                  c.save();
+                  c.beginPath();
+                  c.rect(x-72, y-142, 144, 133);
+                  c.ellipse(x, y-10, 66, 9, 0, 0, Math.PI*2);
+                  c.clip();
+                  giant(x, y+22, 1.32, calm ? 'normal' : 'control', t);
+                  c.restore();
+                } else giant(west ? 165 : x, y, 1.32, calm ? 'normal' : 'control', t);
                 if (q.after === 'fight' && q.talk.length === 1) {
                   const pulse = 5 + Math.round(2*Math.sin(t/70));
-                  o(x-46,y-47,pulse,pulse,'#ff224ba6');
-                  o(x-46,y-47,3,3,'#ffeaaa');
+                  o(x-46,y-25,pulse,pulse,'#ff224ba6');
+                  o(x-46,y-25,3,3,'#ffeaaa');
                 }
               }
               if (wet) {

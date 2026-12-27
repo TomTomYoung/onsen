@@ -129,7 +129,15 @@ function listen() {
   }
   el('familyBtn').onclick = Mio.hub;
   el('q-status').onclick = StatusMenu.show;
-  el('tips').onclick = e => { if (e.target.closest('#statusBtn')) StatusMenu.show(); };
+  function openBag() {
+    if (fight || StatusMenu.open()) return;
+    if (MioField.active()) MioField.key('i',true);
+    else if (!lock || el('overlay').querySelector('.main-menu')) StatusMenu.bag();
+  }
+  el('tips').onclick = e => {
+    if (e.target.closest('#statusBtn')) StatusMenu.show();
+    if (e.target.closest('#bagBtn')) openBag();
+  };
   el('action').onclick = interact;
   el('goal').onclick = () => go(objective().to);
   el('stats').onclick = StatusMenu.show;
@@ -141,6 +149,7 @@ function listen() {
   addEventListener('keydown', (e) => {
     const k = normalized(e);
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if ((k === 'Enter' || k === ' ') && e.target.matches?.('#attackSound, #battleVoice')) return;
     if (StartMenu.open()) {
       e.preventDefault();
       if (!e.repeat) StartMenu.key(k);
@@ -177,6 +186,7 @@ function listen() {
       return Battle.key(k, true, e.repeat);
     }
     if (MioField.active()) return MioField.key(k, true, e.repeat);
+    if (k === 'i' && !e.repeat) return openBag();
     if (lock) {
       if (k === 'p' && !e.repeat) {
         if (el('overlay').querySelector('.formation')) return closePanel();

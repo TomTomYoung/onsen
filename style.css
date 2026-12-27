@@ -741,11 +741,11 @@ nav button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 8px;
   height: 36px;
   flex: none;
 }
-#music {
+#controls > button {
   background: #23213d;
   border: 1px solid #796f94;
   color: #8cf4df;
@@ -754,13 +754,18 @@ nav button {
   min-width: 98px;
   padding: 2px 8px;
 }
-#music:hover,#music:focus-visible { border-color: var(--gold); color: var(--gold); }
+#controls > button:hover, #controls > button:focus-visible { border-color: var(--gold); color: var(--gold); }
+#controls > button[aria-pressed] { min-width: 76px; }
+#controls > button[aria-pressed="false"] { color: #c1bcd5; }
+@media (max-width: 1100px) {
+  #controls #tips { font-size: 12px; gap: 9px; }
+}
 @media (max-width: 920px) {
-  #tips { font-size: 12px; gap: 10px; }
+  #tips > span:last-child { display: none; }
 }
 @media (max-width: 740px), (max-height: 450px) {
   #controls { height: 28px; }
-  #music { font-size: 13px; padding: 1px 8px; }
+  #controls > button { font-size: 13px; padding: 1px 8px; }
 }
 /* A full day, the week selector and the actions fit the 960 x 600 game. */
 .schedule {

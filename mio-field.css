@@ -192,13 +192,19 @@
 .q-buttons button {
   min-width: 118px;
 }
-body:has(.expedition):not(:has(#combat:not([hidden]))) #tips span:nth-child(5) {
+body:has(.expedition):not(:has(#combat:not([hidden]))) #tips .map-tip {
   display: none;
 }
 body:has(.expedition):not(:has(#combat:not([hidden]))) #tips:after {
-  content: 'Shift 走る　 I 持ち物';
+  content: 'Shift 走る';
 }
 #quest:has(#q-card:not([hidden])) .q-foot,
 #quest:has(#q-msg:not([hidden])) .q-foot {
+  visibility: hidden;
+}
+
+#quest.spring-shot .q-nav,
+#quest.spring-shot .q-foot,
+#quest.panning #q-msg {
   visibility: hidden;
 }
