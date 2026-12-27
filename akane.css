@@ -1,0 +1,39 @@
+#game:has(#restart:not([hidden]))>#akane:not([hidden]) {visibility:visible}
+#game:has(#akane:not([hidden]))>:not(#akane) {visibility:hidden}
+body:has(#akane:not([hidden])) #tips {display:none}
+#akane {position:absolute;inset:0;z-index:190;outline:0;color:#fff3d5;background:#101426}
+#akane button, #restart .ak-entry {font-family:inherit;cursor:pointer;color:#fff1d6;background:#202946;border:2px solid #686e8c;box-shadow:inset 0 0 0 2px #151b33;border-radius:6px;padding:6px 10px;font-size:18px;line-height:1.3;letter-spacing:0}
+#akane button:hover,#akane button.sel,#restart .ak-entry.sel,#restart .ak-entry:hover {border-color:#ffdc93;color:#ffefbd;background:#714153}
+.launch-panel {position:relative}
+#restart .ak-entry {position:absolute;right:24px;top:22px;min-height:46px;padding:6px 20px;border-color:#efaab9;font-size:20px;background:#161e38f0}
+#akane .ak-loading,.ak-dark {position:absolute;inset:0;display:grid;place-content:center;gap:20px}
+#akane .ak-dark {background:#060b20ab;inset:48px 0 144px;font-size:28px}
+.ak-list {height:100%;padding:18px 24px;background:radial-gradient(ellipse at 85% 0,#742f50,transparent 53%),linear-gradient(155deg,#282b4d,#11172f)}
+#akane .ak-list header {pointer-events:auto;position:static;display:flex;align-items:center;justify-content:space-between;height:80px;margin-bottom:12px}
+.ak-list small {font-size:17px;letter-spacing:2px;color:#ffb5c6}
+.ak-list h2 {font-weight:400;font-size:29px;margin:1px 0;color:#ffe1a0}
+.ak-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:7px 9px}
+#akane .ak-grid button {text-align:left;font-size:17px;height:49px;padding:3px 6px;display:flex;align-items:center;line-height:1.12}
+.ak-grid button b {display:inline-block;min-width:34px;font-size:16px;color:#ffb5c6;margin-right:4px;text-align:center}
+#akane .ak-grid .ak-all {border-color:#f9cc83;color:#ffdf9e;justify-content:center}
+.ak-note {text-align:center;font-size:16px;margin:13px 0 0;color:#d9d6ec}
+#akane canvas {position:absolute;inset:0;display:block;width:960px;height:456px}
+.ak-head {position:absolute;top:0;left:0;width:100%;display:flex;justify-content:space-between;align-items:center;padding:10px 13px;background:linear-gradient(#080b21bc,transparent)}
+.ak-head span {padding:8px 13px;font-size:18px;border-left:4px solid #f39ab7;background:#121935e8}
+.ak-head div {display:flex;gap:5px}
+#akane .ak-head button {font-size:16px;min-width:44px;background-color:#141938ec}
+.ak-foot {position:absolute;bottom:0;left:0;width:100%;height:144px;border-top:3px solid #eab572;background:linear-gradient(100deg,#202640,#161932);padding:14px 28px;box-shadow:0 -5px 12px #1214256b}
+.ak-foot b {font-size:20px;font-weight:400;color:#ffdc92}
+.ak-foot.ak-between {display:flex;justify-content:center;align-items:center;flex-direction:column;gap:8px;color:#fce7c7;letter-spacing:2px}
+.ak-between small {color:#f6a6bf;font-size:16px}
+#akane .ak-line {position:absolute;inset:0;width:100%;display:flex;gap:22px;align-items:center;text-align:left;border:0;padding:10px 66px 10px 25px;background:none;box-shadow:none}
+.ak-line b,.ak-text {display:block}
+.ak-text {font-size:23px;line-height:1.45;margin-top:6px;line-break:strict}
+.ak-line em {position:absolute;bottom:13px;right:15px;color:#ffcf70;font-size:15px;font-style:normal}
+#akane .face,.ak-face {flex:none}
+.ak-face {width:106px;height:106px;background-size:490px 327px;background-position:-346px -174px;border:2px solid #db94ae;background-color:#482645;border-radius:6px}
+.ak-actions {display:flex;gap:12px;justify-content:center;margin-top:13px;align-items:center}
+#akane .ak-actions button {font-size:21px;padding:10px 20px;min-height:54px}
+.ak-actions input {width:430px;accent-color:#f699b6;touch-action:none}
+#status .st-list:has(button:nth-child(9)) {gap:4px 7px}
+#status .st-list:has(button:nth-child(9)) button {height:30px;font-size:16px}

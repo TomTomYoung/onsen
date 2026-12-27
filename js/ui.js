@@ -8,7 +8,7 @@ let S = newState(),
   cols = 1,
   storageOK = true;
 function save() {
-  if (Mio.replaying()) return;
+  if (Mio.replaying() || (typeof Akane !== "undefined" && Akane.watching())) return;
   try {
     localStorage.setItem(saveKey, JSON.stringify(S));
     storageOK = true;
@@ -426,6 +426,7 @@ function profile(id, fromList = true) {
         : [Party.full() ? '仲間を交代' : '仲間に誘う', () => join(id)],
     );
   }
+  if (id === 1 && s === 3) opts.push(Akane.option());
   if (id === 0 && fromList) opts.push([Mio.grown() ? '史郎の外出・夫婦の事情' : '澪の話・翌朝へ', Mio.hub]);
   if (fromList) {
     const trip = appointmentOption(id);

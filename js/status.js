@@ -48,6 +48,15 @@ const StartMenu = (() => {
         else render('confirm');
       };
     });
+    if (!confirm) {
+      const entry=document.createElement('button');
+      entry.className='ak-entry';
+      entry.textContent='イベント確認';
+      entry.onclick=Akane.theatre;
+      entry.onpointermove=()=>pick(1);
+      // Keep the primary action first in the keyboard order.
+      layer.querySelector('.launch-actions').insertBefore(entry,layer.querySelector('[data-reset]'));
+    }
     layer.focus({preventScroll:true});
   }
   function pick(i) {
@@ -101,7 +110,7 @@ const StartMenu = (() => {
 const StatusMenu = (() => {
   const panel = el('status');
   let team, actor, slot, choice, editing, previous, tab, weaponIndex, directBag, recovered;
-  const open = () => !panel.hidden || StartMenu.open();
+  const open = () => !panel.hidden || StartMenu.open() || Akane.open();
   function party() {
     if (fight) return fight.units;
     const q = S.mio.run;

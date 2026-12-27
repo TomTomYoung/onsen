@@ -683,7 +683,10 @@ const Battle = (() => {
     const base = Commands.power(u);
     let hit = 0;
     say(u.name + '　' + r.label, 1400);
-    if (target?.type) applyObject(target,u);
+    if (main) u.form = {claw:'yCrab',cannon:'yFish'}[id] || null;
+    if (id==='claw' || id==='cannon' || id==='tsubame') {
+      hit = id==='claw' ? base+6 : id==='cannon' ? base+12 : base*2+4;
+    } else if (target?.type) applyObject(target,u);
     else if (id === 'guard') {
       u.guard = true;
       u.mp += 2;
@@ -730,6 +733,9 @@ const Battle = (() => {
       u.dir = direction(target.x-u.x,target.y-u.y);
       lunge(u.slot, target.slot, hit, id==='skill');
       if (id === 'throw') f.action.projectile = true;
+      if (id === 'claw') Object.assign(f.action,{weapon:'wrench',claw:true});
+      if (id === 'cannon') Object.assign(f.action,{weapon:'fire',beam:true,projectile:true,contact:360});
+      if (id === 'tsubame') Object.assign(f.action,{kick:true,heavy:true});
       if (id === 'act') {
         const a = f.action;
         a.weapon = Weapons.get(u).id;
@@ -803,7 +809,24 @@ const Battle = (() => {
           BattleSound.impact(a);
           damage(a.amount, source, target, a.weapon==='wrench');
         }
-        if (target && radius) {
+        if (target && a.claw && f.aim?.enemy===target.slot && !f.aim.smash && !f.ridge) {
+          f.aim=null;
+          f.cast=0;
+          fx(target,'挟み止め','#9af2ed');
+        }
+        if (target && a.beam) {
+          const dx=target.x-source.x,dy=target.y-source.y;
+          const length=Math.hypot(dx,dy)||1;
+          for(const other of all){
+            if(other===target)continue;
+            const x=other.x-source.x,y=other.y-source.y;
+            const along=(dx*x+dy*y)/length;
+            if(along>0 && along<=560 && Math.abs(dx*y-dy*x)/length<=38) {
+              damage(a.amount,source,other);
+              f.fx.push({impact:true,x:other.x,y:other.y-38,born:f.time,heavy:true});
+            }
+          }
+        } else if (target && radius) {
           f.fx.push({burst:true, fire:a.weapon==='fire', x:target.x,y:target.y,r:radius,born:f.time});
           for (const other of all) if (other!==target && dist(other,target)<=radius)
             damage(a.weapon==='fire'?a.amount:Math.ceil(a.amount/2), source, other);

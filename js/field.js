@@ -225,6 +225,7 @@ function worldScene() {
       listen();
       Mio.resume();
       StartMenu.show(continued ? 'title' : 'first');
+      if (Akane.direct) Akane.theatre();
     },
     populate() {
       trail = [];
