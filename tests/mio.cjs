@@ -157,14 +157,24 @@ async function run(browser, alt) {
         await p.locator('#combat .score[data-outcome=won]').waitFor();
         const firstRobot = await p.evaluate(() => S.mio.run.map === 'woods' && !S.mio.run.beaten.length);
         const coins = await p.evaluate(() => S.coins);
+        const xp = await p.evaluate(() => Growth.progress(-1).total);
+        if (firstRobot) {
+          assert.equal(xp,20);
+          assert.match(await p.innerText('#combat .growth'),/EXP ＋17/);
+        }
         if (firstRobot && !alt) {
           await p.reload(); await resumeSave(p);
           await p.locator('#combat .score[data-outcome=won]').waitFor();
           assert.equal(await p.evaluate(() => S.coins), coins);
+          assert.equal(await p.evaluate(() => Growth.progress(-1).total), xp);
         }
         await shot('story-win');
         await p.keyboard.press('a');
-        if (firstRobot) assert.equal(await p.evaluate(() => S.coins), coins + 30);
+        if (firstRobot) {
+          assert.equal(await p.evaluate(() => S.coins), coins + 30);
+          assert.equal(await p.evaluate(() => Growth.progress(-1).total), xp+17);
+          assert.equal(await p.evaluate(() => S.mio.run.hp),36);
+        }
       }
       assert(!(await p.evaluate(() => !!fight)));
     }
@@ -314,6 +324,8 @@ async function run(browser, alt) {
     assert((await read()).beaten.length>=6);
     await zone('spring');
     await talk();
+    assert.equal(await p.evaluate(()=>level()),5);
+    assert.match(await p.innerText('#q-quest'),/推奨 Lv.5/);
     await shot('pool');
     await at(570, 475);
     await talk();
@@ -325,7 +337,7 @@ async function run(browser, alt) {
         .then((v) => v.includes('全力パンチ'))),
     );
     await hit();
-    assert.equal((await read()).duel.hp, 40);
+    assert.equal((await read()).duel.hp, 100);
     if (!alt) {
       await p.evaluate(() => {
         for (let i = 0; i < 210 && fight; i++) Battle.tick(100);
@@ -338,6 +350,7 @@ async function run(browser, alt) {
       await talk();
     }
     await is('lure');
+    assert.equal(await p.evaluate(()=>level()),5);
     const mark = alt ? 'disk' : 'west';
     const x = alt ? 752 : 139,
       y = alt ? 166 : 181;
@@ -356,7 +369,7 @@ async function run(browser, alt) {
     assert.equal(await p.evaluate(() => fight.units[0].hp), hp);
     await approach();
     await hit('a');
-    assert((await read()).duel.hp < 40);
+    assert((await read()).duel.hp < 100);
     await win();
     await talk();
     await is('cover');
