@@ -422,7 +422,7 @@ const RpgPaint = (() => {
               marker(x-21,y-45,t);
               continue;
             }
-            marker(x, y - high, t);
+            if (!onStairs(q, n)) marker(x, y - high, t);
             if (label && y - high - cy / 2 > 49) plaque(x, y - high - 10, label, sun);
           }
           if (n.kind === 'robot') plaque(x, y - 51, '警備機', '#ff9274');
