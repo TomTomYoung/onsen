@@ -100,7 +100,7 @@ const StartMenu = (() => {
 
 const StatusMenu = (() => {
   const panel = el('status');
-  let team, actor, slot, choice, editing, previous, tab, weaponIndex;
+  let team, actor, slot, choice, editing, previous, tab, weaponIndex, directBag, recovered;
   const open = () => !panel.hidden || StartMenu.open();
   function party() {
     if (fight) return fight.units;
@@ -116,7 +116,8 @@ const StatusMenu = (() => {
     }
     return members;
   }
-  function show() {
+  function bag() { show('bag'); }
+  function show(view) {
     if (open() || !field || fight?.result) return;
     previous = document.activeElement;
     Landline.ring(false);
@@ -126,7 +127,10 @@ const StatusMenu = (() => {
     team = party();
     actor = fight?.focus ?? 0;
     slot = 0;
-    tab = 0; editing = false;
+    directBag = view==='bag';
+    recovered = 0;
+    tab = directBag ? 1 : 0;
+    editing = false;
     panel.hidden = false;
     panel.focus({preventScroll:true});
     render();
@@ -184,12 +188,30 @@ const StatusMenu = (() => {
       <div class="st-desc"><div><b>${info.name}</b><span>${Commands.rangeText(info)}${info.cost?'　気合 −'+info.cost:''}</span></div>${info.desc}</div>
     </div>`;
   }
+  function drink() {
+    const u=team[actor];
+    const gain=Milk.drink(u.id);
+    if (!gain) return;
+    save();
+    recovered=gain;
+    u.hp=(S.mio.run || S).hp;
+    if (!S.mio.run) {
+      hud();
+      const hp=el('overlay').querySelector('[data-menu-hp]');
+      if (hp) hp.textContent=u.hp;
+    }
+    render();
+  }
   function logView(u) {
     const q=S.mio.run, hill=S.mio.hill || q, wins=S.wins.reduce((a,b)=>a+b,0);
     const track=q?.after==='ring'?'勤務初日　管理室':q?.after==='meet'?'澪からの電話':q?MioField.task():S.mio.at?Mio.scenePlace()||'澪の話':objective().label;
     const row=(a,b)=>`<div class="st-row"><span>${a}</span><b>${b}</b></div>`;
-    return `<div class="st-log"><h3>持ち物<small>所持金　${S.coins} 円</small></h3>
-      <div class="st-loggrid">${row('牛乳',(fight?.drink??S.drinks)+' 本')}${row('作業用の革手袋',hill?.gloves || S.mio.gloves?'入手済':'未入手')}
+    const {gain,reason}=Milk.field(u.id);
+    const milk=fight ? row('牛乳',fight.drink+' 本') :
+      `<button class="st-row" data-drink ${gain?'':'disabled'}>
+        <span>牛乳 × ${S.drinks}</span><b>${gain?'HP＋'+gain+'　飲む Ａ':reason}</b></button>`;
+    return `<div class="st-log"><h3>持ち物<span class="st-healed" role="status">${recovered?u.name+'のHPが'+recovered+'回復！':''}</span><small>所持金　${S.coins} 円</small></h3>
+      <div class="st-loggrid">${milk}${row('作業用の革手袋',hill?.gloves || S.mio.gloves?'入手済':'未入手')}
       ${foes.slice(0,3).map((f,i)=>row(f.loot,S.wins[i]?'入手済':'未入手')).join('')}${row('ひなた湯',S.wins[3]?'営業中':S.mio.joined?'大王が占拠':'休業中')}</div>
       <h3>${fight?'この戦闘の記録':'団地の記録'}<small>${fight?fight.name:dayLabel(S.time)+'　'+(q && !q.freeStarted && !S.mio.joined?'早朝':fmt(S.time))}</small></h3>
       <div class="st-loggrid">${fight ?
@@ -227,7 +249,7 @@ const StatusMenu = (() => {
       </div></div>`;
   }
   function changeTab(next) {
-    tab=next; editing=false;
+    tab=next; editing=false; recovered=0;
     weaponIndex=Weapons.list.indexOf(Weapons.get(team[actor]));
     render();
   }
@@ -235,14 +257,17 @@ const StatusMenu = (() => {
     if (panel.querySelector('[data-equip]')?.disabled) return;
     if (Weapons.equip(team[actor],Weapons.list[weaponIndex])) render();
   }
+  const backToSkills = () => editing || (tab!==0 && !(directBag && tab===1));
   function render() {
     const u=team[actor];
+    const help=['Ｇ　スロット　　矢印　選択　　Ａ　決定',
+      fight?'戦闘中は技で使用':'Ａ　牛乳を飲む','矢印　武器選択　　Ａ　装備'][tab];
     panel.innerHTML=`<section class="st-panel">
       <div class="heading">ステータス<small>一時停止中</small>${growthBar(u)}<button data-close>閉じる　Space</button></div>
       <div class="st-nav">${team.map((m,i)=>`<button data-actor="${i}" class="${actor===i?'on':''}">${i+1}　${m.name}</button>`).join('')}
         ${['能力・技','持ち物・記録','武器 W'].map((label,i)=>`<button data-tab="${i}" class="${tab===i?'on':''}">${label}</button>`).join('')}</div>
       <div class="st-body">${portrait(u)}${tab===1?logView(u):tab===2?weaponView(u):skillsView(u)}</div>
-      <div class="st-help">１〜４　メンバー　　${tab===2?'矢印　武器選択　　Ａ　装備':'Ｇ　スロット　　矢印　選択　　Ａ　決定'}　　Tab　表示切替${tab===1?'<button data-title>タイトルへ</button>':''}<button data-back>${editing||tab?'戻る':'閉じる'}　S</button></div>
+      <div class="st-help">１〜４　メンバー　　${help}　　Tab　表示切替${tab===1?'<button data-title>タイトルへ</button>':''}<button data-back>${backToSkills()?'戻る':'閉じる'}　S</button></div>
     </section>`;
     if (tab===2) panel.querySelectorAll('[data-weapon]').forEach(b=>{
       WeaponArt.icon(b.querySelector('canvas'),b.dataset.weapon);
@@ -278,7 +303,7 @@ const StatusMenu = (() => {
   }
   function back() {
     if (panel.querySelector('form')) return render();
-    if (tab || editing) changeTab(0); else close();
+    if (backToSkills()) changeTab(0); else close();
   }
   function changeBank(index) {
     Commands.switchTo(team[actor], index);
@@ -301,6 +326,7 @@ const StatusMenu = (() => {
     else if ('tab' in d) changeTab(+d.tab);
     else if ('weapon' in d) {weaponIndex=Weapons.list.indexOf(Weapons.byId[d.weapon]);render();}
     else if ('equip' in d) equipWeapon();
+    else if ('drink' in d) drink();
     else if ('close' in d) close();
     else if ('back' in d) back();
     else if ('rename' in d) rename();
@@ -313,7 +339,11 @@ const StatusMenu = (() => {
     if (['1','2','3','4'].includes(k)) return switchTo(+k-1);
     if (k==='Tab') return changeTab((tab+1)%3);
     if (k==='w') return changeTab(tab===2?0:2);
-    if (tab===1) return;
+    if (k==='i') return tab===1 ? back() : changeTab(1);
+    if (tab===1) {
+      if (!fight && ['a','z','Enter'].includes(k)) drink();
+      return;
+    }
     if (tab===2) {
       if (['a','z','Enter'].includes(k)) return equipWeapon();
       const delta={ArrowUp:-4,ArrowDown:4,ArrowLeft:-1,ArrowRight:1}[k];
@@ -334,5 +364,5 @@ const StatusMenu = (() => {
     }
     render();
   }
-  return {open,show,key,close};
+  return {open,show,bag,key,close};
 })();
