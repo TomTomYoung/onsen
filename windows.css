@@ -181,3 +181,41 @@ body:has(#restart:not([hidden])) #tips {display:none}
 #status .st-nav button {padding:4px 9px}
 .score:has(.score-row:nth-of-type(6)) .score-row {min-height:36px;line-height:34px}
 .score:has(.score-row:nth-of-type(6)) .score-title {margin-top:2px;margin-bottom:7px}
+
+/* Equipment and experience share the standard 916 × 550 status window. */
+#status .st-nav button {min-width:90px}
+#status .st-nav [data-actor] {min-width:0;flex:1;max-width:120px;white-space:nowrap}
+.st-equipped {float:right;font-weight:400;color:var(--gold)}
+.st-exp {display:flex;align-items:center;gap:9px;font-size:15px;color:#f0f0ff;margin-left:18px}
+.st-exp b {font-size:19px;color:var(--gold)}
+.st-exp span {width:128px;height:10px;background:#111832;border-radius:3px;overflow:hidden}
+.st-exp i {display:block;height:100%;background:linear-gradient(90deg,#549bcc,#87ffe4)}
+.st-arms {height:369px;min-width:0;display:flex;flex-direction:column;gap:9px}
+.gear-head,.gear-action,.compare {display:flex;align-items:center;justify-content:space-between}
+.gear-head {height:26px}
+.gear-head b,.gear-head strong {font-size:18px;color:var(--gold)}
+.gear-head span {color:var(--pale);font-size:15px}
+.gear-grid {display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#status [data-weapon] {padding:2px 5px;height:62px;display:flex;align-items:center;text-align:left;
+  gap:5px;font-size:16px;line-height:22px;white-space:nowrap}
+.gear-grid small {display:block;color:#f9d898;font-size:14px}
+.gear-grid .wearing small {color:#8affe1}
+#status [data-weapon].wearing:not(.on) {background:#19434e;border-color:#78c8b9}
+.gear-grid canvas {width:43px;height:43px;image-rendering:pixelated}
+.gear-detail {flex:1;display:grid;align-content:space-between;gap:3px;font-size:16px;background:#111932;
+  border-radius:5px;padding:10px 13px;line-height:1.35}
+.compare {color:#d4dafa;font-size:15px}
+.compare b {color:white;font-size:17px}
+.compare .better,.growth .up {color:#83f6ce}
+.compare .worse {color:#ffa495}
+.gear-note {color:#fff3d4}
+.gear-action b {color:var(--gold);font-weight:400}
+#status [data-equip] {color:#fff2b8;background:#66412e;border-color:#f8cf7a;min-width:168px;height:36px}
+#status [data-equip]:disabled {color:#c8cee4;background:#282f48;border-color:#535e83;opacity:1}
+.growth {display:flex;gap:10px;align-items:center;background:#10172f;padding:9px 11px;
+  border-radius:5px;color:#e7e8fa;font-size:15px;white-space:nowrap;justify-content:space-between}
+.score:has(.growth .up) .score-title strong::after {content:'レベルアップ！';color:#83f6ce;
+  font-size:20px;margin-left:22px;letter-spacing:0}
+.growth b {color:#ffdb83;font-size:17px}
+.growth + .score-reward {padding:8px 0;line-height:1.27;font-size:16px}
+.score:has(.growth) .score-row {min-height:36px;line-height:34px}
