@@ -124,6 +124,15 @@ const MioField = (() => {
       const [x, y] = atTap ? Bathhouse.besideTap(q.map) : Bathhouse.arrival(q.map);
       Object.assign(q, { x, y, dir: atTap ? 1 : 2 });
     }
+    // Old saves can be mid-conversation or waiting for the second interaction.
+    if (q.kind === 'main' && (q.step === 'bench' || q.after === 'bench')) {
+      const atDoor = q.map === 'town' && Math.hypot(q.x - 837, q.y - 956) <= 180;
+      q.step = 'meet';
+      q.talk = atDoor ? meetLines() : [];
+      q.after = atDoor ? 'walkIn' : '';
+      q.menu = null;
+      delete q.movedBench;
+    }
     // Earlier saves could be waiting for a separate trip to the wooden bucket.
     // Finish the exchange without losing the check that the player already made.
     if ((q.step === 'bucket' || q.after === 'bucket') && q.kind === 'main') {
@@ -377,6 +386,10 @@ const MioField = (() => {
     }
     instant(name);
   }
+  const meetLines = () => [
+    ['澪', 'おはよう、＠君。男湯のお湯が出るか見てきてくれる？　私はもう一度、女湯を見てくるわ。'],
+    ['用務員', 'はい。見てきます。'],
+  ];
   const tapLines = () => [
     ['湯口', '一滴も出ていない。仕切りの向こうで、コン、コン。'],
     ['澪の声', '＠君、そっちはどうですか？'],
@@ -389,7 +402,6 @@ const MioField = (() => {
   const texts = {
     ring: '机の電話が鳴っている',
     walkIn: '澪がひなた湯に戻る',
-    bench: '長椅子の右端へ回って持ち上げる',
     scream: '下の出口から番台へ戻る',
     slime: '右奥で襲われている澪を助ける',
     meet: 'ひなた湯の前で澪と話す',
@@ -457,8 +469,7 @@ const MioField = (() => {
       add('office', Office.door.x, Office.door.y, '管理室に入る', 'door', false, 66);
       if (q.kind === 'main') {
         if (stageIs('walkIn')) return [];
-        if (stageIs('bench')) add('bench',955,961,'長椅子を持つ','bench',true,51);
-        if (stageIs('meet', 'report','bench')) add('mio', 837, 956, '澪と話す', 'npc', !stageIs('bench'), 82, 0);
+        if (stageIs('meet', 'report')) add('mio', 837, 956, '澪と話す', 'npc', true, 82, 0);
         if (stageIs('plaza')) add('plaza', 785, 585, '澪と話す', 'npc', true, 84, 0);
         add(
           'bath',
@@ -587,18 +598,8 @@ const MioField = (() => {
           ],
           'meet',
         );
-      case 'bench':
-        q.movedBench = true;
-        return speak([
-          ['澪', '毎朝ね、杖をついて、一番に来るおばあちゃんがいるの。'],
-          ['澪', '今日は、ちょっと待ってもらうことになりそうだから。'],
-          ['用務員','……男湯のほうは、どうですか？'],
-          ['澪','まだ見てないの。そっち、お願いできる？　私、もう一度女湯を見てくるわ。'],
-          ['用務員','はい。見てきます。'],
-        ], 'walkIn');
       case 'mio':
-        if (s === 'meet') return say('澪','あ、おはようございます。＠君、ちょうどよかった。そっち、持ってくれる？','bench');
-        if (s === 'bench') return say('澪','長椅子の反対側、お願いね。');
+        if (s === 'meet') return speak(meetLines(), 'walkIn');
         return speak(
           [
             ['澪', '……源泉のほうで、何かあったのかもしれないわ。'],
@@ -612,7 +613,6 @@ const MioField = (() => {
           'climb',
         );
       case 'bath':
-        if (s === 'bench') return notify('長椅子の右端に回ろう。');
         if (s === 'meet') return say('用務員', '先に大家さんに話を聞こう。');
         if (s === 'downhill')
           return speak(
