@@ -50,6 +50,19 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
         const t=$('.ak-foot').innerText;
         const action=$('.ak-foot').dataset.task;
         if(action){
+          if(action==='trial'){
+            const sequence=({'4.18':['一コマ送る','枠を広げる','枠を広げる','枠を広げる','枠を広げる','紫乃に見せる'],
+              '11.9':['吊り綱を切る','光の前に出る','環の受け流し','持ち主へ戻す','環の槽を割る'],
+              '17.12':['照明をつける','中央の伯爵'],
+              '19.6':['四枚組を調べる','左下','四枚組を調べる','右上','栞が封印する']})[tag];
+            if(sequence){
+              const label=sequence[visits.size],button=options.find(b=>b.textContent===label);
+              if(!button)throw Error(tag+' missing '+label+' in '+t);
+              visits.add(visits.size);button.click();continue;
+            }
+          }
+          if(action==='trial'&&options.some(b=>b.textContent==='月の穴')&&visits.has('月の穴')){options.find(b=>b.textContent==='星の穴').click();continue}
+          if(options.some(b=>b.textContent==='月の穴'))visits.add('月の穴');
           // Select the published solution for each puzzle, via the actual button.
           const label={
             seats:['席 2','席 4','撮影'],orders:['菓子職人','老人','斉'],letters:['三点を照合'],

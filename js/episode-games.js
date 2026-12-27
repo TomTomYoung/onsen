@@ -208,20 +208,23 @@ const EpisodeGames=(()=>{
         opt('番所に戻る',()=>{f.paths|=1<<i;go(11)});
         break;
       }
-      case 'castle':{
-        if(!p){
-          ask('信長が鉄砲を並べた。太鼓でどこへ戻す？','鉄砲隊　斉射準備');
-          opt('堀',()=>phase(1));opt('空き地',()=>t.note='射線を外せない。堀へ！');
-          if(t.note)v.body=t.note;
+      case 'trial':
+        EpisodeTrials.play(step,run,v,ask,opt,done,go);
+        break;
+      case 'slope':{
+        const y=[420,346,272][p];
+        v.move=[['H',480,y,'H+',92]];
+        if(p<2){
+          t.remaining??=12000;
+          ask(p?'運搬台の縁が手に届く！':'車輪が溝にはまった。左右の列が開いた！','定刻まで','中央の通路');
+          opt(p?'飛び乗る':'中央を走る',()=>phase(p+1),true);
+          opt('飛び乗らずに待つ',()=>go(6));
+          v.timer=t;v.timeoutIndex=1;
         }else{
-          const left=t.left??3;
-          ask(t.note||'信長「天守を団地に投げる！」', '落下まで　'+left+' 手', '落下先　団地');
-          opt('無人の本丸へ',()=>{f.castle=true;done()});
-          for(const s of ['団地に残す','信長を攻撃'])opt(s,()=>{
-            t.left=left===1?3:left-1;
-            t.note=left===1?'間に合わなかった。落下予告から再開。':'天守はまだ団地に向かっている！';
-          });
-        }break;
+          ask('車輪が溝を抜けた。坂の途中で誰に声を掛ける？','運搬台　乗車','澄子　999勝');
+          opt('三つ子を呼ぶ',()=>go(8));opt('役員に止めてもらう',()=>go(7));
+        }
+        break;
       }
       case 'ringMatch':{
         const a=t.a??2,b=t.b??2,throwing=!!t.throwing;
@@ -297,13 +300,13 @@ const EpisodeGames=(()=>{
       }
       case 'duel':{
         const {id,stats,defend,strike,tell}=step;
-        const hp=t.hp??stats.hp,life=t.life??90,energy=t.energy||0;
+        const hp=t.hp??stats.hp,life=t.life??(id==='30.31'?f.duelLife??90:90),energy=t.energy||0;
         v.stats={...stats,hp,life,energy};
         const first=id==='30.30',floor=first?50:0;
         const large=id==='9.2'&&f.army==='源';
         const combo=id==='21.3'&&!t.stopped;
         const loss=combo?55:large?18:34;
-        const power=energy?(['30.6','7.5','19.2','24.13'].includes(id)?100:50):20;
+        const power=energy?(['30.6','19.2','24.13'].includes(id)?100:50):20;
         if(t.anim){
           v.attack=true;v.counter=t.anim!=='hit';v.impact=v.counter?'lead':step.foe;
           v.ranged=v.counter&&step.ranged;
@@ -314,17 +317,18 @@ const EpisodeGames=(()=>{
           t.life=Math.max(0,life-cost);
           t.energy=charge;
           t.note=msg;
-          if(t.hp<=floor){f.lastLife=t.life;done()}
+          if(t.hp<=floor){if(first)f.duelLife=t.life;f.lastLife=t.life;done()}
         };
         if(!life){
           ask('倒れた。戦闘開始時点からやり直す。');
-          opt('構え直す',()=>{run.task={phase:0}});
+          opt('構え直す',()=>{if(id==='30.31'){delete f.duelLife;go(30)}else run.task={phase:0}});
           break;
         }
         ask(t.note||tell);
         if(!energy&&t.note)v.detail=tell;
         if(energy){
           opt(strike,()=>damage(power,0,0,strike+'！　敵に '+power+' のダメージ。'));
+          if(id==='30.31')opt('攻撃を続ける',()=>damage(Math.max(0,hp-1),0,0,'ヨシオが踏みとどまった！'));
           if(life<90)opt('立て直す',()=>{t.life=Math.min(90,life+35);t.energy=0;t.note='体勢を戻した。'});
         }else{
           const guard=()=>{
@@ -336,20 +340,21 @@ const EpisodeGames=(()=>{
             f.wolf='pup';t.stopped=true;damage(0,10,1,'セコンドを倒した。追加攻撃が止まる！');
           });
           opt('正面から攻める',()=>{
-            const rewind=id==='7.5',block=id.startsWith('30.')||rewind;
-            damage(block?0:Math.min(20,hp-floor-1),loss,0,rewind?'傷が消えた！　腰の送信機が八秒を巻き戻す。':(combo?'ゴングが鳴った。追加の一撃！　':'被弾！　')+'HP −'+loss);
+            const block=id.startsWith('30.');
+            damage(block?0:Math.min(20,hp-floor-1),loss,0,(combo?'ゴングが鳴った。追加の一撃！　':'被弾！　')+'HP −'+loss);
           });
         }
         break;
       }
       default:throw Error('Unknown story action '+step.task);
     }
-    v.act=i=>{answer[i]()};
+    v.act=i=>{answer[i]();v.afterAction?.()};
     return v;
   }
   function draw(ctx,step){
     const {badges,detail,ceiling}=step;
     if(!badges)return;
+    if(step.trial)EpisodeTrials.draw(ctx,step);
     ctx.save();
     if(ceiling!=null){
       const y=82+ceiling*57;
@@ -367,6 +372,7 @@ const EpisodeGames=(()=>{
     const w=Math.min(265,900/badges.length);
     badges.forEach((s,i)=>label(484+w*(i-badges.length/2),74,w-8,s,/済|点灯|閉鎖|▶|◎/.test(s)?'#79f4cf':'#fff1c8'));
     if(detail)label(150,119,660,detail,'#b9e9ff');
+    if(step.timer)label(330,119,300,'残り '+Math.ceil(step.timer.remaining/1000)+' 秒','#fdd890');
     ctx.restore();
   }
   return {view,draw};
