@@ -255,7 +255,7 @@ const MioArt = (() => {
   function draw(canvas, v, t) {
     c = canvas.getContext('2d');
     c.imageSmoothingEnabled = false;
-    c.setTransform(2, 0, 0, 2, 0, 0);
+    c.setTransform(2, 0, 0, 2, 0, canvas.height - 416);
     seed = 91;
     if (['big', 'knock', 'night', 'office', 'earth', 'chalk', 'shift', 'visit', 'tea', 'dawn'].includes(v)) {
       // This scene draws people at scale 2 instead of the field's 1.56.

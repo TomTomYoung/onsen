@@ -37,10 +37,10 @@ const StartMenu = (() => {
          <button class="choice" data-reset>${confirm?'記録を上書きして開始':'最初から'}</button>`;
     layer.innerHTML = `<section class="launch-panel ${mode}">${art}${body}
       <div class="launch-actions">${choices}</div>
-      <div class="launch-help">${first ? 'Ａ　決定' : '← →　選択　　 Ａ　決定　　 Ｓ　戻る'}</div></section>`;
+      <div class="launch-help">${first ? '← →　選択　　 Ａ　決定' : '← →　選択　　 Ａ　決定　　 Ｓ　戻る'}</div></section>`;
     layer.querySelectorAll('button').forEach((button,i) => {
       button.setAttribute('aria-label', button.textContent);
-      button.onpointermove = e => { if (e.movementX || e.movementY) pick(i); };
+      button.onpointermove = e => { if (e.movementX || e.movementY) pick(button.hasAttribute('data-reset') && !confirm ? 2 : i); };
       button.onclick = () => {
         if (first) { hide(); MioField.begin(); }
         else if (i === 0) back(!confirm);
@@ -52,7 +52,7 @@ const StartMenu = (() => {
       const entry=document.createElement('button');
       entry.className='ak-entry';
       entry.textContent='イベント確認';
-      entry.onclick=Akane.catalogue;
+      entry.onclick=()=>Akane.catalogue();
       entry.onpointermove=()=>pick(1);
       // Keep the primary action first in the keyboard order.
       layer.querySelector('.launch-actions').insertBefore(entry,layer.querySelector('[data-reset]'));
@@ -101,7 +101,7 @@ const StartMenu = (() => {
   function key(k) {
     if (['Escape','s','x'].includes(k)) return back();
     if (k === 'n' && mode === 'title') return render('confirm');
-    if (k === 'Tab' || k.startsWith('Arrow')) return pick(index+1);
+    if (k === 'Tab' || k.startsWith('Arrow')) return pick(index+(['ArrowLeft','ArrowUp'].includes(k)?-1:1));
     if (['a','Enter','z',' '].includes(k)) layer.querySelectorAll('button')[index].click();
   }
   return {open, show, key};

@@ -395,7 +395,7 @@ const Mio = (() => {
     'race',
     '用務員',
     '９時２０分、運動会の親子競走。史郎さんの外出メモと照らしてみよう。',
-    ['午後１時・白い粉', () => enter('race', '午後１時は授業が始まる時刻だ。写真の時計は朝の９時２０分。')],
+    ['午後１時・白い粉', () => enter('race', MioLines.wrongRace())],
     ['朝９時２０分・赤土', match(1, 'matchedRace')],
   );
   family(
@@ -411,7 +411,7 @@ const Mio = (() => {
     '用務員',
     '授業参観は午後１時。黒板には「７×８」。この日のメモは……。',
     ['午後１時・白い粉', match(2, 'matchedClass')],
-    ['朝９時２０分・赤土', () => enter('class', '赤土をつけてきた日は朝だ。こっちは給食のあとの授業。')],
+    ['朝９時２０分・赤土', () => enter('class', MioLines.wrongClass())],
   );
   family(
     'matchedClass',
@@ -568,6 +568,11 @@ const Mio = (() => {
     subEnd();
   }
   return {
+    // Only expose dialogue and artwork, never the story transition callbacks.
+    dialogue(id) {
+      const { place,view,who,line,options }=scenes[id];
+      return { place,view,who,line,choices:options.map(([label])=>label) };
+    },
     fresh,
     enter,
     arrive,
