@@ -37,3 +37,13 @@ body:has(#akane:not([hidden])) #tips {display:none}
 .ak-actions input {width:430px;accent-color:#f699b6;touch-action:none}
 #status .st-list:has(button:nth-child(9)) {gap:4px 7px}
 #status .st-list:has(button:nth-child(9)) button {height:30px;font-size:16px}
+
+#akane .ak-grid {position:relative;max-height:442px;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#ca768b #11172f;touch-action:pan-y;grid-template-columns:repeat(3,minmax(0,1fr))}
+#akane .ak-people button {height:67px;gap:9px;touch-action:pan-y}
+#akane .ak-people b {display:block;text-align:left;color:#ffe3ad;font-size:18px;margin-bottom:3px}
+#akane .ak-people small {font-size:13px;letter-spacing:0;color:#fff0de;display:block}
+#akane .ak-grid button {touch-action:pan-y}
+#akane .ak-foot:has(.ak-actions) b {display:block;font-size:18px;line-height:1.22}
+#akane .ak-foot .ak-actions button {font-size:19px;padding:7px 12px}
+.ak-line>span {min-width:0}
+#akane .ak-list header button {min-height:43px;min-width:46px}

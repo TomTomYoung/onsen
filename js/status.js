@@ -52,7 +52,7 @@ const StartMenu = (() => {
       const entry=document.createElement('button');
       entry.className='ak-entry';
       entry.textContent='イベント確認';
-      entry.onclick=Akane.theatre;
+      entry.onclick=Akane.catalogue;
       entry.onpointermove=()=>pick(1);
       // Keep the primary action first in the keyboard order.
       layer.querySelector('.launch-actions').insertBefore(entry,layer.querySelector('[data-reset]'));
