@@ -93,7 +93,7 @@ const BattleView = (() => {
         hero = f.units[f.focus],
         aim = f.aim;
       const name = f.practice ? '模擬戦　' : '';
-      text($('.cb-enemy b'), f.extra ? '模擬戦　敵合計' : f.name);
+      text($('.cb-enemy b'), f.extra ? (f.practice?'模擬戦　':'')+'敵合計' : f.name);
       text($('.cb-enemy small'), f.hp + ' / ' + f.max);
       bar($('.cb-enemy i'), f.hp / f.max);
       $('.cb-risk').classList.toggle('danger', !!aim);
@@ -157,7 +157,7 @@ const BattleView = (() => {
         text(row.querySelector('.cb-queue'), caption);
         bar(row.querySelector('i'), u.fill);
       }
-      text($('.cb-row span'), hero.name + '　気合 ' + hero.mp + '/6');
+      text($('.cb-row span'), 'Lv.'+level(hero.id)+'　気合 ' + hero.mp + '/6');
       text(button('g').querySelector('b'), 'スロット ' + (Commands.bank(hero) + 1));
       const act = commands.find(c=>c.id==='act');
       const selected = commands.find(c=>c.key===hover && c.range) ||
@@ -188,7 +188,7 @@ const BattleView = (() => {
       }
       if (dialog)
         box.querySelectorAll('button').forEach((b, i) => b.classList.toggle('chosen', dialog.cursor === i));
-      const id = [Math.floor(now/25), f.focus, wet, target?.id, selected.id, f.fx.length,
+      const id = [Math.floor(now/25), f.focus, wet, target?.id, selected.id,Weapons.get(hero).id, f.fx.length,
         hero.queue?.key, f.hp, hero.x, hero.y, f.props.filter(o=>o.spent).length].join(':');
       if (id === stamp) return;
       stamp = id;
@@ -262,6 +262,10 @@ const BattleView = (() => {
       ? selected.opts.some(p=>p.id===t.id) : selected.target?.id === t.id;
     if (selected.range) {
       c.save();
+      if (selected.id==='act' && selected.range!==240 && f.props.some(o=>!o.spent)) {
+        c.setLineDash([3,7]);
+        ellipse(h.x,h.y,240,240,'#0000','#ffd67e',2);
+      }
       c.setLineDash([10,6]);
       ellipse(h.x,h.y,selected.range,selected.range,'#42e6d916','#11243fa8',5);
       ellipse(h.x,h.y,selected.range,selected.range,'#0000','#85ffe0',2);
@@ -365,7 +369,7 @@ const BattleView = (() => {
         if (act.special) {
           progress=0;
         } else if (act.projectile) {
-          if (elapsed < contact) ellipse(src.x+act.dx*progress,src.y+act.dy*progress-28,9,7,'#b9ae99',ink,3);
+          if (elapsed < contact) WeaponArt.missile(c,act,src);
           progress=0;
         } else if (progress > .05 && progress < .98) {
           for (let j = 0; j < 5; j++) {
@@ -449,6 +453,10 @@ const BattleView = (() => {
         if (u.role === 'giant') giant(x,y,.85,'pal',now);
         else BattleArt.actor(c,u.id,x,y,(moving?act.targetX:f.enemy.x)<u.x,
           moving ? progress : 0,u.guard,now<u.step?u.walk/10:0);
+        if (!u.guard && (!moving || act.weapon)) {
+          const id=moving?act.weapon:Weapons.get(u).id;
+          WeaponArt.held(c,id,x,y,(moving?act.targetX:f.enemy.x)<u.x,moving?progress:0,moving);
+        }
         if (!u.slot && f.shoulder) giant(x-21,y-49,.22,'little',now);
         const badge = u.bound>now?'拘束中':u.poison?'毒 ×'+u.poison:active ? '▼ ' + u.name : u.ready !== null ? '待機' : String(u.slot+1)+' '+u.name;
         block(x, y - 83, 36, y + 16);
@@ -471,6 +479,8 @@ const BattleView = (() => {
         BattleArt.heal(c,e.x,e.y,Math.min(1,age/770));
       } else if (e.impact) {
         BattleArt.impact(c,e.x,e.y,Math.min(1,age/(e.heavy?340:235)),e.heavy,e.enemy);
+      } else if (e.fire) {
+        WeaponArt.flame(c,e,age);
       } else if (e.burst) {
         c.globalAlpha = Math.max(0, 1 - age / 460);
         ellipse(e.x, e.y, e.r, e.r, '#ffb05a8a', '#fffcce', 5);

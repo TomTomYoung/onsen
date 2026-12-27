@@ -191,7 +191,7 @@ const Mountain = (() => {
     if(n.kind==='chest'){
       m.loot.push(id);
       q.taken.push(id);
-      if(id==='gloves'){q.gloves=true;return say('作業用の革手袋','装備した。素手の攻撃が４上がった。');}
+      if(id==='gloves'){q.gloves=true;return say('作業用の革手袋','装備した。武器と一緒に使える。通常攻撃＋４。');}
       if(id==='milk'||n.i%3===0){S.drinks++;return say('宝箱','牛乳を１本手に入れた。');}
       if(n.i%3===2){q.energy=6;S.drinks++;return say('山の弁当箱','気合が全快した。牛乳も１本入っていた。');}
       const amount=id==='fund'?80:60+30*i;

@@ -100,16 +100,20 @@ const StartMenu = (() => {
 
 const StatusMenu = (() => {
   const panel = el('status');
-  let team, actor, slot, choice, editing, previous, records;
+  let team, actor, slot, choice, editing, previous, tab, weaponIndex;
   const open = () => !panel.hidden || StartMenu.open();
   function party() {
     if (fight) return fight.units;
     const q = S.mio.run;
     const members = [{role:'hero',id:-1,name:Commands.heroName(),hp:q?.hp ?? S.hp,
-      max:q?.max ?? maxHP(),mp:q?.energy ?? S.mp,ms:q?2070:2100}];
+      max:q?.max ?? maxHP(),mp:q?.energy ?? S.mp}];
     for (const id of q ? Party.story(q) : Party.ids())
-      members.push({role:'friend',id,name:residents[id].first,hp:q?36:40,max:q?36:40,mp:6,ms:q?3180:2820});
-    if (!q && Party.giant()) members.push({role:'giant',id:-2,name:'巨人',hp:48,max:48,mp:6,ms:3220});
+      members.push({role:'friend',id,name:residents[id].first,mp:6});
+    if ((!q || q.kind==='hike') && Party.giant()) members.push({role:'giant',id:-2,name:'巨人',mp:6});
+    for (const m of members) {
+      if (m.role!=='hero') m.hp=m.max=Growth.allyMax(m.id,!!q);
+      m.ms=Weapons.interval(Weapons.baseTime(m.id,!!q),Weapons.get(m));
+    }
     return members;
   }
   function show() {
@@ -122,7 +126,7 @@ const StatusMenu = (() => {
     team = party();
     actor = fight?.focus ?? 0;
     slot = 0;
-    records = editing = false;
+    tab = 0; editing = false;
     panel.hidden = false;
     panel.focus({preventScroll:true});
     render();
@@ -157,10 +161,10 @@ const StatusMenu = (() => {
     const stat = (name,value) => `<div class="st-number"><span>${name}</span><b>${value}</b></div>`;
     return `<div class="st-actor">
       <div class="st-picture ${u.role}">${u.role==='friend'?face(u.id,122):'<canvas width="220" height="126"></canvas>'}
-        <small>${u.role==='hero'?'Lv. '+level():u.role==='friend'?'共闘 '+S.bonds[u.id]+'勝':'仲間'}</small>
+        <small>${'Lv.'+level(u.id)+(u.role==='friend'?'　共闘 '+S.bonds[u.id]+'勝':'')}</small>
       </div>
       <div class="st-name"><strong>${u.name}</strong>${actor===0?'<button data-rename>名前変更</button>':''}</div>
-      <small>${jobName}</small>
+      <small>${jobName}<b class="st-equipped">${Weapons.get(u).name}</b></small>
       ${bar('HP',u.hp,u.max)}${bar('気合',u.mp,6)}
       ${stat('通常攻撃',Commands.power(u))}${stat('回避率',(u.evasion||0)+'％')}${stat('行動間隔',(u.ms/1000).toFixed(2)+' 秒')}
       <div class="st-condition">${state}</div></div>`;
@@ -190,19 +194,60 @@ const StatusMenu = (() => {
       <h3>${fight?'この戦闘の記録':'団地の記録'}<small>${fight?fight.name:dayLabel(S.time)+'　'+(q && !q.freeStarted && !S.mio.joined?'早朝':fmt(S.time))}</small></h3>
       <div class="st-loggrid">${fight ?
         row('行動',u.actions+' 回')+row('行動ゲージ',Math.floor(u.fill*100)+'％')+row('与ダメージ',u.dealt)+row('被ダメージ',u.taken) :
-        row('解決した依頼',S.done+' / 30')+row('進行中の依頼',activeIds().length+' 件')+row('団地での勝利',wins+' 戦')+row('次のレベル',level()===15?'最大':'あと '+(3-(wins+S.done)%3)+' 勝・解決')}</div>
+        row('解決した依頼',S.done+' / 30')+row('進行中の依頼',activeIds().length+' 件')+row('団地での勝利',wins+' 戦')+row('累計 EXP',Growth.progress(u.id).total)}</div>
       <div class="st-desc"><b>現在の目的</b><br>${track}</div></div>`;
+  }
+  function growthBar(u) {
+    const p = Growth.progress(u.id);
+    const pct = p.need ? 100*p.current/p.need : 100;
+    return `<div class="st-exp"><b>Lv.${p.lv}</b> EXP <span><i style="width:${pct}%"></i></span>
+      ${p.need ? p.current+' / '+p.need+'　次まで '+p.remaining : 'MAX　上限到達'}</div>`;
+  }
+  function weaponView(u) {
+    const w=Weapons.list[weaponIndex], old=Weapons.get(u);
+    const trial=fight?.practice, locked=(fight && !trial) || Mio.replaying();
+    const cost=Weapons.owns(w) || trial ? 0 : w.price;
+    const disabled=locked || old===w || cost>S.coins;
+    const action=locked ? '変更は戦闘・回想の外で' : old===w ? '装備中' :
+      trial ? '試しに装備' : cost>S.coins ? (cost-S.coins)+'円 不足' :
+      cost ? cost+'円で買って装備' : w.id==='bare' ? '武器を外す' : '装備する';
+    const compare=(label,a,b,reverse=false)=>`<span>${label}　${a} → <b class="${a===b?'':(a<b)!==reverse?'better':'worse'}">${b}</b></span>`;
+    const speed=v=>(Weapons.interval(Weapons.baseTime(u.id,fight?fight.story:!!S.mio.run),v)/1000).toFixed(2);
+    return `<div class="st-arms">
+      <div class="gear-head"><b>${trial?'試し装備':'武器一覧'}</b>
+        <span>${trial?'模擬戦の間だけ全武器を試せます':'購入した武器は全員で使えます'}</span><strong>${S.coins} 円</strong></div>
+      <div class="gear-grid">${Weapons.list.map((v,i)=>
+        `<button data-weapon="${v.id}" aria-pressed="${i===weaponIndex}" class="${i===weaponIndex?'on ':''}${old===v?'wearing':''}">
+        <canvas width="46" height="46"></canvas><span>${v.name}<small>${v===old?'◆ 装備中':trial?'試用可':Weapons.owns(v)?'所持':v.price+' 円'}</small></span></button>`).join('')}</div>
+      <div class="gear-detail">
+        <div class="compare">${compare('攻撃',Commands.power(u),Commands.power(u,w))}${compare('射程',old.range,w.range)}${compare('間隔 (秒)',speed(old),speed(w),true)}</div>
+        <div class="gear-note">${w.desc}</div>
+        <div class="gear-action"><b>${u.name}　${old.name}${w===old?'':' → '+w.name}</b>
+        <button data-equip ${disabled?'disabled':''}>${action}${disabled?'':'　A'}</button></div>
+      </div></div>`;
+  }
+  function changeTab(next) {
+    tab=next; editing=false;
+    weaponIndex=Weapons.list.indexOf(Weapons.get(team[actor]));
+    render();
+  }
+  function equipWeapon() {
+    if (panel.querySelector('[data-equip]')?.disabled) return;
+    if (Weapons.equip(team[actor],Weapons.list[weaponIndex])) render();
   }
   function render() {
     const u=team[actor];
     panel.innerHTML=`<section class="st-panel">
-      <div class="heading">ステータス<small>一時停止中</small><button data-close>閉じる　Space</button></div>
+      <div class="heading">ステータス<small>一時停止中</small>${growthBar(u)}<button data-close>閉じる　Space</button></div>
       <div class="st-nav">${team.map((m,i)=>`<button data-actor="${i}" class="${actor===i?'on':''}">${i+1}　${m.name}</button>`).join('')}
-        <button data-tab="0" class="${records?'':'on'}">能力・技</button><button data-tab="1" class="${records?'on':''}">持ち物・記録</button></div>
-      <div class="st-body">${portrait(u)}${records?logView(u):skillsView(u)}</div>
-      <div class="st-help">１〜４　メンバー　　Ｇ　スロット　　Tab　表示切替　　矢印　選択　　Ａ　決定${records?'<button data-title>タイトルへ</button>':''}<button data-back>${editing||records?'戻る':'閉じる'}　S</button></div>
+        ${['能力・技','持ち物・記録','武器 W'].map((label,i)=>`<button data-tab="${i}" class="${tab===i?'on':''}">${label}</button>`).join('')}</div>
+      <div class="st-body">${portrait(u)}${tab===1?logView(u):tab===2?weaponView(u):skillsView(u)}</div>
+      <div class="st-help">１〜４　メンバー　　${tab===2?'矢印　武器選択　　Ａ　装備':'Ｇ　スロット　　矢印　選択　　Ａ　決定'}　　Tab　表示切替${tab===1?'<button data-title>タイトルへ</button>':''}<button data-back>${editing||tab?'戻る':'閉じる'}　S</button></div>
     </section>`;
-    const canvas=panel.querySelector('canvas');
+    if (tab===2) panel.querySelectorAll('[data-weapon]').forEach(b=>{
+      WeaponArt.icon(b.querySelector('canvas'),b.dataset.weapon);
+    });
+    const canvas=panel.querySelector('.st-picture canvas');
     if (canvas) {
       const c=canvas.getContext('2d');
       c.imageSmoothingEnabled=false;
@@ -233,16 +278,16 @@ const StatusMenu = (() => {
   }
   function back() {
     if (panel.querySelector('form')) return render();
-    if (records || editing) {records=editing=false;render();} else close();
+    if (tab || editing) changeTab(0); else close();
   }
   function changeBank(index) {
     Commands.switchTo(team[actor], index);
-    records = editing = false;
+    tab = 0; editing = false;
     render();
   }
   function switchTo(i) {
     if (!team[i]) return;
-    actor=i;editing=false;render();
+    actor=i;changeTab(tab);
   }
   panel.onclick=e=>{
     const b=e.target.closest('button');
@@ -253,7 +298,9 @@ const StatusMenu = (() => {
     else if ('slot' in d) selectSlot(+d.slot);
     else if ('command' in d) selectCommand(+d.command);
     else if ('actor' in d) switchTo(+d.actor);
-    else if ('tab' in d) {records=!!+d.tab;editing=false;render();}
+    else if ('tab' in d) changeTab(+d.tab);
+    else if ('weapon' in d) {weaponIndex=Weapons.list.indexOf(Weapons.byId[d.weapon]);render();}
+    else if ('equip' in d) equipWeapon();
     else if ('close' in d) close();
     else if ('back' in d) back();
     else if ('rename' in d) rename();
@@ -264,8 +311,19 @@ const StatusMenu = (() => {
     if (['Escape','s','x'].includes(k)) return back();
     if (k==='g') return changeBank();
     if (['1','2','3','4'].includes(k)) return switchTo(+k-1);
-    if (k==='Tab') {records=!records;editing=false;return render();}
-    if (records) return;
+    if (k==='Tab') return changeTab((tab+1)%3);
+    if (k==='w') return changeTab(tab===2?0:2);
+    if (tab===1) return;
+    if (tab===2) {
+      if (['a','z','Enter'].includes(k)) return equipWeapon();
+      const delta={ArrowUp:-4,ArrowDown:4,ArrowLeft:-1,ArrowRight:1}[k];
+      if (delta) {
+        const n=Weapons.list.length;
+        weaponIndex=(weaponIndex+delta+n)%n;
+        render();
+      }
+      return;
+    }
     if (['a','z','Enter'].includes(k)) return editing ? selectCommand(choice) : selectSlot(slot);
     if (!k.startsWith('Arrow')) return;
     const delta=['ArrowUp','ArrowLeft'].includes(k)?-1:1;

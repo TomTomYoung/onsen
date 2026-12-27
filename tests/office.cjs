@@ -117,10 +117,9 @@ async function run(browser) {
     assert.match(await p.innerText('#q-act'), /澪と話す/);
     await press();
     assert.match(await p.innerText('#q-msg'), /悠介君/);
-    await finishLines();
-    await walk('ArrowRight',()=>S.mio.run.x>=927);
-    await press();
-    assert.match((await read()).talk.flat().join(''), /男湯/);
+    assert.match((await read()).talk.flat().join(''), /男湯.*女湯/);
+    assert.equal((await read()).after, 'walkIn');
+    assert.equal(await p.evaluate(()=>level()),1);
     await finishLines();
     assert.equal((await read()).step, 'walkIn');
     await press();
@@ -128,6 +127,7 @@ async function run(browser) {
     assert.equal((await read()).map, 'town');
     await shot('enter');
     await p.waitForFunction(() => S.mio.run.step === 'bath');
+    assert.equal(await p.innerText('#q-quest'),'ひなた湯に入る');
     console.log('Keyboard: no early exit, mid-call reload, no teleport, re-entry, stairs, resume, meeting OK');
   } catch (e) {
     console.error(await read());
