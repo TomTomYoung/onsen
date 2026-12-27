@@ -97,13 +97,13 @@ function shift(dx, dy) {
 }
 // Record distance along the route, so followers turn at the corner the player
 // actually crossed. The same samples drive the mountain and the normal field.
-function recordTrail(history, actor, dir, before) {
+function recordTrail(history, actor, dir, before, limit=182) {
   if (!history.length) history.push({ ...before, dir });
   const prev = history.at(-1);
   const length = dist(prev, actor);
   if (length < 4) return;
   history.push({ x:actor.x, y:actor.y, dir, at:(prev.at || 0) + length });
-  while (history.length > 2 && history.at(-1).at - (history[0].at || 0) > 182) history.shift();
+  while (history.length > 2 && history.at(-1).at - (history[0].at || 0) > limit) history.shift();
 }
 function formation(actor, dir, history, count, pass, spacing) {
   const positions = [], last = history.at(-1)?.at || 0;
@@ -122,6 +122,32 @@ function formation(actor, dir, history, count, pass, spacing) {
     positions.push(point || {x:actor.x, y:actor.y, dir});
   }
   return positions;
+}
+// Mountain sprites occupy about 40 x 82 pixels. Leave room for hair and
+// walking frames, including on switchbacks and at a newly loaded entrance.
+function hikingParty(actor,history,count,pass) {
+  const party=[actor];
+  const fits=p=>party.every(a=>Math.abs(a.x-p.x)>=52||Math.abs(a.y-p.y)>=88)&&pass(p.x,p.y);
+  // Stagger on vertical trails. A single file of four tall sprites would
+  // leave the last follower outside the camera when walking uphill.
+  for(let j=history.length-1;j>=0 && party.length<=count;j--){
+    const p=history[j];
+    if(fits(p)){party.push(p);continue;}
+    if(Math.abs(p.y-party.at(-1).y)<48)continue;
+    for(const dx of [-54,54]){
+      const side={...p,x:p.x+dx};
+      if(fits(side)){party.push(side);break;}
+    }
+  }
+  // A party can arrive at a landing before there is a trail to follow.
+  for(let dy of [0,90,-90,180,-180,270,-270]){
+    for(let dx of [0,-54,54,-108,108,-162,162]){
+      if(party.length>count)return party.slice(1);
+      const p={x:actor.x+dx,y:actor.y+dy,dir:actor.dir};
+      if(fits(p))party.push(p);
+    }
+  }
+  return party.slice(1);
 }
 function walk(ms) {
   const dx = +!!keys.ArrowRight - !!keys.ArrowLeft,

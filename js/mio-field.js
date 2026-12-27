@@ -237,7 +237,8 @@ const MioField = (() => {
     }
     S.mio.hill = null;
     S.mio.run = q;
-    Object.assign(q,{map:direct?'vents':'woods',x:direct?2580:1440,y:direct?1755:2130,dir:2,
+    const [x,y]=direct?[2580,1755]:Mountain.arrival('woods');
+    Object.assign(q,{map:direct?'vents':'woods',x,y,dir:2,
       step:q.kind==='hike'?'explore':'climb',ally:true,
       hp:S.hp,max,energy:S.mp,talk:[],after:'',menu:null,ignore:null});
     resume();
@@ -925,7 +926,7 @@ const MioField = (() => {
     Battle.story(id, target, prev);
   }
   function combatBase() {
-    return RpgPaint.build(Q(), here(), seats);
+    return Mountain.has(Q().map) && bg ? bg : RpgPaint.build(Q(), here(), seats);
   }
   function combatEnd(d, outcome) {
     const q = Q();
@@ -1170,7 +1171,7 @@ const MioField = (() => {
       .map((o) => {
         if(o.kind==='site'||o.link===5){
           const a=MountainArt.landmark(o);
-          if(Math.abs(dest.x-a.x)<96 && dest.y>a.y-173 && dest.y<a.y+7)return [o,15];
+          if(Math.abs(dest.x-a.x)<a.w*.48 && dest.y>a.y-a.h && dest.y<a.y+7)return [o,15];
         }
         if (o.id === 'pipe' && Math.abs(dest.x - o.x - 34) < 40 && dest.y > o.y - 94 && dest.y <= o.y) return [o, 0];
         if (o.id === 'office' && Office.onDoor(dest.x, dest.y)) return [o, 0];
@@ -1286,7 +1287,7 @@ const MioField = (() => {
     if (walked > 0.01) {
       q.walked += walked;
       lastStep = timer;
-      recordTrail(tail, q, q.dir, {x:ox, y:oy});
+      recordTrail(tail, q, q.dir, {x:ox, y:oy}, Mountain.has(q.map)?340:182);
       if (q.step === 'rush') {
         rush(walked);
         if (q.step !== 'rush' || inactive()) return;
@@ -1430,9 +1431,10 @@ const MioField = (() => {
     }
     if (!active() || fight) return;
     const [width, height] = here();
+    const focus = q.map==='spring' && q.step==='pool' ? 466 : q.map==='woods' ? 355 : 295;
     camera = {
       x: clamp(Math.round(q.x - 480), 0, width - 960),
-      y: clamp(Math.round(q.y - (q.map === 'spring' && q.step === 'pool' ? 466 : 295)), 0, height - 536),
+      y: clamp(Math.round(q.y - focus), 0, height - 536),
     };
     if (q.talk.length && q.map === 'spring') {
       if (q.step === 'dry') camera = { x: 384, y: 192 };
@@ -1451,7 +1453,7 @@ const MioField = (() => {
     const frame = timer - lastStep < 115 ? Math.floor(q.walked / (art.walkCast ? 22 : 14)) % 4 : 0;
     const members = Party.story(q);
     if(q.kind==='hike' && Party.giant())members.push(-2);
-    const positions = formation(q, q.dir, tail, members.length, pass, 50);
+    const positions = Mountain.has(q.map) ? hikingParty(q,tail,members.length,pass) : formation(q, q.dir, tail, members.length, pass, 50);
     const followers = members.map((id, i) => ({id, ...positions[i]}));
     RpgPaint.draw(tex.context, bg, q, camera, timer, frame, targets, followers, path.at(-1), timer - lineStart);
     sync();
