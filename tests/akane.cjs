@@ -6,7 +6,7 @@ const {pathToFileURL} = require('node:url');
 const path = require('node:path');
 const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../index.html'))).href;
 (async()=>{
-  const browser=await chromium.launch();
+  const browser=await chromium.launch({executablePath:process.env.CHROME || undefined});
   const p=await browser.newPage({viewport:{width:800,height:450},hasTouch:true});
   const errors=[];
   p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)});
@@ -17,7 +17,7 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
     await p.waitForSelector('.ak-entry');
     const original=await saved();
     await p.tap('.ak-entry');
-    await p.tap('.ak-people [data-pick="0"]');
+    await p.tap('.ak-people [data-pick="1"]');
     assert.equal(await p.locator('.ak-grid button').count(),24);
     async function walk(alt,normal=false){
       const out=await p.evaluate(({alt,normal})=>{

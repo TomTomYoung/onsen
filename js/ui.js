@@ -365,7 +365,7 @@ function date(id) {
         refresh();
         intimate(
           r.first + 'と二人で',
-          id===0 ? '鈴の劇団の旗を、三人で縫った。「用務員さん、ここ、名前書いて」鈴が指さしたのは、裏方の欄だ。澪の名前の隣に、まだ一人分空いていた。' : '友人として、これからも一緒に歩いていきたいと伝えた。二人は日が傾くまで団地の話をした。',
+          id===0 ? MioLines.friends() : '友人として、これからも一緒に歩いていきたいと伝えた。二人は日が傾くまで団地の話をした。',
           [['戻る', closePanel]],
         );
       },
@@ -427,6 +427,7 @@ function profile(id, fromList = true) {
         : [Party.full() ? '仲間を交代' : '仲間に誘う', () => join(id)],
     );
   }
+  if (id === 0 && s === 3) opts.push(['イベント確認', () => Akane.theatre(1)]);
   if (id === 1 && s === 3) opts.push(Akane.option());
   if (id >= 2 && s === 3) opts.push(Akane.episodeOption(id+1));
   if (id === 0 && fromList) opts.push([Mio.grown() ? '史郎の外出・夫婦の事情' : '澪の話・翌朝へ', Mio.hub]);

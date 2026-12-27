@@ -74,7 +74,7 @@ const RpgPaint = (() => {
     c.restore();
   }
 
-  function draw(c, bg, q, cam, t, frame, objs, follow, end, age) {
+  function draw(c, bg, q, cam, t, frame, objs, follow, end, age, joined = S.mio.joined) {
     const { x: cx, y: cy, zoom = 1 } = cam;
     c.setTransform(zoom, 0, 0, zoom, -cx * zoom, -cy * zoom);
     c.imageSmoothingEnabled = false;
@@ -350,7 +350,7 @@ const RpgPaint = (() => {
           });
         else person(-1, q.x / 2, q.y / 2, q.dir, q.map === 'bath' ? 1.5 : 1.56, frame);
         if(q.kind==='hike' && !Mio.fullSize())giant(q.x/2-11,q.y/2-25,.21,'little',t);
-        if (q.kind === 'main' && S.mio.joined) {
+        if (q.kind === 'main' && joined) {
           const x = q.x / 2 - 11, y = q.y / 2 - 25;
           const home = q.map === 'town' && q.after === 'plaza';
           const mx = q.x > 769 ? 354 : 415, my = 474;

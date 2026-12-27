@@ -6,7 +6,10 @@ const Akane = (() => {
   let book=null, chapters=AkaneStory, fromCatalogue=false;
   const $=s=>root.querySelector(s);
   const open=()=>!root.hidden;
-  const direct=new URLSearchParams(location.search).get('events')==='akane';
+  const eventName=new URLSearchParams(location.search).get('events');
+  const direct=eventName==='mio'?1:eventName==='akane'?2:null;
+  const person=k=>k===1?MioTheatre:EpisodeBooks[k]||null;
+  const isMio=()=>book===MioTheatre;
   let previousMusic;
   let watching=false, auto=false, continuous=false, speed=1, mode='', paused=false;
   let run,step,prev,ctx,clock,raf,token=0,index=0,focus,seconds=0,history=[];
@@ -26,6 +29,7 @@ const Akane = (() => {
   function clear(){
     token++;
     cancelAnimationFrame(raf);
+    MioTheatre.release();
     root.replaceChildren();
     paused=false;
     history=[];
@@ -53,25 +57,25 @@ const Akane = (() => {
   }
   // A chapter is compiled once and its instruction positions are stable across reloads.
   function choose(k){
-    book=EpisodeBooks[k]||null;
-    chapters=book?EpisodeDirector.prepare(book):AkaneStory;
+    book=person(k);
+    chapters=isMio()?book.prepare():book?EpisodeDirector.prepare(book):AkaneStory;
   }
   function pageControls(count,limit){
     return count>limit?'<button data-cmd="up" aria-label="前のページ">▲</button> <button data-cmd="down" aria-label="次のページ">▼</button> ':'';
   }
-  function catalogue(){
+  function catalogue(initial=0){
     if(!open())enter(true);
     fromCatalogue=true;
     clear();
     Music.scene('town');
     mode='catalogue';
     root.innerHTML=`<section class="ak-list"><header><div><small>湯けむり団地　／　イベント確認</small>
-      <h2>人物を選ぶ　<small>全29人</small></h2></div><div>${pageControls(29,18)}<button data-cmd="exit">${StartMenu.open()?'タイトルへ':'団地へ'}</button></div></header>
-      <div class="ak-grid ak-people">${Array.from({length:29},(_,i)=>{
-        const k=i+2, b=EpisodeBooks[k];
-        return `<button data-pick="${i}">${face(k-1,48)}<span><b>${pad(k)}　${b?.full||'野中 茜'}</b><small>${b?.title||'今度はあたしを倒してくれ'}</small></span></button>`
+      <h2>人物を選ぶ　<small>全${residents.length}人</small></h2></div><div>${pageControls(residents.length,18)}<button data-cmd="exit">${StartMenu.open()?'タイトルへ':'団地へ'}</button></div></header>
+      <div class="ak-grid ak-people">${residents.map((r,i)=>{
+        const k=i+1, b=person(k);
+        return `<button data-pick="${i}">${face(i,48)}<span><b>${pad(k)}　${r.name}</b><small>${b?.title||'今度はあたしを倒してくれ'}</small></span></button>`
       }).join('')}</div><div class="ak-note">↑↓←→ 選択　　Ａ 決定　　Ｓ 戻る　　確認中は本編のセーブに影響しません</div></section>`;
-    select((book?.k||2)-2);
+    select(initial);
   }
   function list(initial=0){
     clear();
@@ -96,7 +100,7 @@ const Akane = (() => {
     const key=token;
     run=state;
     root.innerHTML='<div class="ak-loading">' + (book?.full||'野中 茜') + '　　読み込み中…</div>';
-    try{await (book?EpisodeArt.load(book):AkaneArt.load())}catch(err){
+    try{if(!isMio())await (book?EpisodeArt.load(book):AkaneArt.load())}catch(err){
       if(key===token) root.innerHTML='<div class="ak-loading">画像を読み込めませんでした。 <button data-cmd="retry">再試行</button> <button data-cmd="back">戻る</button></div>';
       return;
     }
@@ -136,7 +140,7 @@ const Akane = (() => {
     cancelAnimationFrame(raf);
     const next=nextChapter(),more=next>=0 && next<chapters.length;
     if(watching){
-      if(continuous&&more&&(!book||next!==chapters.length-1))return start(fresh(next,run.flags));
+      if(continuous&&more&&(!book||isMio()||next!==chapters.length-1))return start(fresh(next,run.flags));
       mode='done';
       $('.ak-foot').innerHTML=`<b>第${pad(run.ch+1)}場　${chapters[run.ch].title}　終</b>
         <div class="ak-actions">${more?'<button data-cmd="next" data-pick="0">次の場面</button>':''}
@@ -192,7 +196,7 @@ const Akane = (() => {
       else run.pos++;
     }
     prev=run.frame;
-    const frame=run.frame=book?EpisodeArt.frame(chapters[run.ch],prev,step):{
+    const frame=run.frame=isMio()?book.frame(prev,step):book?EpisodeArt.frame(chapters[run.ch],prev,step):{
       map:step.map||prev.map,place:step.place||prev.place,
       cam:step.cam||(step.map?[480,260,1.02]:prev.cam),
       music:step.music || prev.music || ([7,8,9,12,14,15,19,20].includes(run.ch+1)?'battle':
@@ -217,12 +221,14 @@ const Akane = (() => {
       foot.innerHTML='<b>鉄平　　左右で映像を送って、Ａで止める。</b><div class="ak-actions"><button data-cmd="rew">◀</button><input type="range" aria-label="映像の時刻" min="0" max="8" value="0" step=".1"><button data-cmd="fwd">▶</button><button data-cmd="freeze">止める</button></div>';
       $('input').oninput=e=>seek(+e.target.value);
     }else{
-      const masked=['仮面の女','ロゼ・マスカラス'].includes(step.who)||step.who==='茜'&&['rose','run','kick','kneel'].includes(frame.cast.rose?.k);
-      const portrait=book?(step.who===book.name?face(book.k-1,106):''):masked?'<i class="ak-face"></i>':step.who==='茜'?face(1,106):'';
+      const masked=!book&&(['仮面の女','ロゼ・マスカラス'].includes(step.who)||step.who==='茜'&&['rose','run','kick','kneel'].includes(frame.cast.rose?.k));
+      const showFace=isMio()?book.portrait(step.who):step.who===(book?.name||'茜');
+      const portrait=masked?'<i class="ak-face"></i>':showFace?face((book?.k||2)-1,106):'';
       foot.innerHTML='<button class="ak-line" data-cmd="advance">'+portrait+'<span><b></b><span class="ak-text"></span></span><em>Ａ ▼</em></button>';
       if(masked)$('.ak-face').style.backgroundImage='url("'+asset('akRose')+'")';
-      $('.ak-line b').textContent=step.who.replaceAll('悠介',Commands.heroName());
-      $('.ak-text').textContent=step.body.replaceAll('悠介',Commands.heroName());
+      const named=s=>s.replaceAll(isMio()?'＠':'悠介',Commands.heroName());
+      $('.ak-line b').textContent=named(step.who);
+      $('.ak-text').textContent=named(step.body);
     }
     if(!step.ms||step.cut)checkpoint();
     draw();
@@ -250,6 +256,7 @@ const Akane = (() => {
     play();
   }
   function draw(){
+    if(isMio())return book.draw(ctx,run.frame.scene,step,clock);
     if(book)return EpisodeArt.draw(ctx,book,chapters[run.ch],run.frame,prev,step,step.ms?Math.min(1,clock/step.ms):1,performance.now(),step.stats);
     AkaneArt.draw(ctx,run.frame,prev,step,step.ms?Math.min(1,clock/step.ms):1,performance.now(),seconds);
   }
@@ -269,7 +276,7 @@ const Akane = (() => {
     }else if(autoplay&&clock>(step.film?6700:step.options?1850:Math.max(1900,950+step.body.length*100)))advance(step.solution??0);
   }
   function pick(i){
-    if(mode==='catalogue'){choose(i+2);return list()}
+    if(mode==='catalogue'){choose(i+1);return list()}
     if(mode==='list'){
       auto=continuous=i===chapters.length;
       return start(fresh(continuous?0:i));
@@ -278,14 +285,14 @@ const Akane = (() => {
   }
   function back(){
     if(!watching||mode==='catalogue')return close();
-    if(mode==='list')return fromCatalogue?catalogue():close();
+    if(mode==='list')return fromCatalogue?catalogue((book?.k||2)-1):close();
     list(run.ch);
   }
   function cmd(c){
     switch(c){
       case 'up':case 'down':{
         const size=mode==='catalogue'?18:24;
-        const count=mode==='catalogue'?29:chapters.length+1;
+        const count=mode==='catalogue'?residents.length:chapters.length+1;
         const target=c==='up'?0:Math.min(size,count-1);
         select(target);
         const grid=$('.ak-grid');
@@ -293,7 +300,7 @@ const Akane = (() => {
         return;
       }
       case 'exit':return close();
-      case 'catalogue':return catalogue();
+      case 'catalogue':return catalogue((book?.k||2)-1);
       case 'back':return back();
       case 'start':return start(fresh(run.ch));
       case 'next':return start(fresh(nextChapter(),run.flags));

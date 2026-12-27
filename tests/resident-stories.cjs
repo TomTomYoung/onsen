@@ -5,7 +5,7 @@ const {pathToFileURL}=require('node:url');
 const path=require('node:path');
 const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../index.html'))).href;
 (async()=>{
- const browser=await chromium.launch();
+ const browser=await chromium.launch({executablePath:process.env.CHROME || undefined});
  const p=await browser.newPage({viewport:{width:900,height:600},hasTouch:true});
  const errors=[];
  p.on('pageerror',e=>{if(!errors.length)console.error(e.stack);errors.push(e.message)});
@@ -15,7 +15,7 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
  await p.waitForSelector('.ak-entry',{timeout:12000});
  const before=await p.evaluate(()=>[localStorage.getItem(saveKey),JSON.stringify(S)]);
  await p.tap('.ak-entry');
- assert.equal(await p.locator('.ak-people button').count(),29);
+ assert.equal(await p.locator('.ak-people button').count(),30);
  const total=await p.evaluate(async()=>{
   const $=s=>document.querySelector('#akane '+s);
   const key=k=>window.dispatchEvent(new KeyboardEvent('keydown',{key:k}));
@@ -29,7 +29,7 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
   };
   for(const book of Object.values(EpisodeBooks)){
     await EpisodeArt.load(book);
-    click('.ak-people [data-pick="'+(book.k-2)+'"]');
+    click('.ak-people [data-pick="'+(book.k-1)+'"]');
     const shots=EpisodeDirector.prepare(book);
     for(const el of document.querySelectorAll('.ak-grid button'))testRect(el);
     for(const [i,shot] of shots.entries()){
