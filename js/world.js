@@ -121,6 +121,8 @@ function newState() {
     y: 610,
     area: 0,
     done: 0,
+    experience: {},
+    gear: Weapons.fresh(),
     hp: 52,
     mp: 6,
     drinks: 3,
@@ -136,11 +138,12 @@ function newState() {
     bonds: Array(30).fill(0),
   };
 }
-function level() {
-  return Math.min(15, 1 + Math.floor((S.done + S.wins.reduce((a, b) => a + b, 0)) / 3));
+function level(id = -1) {
+  return Growth.at(S.experience[id] || 0);
 }
 function maxHP() {
-  return (S.mio.hill ? 28 : 48) + level() * 4;
+  const early = S.mio.hill || (S.mio.run?.kind === 'main' && !S.mio.joined);
+  return (early ? 28 : 48) + level() * 4;
 }
 function allKeys() {
   return S.wins.slice(0, 3).every((n) => n > 0);
