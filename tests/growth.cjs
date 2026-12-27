@@ -32,7 +32,7 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
     await p.click('#q-status');
     await click('[data-tab="2"]');
     assert.equal(await p.locator('[data-weapon]').count(),12);
-    assert.match(await p.innerText('.st-exp'),/次まで 30/);
+    assert.match(await p.innerText('.st-exp'),/次まで 300/);
     await click('[data-weapon=sword]');
     assert.match(await p.innerText('.compare'),/12\s*→\s*16/);
     await click('[data-equip]');
@@ -61,7 +61,7 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
     const shot=await p.evaluate(()=>{
       const u=fight.units[0], x=u.x;
       for(let i=0;i<12;i++) Battle.tick(100);
-      return [fight.hp,fight.extra.hp,u.dealt,u.x-x,Weapons.get(u).id];
+      return [fight.hp,fight.escorts[0].hp,u.dealt,u.x-x,Weapons.get(u).id];
     });
     assert.deepEqual(shot,[266,23,34,0,'fire']);
     await key('r');
@@ -75,10 +75,10 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
         const u=fight.units[0];
         Weapons.equip(u,w);
         Object.assign(u,{fill:1,ready:0,target:'enemy',mp:0,x:360,y:238});
-        fight.extra.x=550;fight.extra.y=238;
+        fight.escorts[0].x=550;fight.escorts[0].y=238;
         Battle.input('a');
         for(let i=0;i<11;i++)Battle.tick(100);
-        results[w.id]=[u.dealt,40-fight.extra.hp,u.mp];
+        results[w.id]=[u.dealt,40-fight.escorts[0].hp,u.mp];
         Battle.input('r');
       }
       return results;
@@ -132,7 +132,7 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
     await p.evaluate(()=>{
       S.mio.run=null;S.mio.fused=true;S.mio.joined=true;
       S.stage[0]=S.stage[1]=S.stage[2]=3;Party.set([0,1,2]);
-      S.experience={'-1':174,0:150,1:170,2:150};S.hp=maxHP();
+      S.experience={'-1':1774,0:1750,1:1770,2:1750};S.hp=maxHP();
     });
     await key('Space');await key('w');await key('2');
     await click('[data-weapon=sword]');await key('a');await key('Space');
@@ -152,10 +152,10 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
       for(let i=0;i<10 && fight;i++)Battle.tick(100);
     });
     assert.equal(await p.locator('.growth .up').count(),4);
-    assert.deepEqual(await state(),[80,before[1],{'-1':239,0:215,1:235,2:215}]);
+    assert.deepEqual(await state(),[80,before[1],{'-1':1839,0:1815,1:1835,2:1815}]);
     assert.deepEqual(await p.evaluate(()=>[S.hp,S.mp,level(),level(0),level(3)]),[68,6,5,5,1]);
     await reload();
-    assert.deepEqual(await state(),[80,before[1],{'-1':239,0:215,1:235,2:215}]);
+    assert.deepEqual(await state(),[80,before[1],{'-1':1839,0:1815,1:1835,2:1815}]);
 
     const caps=await p.evaluate(()=>{
       const lim=Growth.limit;
@@ -164,7 +164,7 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
       Growth.award(rows);
       Growth.award(Growth.plan([-1],10000));
       save();
-      return [[0,29,30,179,180,249,250,lim-1,lim,lim+1].map(Growth.at),
+      return [[0,299,300,1799,1800,2499,2500,lim-1,lim,lim+1].map(Growth.at),
         rows.length,rows[0].gain,level(),Growth.progress(-1).remaining,maxHP(),S.experience[-1]===lim];
     });
     assert.deepEqual(caps,[[1,1,2,4,5,5,6,98,99,99],2,1,99,0,444,true]);

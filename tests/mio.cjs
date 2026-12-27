@@ -149,18 +149,41 @@ async function run(browser, alt) {
       }
     }
     async function win() {
-      await approach();
-      for (let i = 0; i < 12 && (await p.evaluate(() => fight && !fight.result)); i++)
-        await hit(await p.evaluate(() => (fight.units[0].mp >= 3 && dist(fight.units[0],fight.enemy)<=190 ? 'd' : 'a')));
+      if (await p.evaluate(()=>fight?.ridge || fight?.escorts.length)) {
+        // Play through the whole pack, including enemies that outlive the lead.
+        await p.evaluate(()=>{
+          for(let k=0;k<600 && fight && !fight.result;k++) {
+            const u=fight.units[0];
+            if(!u.queue && !fight.action) {
+              const foe=Battle.enemies().sort((a,b)=>dist(u,a)-dist(u,b))[0];
+              const gap=dist(u,foe);
+              if (u.hp<=14 && fight.drink) Battle.input('f');
+              else if (gap>Weapons.get(u).range) {
+                if (!u.path.length) Battle.point(foe.x,foe.y);
+              } else {
+                u.target=foe.id;
+                Battle.input(u.mp>=3 && gap<=190 && foe.hp>Commands.power(u) ? 'd' : 'a');
+              }
+            }
+            Battle.tick(100);
+          }
+        });
+      } else {
+        await approach();
+        for (let i = 0; i < 12 && (await p.evaluate(() => fight && !fight.result)); i++)
+          await hit(await p.evaluate(() => (fight.units[0].mp >= 3 && dist(fight.units[0],fight.enemy)<=190 ? 'd' : 'a')));
+      }
       if (await p.evaluate(() => fight?.result)) {
         assert.equal(await p.evaluate(() => fight.result), 'won');
         await p.locator('#combat .score[data-outcome=won]').waitFor();
         const firstRobot = await p.evaluate(() => S.mio.run.map === 'woods' && !S.mio.run.beaten.length);
         const coins = await p.evaluate(() => S.coins);
+        const stolen = await p.evaluate(() => fight.stolen || 0);
         const xp = await p.evaluate(() => Growth.progress(-1).total);
         if (firstRobot) {
           assert.equal(xp,20);
-          assert.match(await p.innerText('#combat .growth'),/EXP ＋17/);
+          assert.equal(await p.evaluate(()=>fight.escorts.length),2);
+          assert.match(await p.innerText('#combat .growth'),/EXP ＋51/);
         }
         if (firstRobot && !alt) {
           await p.reload(); await resumeSave(p);
@@ -171,9 +194,9 @@ async function run(browser, alt) {
         await shot('story-win');
         await p.keyboard.press('a');
         if (firstRobot) {
-          assert.equal(await p.evaluate(() => S.coins), coins + 30);
-          assert.equal(await p.evaluate(() => Growth.progress(-1).total), xp+17);
-          assert.equal(await p.evaluate(() => S.mio.run.hp),36);
+          assert.equal(await p.evaluate(() => S.coins), coins + stolen + 30);
+          assert.equal(await p.evaluate(() => Growth.progress(-1).total), xp+51);
+          assert.deepEqual(await p.evaluate(() => [level(),S.mio.run.max]),[1,32]);
         }
       }
       assert(!(await p.evaluate(() => !!fight)));
@@ -324,8 +347,20 @@ async function run(browser, alt) {
     assert((await read()).beaten.length>=6);
     await zone('spring');
     await talk();
-    assert.equal(await p.evaluate(()=>level()),5);
+    assert.equal(await p.evaluate(()=>level()),2);
     assert.match(await p.innerText('#q-quest'),/推奨 Lv.5/);
+    console.log('Spring route',alt?'gloves':'milk',await p.evaluate(()=>Growth.progress(-1)));
+    if (await p.evaluate(()=>S.mio.run.hp<S.mio.run.max && S.drinks)) {
+      await p.keyboard.press('i');await choose('drink');
+    }
+    // These short routes are below the recommended level. Spend the coins
+    // earned on the way up, using the regular weapon shop before the fight.
+    await p.keyboard.press('Space');
+    await p.click('#status [data-tab="2"]');
+    await p.click('#status [data-weapon=pipe]');
+    await p.click('#status [data-equip]');
+    assert.equal(await p.innerText('.st-equipped'),'鉄パイプ');
+    await p.keyboard.press('Space');
     await shot('pool');
     await at(570, 475);
     await talk();
@@ -350,7 +385,7 @@ async function run(browser, alt) {
       await talk();
     }
     await is('lure');
-    assert.equal(await p.evaluate(()=>level()),5);
+    assert.equal(await p.evaluate(()=>level()),2);
     const mark = alt ? 'disk' : 'west';
     const x = alt ? 752 : 139,
       y = alt ? 166 : 181;

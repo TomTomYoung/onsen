@@ -121,6 +121,7 @@ function newState() {
     y: 610,
     area: 0,
     done: 0,
+    expScale: Growth.scale,
     experience: {},
     gear: Weapons.fresh(),
     hp: 52,

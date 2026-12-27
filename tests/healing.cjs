@@ -64,7 +64,7 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
 
     // Use two bottles, including a partial heal. Selecting a healthy companion
     // or holding down the key must not waste one.
-    await p.evaluate(()=>{S.experience[-1]=180;S.hp=5;hud()});
+    await p.evaluate(()=>{S.experience[-1]=1800;S.hp=5;hud()});
     await key('i');await key('2');await key('a');
     assert.deepEqual(await state(),[5,2]);
     await key('1');await p.keyboard.down('a');await p.keyboard.down('a');await p.keyboard.up('a');

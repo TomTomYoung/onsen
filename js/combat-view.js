@@ -93,14 +93,17 @@ const BattleView = (() => {
         hero = f.units[f.focus],
         aim = f.aim;
       const name = f.practice ? '模擬戦　' : '';
-      text($('.cb-enemy b'), f.extra ? (f.practice?'模擬戦　':'')+'敵合計' : f.name);
+      const group=f.escorts.length>0;
+      const attacker=aim ? enemies.find(e=>e.slot===aim.enemy) : enemies[(f.turn-1)%enemies.length];
+      const move=f.ridge && attacker ? MountainCombat.list[attacker.species][3] : attacker?.move || f.move;
+      text($('.cb-enemy b'), group ? name+'敵 残り'+enemies.length+'/'+(f.escorts.length+1)+'体' : f.name);
       text($('.cb-enemy small'), f.hp + ' / ' + f.max);
       bar($('.cb-enemy i'), f.hp / f.max);
       $('.cb-risk').classList.toggle('danger', !!aim);
       text(
         $('.cb-risk span'),
         aim
-          ? (aim.smash ? '地点攻撃' : f.ridge ? MountainCombat.list[aim.enemy===-2?f.extra.species:f.species][3] : aim.heavy ? f.move : '攻撃') +
+          ? (aim.smash ? '地点攻撃' : f.ridge || aim.heavy ? move : '攻撃') +
               ' → ' +
               f.units[aim.slot].name +
               '　' +
@@ -112,7 +115,7 @@ const BattleView = (() => {
                 : f.cast < 0
                   ? '足止め中'
                   : f.turn % 3 === 0
-                    ? '次は ' + f.move
+                    ? '次は ' + move
                     : '次の攻撃まで'),
       );
       bar($('.cb-risk i'), f.cast / f.period);
@@ -166,11 +169,14 @@ const BattleView = (() => {
       const target = picker?.target;
       const label = target ? target.name + (count>1 ? '　'+(picker.opts.indexOf(target)+1)+'/'+count : '') : picker ? '対象なし' : '単体技なし';
       text($('.cb-target'),label);
+      $('.cb-target').style.fontSize=label.length>12?'12px':'';
       button('w').disabled = button('e').disabled = count<2;
       button('x').disabled = !hero.queue && !hero.path.length;
       for (const cmd of commands) {
         const btn = button(cmd.key);
-        text(btn.querySelector('span'),cmd.label);
+        const caption=btn.querySelector('span');
+        text(caption,cmd.label);
+        caption.style.fontSize=cmd.label.length>=7?'13px':'';
         text(btn.querySelector('small'),cmd.hint);
         btn.classList.toggle('queued',hero.queue?.command===cmd.id);
         btn.classList.toggle('preview',selected===cmd);
@@ -365,7 +371,7 @@ const BattleView = (() => {
         const returning = elapsed - contact - hold;
         progress = returning > 0 ? (1 - Math.min(1, returning / back)) ** 2
           : Math.min(1, elapsed / contact) ** 1.4;
-        const src = act.slot === -2 ? f.extra : act.slot < 0 ? f.enemy : f.units[act.slot];
+        const src = act.slot < 0 ? EnemyGroup.at(f,act.slot) : f.units[act.slot];
         if (act.special) {
           progress=0;
         } else if (act.projectile) {
@@ -393,7 +399,7 @@ const BattleView = (() => {
           if (isTarget(u)) ellipse(x,y,u.slot===-1 && f.index===3?97:45,16,'#ffc13558','#ffe887',4);
           if (now < f.flinch && f.struck === u.slot) x += Math.sin(now / 14) * 7;
           if(f.ridge){
-            const i=u.slot===-2?f.extra.species:f.species;
+            const i=u.species;
             MountainArt.foe(c,i,x,y,now,1.1,moving?progress:0,a?.enemy===u.slot ? .65 : 0,x<f.units[0].x);
           }else if (f.id === 'giant') {
             if (a?.smash) {
@@ -431,17 +437,19 @@ const BattleView = (() => {
             const swollen = f.released && (f.aim || moving);
             BattleArt.draw(c,swollen?'swollen':'puddle',x,y+Math.round(bob/2),swollen?124:110);
           } else {
-            const key = u.slot === -2 ? 'tanuki' : f.story && f.id!=='invader' ? 'drone' : f.id;
+            const key = f.story && f.id!=='invader' ? 'drone' : u.key;
             const wind = a?.heavy && a.enemy===u.slot ? clamp((1950-f.period+f.cast)/470,0,1) : 0;
             BattleArt.foe(c,key,x,y,now,moving?progress:0,wind);
           }
-          const top = f.ridge?MountainArt.width[u.slot===-2?f.extra.species:f.species]+15:u.slot===-2 ? 108 : f.id === 'giant' ? 171 : f.story ? 115 : f.index === 3 ? 151 : 113;
-          block(x, y - top + 8, f.index===3 && u.slot!==-2 ? 131 : f.id==='giant' ? 83 : 51, y + 11);
-          if (f.extra) {
+          const top = f.ridge?MountainArt.width[u.species]+15:u.slot<-1 ? 108 : f.id === 'giant' ? 171 : f.story ? 115 : f.index === 3 ? 151 : 113;
+          block(x, y - top + 8, f.index===3 && u.slot===-1 ? 131 : f.id==='giant' ? 83 : 51, y + 11);
+          if (f.escorts.length) {
             rect(x-32,y+6,64,6,ink);
-            rect(x-31,y+7,Math.ceil(62*u.hp/(u.slot===-2?f.extra.max:f.max-f.extra.max)),4,'#ff7c86');
+            rect(x-31,y+7,Math.ceil(62*u.hp/u.max),4,'#ff7c86');
+            // The full name can be hidden by nearby sprites. Keep the letter on the HP bar.
+            if (u.suffix && !moving) plaque(x+(x>f.enemy.x+10?36:-36),y+14,u.suffix,isTarget(u)?gold:'#fff5df',13);
           }
-          if (!moving) label(x,y-top,y+37,(isTarget(u)?'▼ ':'')+u.name+(f.extra?' '+u.hp:''),isTarget(u)?gold:'#ffb2ab',15,isTarget(u)?5:1);
+          if (!moving) label(x,y-top,y+37,(isTarget(u)?'▼ ':'')+u.name+(f.escorts.length?' '+u.hp:''),isTarget(u)?gold:'#ffb2ab',15,isTarget(u)?5:1);
           continue;
         }
         if(u.swallowed>now)continue;

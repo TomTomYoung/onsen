@@ -145,7 +145,10 @@ const Mountain = (() => {
     function add(id,x,y,label,kind,more={}){out.push({id,x,y,label,kind,r:76,...more});}
     function enemy(id,x,y,species,tool,optional=false) {
       if(q.beaten.includes(id)||m.bosses.includes(id)) return;
-      add(id,x,y,MountainCombat.list[species][0]+'と戦う','robot',{species,tool,optional,r:95,alert:['woods10','woods12','trail9','trail14'].includes(id)?58:89});
+      const pack=MountainCombat.pack(id,species);
+      const size=pack.some(i=>i!==species) ? ' ほか'+pack.length+'体' : pack.length ? ' ×'+(1+pack.length) : '';
+      const label=MountainCombat.list[species][0]+size;
+      add(id,x,y,label+'と戦う','robot',{species,pack,tool,optional,r:95,alert:['woods10','woods12','trail9','trail14'].includes(id)?58:89});
     }
     const room=rooms[map];
     if(room){
@@ -275,7 +278,7 @@ const Mountain = (() => {
       S.drinks+=3;
       return say('滝壺の主','主は網を引きちぎって滝の向こうへ帰っていった。釣り人からお礼に牛乳を３本もらった。');
     }
-    notify(d.name+'を倒した！　＋'+d.reward+'円');
+    notify((d.escorts.length ? '敵を全滅させた！' : d.name+'を倒した！')+'　＋'+d.reward+'円');
   }
   return {zones,rooms,maps,has,pass,packs,treasure,secrets,shortcuts,state,phase,night,migrate,arrival,task,objects,interact,win};
 })();

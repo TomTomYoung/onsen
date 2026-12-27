@@ -4,6 +4,45 @@ let fight = null;
 function battle(index) {
   if (!fight && !Mio.active() && (S.mio.fused || (S.mio.hill && index !== 3))) Battle.town(index);
 }
+// Enemy slots stay fixed even after a KO. Saves and queued actions use the
+// original first two target IDs, so a reload never redirects an attack.
+const EnemyGroup = (() => {
+  function town(index,practice) {
+    if (practice) return [{key:'tanuki',name:'タヌキ',x:545,y:355,hp:40,max:40}];
+    if (index===3) return [];
+    const count = Math.min(2, S.wins[index] + (index===0 ? 0 : index));
+    const [key,name,hp,damage,move] = [
+      ['tanuki','タヌキ',16,4,'しっぽ払い'],
+      ['punk','子分',21,5,'体当たり'],
+      ['drone','警備機',20,5,'電撃'],
+    ][index];
+    return Array.from({length:count},(_,i)=>({key,name,hp,max:hp,damage,move,x:572,y:i?164:328}));
+  }
+  const at = (f,slot) => slot===-1 ? f.enemy : f.escorts[-slot-2];
+  // The top bar and old saves contain the total, including all escorts.
+  function lead(f) {
+    let hp=f.hp, max=f.max;
+    for (const e of f.escorts) {hp-=e.hp;max-=e.max;}
+    return {...f.enemy,id:'enemy',slot:-1,name:f.name,species:f.species,key:f.id,
+      damage:f.damage,move:f.move,hp,max};
+  }
+  function living(f) {
+    const group=[lead(f), ...f.escorts.map((e,i)=>({...e,id:i?'extra'+(i+1):'extra',slot:-2-i}))];
+    for (const unit of group) {
+      const same=group.filter(t=>t.name===unit.name);
+      if (same.length>1) unit.suffix='ABC'[same.indexOf(unit)];
+    }
+    return group.filter(t=>t.hp>0).map(t=>{
+      if (t.suffix) t.name+=' '+t.suffix;
+      return t;
+    });
+  }
+  function adjust(f,slot,delta) {
+    if (slot!==-1) at(f,slot).hp+=delta;
+    f.hp+=delta;
+  }
+  return {town,at,lead,living,adjust};
+})();
 const Battle = (() => {
   const pref = 'onsen:hinata:party-mode:1';
   let auto = true,
@@ -148,8 +187,8 @@ const Battle = (() => {
       fullSize,
       id: f.key,
       name: f.name,
-      hp: practice ? 300 : f.hp,
-      extra: practice ? {name:'タヌキ',x:545,y:355,hp:40,max:40} : null,
+      hp: practice ? 260 : f.hp,
+      escorts: EnemyGroup.town(index,practice),
       damage: practice ? 8 : f.power,
       move: f.move,
       enemy,
@@ -219,7 +258,7 @@ const Battle = (() => {
       d.shoulder=S.mio.joined && !Mio.fullSize();
       MountainCombat.setup(d,target,object);
     }
-    if (prev) d.hp = prev.hp;
+    if (prev) { d.hp = prev.hp; d.escorts = []; }
     begin(d);
   }
   function begin(d, resume = false) {
@@ -227,7 +266,10 @@ const Battle = (() => {
     held = {};
     dialog = null;
     lastSave = d.time || 0;
+    d.escorts ??= d.extra ? [d.extra] : [];
+    delete d.extra;
     if (!resume) {
+      for (const e of d.escorts) d.hp+=e.hp;
       Object.assign(d, {
         format: 1,
         focus: 0,
@@ -279,14 +321,17 @@ const Battle = (() => {
         u.dir = direction(d.enemy.x - u.x, d.enemy.y - u.y);
         occupied.push(u);
       }
-      if(d.ridge && d.extra){
-        Object.assign(d.extra,spot(d.extra.x,d.extra.y,occupied));
-        occupied.push(d.extra);
-      }
       for (const o of d.props) if (o.type !== 'drain') {
         Object.assign(o, spot(o.x, o.y, occupied));
         const h=d.units[0];
         if(d.ridge&&dist(h,o)>225)Object.assign(o,spot(h.x,h.y,occupied));
+      }
+      if (d.ridge) {
+        occupied.push(...d.props);
+        for (const e of d.escorts) {
+          placeEscort(e,occupied);
+          occupied.push(e);
+        }
       }
       say(
         d.practice
@@ -296,6 +341,7 @@ const Battle = (() => {
           : wet()
             ? '澪「私が栓を抜きます。あの人を立たせて！」'
             : d.id === 'slime' ? '澪の足に巻きついたスライムを「たたかう」で攻撃！'
+              : d.escorts.length ? '敵は'+(1+d.escorts.length)+'体。W / E で標的を選択。範囲攻撃でまとめて狙える。'
               : '矢印で近づく。敵も仕掛けも「たたかう」。W / E で対象変更。',
         3300,
       );
@@ -333,6 +379,30 @@ const Battle = (() => {
       }
     }
     return { x, y };
+  }
+  // Keep enemies on walkable ground and leave room around the party and tools.
+  // Prefer a spread that a well-aimed bottle can hit in a single throw.
+  function placeEscort(e,occupied) {
+    const center=fight.enemy;
+    let best, score=Infinity;
+    for (let r=108;r<=312;r+=16) {
+      for (let i=0;i<24;i++) {
+        const a=i*Math.PI/12, x=center.x+Math.cos(a)*r, y=center.y+Math.sin(a)*r;
+        if (x<60 || x>900 || y<118 || y>373 || !open(x,y)) continue;
+        const p={x,y};
+        const cost=Math.abs(r-132) + Math.max(0,170-y) +
+          occupied.reduce((sum,o)=>sum+Math.max(0,(o.type?82:106)-dist(o,p))*6,0) +
+          Math.abs(y-center.y)*.14 + Math.max(0,dist(fight.units[0],p)-215);
+        if (cost<score) {best=p;score=cost;}
+      }
+    }
+    Object.assign(e,best || spot(center.x-132,center.y,occupied));
+  }
+  function reinforce(e) {
+    const f=fight;
+    placeEscort(e,[...f.units,...f.props,...f.escorts]);
+    f.escorts.push(e);
+    f.hp+=e.hp;f.max+=e.max;
   }
   // Navigation in arena coordinates. The story uses the exploration map's collision mask.
   function routeFor(u, dest, radius) {
@@ -410,13 +480,7 @@ const Battle = (() => {
   }
   // A stable key is stored per target. Never silently fall back to a different
   // target after the player has committed an action.
-  function enemies() {
-    const f = fight, list = [];
-    const hp = f.hp - (f.extra?.hp || 0);
-    if (hp > 0) list.push({ ...f.enemy, id:'enemy', hp, name:f.name, slot:-1 });
-    if (f.extra?.hp) list.push({ ...f.extra, id:'extra', slot:-2 });
-    return list;
-  }
+  const enemies = () => EnemyGroup.living(fight);
   function targets(u,c) {
     const byRange = p => dist(u,p) <= c.range;
     if (c.target === 'self') return [u];
@@ -431,7 +495,8 @@ const Battle = (() => {
     const f = fight, c = Commands.catalog(u,f.practice || S.mio.fused)[id];
     const opts = targets(u,c);
     const preferred = u.queue?.command === id ? u.queue.target : u.target;
-    const target = opts.find(t=>t.id===preferred) || opts[0];
+    const target = opts.find(t=>t.id===preferred) ||
+      (f.escorts.length && id==='act' && opts.find(t=>!t.type)) || opts[0];
     let reason = '';
     if (!target) reason = c.target === 'hero' ? '用務員が範囲外' : '範囲内に対象なし';
     else if (c.cost > u.mp) reason = '気合が足りない';
@@ -549,8 +614,7 @@ const Battle = (() => {
     } else {
       const actual = Math.min(target.hp,n);
       source.dealt += actual;
-      f.hp -= actual;
-      if (target.id === 'extra') f.extra.hp -= actual;
+      EnemyGroup.adjust(f,target.slot,-actual);
       if (f.aim && f.aim.enemy === target.slot && target.hp === actual) {
         f.aim = null;
         f.cast = 0;
@@ -680,7 +744,7 @@ const Battle = (() => {
   }
   // Battle coordinates stay authoritative for field commands and for saves. The
   // renderer interpolates a lunge, while every hit resolves once at contact.
-  const enemyAt = slot => slot === -2 ? fight.extra : fight.enemy;
+  const enemyAt = slot => EnemyGroup.at(fight,slot);
   function lunge(slot, victim, amount, heavy, counter = false) {
     const f = fight, from = slot < 0 ? enemyAt(slot) : f.units[slot];
     const to = slot < 0 ? f.units[victim] : enemyAt(victim);
@@ -804,15 +868,16 @@ const Battle = (() => {
     if (covered) f.cover = null;
     const attacker = enemies().find(t=>t.slot===a.enemy) || enemies()[0];
     if(f.ridge)return MountainCombat.attack(f,attacker,target,a,covered,ridgeAPI);
-    say(attacker.name + '　' + (a.heavy ? f.move : '攻撃') + ' → ' + target.name, 1100);
-    lunge(attacker.slot, target.slot, a.heavy ? f.damage * 2 + 4 : f.damage, a.heavy);
+    const power=attacker.damage ?? f.damage;
+    say(attacker.name + '　' + (a.heavy ? attacker.move || f.move : '攻撃') + ' → ' + target.name, 1100);
+    lunge(attacker.slot, target.slot, a.heavy ? power * 2 + 4 : power, a.heavy);
     f.action.covered = covered;
     if (a.heavy && attacker.slot === -1 && ['boss','alien','invader'].includes(f.id)) {
       Object.assign(f.action,{ special:f.id, contact:420, back:100 });
     }
   }
 
-  const ridgeAPI={spot,fx,hurt,enemies,say,damage,lunge};
+  const ridgeAPI={spot,fx,hurt,enemies,say,damage,lunge,reinforce};
   function step(ms) {
     const f = fight;
     if (!f || dialog) return;
@@ -874,7 +939,7 @@ const Battle = (() => {
       : d.id === 'giant' ? '巨人の動きが止まった。'
       : d.id === 'invader' ? '男の子を襲った宇宙人を倒した。'
       : d.id === 'slime' ? '澪を助け出した。　Space → 武器で、武器の購入と装備ができます。'
-      : d.ridge ? d.name+'を倒した。　＋'+d.reward+'円'+(d.stolen?'　盗まれた小銭を取り戻した。':'')
+      : d.ridge ? (d.escorts.length?'敵を全滅させた。':d.name+'を倒した。')+'　＋'+d.reward+'円'+(d.stolen?'　盗まれた小銭を取り戻した。':'')
       : '警備機を倒した。　＋30円';
     Music.result(won);
     modal({
@@ -1072,14 +1137,14 @@ const Battle = (() => {
     held = {};
     Music.result(false);
   }
-  return { reset, story, town, practice, modeName, mode, tick, key, point, option, input, blur,
+  return { reset, story, town, practice, enemies, modeName, mode, tick, key, point, option, input, blur,
     reslot, refresh:render, release:()=>{held={};} };
 })();
 function reportCard(d, result, reward) {
   const heading = { won: '勝利', lost: '敗北', fled: '離脱' }[result];
   const rows = d.units.map(u => `<div class="score-row"><b>${u.name}</b><span>${u.hp} / ${u.max}</span><span>${u.actions}</span><span>${u.dealt}</span><span>${u.taken}</span></div>`).join('');
   return `<div class="score" data-outcome="${result}">
-    <div class="score-title"><small>${d.practice ? '模擬戦' : '戦闘結果'}</small><strong>${heading}</strong><span>${d.name}</span></div>
+    <div class="score-title"><small>${d.practice ? '模擬戦' : '戦闘結果'}</small><strong>${heading}</strong><span>${d.name}${d.escorts.length?'　計'+(1+d.escorts.length)+'体':''}</span></div>
     <div class="score-row score-legend"><span>仲間</span><span>残り HP</span><span>行動</span><span>与ダメージ</span><span>被ダメージ</span></div>
     ${rows}${result==="won"?Growth.report(d):""}<div class="score-reward">${reward}</div>
   </div>`;

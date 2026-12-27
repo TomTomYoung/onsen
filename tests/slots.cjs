@@ -71,7 +71,7 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname, 
     assert.deepEqual(await read(),contact);
     await key('Space'); await advance(500);
     d = await read();
-    assert.equal(d.extra.hp,26); assert.equal(d.hp,269);
+    assert.equal(d.escorts[0].hp,26); assert.equal(d.hp,269);
     console.log('Field controls, individual slots, pause during charge + impact, W/E, F for enemy and prop OK');
 
     await key('r'); await key('b');
@@ -98,7 +98,7 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname, 
     assert.equal((await read()).units[0].queue,null);
     await key('Space'); await ready(); await key('d');
     d=await read();
-    assert.equal(d.hp,276); assert.equal(d.extra.hp,28);
+    assert.equal(d.hp,276); assert.equal(d.escorts[0].hp,28);
     assert.equal(d.units[0].mp,4); assert(!d.props[0].spent);
     console.log('Range, cancellation without retarget or cost, keyboard remap, enemy-only sweep OK');
 

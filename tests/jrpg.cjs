@@ -110,7 +110,7 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname, 
     await press('1');
     await p.evaluate(() => {
       for (let i = 0; i < 650 && !fight.result; i++) {
-        const target = fight.hp > fight.extra.hp ? fight.enemy : fight.extra;
+        const target = fight.hp > fight.escorts[0].hp ? fight.enemy : fight.escorts[0];
         if (i%10 === 0) Battle.point(target.x,target.y);
 
         if (!fight.units[0].queue) Battle.input(fight.units[0].mp >= 3 ? 'd' : 'a');

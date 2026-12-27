@@ -18,6 +18,19 @@ const MountainCombat = (() => {
   const tools=[['蜂の巣','巣を落とす'],['丸太','転がす'],['廃タイヤ','はめる'],['消火器','噴射する'],
     ['水門','水を抜く'],['落石','岩を落とす'],['釣り竿','引き寄せる'],['バーベキューコンロ','火を放つ'],
     ['間欠泉','噴き上げる'],['送湯管のバルブ','蒸気を放つ'],['円盤の残骸','短絡させる']];
+  // Companions by lead species. Dogs, scouts and sulphur slimes can also
+  // summon during combat. The first dog on the trail still begins alone.
+  const packs = {
+    0:[0], 1:[1,1], 2:[2], 4:[4], 5:[5,5], 6:[5,5],
+    7:[7], 8:[8,8], 9:[8], 12:[12,12], 14:[14], 15:[8],
+    17:[17], 18:[13,18], 19:[18], 20:[18,19], 23:[5,5]
+  };
+  const pack = (id,i) => id==='woods0' ? [] : packs[i] || [];
+  function escort(species,hp) {
+    const [name,base]=list[species];
+    const max=hp ?? Math.ceil(base*.55);
+    return {species,name,hp:max,max};
+  }
   function setup(f,n,object){
     const i=n.species,[name,hp,damage,move,reward,period]=list[i];
     const veteran=S.mio.joined && !n.optional;
@@ -28,71 +41,67 @@ const MountainCombat = (() => {
     const o=object('tool'+n.tool,'ridge',label,action,h.x+f.face*135,h.y+46);
     o.tool=n.tool;
     f.props=[o];
-    // A repair drone always arrives with a damaged escort.
-    if(i===19 || (veteran&&[5,12,17].includes(i))){
-      const species=i===19?18:i, power=i===19?26:20;
-      f.extra={x:f.enemy.x-138*f.face,y:f.enemy.y+36,species,name:list[species][0],hp:power,max:power};
-      f.hp+=power;
-    }
+    f.escorts=(n.pack || pack(n.id,i)).map(s=>escort(s,i===19 ? 26 : undefined));
     if(n.tool===8)f.eruptAt=4800;
   }
-  const type=(f,slot)=>slot===-2?f.extra.species:f.species;
   function mitigate(f,t,u,n){
-    if(t.slot===-2 || f.exposed>f.time)return n;
+    if(f.exposed>f.time)return n;
     if(f.dryUntil>f.time)return Math.ceil(n*1.6);
-    if((f.species===7 && (u.x-t.x)*f.face>=0)||f.species===20)return Math.max(1,Math.ceil(n*.55));
+    if((t.species===7 && (u.x-t.x)*f.face>=0)||t.species===20)return Math.max(1,Math.ceil(n*.55));
     return n;
   }
-  function summon(f,i,hp,{fx,spot,say}){
-    if(f.extra)return;
-    const pos=spot(f.enemy.x-f.face*134,f.enemy.y+35,[...f.units,...f.props]);
-    f.extra={...pos,species:i,hp,max:hp,name:list[i][0]};
-    f.hp+=hp;f.max+=hp;
-    fx(f.extra,'参戦！','#ffdda1');
-    say(f.name+'の'+f.move+'！　'+f.extra.name+'が加わった。');
+  function summon(f,i,hp,{fx,reinforce,say}){
+    const ally=escort(i,hp);
+    reinforce(ally);
+    fx(ally,'参戦！','#ffdda1');
+    say(f.name+'の'+f.move+'！　'+ally.name+'が加わった。');
   }
   function hit(f,t,api){
-    if(!f.hp || t.slot===-2 || f.hp<=(f.extra?.hp||0))return;
-    if(f.species===16 && !f.extra && f.hp<=f.max*.63)summon(f,16,16,api);
-    if(f.species===11&&!f.angry && f.hp<=f.max/2){
+    if(t.slot!==-1)return;
+    const lead=EnemyGroup.lead(f);
+    if(!lead.hp)return;
+    if(f.species===16 && !f.escorts.length && lead.hp<=lead.max*.63)summon(f,16,16,api);
+    if(f.species===11&&!f.angry && lead.hp<=lead.max/2){
       f.angry=true;f.period=2400;f.damage+=4;
       api.fx(f.enemy,'激怒！','#ff8374');
     }
   }
   function recover(f,slot,n,fx){
-    const other=slot===-2,old=other?f.extra.hp:f.hp-(f.extra?.hp||0);
-    const max=other?f.extra.max:f.max-(f.extra?.max||0);
-    const gain=Math.min(n,max-old);
-    if(gain<=0||old<=0)return;
-    if(other)f.extra.hp+=gain;
-    f.hp+=gain;
-    fx(other?f.extra:f.enemy,'＋'+gain,'#99ffb7');
+    const unit=slot===-1 ? EnemyGroup.lead(f) : EnemyGroup.at(f,slot);
+    const gain=Math.min(n,unit.max-unit.hp);
+    if(gain<=0||unit.hp<=0)return;
+    EnemyGroup.adjust(f,slot,gain);
+    fx(unit,'＋'+gain,'#99ffb7');
   }
   function attack(f,attacker,target,a,covered,api){
     const {fx,say,lunge}=api;
-    const i=type(f,attacker.slot),[name,,power,move]=list[i];
+    const i=attacker.species,[,,power,move]=list[i];
     const base=attacker.slot===-1?f.damage:power;
     if(f.blind){
       f.blind=false;f.turn++;fx(attacker,'空振り');say('消火剤で視界を失っている。');return;
     }
-    if((i===0||i===13)&&!f.extra){
+    if((i===0||i===13)&&!f.escorts.length){
       summon(f,i===0?0:18,i===0?13:24,api);f.turn++;return;
     }
-    if(i===14 && f.hp<f.max && f.turn%2===1){
+    if(i===14 && attacker.hp<attacker.max && f.turn%2===1){
       recover(f,attacker.slot,13,fx);say('温泉ザルは湯に浸かって傷を癒やした。');f.turn++;return;
     }
-    if(i===19 && f.extra?.hp && f.extra.hp<f.extra.max){
-      recover(f,-2,12,fx);say('修理機が警備機を修理した。');f.turn++;return;
+    if(i===19){
+      const damaged=api.enemies().find(e=>e.slot!==attacker.slot && e.hp<e.max);
+      if(damaged){
+        recover(f,damaged.slot,12,fx);
+        say('修理機が'+damaged.name+'を修理した。');f.turn++;return;
+      }
     }
     if(i===10 && !covered)target=f.units.find(u=>u.slot && u.hp && !(u.swallowed>f.time))||target;
     const heavy=a.heavy,amount=heavy?base*2+2:base;
     lunge(attacker.slot,target.slot,amount,heavy);
     Object.assign(f.action,{species:i,covered,projectile:[2,5,6,12,18,20].includes(i)});
     if(f.action.projectile)f.action.contact=390;
-    say(name+'　'+move+' → '+target.name,1500);
+    say(attacker.name+'　'+move+' → '+target.name,1500);
   }
   function contact(f,a,target,{hurt,fx,say}){
-    const i=a.species,origin=a.slot===-2?f.extra:f.enemy,hp=target.hp,defended=target.guard;
+    const i=a.species,origin=EnemyGroup.at(f,a.slot),hp=target.hp,defended=target.guard;
     hurt(target,a.amount,a.heavy,false,a.covered);
     const lost=hp-target.hp;
     if(defended||!lost)return;
@@ -142,7 +151,7 @@ const MountainCombat = (() => {
         say('蜂が敵と巣の近くの仲間に襲いかかった！');break;
       case 1:
         for(const t of enemies()){
-          const p=t.slot===-2?f.extra:f.enemy;
+          const p=EnemyGroup.at(f,t.slot);
           const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy)||1;
           Object.assign(p,spot(p.x+dx*65/d,p.y+dy*65/d));
           damage(16,u,t);
@@ -155,7 +164,7 @@ const MountainCombat = (() => {
         say('水が引いた！　水が戻るまで敵が無防備になる。');break;
       case 5:damage(30,u);break;
       case 6:{
-        const t=enemies()[0],p=t.slot===-2?f.extra:f.enemy;
+        const t=enemies()[0],p=EnemyGroup.at(f,t.slot);
         Object.assign(p,spot(u.x+(u.x<t.x?64:-64),u.y));
         f.exposed=f.time+5400;
         damage(14,u,t);say('針が掛かった！　引き寄せて守りを崩した。');break;
@@ -163,7 +172,9 @@ const MountainCombat = (() => {
       case 7:all(13);f.burn={owner:u.slot,left:3,next:f.time+1150};break;
       case 8:f.eruptAt=0;all(27);stun(900);say('噴出口を敵の方へ向けた！');break;
       case 9:f.exposed=f.time+5600;all(17);say('噴き出した蒸気で装甲をはがした。');break;
-      case 10:all([13,18,19,20].includes(f.species)?32:18);stun(1200);break;
+      case 10:
+        for(const t of enemies())damage([13,18,19,20].includes(t.species)?32:18,u,t);
+        stun(1200);break;
     }
   }
   function tick(f,{hurt,say,fx,damage,enemies}){
@@ -190,5 +201,5 @@ const MountainCombat = (() => {
     }
     if(f.aim && (!f.units[f.aim.slot].hp || f.units[f.aim.slot].swallowed>f.time))f.aim=null;
   }
-  return {list,tools,setup,mitigate,hit,attack,contact,use,tick};
+  return {list,tools,pack,setup,mitigate,hit,attack,contact,use,tick};
 })();
