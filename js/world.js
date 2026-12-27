@@ -145,6 +145,28 @@ function maxHP() {
   const early = S.mio.hill || (S.mio.run?.kind === 'main' && !S.mio.joined);
   return (early ? 28 : 48) + level() * 4;
 }
+// Town and story maps have different live HP records. Only the hero carries
+// damage between battles. Companions start each encounter at full health.
+const Milk = (() => {
+  const amount = (hp, max) => hp > 0 ? Math.max(0, Math.min(30, max - hp)) : 0;
+  function field(id = -1) {
+    const q = S.mio.run, hp = q?.hp ?? S.hp;
+    if (fight || q?.duel) return {gain:0, reason:'戦闘中は技で使用'};
+    if (!(S.drinks>0)) return {gain:0, reason:'残り０本'};
+    if (id !== -1) return {gain:0, reason:'HP満タン'};
+    if (hp <= 0) return {gain:0, reason:'使用不可'};
+    const gain = amount(hp, q?.max ?? maxHP());
+    return {gain, reason:gain ? '' : 'HP満タン'};
+  }
+  function drink(id = -1) {
+    const {gain} = field(id);
+    if (!gain) return 0;
+    (S.mio.run || S).hp += gain;
+    S.drinks--;
+    return gain;
+  }
+  return {amount, field, drink};
+})();
 function allKeys() {
   return S.wins.slice(0, 3).every((n) => n > 0);
 }
