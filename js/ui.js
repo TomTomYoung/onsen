@@ -43,6 +43,8 @@ function restore() {
       }
       S = { ...newState(), ...data, v: 3, mio };
       Party.normalize();
+      Growth.restore(data);
+      Weapons.restore();
       Commands.migrate();
       // The first boot creates a save before any input. Old keys may hold real progress.
       continued = mio.at !== 'call' &&
@@ -278,6 +280,10 @@ function talk(id) {
   if (s === 2) {
     S.stage[id] = 3;
     S.done++;
+    const rewards = Growth.plan([-1, ...Party.ids(), ...(Party.giant()?[-2]:[])], 30);
+    Growth.award(rewards);
+    const raised = rewards.filter(r=>r.up).map(r=>
+      (r.id===-1?Commands.heroName():r.id===-2?'巨人':residents[r.id].first)+' Lv.'+r.after.lv);
     S.coins += 80;
     S.bonds[id] = 0;
     S.track = activeIds()[0]?.id ?? null;
@@ -286,7 +292,8 @@ function talk(id) {
     refresh();
     return dialog(
       r.name,
-      r.thanks + '<br><span class="label">お礼に80円。HP・気合が全快。同行中は' + job(id)[1] + '。</span>',
+      r.thanks + '<br><span class="label">お礼に80円。同行者全員にEXP＋30。HP・気合が全快。' +
+        (raised.length ? '<br>レベルアップ！　'+raised.join('、')+'<br>' : '') + '同行中は' + job(id)[1] + '。</span>',
       [['仲間に誘う', () => join(id), 'primary'], ...visitOptions(id), ['また今度', closePanel]],
       id,
     );
