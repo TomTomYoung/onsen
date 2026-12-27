@@ -106,6 +106,19 @@ case 'ring':ell(x,y,23,21,'#542a1d');ell(x,y-2,21,19,'#ffce5a');ell(x,y-2,15,13,
 case 'cord':for(let i=0;i<3;i++){g.beginPath();g.moveTo(x,y+i*4);g.bezierCurveTo(x+60,y+50,h-65,z+40,h,z+i*4);g.strokeStyle=i===0?'#491931':'#ff4a52';g.lineWidth=i===0?7:3;g.stroke()}break;
 case 'triangle':path([[x-41,y],[x,y-80],[x+41,y]],'#fcdb78',4);break;
 case 'screen':imgBox('A0',x,y,h,z);break;
+case 'passage':{
+  // The unprinted right side of Shirai's photograph shows the open exit.
+  round(x-158,y-219,306,225,2,'#382e31','#211922',8);
+  rect(x-150,y-212,290,209,'#534447');
+  rect(x-87,y-205,205,205,'#161e30');
+  rect(x-70,y-184,175,184,'#242d43');
+  rect(x-70,y-12,175,12,'#827166');
+  path([[x-87,y-205],[x-9,y-180],[x-9,y+9],[x-87,y]],'#413a42',3,true);
+  for(let i=0;i<6;i++)rect(x-81+i*11,y-178+i*2,8,176-i,'#685652');
+  rect(x-80,y-84,71,9,'#352e31');
+  ell(x-22,y-79,6,6,'#dbc7a4');
+  break;
+}
 case 'shade':path([[x-30,y],[x+35,y],[x+121,y+64],[x+67,y+56]],'#0c0d22a6',2,true);break;
 case 'mic':path([[x-14,y+17],[x+11,y-12]],'#151225',14);path([[x-14,y+17],[x+11,y-12]],'#afb4e5',9);ell(x+12,y-14,15,15,'#1b1124');ell(x+12,y-14,12,12,'#e276aa');ell(x+9,y-19,5,4,'white');break;
 case 'speaker':round(x-34,y-94,68,95,5,'#22233d','#a0a6bc',3);for(let [j,r] of [[28,23],[71,12]]){ell(x,y-j,r,r,'#111428');ell(x,y-j,r*.83,r*.83,'#606078');ell(x,y-j,r*.38,r*.38,'#141327')}break;
@@ -161,7 +174,7 @@ function setPiece(s,d){
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const plain=token=>token.replace(/[-*!^?+]/g,'');
 const heroNames=['H','P'],partnerNames=['F','B','mourning'];
-const isProp=name=>/^(o\d+|p\d+|panel|card|note|tag|path|clock|plate|coffin|pin|pic|ret|cord|door|mirror|reel|spark|chain|glow|photo|chest|gem|rabbit|tv|camera|blank|speaker|van|bike)$/.test(name);
+const isProp=name=>/^(o\d+|p\d+|passage|panel|card|note|tag|path|clock|plate|coffin|pin|pic|ret|cord|door|mirror|reel|spark|chain|glow|photo|chest|gem|rabbit|tv|camera|blank|speaker|van|bike)$/.test(name);
 function castFor(shot){
   const cast={};
   for(const item of shot.actors.split(' ')){

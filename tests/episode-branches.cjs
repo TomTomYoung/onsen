@@ -1,7 +1,7 @@
 // Execute each chapter using the same compiled instructions as Akane.play.
 // Round-trip the game state through JSON between every pair of decisions.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const files=['episodes','episode-scenes','episode-games','episode-director','episode-visits'];
+const files=['episodes','episode-trials','episode-scenes','episode-games','episode-director','episode-visits'];
 const {director,books,games,scenes,visits}=vm.runInNewContext(files.map(n=>fs.readFileSync(path.join(__dirname,'../js/'+n+'.js'),'utf8')).join('\n')+
   '\n;({director:EpisodeDirector,books:EpisodeBooks,games:EpisodeGames,scenes:EpisodeScenes,visits:EpisodeVisits})',{structuredClone,midnight:t=>Math.floor(t/1440)*1440});
 let dialogs=0;
@@ -40,6 +40,63 @@ const play=(k,n,choices=[],flags={})=>{
 };
 assert.equal(visits.slot(30,1200),2640);
 assert.equal(visits.slot(19,10),1830);
+// Test outcomes as well as reachability. Retry actions must not grant a victory.
+const opened=play(4,18,['紫乃に見せる','一コマ送る','枠を広げる','紫乃に見せる','一コマ送る','戻す','枠を広げる','枠を広げる','枠を広げる','紫乃に見せる']);
+assert.match(opened.text,/額の裏/);assert.ok(opened.f.proof);
+const panel=play(7,4,['夏帆の輪を掛ける','遮断器を切る','時報を待つ','遮断器を切る','夏帆の輪を掛ける']);
+assert.match(panel.text,/同じ一分/);assert.ok(panel.f.kahoForgot&&panel.f.powerOff);
+assert.equal(play(7,5,['恭平を狙う','携帯送信機を狙う']).f.rewinds,2);
+const bust=play(9,11,['大黒を攻撃','おやつ防衛軍','投げ返す','花が源を逃がす','巨大化 ＋ 念動','二人で反撃']);
+assert.match(bust.text,/試作機に弾かれた/);assert.ok(bust.f.bust);
+const bell=play(11,9,['均を狙う','均を狙う']);
+assert.equal(bell.next,8);assert.ok(!bell.f.returned);
+const pearl=play(11,9,['貯蔵槽を割る','吊り綱を切る','光を走らせる','光の前に出る','環の受け流し','持ち主へ戻す']);
+assert.match(pearl.text,/出口がまだお父さんの方/);assert.match(pearl.text,/直後から再開/);assert.ok(pearl.f.returned);
+const minister=chapter(15,6,{saved:40});
+assert.ok(minister.f.rescuedMinister);assert.equal(minister.f.saved,41);
+const ran=play(15,7,['正面カメラ','背面カメラ','透明化して背面へ','予備電源を外す','蘭の機体へ運ぶ'],minister.f);
+assert.ok(ran.f.freed&&ran.f.cell&&ran.f.delivered);
+const fail=play(15,8,['取り付ける',...Array(4).fill('通常攻撃'),'放送室前から'],ran.f);
+assert.equal(fail.next,7);assert.equal(fail.f.saved,41);
+assert.ok(!fail.f.installed&&!fail.f.brokenShield&&!fail.f.captain&&!fail.f.cell);
+const win=play(15,8,['起動を試す','取り付ける','通常攻撃','装甲突進','悠介と挟む','二人で脱出'],chapter(15,7,fail.f).f);
+assert.ok(win.f.installed&&win.f.brokenShield&&win.f.captain&&!win.f.cell);assert.equal(win.f.saved,43);
+for(const balcony of [true,false]){
+  let r=play(17,5,[balcony?'二階の貴賓席':'正面の大階段']);
+  assert.equal(r.next,balcony?7:6);
+  r=chapter(17,r.next,r.f);
+  assert.equal(r.next,8);assert.equal(r.f.hounds,+balcony);
+  while(r.next<=11)r=chapter(17,r.next,r.f);
+  assert.equal(r.f.hounds,0);assert.equal(!!r.f.lastDog,balcony);
+}
+assert.match(play(17,12,['照明をつける','左の伯爵','右の伯爵','中央の伯爵']).text,/すり抜けた/);
+assert.ok(play(17,13,['口を狙う','鉄球を転がす','二人三脚']).f.stone);
+const photo=play(19,6,['左上','左下','左下','右上']);
+assert.equal(photo.f.photograph,2);assert.match(photo.text,/分身だった/);
+const riders=play(19,7,['降車を促す','停車ボタンを押す','封印する','降車を待つ','降車を待つ','降車を待つ','封印する']);
+assert.match(riders.text,/まだお客さん/);assert.equal(riders.f.passengers,0);
+const doll=play(20,8,['修理機を調べる','運搬機に接続','中央の射線に入れる']);
+assert.equal(doll.f.doll,65);
+const repair=play(20,9,['人形を修理','車輪を止める','車輪を止める','停止中の砲台を解体','リザルト'],doll.f);
+assert.equal(repair.f.doll,100);assert.ok(repair.f.disarmed);
+assert.ok(play(20,9,['停止中の砲台を解体','車輪を止める','リザルト']).f.disarmed);
+for(const [action,method] of [['行灯を消す','lamp'],['影の刀を壊す','blade']]){
+  const r=play(26,12,['右の灯り','左の灯り','本体を打つ',action]);
+  assert.equal(r.f.shadow,method);assert.equal(r.f.forts,1);
+}
+for(const second of [false,true]){
+  const r=play(26,13,[second?'右岸へ':'左岸へ','大刀だけを倒す','小刀だけを倒す','巻上機を回す','巻上機を戻す','巻上機を回す','二人同時に斬る']);
+  assert.deepEqual(r.f.island,{order:second?[1,0]:[0,1],bridges:3,split:2,hp:[0,0]});assert.equal(r.f.forts,2);
+}
+const spear=play(26,14,['鶴の穴','稽古槍を入れる','星の穴','稽古槍を入れる','月の穴','稽古槍を入れる','正面を守る','回転壁を回す']);
+assert.equal(spear.f.bells,3);assert.equal(spear.f.forts,4);assert.match(spear.text,/もう一つの紋/);
+const castleRetry=play(26,15,['信長を攻撃','信長を攻撃','無人の本丸へ',...Array(4).fill('正面から攻撃'),'やり直す','無人の本丸へ','城門で反撃'],{forts:5});
+assert.equal(castleRetry.f.forts,13);assert.deepEqual(castleRetry.f.nobunaga,{hp:0,retries:0});
+assert.match(play(30,31,['防御','攻撃を続ける','防御','刀を落とす']).text,/踏みとどまった/);
+assert.equal(chapter(28,5,{},(names,b)=>b.timeoutIndex).next,6);
+assert.equal(play(28,5,['中央を走る','飛び乗る','役員に止めてもらう']).next,7);
+assert.equal(play(28,5,['中央を走る','飛び乗る','三つ子を呼ぶ']).next,8);
+assert.equal(play(30,31,['正面から攻める','構え直す'],{duelLife:30}).next,30);
 const paths=[];
 for(const b of Object.values(books)){
  const chapters=director.prepare(b);

@@ -16,7 +16,7 @@ const Akane = (() => {
   let run,step,prev,ctx,clock,raf,token=0,index=0,focus,seconds=0,history=[];
   const pad=n=>String(n).padStart(2,'0');
   const script=()=>chapters[run.ch].steps;
-  const fresh=(ch=0,flags={})=>({version:2,ch,pos:0,flags,frame:{cam:[480,259,1],cast:{}}});
+  const fresh=(ch=0,flags={})=>({version:3,ch,pos:0,flags,frame:{cam:[480,259,1],cast:{}}});
   const shortTitle=n=>book?chapters[n].title:n===18?'あたしと組んでくれる？':chapters[n].title;
   function enter(view){
     previousMusic=Music.cue;
@@ -134,7 +134,13 @@ const Akane = (() => {
     const key=token;
     // Older saves used absolute offsets into a different script.
     // Retain the chapter, route and earned flags; restart only the current scene.
-    run=state.version===2?state:fresh(state.ch,state.flags);
+    const revised={
+      4:[6,10,13,17,18,19,21,26],7:[3,4,5,6],9:[11],11:[8,9],15:[6,7,8],
+      17:[5,6,7,11,12,13,14,15],19:[6,7],20:[1,3,6,8,9,10],23:[2],26:[11,12,13,14,15],28:[3,5],30:[31]
+    };
+    const changed=revised[book?.k]?.includes(state.ch+1);
+    run=state.version===3||state.version===2&&!changed?state:fresh(state.ch,state.flags);
+    run.version=3;
     root.innerHTML='<div class="ak-loading">' + (book?.full||'野中 茜') + '　　読み込み中…</div>';
     try{if(!isMio())await (book?EpisodeArt.load(book):AkaneArt.load())}catch(err){
       if(key===token) root.innerHTML='<div class="ak-loading">画像を読み込めませんでした。 <button data-cmd="retry">再試行</button> <button data-cmd="back">戻る</button></div>';
@@ -324,7 +330,9 @@ const Akane = (() => {
       step.act(n);
       // The decision is final even if the user exits during the following pan.
       if(!run.task)checkpoint();
-      if(old.task==='duel'&&run.task){
+      if(old.task==='trial'){
+        BattleSound.effect(run.task?.anim==='counter'?'heavy':run.task?.anim==='strike'?'slash':'metal',.23);
+      }else if(old.task==='duel'&&run.task){
         const hurt=run.task.life<old.stats.life;
         BattleSound.effect(hurt?'heavy':run.task.energy?'guard':'sweep',.29);
       }else if(run.task)BattleSound.effect(['prints','wide','seats','camera'].includes(step.task)?'snap':'wood',.25);
@@ -351,6 +359,10 @@ const Akane = (() => {
     const dt=Math.min(90,t-lastTime);
     lastTime=t;
     if(paused||document.hidden)return;
+    if(step.timer){
+      step.timer.remaining-=Math.max(0,dt);
+      if(step.timer.remaining<=0){advance(step.timeoutIndex);return}
+    }
     if(step.task==='search')run.flags.searchMs+=Math.max(0,dt);
     clock+=dt*speed;
     const autoplay=auto&&(watching||!step.options&&!step.film);
