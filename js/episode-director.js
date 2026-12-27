@@ -8,25 +8,15 @@ const EpisodeDirector=(()=>{
     '3.12':['zom','背中を預ける','鉄扉まで押し返す'],
     '3.17':['suit','背後を守る','腕を取る'],
     '3.22':['suit','棺の陰へ','懐に飛び込む'],
-    '3.23':['big','右手を止める','登と同時に打つ'],
     '6.8':['teen','悠太をかばう','吉乃と挟む'],
     '8.3':['kappa','水を受け流す','船着き場を抜ける'],
     '8.10':['kappa','水の腕を切る','長を打つ'],
     '9.2':['teddy','投げた玩具を防ぐ','玩具を倒す'],
-    '9.10':['gov','社員をかばう','社員を退勤させる'],
     '10.10':['B_2','笑美をかばう','千代を押し返す'],
-    '16.5':['q9','吸い込みに耐える','蛇の口を打つ'],
+    '16.5':['q9','ぼうぎょ','蛇の口を打つ'],
     '19.2':['demon','悪魔の口を塞ぐ','栞の封印'],
-    '19.8':['demon','スピーカーを切る','本物の声を届ける','speaker'],
-    '19.12':['demon','出口を開ける','幕を封じる'],
-    '21.1':['mer','排水弁を開く','海伯爵を討つ'],
     '21.3':['wolf','ゴングを外す','踏み込んで打つ','o14'],
-    '21.4':['skel','音の間を待つ','心臓を狙う','orb'],
-    '21.9':['vamp','鎖を外す','玉座を崩す'],
     '24.13':['school','リサの剣を受ける','剣を弾く'],
-    '26.3':['red','行灯を消す','影を断つ','lamp'],
-    '26.4':['ninja','仕切りを上げる','本体を打つ'],
-    '27.3':['wres','荷台を閉じる','自転車を止める','bike'],
     '30.6':['q4_2','伏せる','ヨシオと打つ'],
     '30.21':['yaku','出口を守る','二人を離す'],
     '30.30':['sword','伏せる','空振りに反撃'],
@@ -133,6 +123,7 @@ const EpisodeDirector=(()=>{
       pan(foe,590,{...action,stats:{...stats,hp:first?50:0},takeDown:defeated,zoom:1.17,
         move:part&&exists(part)&&!['o15','speaker'].includes(part)?[[part,null]]:undefined});
       pan('wide',550,{music});
+      if(!first)choice('戦闘結果　'+enemy+'　HP 0 ／ 100',[['リザルトを閉じる']]);
     }
     function cue(){
       if(date){
@@ -142,7 +133,15 @@ const EpisodeDirector=(()=>{
         say('',yes);add({to:'end'},{label:'friends'});pan('wide');say('',no);add({label:'end'});return;
       }
       if(shot.game){
-        add({task:shot.game,trial:shot.trial,...(id==='27.8'||id==='6.6'||shot.trial&&!['studio','negative','breaker','count'].includes(shot.trial)?{music:'battle'}:{})});
+        add({task:shot.game,trial:shot.trial,...(id==='27.8'||id==='6.6'||shot.trial&&!['studio','negative','breaker','count','ticket','escort'].includes(shot.trial)?{music:'battle'}:{})});
+        const outcome={
+          rearGuard:'負傷者一人と二人を救出',chairman:'拘束を解除　登の正面が開いた',rewind:'携帯送信機を破壊し、恭平を確保',bust:'大黒万作を撃破',
+          captain:'隊長の機体を撃破　保護 43 / 43',lion:'青い石を奪還',curtain:'封印成功　律子 HP 1',
+          carry:'運搬機二台を停止',sea:'海伯爵を撃破　真珠を入手',orchestra:'指揮者を撃破　楽譜を入手',
+          lantern:'夜叉丸を撃破',mirrors:'右近を撃破',trap:'槍蔵を撃破',drum:'大膳を撃破',chief:'剛を撃破',
+          bikes:'予選　１勝',counterkick:'予選　２勝',qualifier:'予選　３勝'
+        }[shot.trial];
+        if(outcome)choice('戦闘結果　'+outcome,[['リザルトを閉じる']]);
         if(id==='17.10')for(let j=1;j<=3;j++)pan('wide',340,{sound:'wood',caption:'拍手　'+j});
         else pan('wide',460,{sound:['4.15','25.9'].includes(id)?'snap':'bell',flash:id==='4.15'});
         return;

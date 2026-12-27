@@ -140,14 +140,19 @@ for(const t of [0,59999,60000,70000]){
  assert.equal(chapter(10,6,f).next,t<60000?8:7);
 }
 assert.match(chapter(11,3).text,/父にもつなげません/);
-assert.match(chapter(12,6).text,/反対のこと/);
+const explanation=play(12,4,['紙と鉛筆を渡す']);
+assert.equal(explanation.next,6);
+assert.doesNotMatch(chapter(12,6).text,/反対のこと/);
+assert.match(chapter(12,7).text,/封筒.*これ、あとで読んで.*反対のこと.*お母さん.*今のは/);
+assert.match(chapter(15,3).text,/人質四十人.*放送中は監視卓/);
+assert.match(chapter(15,6).text,/大臣を確保した.*非常用電源.*保護 41.*榊さん/);
 assert.match(chapter(13,2).text,/まだ書いてない/);
 assert.match(play(14,6,['老人','菓子職人','斉','老人','斉']).text,/頼み直す/);
 assert.equal(chapter(15,5).f.saved,40);
 assert.deepEqual(play(16,3,['廊下の奥']).f.visits,['廊下の奥','階段側']);
 assert.match(play(17,10,['右の牢を開ける','右の三人を誘導','拍手を二回']).text,/七人がそろった/);
 for(const book of [true,false]){
- const f=play(18,9,[book?'洋の名前で申し込む':'引率の列へ戻る']).f;
+ const f=play(18,9,[book?'洋の名前で申し込む':'書かずに点呼の列へ戻る']).f;
  const text=chapter(18,13,f).text;assert.equal(text.includes('波多野洋さん'),book);assert.equal(text.includes('地上で洋'),!book);
 }
 assert.equal(chapter(19,2).f.guests,2);
@@ -182,12 +187,75 @@ assert.match(play(26,15,Array(3).fill('信長を攻撃')).text,/間に合わな�
 assert.equal(play(27,8,['打撃','肩を上げる','投げ','耐える','試合をやり直す']).f.pin,true);
 assert.match(play(28,12,['息子を呼ぶ','消防団員','見届ける']).text,/取り直し/);
 assert.equal(play(28,12,['継ぎ目へ','澄子を呼ぶ']).next,14);
-const narrow=chapter(29,6,{},names=>names.includes('一枚焼く')?0:undefined);
+const narrow=chapter(29,6,{},names=>names.includes('この枠で焼く')?0:undefined);
 assert.equal(narrow.next,9);assert.equal(narrow.f.darkroom.left,0);
-const early=play(29,6,['一枚焼く','乾かす','手渡す','母に預ける']);
+const early=play(29,6,['この枠で焼く','乾かす','手渡す','母に残りを預ける']);
 assert.equal(early.next,7);assert.equal(early.f.darkroom.left,29);assert.ok(!early.f.fifty);
-const wide=play(29,6,['覆いを外す']);assert.equal(wide.next,11);assert.equal(wide.f.darkroom.left,30);
+const wide=play(29,6,['覆いを外してネガを見る']);assert.equal(wide.next,11);assert.equal(wide.f.darkroom.left,30);
 const later=play(29,13,['誕生日に続きを焼く'],wide.f);assert.equal(later.next,7);assert.equal(later.f.darkroom.left,30);
 assert.equal(chapter(29,13,wide.f).f.darkroom.last,59);
 for(const n of [6,30,31])assert.match(chapter(30,n).text,/ヨシオは　おおきく　ふりかぶった！/);
 console.log(paths.length+' complete paths, all 24 castle orders, '+dialogs+' serialized inputs and branch assertions OK');
+// Compare consequences of the alternate commands, not just the final slide.
+assert.equal(chapter(3,9).f.rescued,3);
+assert.equal(play(4,20,['紫乃に変装する']).next,21);
+assert.equal(play(4,20,['仕切りを外す']).next,22);
+for(const n of [3,4])assert.match(chapter(9,n).text,/予定どおりお休みください/);
+const staff=play(9,10,['かばう','退勤させる','お迎え','かばう','退勤させる','カメを取り返す','お迎え']);
+assert.match(staff.text,/二人はまだ室内/);assert.equal(staff.f.staffHome,2);
+assert.match(play(12,4,['窓を右へずらす','ここで止める','窓を閉じる']).text,/毎晩、楽屋で泣いてるの/);
+assert.equal(play(16,9,['お邪魔します']).f.dinner,true);
+assert.match(play(16,9,['また今度']).text,/朔と別れた/);
+assert.equal(chapter(19,8).f.mimicStopped,true);
+assert.equal(play(19,12,['右のスピーカーを壊す','左のスピーカーを壊す','封印']).f.ritsukoHP,1);
+assert.match(play(20,3,['悠介を守る','機体を攻撃','解放レバー']).text,/先に紬を降ろそう/);
+assert.equal(chapter(21,1).f.pearl,true);
+for(const [first,second] of [[3,4],[4,3]]){
+ const a=chapter(21,first),b=chapter(21,a.next,a.f);
+ assert.equal(a.next,second);assert.equal(b.next,5);assert.ok(b.f.belt&&b.f.score);
+}
+for(let gifts=0;gifts<8;gifts++){
+ const put=['真珠を置く','ベルトを置く','楽譜を置く'].filter((_,i)=>gifts>>i&1);
+ const dinner=play(21,7,[...put,'時計塔へ']);
+ assert.equal(dinner.f.gifts,gifts);
+ for(let sealed=0;sealed<8;sealed++){
+   const boxes=[1,2,3].filter(i=>sealed>>(i-1)&1);
+   const crypt=play(21,8,[...boxes.map(i=>'棺 '+i+' を開ける'),'玉座を開ける'],structuredClone(dinner.f));
+   assert.equal(crypt.f.guestsFought,7^gifts);
+   assert.equal(crypt.f.sealed,sealed);
+   let count=0;
+   const fight=chapter(21,9,crypt.f,names=>{if(names.includes('霧を攻撃')){count++;return '霧を攻撃'}});
+   assert.ok(fight.f.chainCut);assert.equal(count,3-boxes.length);
+ }
+}
+assert.match(play(24,7,['魔王城','王都','うち']).text,/会わなきゃ.*兵隊/);
+let earlyCastle={};
+for(const n of [3,4,5,6,7,8]){
+ earlyCastle=chapter(26,n,earlyCastle).f;
+ if(n<=6)assert.equal(earlyCastle.locks,n-2);
+}
+assert.ok(earlyCastle.chief&&earlyCastle.innerOpen);
+assert.equal(play(27,3,['荷台を閉じる','待つ','セコンドを倒す','投げ']).f.wins,1);
+assert.equal(play(27,4,['投げ','台車を動かす','投げ','打撃']).f.wins,2);
+assert.equal(play(27,5,['肩を上げる',...Array(4).fill('打撃')]).f.qualifier,'HP');
+assert.equal(chapter(27,5).f.qualifier,'pin');
+assert.match(narrow.text,/この先は焼き直せません/);
+for(const last of [50,51]){
+ const f={darkroom:{last,left:60-last,wide:true}};
+ let played=0;
+ chapter(29,13,f,(names,v,r)=>{
+   if(names.includes('母とうなずき合う')){assert.equal(r.flags.darkroom.last,51);played++}
+ });
+ assert.equal(played,1);
+}
+console.log('Extra paths, two investigation orders, 64 banquet / coffin combinations, three qualifiers OK');
+
+const hands=play(3,23,['左手','右手','本体','右手','左手','本体','悠介が右手を退ける','直美が左手を受け流す']);
+assert.ok(hands.f.chairmanFree);assert.match(hands.text,/まだつかまれている/);
+for(const asked of [true,false]){
+ const branch=chapter(30,32,{asked});assert.equal(branch.next,asked?34:33);
+ const spoken=chapter(30,branch.next,branch.f);
+ assert.equal(spoken.next,35);
+ assert.match(chapter(30,spoken.next,spoken.f).text,/よかった.*黒くなれ.*私が、手/);
+}
+console.log('Chairman and both hospital routes OK');

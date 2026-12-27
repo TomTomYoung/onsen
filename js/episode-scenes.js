@@ -110,9 +110,12 @@ const EpisodeScenes=(()=>{
           '環が口を押さえた。肩が震えている。',['環','……やだ。あの晩もね、こんなふうに笑っちゃったのよ']);
         trial('fortune');break;
       case '12.6':
-        replace(at('悠介が亡母'),1,'千代が小窓の向こうの母の手を指す。紅子が純に向き直った。',
-          ['紅子','「もうこの子を舞台に出さないで。楽屋で毎晩泣いてるの」。あの人、そう言ったの。私があなたに伝えたのは、反対のこと'],
-          '純は千代の紙を小窓の横に置く。三人で最後まで一つずつ確かめ直した。');break;
+        replace(at('「お母さんの役'),1,['千代・手話','お母さんの役、いつまでですか']);
+        replace(at('悠介が亡母'),1,'ここで初めて、悠介も母の伝言の意味を知った。');break;
+      case '12.7':
+        replace(at('紅子が悠介の方'),0,['千代・手話','お母さん']);
+        replace(at('純は娘'),0,['紅子','「もうこの子を舞台に出さないで。楽屋で毎晩泣いてるの」。あの人、そう言ったの。私があなたに伝えたのは、反対のこと']);
+        replace(0,2,'紅子が針箱から、切手を貼ったまま出せなかった封筒を何通も出す。',a[0],['千代・手話',a[1][1]]);break;
       case '13.2':replace(at('前奏で')+1,0,['藍','ここから先、まだ書いてない']);break;
       case '14.6':replace(at('悠介が注文'),3,'老人は飴の前、斉は包装台へ。菓子職人が仕込みに入った。',null,'姉が厨房を離れられるようになる。');manual('orders');break;
       case '15.5':replace(2,a.indexOf(null)-2,'モニターの中で蘭が合図した。');manual('broadcast');break;
@@ -248,6 +251,152 @@ const EpisodeScenes=(()=>{
         manual('wide');break;
       case '29.14':replace(a.indexOf(null)+1,0,{record:'lastPrint'});break;
       case '30.6':replace(0,1,'猪が背後へ回り込んだ。');break;
+    }
+    // Keep triggers next to the action so entry, choice and outcome use the same checkpoint.
+    const input=(prompt,label,flag)=>choose(prompt,[label,null,flag]);
+    const challenge=trial=>task('trial',{trial,music:'battle'});
+    switch(id){
+      case '3.3':a.push({record:'tableTennis'});break;
+      case '3.4':
+        replace(10,0,input('注文がたまった。まずどこへ？','理髪店へ届ける'),input('次の包みを取った。','詰所へ届ける'));
+        a.push({record:'diner'});break;
+      case '3.5':
+        replace(10,2,null,a[10],{record:'matsu'});break;
+      case '3.6':a.push({record:'brothers'});break;
+      case '3.9':
+        replace(at('会長の横に'),4,input('倒れている男にまだ息がある。','引き離す'),
+          '登が男を抱え上げた。同行　負傷者一人',null,input('二人が続いた。','戸を閉める'),challenge('rearGuard'),'救急隊に三人を引き渡した。');
+        s.cue=['牢を開ける','反対の牢から二人が呼んでいる。'];break;
+      case '3.11':replace(at('「お前も食うか'),1,['会長','お前も食うか？']);break;
+      case '3.23':trial('chairman');break;
+      case '3.24':replace(4,0,input('松が門の向こうで待っている。','悠介を門の外へ'),change(['H',-110,378]));break;
+      case '4.6':a.push('母親は室内で死亡。七人のうち生還したのは少女一人。犯人は逃走。');break;
+      case '4.12':s.cue[1]='片側だけ二重の跡と搬入表を比べる';break;
+      case '4.20':
+        s.cue=['もう一度、拳を上げてみる','くしゃみの印と、拳を上げる時刻を比べる。'];
+        delete s.route;a.push(task('trial',{trial:'screen'}));break;
+      case '4.22':
+        replace(0,1,'薄い仕切りを外した。',input('隣のボックスが空いた。','二人で片方に入る'));
+        s.cue=['身を伏せて紫乃を撮る','紫乃だけが鏡に映っている。'];break;
+      case '5.5':s.route[2][0]='今すぐ祓ってください';break;
+      case '6.4':replace(a.indexOf(null),0,input('吉乃がヘルメットの顎紐を確かめた。','門を開ける'));break;
+      case '7.1':s.cue=['手を出す','時空警察の手錠を二人で分ける'];break;
+      case '7.3':replace(a.indexOf(null),0,'予備電源・次の時報まで。時報の直後に本線から再充電。');break;
+      case '8.2':a.unshift(['千代','ここから下りられたの。あの子がいなくなった頃はね']);break;
+      case '8.6':s.route[3][0]='お父さんに引き渡す';break;
+      case '9.2':replace(2,0,input('サルがクマの左手を握るたびに、兵隊が動く。','サルの手を離す'),'号令が止まり、遊戯室への道が開いた。');break;
+      case '9.3':a.push(input('杏がクマの左手を差し出した。','クマの手をにぎる'),['課長','伊東さん、さっきの件……予定どおりお休みください。折り返しは結構です']);break;
+      case '9.4':s.cue=['クマの手をにぎる','左手に録音された伝言の続きを聞く。'];break;
+      case '9.6':replace(2,2,null,'本日九時受付　園児五名・七泊。課長　正午。',a[2]);break;
+      case '9.7':
+        replace(0,a.length,input('万々歳製薬・受付','予約票を出す'),'玄関が閉まり、警備ロボが現れた。',a[0],
+          input('味方欄に五人の名前が並んだ。','おやつ防衛軍'),['杏','せーの！'],null,'巨大な玩具が警備ロボを押しのけた。');
+        s.cue=['投げる','杏、陸、源の順に行動欄が光った。'];break;
+      case '9.10':trial('employees');break;
+      case '10.3':replace(0,1,challenge('guardhouse'),'警備員を退けて居住棟に入った。');break;
+      case '11.8':replace(3,1,input('均が光に手を伸ばした。','環が車輪を回す'),'環が均と光の間に入った。巨大な撞木が揺れ始める。');break;
+      case '12.1':replace(1,1,['千代・手話','お母さんの役、いつまでですか']);break;
+      case '12.4':
+        replace(1,5,'窓の右端だけに袖が見えている。',input('舞台袖が隠れている。','窓を右へずらす'),
+          change(['pic',666,264],['W_2',616,355,'W-',100]),input('母と通訳の二人が枠に入った。','ここで止める'),
+          ['亡母・手話',a[4][1]],input('千代がうなずいた。','窓を閉じる'),change(['pic',null],['W_2',null]),'千代が純を捜す。',null);break;
+      case '13.3':replace(9,0,input('桃が日記に描いた場所を確かめよう。','楽器店の裏へ'));break;
+      case '14.3':replace(1,0,input('受取人「桃」　代金「後払い　七年分」','預かる','box'));break;
+      case '14.4':s.route[1][0]='箱を持って姉の工房へ';s.route[2][0]='桃に渡して取材席へ';break;
+      case '15.1':replace(3,0,'搬入用エレベーターで十二階へ。受付が出展者二人の札を渡す。',input('受付の表示に人数が出ている。','入場者数を確認'),'来場者・出展者・係員　43名');break;
+      case '15.3':
+        replace(at('控室でモニターを調べる'),1,input('蘭が控室のモニターを指した。','監視卓を調べる'));
+        replace(at('見張りの無線が入る'),1,['見張りの無線','放送中は監視卓の画面も中継に切り替わる。会場の監視はお前たちに任せる']);break;
+      case '15.6':{
+        const i=at('大臣を送り出した');
+        replace(i,2,a[i+1],a[i],'非常用電源・残り一回','踊り場の受付表示　保護 41 / 43');break;
+      }
+      case '16.6':replace(2,0,input('リモコンの「６畳用」の下に小さなボタンがある。','？を拡大して押す'),'船室拡張中。表示が「室内３名」に替わった。');break;
+      case '16.7':replace(4,4,null,task('trial',{trial:'escort'}));break;
+      case '16.9':replace(4,4,null,...branch('dinner',[a[5],a[6]],['玄関で朔と別れた。']));
+        s.game='invitation';delete s.puzzle;delete s.route;break;
+      case '17.1':replace(at('白い手袋を'),0,input('赤い箱の合図が来た。','手袋を出す'));break;
+      case '17.4':replace(5,0,['伯爵','この城で私が気に入った芸は、飽きるまで何度でも楽しめるのです']);
+        replace(at('一度、二度'),1,input('一度目。小糸が踊り続けている。','拍手する'),input('二度目。まだ同じ踊りだ。','拍手する'),null);
+        a.splice(a.lastIndexOf(null),1);s.cue=['拍手する','三度目。金の舞台を見よう。'];break;
+      case '17.5':replace(at('今踏み込んだら'),0,['牛込','ならばわしが踏み込む']);break;
+      case '17.8':replace(7,1,input('衝立の裏で合図を待つ。','手袋を出す'));break;
+      case '17.11':s.cue=['劇場を持ち上げる','手錠をかけたまま黄金劇場を運ぶ。'];break;
+      case '18.6':replace(3,0,input('二人と花壇に戻った。','水曜の午前２時まで待つ'));break;
+      case '18.9':s.route[1][0]='書かずに点呼の列へ戻る';replace(5,0,'肩代わりの場合、申込者は最後の乗客が降りるまで運転席を離れられません。');break;
+      case '24.15':a[10]=a[10].replace('「帰還」','「ルーラ」');break;
+      case '19.3':
+        replace(4,0,input('栞がベンチから立ち上がれない。','おぶって帰る'),change(['idol',null]),'同行　栞を背負っている');break;
+      case '19.8':replace(8,4,null,a[9],a[10]);trial('soundcheck');break;
+      case '19.11':trial('ticket');
+        replace(at('背もたれを'),0,input('半券と同じ写真を貼った席へ。','背もたれを倒す'));
+        a.push(input('階段の下に栞がいる。','檻の錠を壊す'));break;
+      case '19.12':trial('curtain');a.push('律子の体力が１になった。');break;
+      case '19.13':replace(a.indexOf(null)+1,0,'同行　栞が律子を背負っている');break;
+      case '20.2':replace(0,1,input('指輪を渡す前の記録を再生する。','卓上図を調べる'),'章吾 → 紬の右腕　／　紬 → 機械の手',
+        input('オルゴールが止まった。','接続を戻す'),'紬 → 自分の右腕　／　章吾 → 機械の手');break;
+      case '20.3':a[at('紬を迎え')][0]='先頭の運搬機';trial('carry');replace(at('搬入口の回収票'),1,input('防火扉の向こうに創の声がした。','回収票を拾う'),'回収対象　西尾紬。損傷許容　０。搬送先　地下二階・全身接続台。');
+        replace(at('実演場の救助人形を載せた')+1,0,'操作盤「接続後、自動で実演場へ戻ります」');break;
+      case '20.4':replace(13,0,'章吾 → 紬の全身　／　紬 → 救助人形');break;
+      case '20.5':replace(4,4,null);trial('assembly');break;
+      case '20.6':replace(2,0,'全身接続中');break;
+      case '20.7':a.push('名前の表示が替わる。紬・救助人形　／　章吾・紬の体');break;
+      case '21.1':replace(8,2,'装備　銀の仕込み槍',null,'床に真珠の小箱が残った。');trial('sea');break;
+      case '21.2':
+        replace(4,0,'精肉店前で狼男が暴れてる。４号棟の屋上に骸骨がいる。');
+        s.route=['先に向かうのは？',['商店街',3],['４号棟の屋上',4]];break;
+      case '21.3':a.push({record:'belt'});s.route={score:5,default:4};break;
+      case '21.4':
+        replace(4,4,['指揮者','お嬢様に一曲！　朝まで何度でも！'],null);trial('orchestra');
+        a.push({record:'score'});s.route={belt:5,default:3};break;
+      case '21.6':replace(1,0,'去年の冬　病室');break;
+      case '21.7':
+        replace(2,0,['渚','お母さんが帰るまで、ここで待ってて']);
+        replace(a.length-1,1,task('trial',{trial:'banquet'}),challenge('tower'),'一つ目の鐘が鳴った。');break;
+      case '21.8':replace(0,5,a[0],null);trial('crypt');break;
+      case '21.9':trial('mist');break;
+      case '21.10':[a[0],a[1]]=[a[1],a[0]];break;
+      case '21.11':replace(9,0,input('凪にカメラを渡す。最後の一枚は誰が撮った？','再生'));break;
+      case '22.1':replace(5,0,input('転落事故の記事が貼ってある。','余白を拡大する'),'「私が押した」');break;
+      case '22.6':
+        replace(1,1,{place:'電話の向こう・志津',focus:'o4',zoom:1.7,sound:'bell',ms:450},
+          {place:'電話の向こう・志津',who:'ふみの声',body:a[1][1]},{focus:'H',ms:420});break;
+      case '23.2':replace(at('百番の草履に実'),0,{place:'昨晩　旧館',focus:'oldm',ms:550,caption:'昨晩　旧館'},'昨晩　旧館');break;
+      case '23.6':replace(at('実は番台で待つ'),0,['美弥','ここから、あの人に取りに来てもらおう']);break;
+      case '24.7':
+        replace(5,3,'移動呪文「ルーラ」の行き先に「王都」「魔王城」「うち」。',null,a[6]);manual('homeSpell');break;
+      case '25.1':s.cue[0]='一つ前のカットへ';break;
+      case '25.6':replace(0,2,a[1],'初めて画面に顔が出た者、一人につき家賃一年分。生中継中の客席も含む');break;
+      case '26.3':trial('lantern');break;
+      case '26.4':trial('mirrors');break;
+      case '26.5':replace(3,3,null);trial('trap');break;
+      case '26.6':trial('drum');s.actors=s.actors.split(' panel,')[0];break;
+      case '26.7':a.splice(a.indexOf(null)+1);break;
+      case '26.8':trial('chief');break;
+      case '26.12':replace(1,0,['雪','今度は要るのか、明かりが']);break;
+      case '26.16':replace(4,1,input('結の店に着いた。','壊れた裏口を調べる'));replace(1,1,input('四方の兵が消えた。','番所で結に話す'));break;
+      case '27.1':replace(8,0,{ms:580,caption:'試合終了',sound:'bell'},'ゴングと同時に表示が「試合終了」に替わる。');break;
+      case '27.2':replace(a.indexOf(null),0,'選手・今村梢　／　セコンド・用務員');break;
+      case '27.3':replace(3,3,input('予選第１試合','赤旗を調べる'),null,'勝利　１勝');trial('bikes');break;
+      case '27.4':replace(4,5,null,'勝利　２勝');trial('counterkick');break;
+      case '27.5':replace(4,5,null);trial('qualifier');break;
+      case '27.9':a.unshift({ms:490,caption:'ワン',sound:'wood'},{ms:500,caption:'ツー',sound:'wood'});
+        replace(at('ギブアップ'),0,change(['F',366,365,'F'],['suit',485,379,'suit',110]),{ms:600,caption:'ゴング',sound:'bell'});
+        a.push(input('百人抜き阻止・降参勝ち','リザルトを閉じる'));break;
+      case '27.7':replace(4,0,'客席「今まで一度も休ませろなんて言わなかったぞ」「逃げるのかよ！」');a.push(input('用務員が青コーナーに戻った。梢だけで挑む。','ゴング'));break;
+      case '28.12':a.unshift('継ぎ目から「澄子に声を掛ける」ことができる。');break;
+      case '29.4':
+        replace(0,a.length,input('明かり台に古い三十枚を重ねた。','六号棟をそろえる'),a[1],input('左端のガラスを見比べる。','ベンチの傷に合わせ直す'),a[2],input('搬出日誌がある。','日誌を開く'),a[3],null,a[4]);
+        s.cue=['額を裏返す','額の裏に鉛筆の跡がある。'];break;
+      case '29.5':replace(1,a.length,'写っている時間　残り30秒',input('覆いを動かしても秒数は減らない。','焼くに合わせる'),null,
+        ['母','ええ。お願いします。']);s.cue=['母に確かめる','30秒 → 29秒　試し焼きでも一秒進みます。'];break;
+      case '29.11':replace(at('シャッターから'),1,null);a.splice(a.lastIndexOf(null),1);break;
+      case '29.12':replace(4,3,input('ガラスに映る袖と、母が持ってきた仕事着の袖を並べた。','袖口を拡大する'),a[5],null);
+        s.cue=['焼き枠を広げる','左右に二寸ずつ。'];break;
+      case '30.35':
+        a.unshift(['悠介','お父さんは、鉄平君の昔の話を聞いて「よかった」って。'],
+          ['悠介','それから、斬る前に……鉄平君の顔が「黒くなれ」って、自分で願ったそうです']);break;
+      case '30.22':replace(2,3,input('油の染みた袋が三枚ある。','古い順に裏返す'),null,'残り六万、残り四万、残り二万。',a[3],a[4]);a.splice(a.lastIndexOf(null),1);break;
     }
     if(/^26\.1[2345]$/.test(id)){
       a.unshift(task('fortEntry'));

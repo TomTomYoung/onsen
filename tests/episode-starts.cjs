@@ -127,7 +127,7 @@ const {pathToFileURL}=require('node:url');
      assert.equal(result.metEmi,true);
    }
    await keys(29,6);
-   await through('prints');await choose('一枚焼く');
+   await through('prints');await choose('この枠で焼く');
    await p.keyboard.press('Escape');
    const before=await p.evaluate(()=>JSON.parse(localStorage.getItem(saveKey)).episodes[29].run.flags.darkroom);
    assert.deepEqual(before,{left:29,wide:false,last:30,sheet:'露光済み'});
