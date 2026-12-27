@@ -80,8 +80,8 @@ const MioField = (() => {
       ...(kind === 'main'
         ? { map: 'office', ...Office.start, dir: 0, step: 'ring' }
         : { map: 'town', x: 766, y: 600, dir: 1, step: 'theatre' }),
-      hp: kind === 'main' ? 32 : S.hp,
-      max: kind === 'main' ? 32 : maxHP(),
+      hp: S.hp,
+      max: maxHP(),
       energy: S.mp,
       talk: [],
       beaten: [],
@@ -96,6 +96,7 @@ const MioField = (() => {
       S.mio.hill = null;
       S.mio.fused = false;
       S.mio.joined = false;
+      S.mio.run.hp = S.mio.run.max = maxHP();
     }
     resume();
     save();
@@ -409,7 +410,7 @@ const MioField = (() => {
     tap: '湯船を回って奥の湯口を調べる',
     report: 'ひなた湯の前で澪と合流する',
     climb: '東の路地から裏山に向かう',
-    pool: '露天風呂の様子を調べる',
+    pool: '巨人に話しかける　推奨 Lv.5',
     lure: '巨人を栓の上から動かす',
     rush: '赤い範囲の外へ走って拳をよける',
     dry: '湯が引いた。操られた巨人を止める',
@@ -941,7 +942,10 @@ const MioField = (() => {
       q.ignore = d.id;
       save();
       notify(d.name+'から離れた。');
-    } else finishBattle(q, d);
+    } else {
+      Growth.award(Growth.plan(d.units.map(u=>u.id), Growth.reward(d)));
+      finishBattle(q, d);
+    }
     if (active()) {
       save();
       tick(0, 0);
@@ -1339,7 +1343,7 @@ const MioField = (() => {
     elQ('region').textContent = stageIs('ring') ? '勤務初日　２号棟１階・管理室' : here()[2];
     for (const id of ['act','bag','map']) elQ(id).disabled = stageIs('walkIn');
     elQ('quest').textContent = task();
-    elQ('hp').innerHTML = '用務員　' + q.hp + ' / ' + q.max + meter(q.hp, q.max, q.hp < 12);
+    elQ('hp').innerHTML = 'Lv.' + level() + '　HP ' + q.hp + '/' + q.max + meter(q.hp, q.max, q.hp < 12);
     elQ('act').textContent = n ? 'A　' + n.label : 'A　調べる';
     elQ('act').classList.toggle('gold', !!n);
     elQ('notice').hidden = !status || !!line || open;
