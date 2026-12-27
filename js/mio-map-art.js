@@ -312,11 +312,6 @@ const RpgPaint = (() => {
           o(end.x / 2, end.y / 2, 10, 4, '#fff5bd');
           o(end.x / 2, end.y / 2, 7, 2, '#32777e');
         }
-        if (q.map==='town' && q.kind==='main' && (s==='bench' || s==='meet' || q.movedBench)) {
-          const progress = !q.movedBench ? 0 : q.after === 'walkIn' && q.talk.length === 5
-            ? Math.min(1,age/750) : 1;
-          FieldArt.prop(c,5,450+3*progress,480-22*progress,56,32,Math.sin(progress*Math.PI)*9);
-        }
         if (s === 'walkIn') {
           // Cross the pavement, turn north, then pass behind the entrance curtain.
           const dt = q.enterMs;
@@ -392,7 +387,7 @@ const RpgPaint = (() => {
               north: '源泉',
               hill: '裏山',
               plaza: '澪',
-              tap: q.map === 'hut' ? '源泉' : '湯口', bench:'長椅子', slime:'澪',
+              tap: q.map === 'hut' ? '源泉' : '湯口', slime:'澪',
               bath: 'ひなた湯',
               exit: '出口',
               cut: '近道',
