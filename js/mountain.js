@@ -2,9 +2,16 @@
 const Mountain = (() => {
   const maps = Object.keys(Ridges);
   const zones = {lodge:[1120,560,'旧ひなた温泉旅館 ・ 玄関広間'],grotto:[1120,560,'轟ヶ渓谷 ・ 滝裏の洞窟']};
+  // The art is anchored at the foot of each flight, not the map marker.
+  // Keep these bounds in world coordinates for the renderer and both maps.
+  const stairs = {};
   const segments = {};
   for (const [i,map] of maps.entries()) {
     const area = Ridges[map];
+    stairs[map] = {
+      north: {width:178, height:197, bottom:area.north[1]+26},
+      south: {width:178, height:197, bottom:area.south[1]+114},
+    };
     zones[map] = [2880,2400,'裏山 '+(i+1)+'/3 ・ '+area.title];
     segments[map] = area.lanes.flatMap(line => line.slice(1).map(([x,y],j) => {
       const [a,b] = line[j];
@@ -158,8 +165,8 @@ const Mountain = (() => {
       return out;
     }
     if (area) {
-      add('south',...area.south,['団地へ戻る','森へ戻る','渓谷へ戻る'][idx],'exit',{main:q.step==='downhill'});
-      add('north',...area.north,['轟ヶ渓谷へ','地獄谷へ','源泉へ'][idx],'stairs',{main:q.step!=='downhill'});
+      add('south',...area.south,['団地へ戻る','森へ戻る','渓谷へ戻る'][idx],'exit',{main:q.step==='downhill',stairs:stairs[map].south});
+      add('north',...area.north,['轟ヶ渓谷へ','地獄谷へ','源泉へ'][idx],'stairs',{main:q.step!=='downhill',stairs:stairs[map].north});
       for(const [id,name,x,y,index] of area.sites) {
         if(id!=='lift') add(id,x,y,name,'site',{index,r:88});
       }
@@ -280,5 +287,5 @@ const Mountain = (() => {
     }
     notify((d.escorts.length ? '敵を全滅させた！' : d.name+'を倒した！')+'　＋'+d.reward+'円');
   }
-  return {zones,rooms,maps,has,pass,packs,treasure,secrets,shortcuts,state,phase,night,migrate,arrival,task,objects,interact,win};
+  return {zones,rooms,maps,stairs,has,pass,packs,treasure,secrets,shortcuts,state,phase,night,migrate,arrival,task,objects,interact,win};
 })();

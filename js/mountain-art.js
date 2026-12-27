@@ -148,8 +148,9 @@ const MountainArt = (() => {
       // Both bridge decks are centred on their actual collision lines.
       for(const [i,y] of [[2,904],[3,1502]])transit(c,i,1440,y+87,408,307);
     }
-    transit(c,1,sx,sy+114,178,197);
-    transit(c,1,nx,ny+26,178,197);
+    for(const [side,rect] of Object.entries(Mountain.stairs[map])){
+      transit(c,1,area[side][0],rect.bottom,rect.width,rect.height);
+    }
     if(map==='woods') {
       const [,x,y]=Mountain.shortcuts[5][1];
       place(c,landmark({link:5,x,y}));
@@ -209,9 +210,9 @@ const MountainArt = (() => {
     if(n.kind==='robot' && (d<150||(n.optional&&d<240)))plaque(x,y-fieldWidth[n.species]*.46-10,n.label.slice(0,-3),'#ffa580');
     if(n.kind==='find'&&!n.found)plaque(x,y-31,n.label,'#ffde86');
     if(n.kind==='visitor' && d<160)plaque(x,y-55,n.label,'#a3ffe1');
-    if((n.main||n.kind==='exit'||n.kind==='stairs') && (d<98 || (n.main&&d<205))){
+    if((n.main||n.kind==='exit'||n.kind==='stairs') && (d<98 || (n.main&&d<205) || onStairs(q,n))){
       plaque(x,y+(n.id==='south'?24:-29),n.label,n.main?'#ffe173':'#fff');
-      if(n.main && d>n.r)marker(x,y-16,t);
+      if(n.main && !inReach(q,n))marker(x,y-16,t);
     }
     if(n.kind==='site' && d<145)plaque(x,y-55,n.label,'#ffedb7');
     if(n.kind==='link' && d<125){
@@ -263,7 +264,10 @@ const MountainArt = (() => {
         if(n)move(n,n);
         return;
       }
-      const p={x:x/scale,y:y/scale},n=objects.filter(o=>o.kind!=='hidden').sort((a,b)=>dist(p,a)-dist(p,b))[0];
+      const p={x:x/scale,y:y/scale};
+      const stairs=exits.find(o=>onStairs(p,o));
+      if(stairs)return move(stairs,stairs);
+      const n=objects.filter(o=>o.kind!=='hidden').sort((a,b)=>dist(p,a)-dist(p,b))[0];
       if(n && dist(n,p)<64)move(n,n);
       else move(p,null);
     };

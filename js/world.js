@@ -6,7 +6,10 @@ const point = (key, name, x, y, area = 0) => ({ key, name, x, y, area });
 const places = Object.entries(landmarks).map(([key, [name, , x, y]]) => point(key, name, x, y));
 const gates = doors.map(([x, y], i) => point('d' + (i + 1), i === 5 ? 'ひなた湯' : i + 1 + '号棟', x, y));
 const footbath = point('spa', '足湯で休む', Bathhouse.footbath.x, Bathhouse.footbath.y, 6);
-const hillGate = point('hill','裏山の石段',1460,604);
+const hillGate = {
+  ...point('hill','裏山の石段',1460,604), r:58,
+  stairs:{width:105, height:79, bottom:604},
+};
 const officeGate = point('office', '管理室', Office.door.x, Office.door.y);
 function objects(area) {
   const people = residents
@@ -30,6 +33,15 @@ function objects(area) {
   return people.concat(exit, point('tea', 'お茶で休む', 480, 331, area));
 }
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+// A stair's walkable edges can lie outside the radius of its marker. Keep
+// the entire flight active, including the full width of the approach.
+function onStairs(p, n) {
+  const s = n.stairs;
+  return !!s && Math.abs(p.x - n.x) <= s.width / 2 &&
+    p.y >= Math.min(s.bottom - s.height, n.y - n.r) &&
+    p.y <= Math.max(s.bottom, n.y + n.r);
+}
+const inReach = (p, n) => onStairs(p, n) || dist(p, n) <= n.r;
 function ground(x, y, area, gridNode = false) {
   if (area === Office.area) return Office.pass(x, y);
   if (isFlat(area)) return apartmentFloor(x, y, area);

@@ -499,8 +499,8 @@ const MioField = (() => {
     const list = [],
       q = Q(),
       s = q.step;
-    function add(id, x, y, label, kind, main = false, r = 72, who = null) {
-      list.push({ id, x, y, label, kind, main, r, who });
+    function add(id, x, y, label, kind, main = false, r = 72, who = null, stairs = null) {
+      list.push({ id, x, y, label, kind, main, r, who, stairs });
     }
     if (q.map === 'office') {
       if (stageIs('ring')) add('phone', Office.phone.x, Office.phone.y, '電話に出る', 'phone', true, 117);
@@ -520,7 +520,7 @@ const MioField = (() => {
           'door',
           stageIs('bath', 'tap', 'downhill'),
         );
-        add('hill', hillGate.x, hillGate.y, '裏山の石段', 'stairs', stageIs('climb'), 58);
+        add('hill', hillGate.x, hillGate.y, hillGate.name, 'stairs', stageIs('climb'), hillGate.r, null, hillGate.stairs);
         add('vend', 1150, 524, '牛乳を買う', 'sign');
         add('pipe', 497, 603, '案内板', 'sign', false, 60);
       } else add('stage', 277, 342, '集会室に入る', 'door', true, 90);
@@ -547,8 +547,10 @@ const MioField = (() => {
     if (Mountain.has(q.map)) return Mountain.objects(q);
     if (q.map === 'spring') {
       const first = stageIs('pool', 'lure');
-      if (stageIs('pool', 'lure', 'downhill','explore')) add('south', 611, 817, '山道へ戻る', 'exit', stageIs('downhill'));
-      if (stageIs('downhill')) add('cut', 1165, 809, '近道で下山', 'stairs', true);
+      if (stageIs('pool', 'lure', 'downhill','explore')) add('south', 611, 817, '山道へ戻る', 'exit', stageIs('downhill'), 72, null,
+        {width:138, height:136, bottom:916});
+      if (stageIs('downhill')) add('cut', 1165, 809, '近道で下山', 'stairs', true, 72, null,
+        {width:120, height:116, bottom:902});
       add('hut', 221, 214, '源泉小屋', 'door', stageIs('cabin', 'soak', 'give'), 80);
       if (first || stageIs('rush', 'dry'))
         add(
@@ -610,7 +612,7 @@ const MioField = (() => {
     const q = Q(),
       s = q.step,
       id = n.id;
-    if (far(q, n) > n.r + 1) return;
+    if (!inReach(q, n)) return;
     clearWalk();
     const facing=n.kind==='site'||n.link===5?MountainArt.landmark(n):n;
     q.dir = direction(facing.x - q.x, facing.y - q.y);
@@ -1122,7 +1124,7 @@ const MioField = (() => {
   function nearby() {
     const q = Q();
     return objects()
-      .filter((o) => far(o, q) <= o.r)
+      .filter((o) => inReach(q, o))
       .sort((a, b) => Number(b.main) - Number(a.main) || far(a, q) - far(b, q))[0];
   }
   function interact() {
@@ -1215,6 +1217,7 @@ const MioField = (() => {
     let dest = dot(p.x + camera.x, p.y + camera.y);
     const ranked = objects()
       .map((o) => {
+        if (onStairs(dest, o)) return [o, 0];
         if(o.kind==='site'||o.link===5){
           const a=MountainArt.landmark(o);
           if(Math.abs(dest.x-a.x)<a.w*.48 && dest.y>a.y-a.h && dest.y<a.y+7)return [o,15];
@@ -1236,7 +1239,7 @@ const MioField = (() => {
     const top = ranked[0],
       o = top && top[1] < (top[0].kind === 'giant' ? 114 : top[0].kind === 'disk' ? 86 : 53) ? top[0] : null;
     clearWalk();
-    if (o && far(o, q) <= o.r) {
+    if (o && inReach(q, o)) {
       use(o);
       save();
       return;
@@ -1348,7 +1351,7 @@ const MioField = (() => {
     if (aim && !path.length) {
       const n = objects().find((o) => o.id === aim.id);
       aim = null;
-      if (n && far(n, q) <= n.r) {
+      if (n && inReach(q, n)) {
         use(n);
         save();
       } else notify('別の方向から近づこう。');
@@ -1447,7 +1450,7 @@ const MioField = (() => {
         q.menu=null;
         layout='';
         clearWalk();
-        if(target && far(q,target)<=target.r) {use(target);save();return;}
+        if(target && inReach(q,target)) {use(target);save();return;}
         aim=target;
         path=routeTo(dest,target?target.r-10:6);
         if(!path.length)aim=null;

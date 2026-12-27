@@ -19,7 +19,7 @@ function reachable(n, limit = 0) {
   return true;
 }
 const nearest = () =>
-  ((S.mio.hill || S.mio.joined) && !S.area && reachable(hillGate,58) && hillGate) ||
+  ((S.mio.hill || S.mio.joined) && !S.area && inReach(S,hillGate) && hillGate) ||
   field.list
     .filter((n) => reachable(n))
     .sort((a, b) => Number(b.id != null) - Number(a.id != null) || dist(a, S) - dist(b, S))[0];
@@ -192,6 +192,7 @@ function tapMap(p) {
   const x = p.x + field.cameras.main.scrollX,
     y = p.y + field.cameras.main.scrollY;
   const candidates = field.list.filter((n) => {
+    if (n.key === 'hill' && onStairs({x,y}, n)) return true;
     if (n.key === 'lobby') return Math.abs(x-n.x) <= 58 && y >= 72 && y <= n.y + 12;
     if (n.key === 'office') return Office.onDoor(x, y);
     if (n.key === 'blue' || n.key === 'red') return Bathhouse.onCurtain(n, x, y);

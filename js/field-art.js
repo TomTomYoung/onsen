@@ -80,7 +80,7 @@ const FieldArt = (() => {
     };
     for (const x of [493,1046]) steps(brush, x);
     if (hill) {
-      prop(c, 10, hillGate.x, hillGate.y, 105, 79);
+      prop(c, 10, hillGate.x, hillGate.stairs.bottom, hillGate.stairs.width, hillGate.stairs.height);
       prop(c, 4, hillGate.x - 57, hillGate.y, 32, 61);
       plate(c, hillGate.x, hillGate.y - 92, '裏山', '#32514b', 15, 62);
     }
