@@ -131,7 +131,7 @@ const BattleView = (() => {
             : aim
               ? aim.smash ? '赤い円の外へ移動！' : f.units[aim.slot].name + ' が狙われている！　' + (Commands.shortcut(f.units[aim.slot],'guard') ? Commands.shortcut(f.units[aim.slot],'guard') + ' 防御' : 'Space で防御を装備')
               : f.shoulder && !f.rescued
-                ? '肩の巨人が一度だけ致命傷を防ぐ'
+                ? '巨人が一度だけ致命傷を防ぐ'
                 : '',
       );
       for (const u of f.units) {
@@ -303,7 +303,7 @@ const BattleView = (() => {
     }
     MioArt.paint(c, ({ person, disk, giant, local, oval, rect, fist, silver, line }) => {
       if (f.id === 'giant') {
-        BattleArt.actor(c,0,568,303,wet,0,false,0,77);
+        BattleArt.actor(c,0,653,104,true,0,false,0,73);
         if (!wet) disk(767,143);
       }
       if (f.id === 'invader') {
@@ -468,7 +468,7 @@ const BattleView = (() => {
           const id=moving?act.weapon:Weapons.get(u).id;
           WeaponArt.held(c,id,x,y,(moving?act.targetX:f.enemy.x)<u.x,moving?progress:0,moving);
         }
-        if (!u.slot && f.shoulder) giant(x-21,y-49,.22,'little',now);
+        if (!u.slot && f.shoulder && !f.rescued) giant(x<96?x+68:x-70,y-10,.72,'pal',now);
         const badge = u.bound>now?'拘束中':u.poison?'毒 ×'+u.poison:active ? '▼ ' + u.name : u.ready !== null ? '待機' : String(u.slot+1)+' '+u.name;
         block(x, y - 83, 36, y + 16);
         if (a && !a.smash && a.slot === u.slot) {

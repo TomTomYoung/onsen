@@ -163,6 +163,16 @@ const MioField = (() => {
       const [x, y] = atTap ? Bathhouse.besideTap(q.map) : Bathhouse.arrival(q.map);
       Object.assign(q, { x, y, dir: atTap ? 1 : 2 });
     }
+    // A save from the old two-part rescue can resume without a second target.
+    if (q.kind === 'main' && q.map === 'spring') {
+      if (q.step === 'second' || q.step === 'pickup') {
+        Object.assign(q,{step:'cabin',talk:[],after:''});
+        S.mio.fused = true;
+      } else if(q.step==='cover' && q.talk.some(l=>/右腕|腕輪|合体させてもらって/.test(l[1]))) {
+        q.talk=q.after==='saveLife'?MioLines.wound():MioLines.fall();
+        if(q.hp<=0)q.hp=Math.max(1,S.hp);
+      }
+    }
     // Old saves can be mid-conversation or waiting for the second interaction.
     if (q.kind === 'main' && (q.step === 'bench' || q.after === 'bench')) {
       const atDoor = q.map === 'town' && Math.hypot(q.x - 837, q.y - 956) <= 180;
@@ -181,7 +191,7 @@ const MioField = (() => {
         q.after = 'scream';
       } else {
         q.step = 'report';
-        q.talk = [['用務員', '男湯も、一滴も出ていませんでした。']];
+        q.talk = [['＠', '男湯も、一滴も出ていませんでした。']];
         q.after = '';
       }
     }
@@ -389,10 +399,9 @@ const MioField = (() => {
 
     if (name === 'saveLife') {
       S.mio.fused = true;
-      q.hp = 1;
-      q.step = 'second';
+      q.step = 'cabin';
       field.cameras.main.flash(390, 160, 230, 254);
-      return speak(MioLines.pulse());
+      return speak(MioLines.pulse(),'cabin');
     }
     if (name === 'join') {
       S.mio.joined = true;
@@ -403,7 +412,7 @@ const MioField = (() => {
       S.hp = q.hp;
       S.mp = 6;
       instant('downhill');
-      return notify('巨人が仲間になった！　今日は肩に乗って同行する。', 5000);
+      return notify('巨人が仲間になった！　今日は'+Commands.heroName()+'をかばってくれる。', 5000);
     }
     if (name === 'transform') {
       q.step = 'foyer';
@@ -423,15 +432,13 @@ const MioField = (() => {
     report: 'ひなた湯の前で澪と合流する',
     climb: '東の路地から裏山に向かう',
     pool: '巨人に話しかける　推奨 Lv.5',
-    lure: '巨人を栓の上から動かす',
+    lure: '巨人の気を引き、澪に鎖を引いてもらう',
     rush: '赤い範囲の外へ走って拳をよける',
     dry: '湯が引いた。操られた巨人を止める',
-    cover: '澪と右腕の間に入ってかばう',
-    second: 'もう一度、澪をかばう',
-    pickup: '小さくなった右腕を拾う',
+    cover: '澪の東へ回り込み、黒い円盤のビームからかばう',
     cabin: '北西の源泉小屋に入る',
     soak: '源泉小屋の湯に浸かる',
-    give: '澪の所へ右腕を持っていく',
+    give: '窓のそばの澪と話す',
     downhill: 'ひなた湯に戻って湯を確かめる',
     plaza: '噴水の前にいる澪に会う',
     theatre: '１号棟の集会室に向かう',
@@ -537,12 +544,11 @@ const MioField = (() => {
         add('disk', 1053, 390, '円盤を押す', 'disk', stageIs('lure'), 124);
         add('west', 194, 420, '対岸から呼ぶ', 'flag', stageIs('lure'), 87);
         const beside = q.sawSpring && (s === 'pool' || q.after === 'fight');
-        add('chain', beside ? 608 : 796, beside ? 660 : 639, '澪と話す', 'npc', false, 78, 0);
+        add('chain', beside ? 608 : 906, beside ? 660 : 239, '澪と話す', 'npc', false, 78, 0);
       }
-      if (stageIs('cover', 'second', 'pickup', 'cabin')) {
+      if (stageIs('cover', 'cabin')) {
         add('mio2', 768, 659, '澪と話す', 'npc', false, 66, 0);
-        if (stageIs('cover', 'second')) add('cover', 869, 659, 'かばう', 'target', true, 52);
-        if (stageIs('pickup')) add('arm', 944, 654, '右腕を拾う', 'hand', true, 60);
+        if (s === 'cover' && !q.talk.length) add('cover', 869, 659, 'かばう', 'target', true, 52);
       }
     }
     if (q.map === 'stage') {
@@ -606,7 +612,7 @@ const MioField = (() => {
         if (s === 'meet') return speak(MioLines.meet(), 'walkIn');
         return speak(MioLines.report(), 'climb');
       case 'bath':
-        if (s === 'meet') return say('用務員', '先に大家さんに話を聞こう。');
+        if (s === 'meet') return say('＠', '先に大家さんに話を聞こう。');
         if (s === 'downhill')
           return speak(MioLines.returnHome(), 'plaza');
         if (!stageIs('bath', 'tap', 'report')) return say('ひなた湯', '臨時休業中。');
@@ -631,7 +637,7 @@ const MioField = (() => {
       case 'blue':
         return go('bath', ...Bathhouse.arrival('bath'));
       case 'red':
-        if (s !== 'scream') return say('用務員', '女湯は澪さんが見てくれてる。僕は男湯だ。');
+        if (s !== 'scream') return say('＠', '女湯は澪さんが見てくれてる。僕は男湯だ。');
         q.step = 'slime';
         return go('women', ...Bathhouse.arrival('women'));
       case 'slime':
@@ -640,7 +646,7 @@ const MioField = (() => {
         return say('桶', '湯船の横に、木の桶が置いてある。');
       case 'exit':
         if (q.map === 'office') {
-          if (s === 'ring') return say('用務員', '電話に出てからにしよう。');
+          if (s === 'ring') return say('＠', '電話に出てからにしよう。');
           return go('town', Office.street.x, Office.street.y, 0);
         }
         if (q.map === 'bath' || q.map === 'women') {
@@ -649,7 +655,7 @@ const MioField = (() => {
           return go('bandai', door.x, door.y + 82, 0);
         }
         if (q.map === 'bandai') {
-          if (s === 'scream') return say('用務員', '澪さんの声、女湯からだ！');
+          if (s === 'scream') return say('＠', '澪さんの声、女湯からだ！');
           return go('town', 743, 966, 0);
         }
         if (q.map === 'hut') return go('spring', 231, 259, 0);
@@ -692,17 +698,9 @@ const MioField = (() => {
       case 'mio2':
         return say('澪', s === 'cabin' ? 'あの小屋に湯船があります。急ぎましょう。' : '……はい、もしもし。');
       case 'cover':
-        if (s === 'cover') {
-          q.hp = 0;
-          field.cameras.main.shake(230, 0.012);
-          return speak(MioLines.wound(), 'saveLife');
-        }
-        field.cameras.main.flash(220, 255, 242, 180);
-        return speak(MioLines.second(), 'pickup');
-      case 'arm':
-        q.taken.push('arm');
-        instant('cabin');
-        return notify('しぼんだ右腕を拾った。澪と源泉小屋へ。');
+        Object.assign(q,{x:869,y:659,dir:1});
+        field.cameras.main.shake(230, 0.012);
+        return speak(MioLines.wound(), 'saveLife');
       case 'hut':
         if (!stageIs('cabin', 'soak', 'give', 'downhill','explore'))
           return say('源泉小屋', '扉には鍵が掛かっている。澪が鍵を持っている。');
@@ -732,12 +730,12 @@ const MioField = (() => {
       case 'shield':
         return speak(MioLines.shield(), 'shoes');
       case 'father':
-        if (s === 'kid') return say('用務員', '先に鈴ちゃんを守らないと。');
+        if (s === 'kid') return say('＠', '先に鈴ちゃんを守らないと。');
         if (s === 'shoes')
           return speak(MioLines.shoes(), 'talk');
         if (s === 'talk')
           return speak(MioLines.callBoy(), 'rope');
-        return say('用務員', '中の子に当たる。殴れない。');
+        return say('＠', '中の子に当たる。殴れない。');
       case 'back':
         if (s === 'talk')
           return speak(MioLines.holdBack(), 'rope');
@@ -855,6 +853,7 @@ const MioField = (() => {
     }
     if (d.id === 'giant') {
       q.step = 'cover';
+      Object.assign(q,{x:635,y:665,dir:1});
       q.ally = false;
       return speak(MioLines.fall());
     }
@@ -1207,7 +1206,7 @@ const MioField = (() => {
       elQ('msg').innerHTML =
         (line[0].includes('澪') ? face(0, 84) : '') +
         '<div><b>' +
-        (line[0] === '＠' ? Commands.heroName() : line[0]) +
+        (line[0] === '＠' || line[0] === '用務員' ? Commands.heroName() : line[0]) +
         '</b><p>' +
         line[1].replaceAll('＠',Commands.heroName()) +
         '</p></div><i class="q-next" aria-hidden="true">▼</i>';
@@ -1226,7 +1225,7 @@ const MioField = (() => {
     } else if(q.menu==='camp') info='<b>キャンプ場</b><p>休憩すると体力と気合が全快します。時間を進めると敵も戻ります。</p>'+dayLabel(S.time)+'　'+fmt(S.time);
     else if(q.menu==='cable') info='<b>山頂駅</b><p>赤いゴンドラが停まっている。</p>';
     else if (q.menu === 'bag')
-      info = `<b>用務員　HP ${q.hp} / ${q.max}　　${S.coins}円</b><p>牛乳 × ${S.drinks}　　${q.gloves ? '作業用の革手袋　攻撃＋４' : ''}${q.taken.includes('arm') && !S.mio.joined ? 'しぼんだ右腕' : ''}</p><p>${task()}</p><p>矢印で歩く　Shift で走る　A 決定　S 戻る　Space ステータス<br>地面を押すと移動。相手を押すとそばまで歩いて調べます。</p><p>${storageOK ? '進行は自動保存されます。' : 'この環境では保存できません。'}</p>`;
+      info = `<b>用務員　HP ${q.hp} / ${q.max}　　${S.coins}円</b><p>牛乳 × ${S.drinks}　　${q.gloves ? '作業用の革手袋　攻撃＋４' : ''}</p><p>${task()}</p><p>矢印で歩く　Shift で走る　A 決定　S 戻る　Space ステータス<br>地面を押すと移動。相手を押すとそばまで歩いて調べます。</p><p>${storageOK ? '進行は自動保存されます。' : 'この環境では保存できません。'}</p>`;
     else if (q.menu === 'defeat')
       info =
         '<b>力尽きた……</b><p>' +
@@ -1296,13 +1295,11 @@ const MioField = (() => {
       y: clamp(Math.round(q.y - focus), 0, height - 536),
     };
     if (q.map === 'spring' && (q.after === 'springIntro' || pan)) camera = springCamera(q, camera);
+    if(q.map==='hut' && q.talk.length && q.step==='give') camera={x:240,y:0};
     if (q.talk.length && q.map === 'spring') {
       if (q.step === 'dry') camera = { x: 384, y: 192 };
-      if (q.step === 'cover' && q.hp > 0) {
-        const pan = RpgPaint.braced(q) ? 0 : q.talk.length === 3 ? Math.min(1,(timer-lineStart)/760) : 1;
-        camera = { x:384, y:Math.round(185+151*pan) };
-      }
-      if (q.after === 'fight') camera = { x: 222, y: 205 };
+      if (q.step === 'cover' || q.step === 'cabin') camera = {x:384,y:RpgPaint.braced(q)?188:233};
+      if (q.after === 'fight') camera = { x: 222, y: 172 };
     }
     const tag = q.map + (Mountain.has(q.map)?Mountain.phase():'') + q.dry + (stageIs('pool', 'lure', 'rush', 'dry') || RpgPaint.braced(q)) + stageIs('pool', 'lure', 'rush');
     if (!bg || painted !== tag) {
@@ -1312,7 +1309,7 @@ const MioField = (() => {
     targets = objects();
     const frame = timer - lastStep < 115 ? Math.floor(q.walked / (art.walkCast ? 22 : 14)) % 4 : 0;
     const members = Party.story(q);
-    if(q.kind==='hike' && Party.giant())members.push(-2);
+    if (S.mio.joined && members.length<3 && (q.kind==='hike'||(q.kind==='main' && q.map!=='hut' && q.after!=='plaza')))members.push(-2);
     const positions = Mountain.has(q.map) ? hikingParty(q,tail,members.length,pass) : formation(q, q.dir, tail, members.length, pass, 50);
     const followers = members.map((id, i) => ({id, ...positions[i]}));
     RpgPaint.draw(tex.context, bg, q, camera, timer, frame, targets, followers, path.at(-1), timer - lineStart);

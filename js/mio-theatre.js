@@ -22,7 +22,7 @@ const MioTheatre = (() => {
       }
     };
     // Keep the remaining lines in each shot. The field uses them to time the
-    // falling saucer, the detached hand, and the change in the audience.
+    // saucer, the rescue, and the change in the audience.
     function field(place,map,step,x,y,dir,lines,after='',extra={}) {
       lines.forEach(([who,body,focus],i)=>{
         const q={kind:'main',map,step,x,y,dir,after,hp:1,taken:[],talk:lines.slice(i),...extra};
@@ -54,27 +54,26 @@ const MioTheatre = (() => {
     spring('pool',536,660,2,l.spring(),'springIntro');
     chapter('巨人と円盤の通信');
     spring('lure',536,660,2,l.giant(),'fight');
-    chapter('巨人を栓から動かす');
+    chapter('巨人の気を引いて栓を抜く');
     spring('lure',536,660,2,l.plug());
     // In play mode the player must actually reach the flag or the saucer.
     if(!playable){
-      ask('澪が栓を抜けるように、巨人を立たせる。',[['対岸から呼ぶ','west'],['円盤を押す','east']]);
+      ask('澪が杭の鎖を引けるように、巨人の気を引く。',[['対岸から呼ぶ','west'],['円盤を押す','east']]);
       label('west');
-      spring('rush',210,546,1,[['対岸の旗','巨人がこちらを向いた。澪が栓を抜く。']],'',{route:'call',rush:94,aim:{x:205,y:423},music:'battle'});
+      spring('rush',210,546,1,[['対岸の旗','巨人がこちらを向いた。澪が鎖を引いて栓を抜く。']],'',{route:'call',rush:94,aim:{x:205,y:423},music:'battle'});
       jump('dry');
       label('east');
-      spring('rush',985,550,2,[['円盤','巨人が円盤の方へ踏み出した。澪が栓を抜く。']],'',{route:'push',rush:94,aim:{x:995,y:403},music:'battle'});
+      spring('rush',985,550,2,[['円盤','巨人が円盤の方へ踏み出した。澪が鎖を引いて栓を抜く。']],'',{route:'push',rush:94,aim:{x:995,y:403},music:'battle'});
       label('dry');
       spring('dry',781,573,1,l.dried(),'',{dry:true,music:'battle'});
     }
     cut('giant','湯の引いた露天風呂で巨人を止める',[913,451]);
 
-    chapter('右腕と水路');
+    chapter('ひなた湯にお湯が戻る');
     spring('cover',635,665,1,l.fall(),'',{dry:true,music:'battle'});
     chapter('澪をかばう');
-    spring('cover',850,658,1,l.wound(),'saveLife',{dry:true,hp:0,music:'quiet'});
-    spring('second',850,658,1,l.pulse(),'',{dry:true,music:'quiet'});
-    spring('second',850,658,1,l.second(),'pickup',{dry:true});
+    spring('cover',869,659,1,l.wound(),'saveLife',{dry:true,music:'quiet'});
+    spring('cabin',869,659,1,l.pulse(),'cabin',{dry:true,music:'quiet'});
     chapter('源泉小屋での手当て');
     field('源泉小屋','hut','soak',610,510,2,l.soak(),'give');
     field('源泉小屋','hut','give',849,347,1,l.heal(),'join');
@@ -102,7 +101,7 @@ const MioTheatre = (() => {
       label(id);scenes(id);
       ask('写真に合う外出記録は？',choices(id).map((name,i)=>i===correct?
         [name,matched,id]:[name,'retry'+id]),correct);
-      label('retry'+id);add({who:'用務員',body:wrong()});jump(id);
+      label('retry'+id);add({who:'＠',body:wrong()});jump(id);
       label(matched);scenes(matched);jump('video',other);jump(other);
     }
     label('video');scenes('video','zip','away','invite');
@@ -160,7 +159,8 @@ const MioTheatre = (() => {
   function camera(q,focus,bg,time) {
     let x=q.x,y=q.y-49,zoom=1.32;
     if(q.map==='town') y-=40;
-    if(q.map==='hut'){x=765;y=358;zoom=1.12;}
+    if(q.map==='town' && q.after==='plaza'){y=866;zoom=1.12;}
+    if(q.map==='hut'){x=700;y=245;zoom=.88;}
     if(q.map==='stage'){
       const wide=q.step==='find'&&!q.found;
       x=q.found==='wing'?835:617;y=wide?420:300;zoom=wide ? .8 : 1;
@@ -168,15 +168,12 @@ const MioTheatre = (() => {
     if(q.map==='hall'){x=q.step==='seat'?494:658;y=329;zoom=1;}
     if(q.map==='spring'){
       zoom=1;
-      if(focus) ({x,y,zoom}=MioField.poolShots[focus]);
-      else if(q.step==='lure'){x=696;y=484;}
+      if(focus && MioField.poolShots[focus]) ({x,y,zoom}=MioField.poolShots[focus]);
+      else if(q.step==='lure'){x=696;y=446;zoom=.90;}
       else if(q.step==='rush'){x=q.route==='call'?487:858;y=433;}
       else if(q.step==='dry'){x=859;y=420;}
       else if(RpgPaint.braced(q)){x=815;y=450;zoom=.91;}
-      else {
-        const pan=q.step==='cover'&&!q.after&&q.talk.length===3?Math.min(1,time/760):1;
-        x=815+40*pan;y=450+pan*106;zoom=.91+.09*pan;
-      }
+      else {x=855;y=470;zoom=.89;}
     }
     return {x:clamp(x-480/zoom,0,bg.width-960/zoom),y:clamp(y-246/zoom,0,bg.height-456/zoom),zoom};
   }

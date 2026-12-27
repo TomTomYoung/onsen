@@ -346,7 +346,7 @@ const Battle = (() => {
           : d.id==='char' ? '水門を操作して水を抜くと、主の守りを崩せる。'
           : d.species===7 ? '正面は硬い甲羅に覆われている。背後に回るか、岩を使おう。'
           : wet()
-            ? '澪「私が栓を抜きます。あの人を立たせて！」'
+            ? '澪「私が鎖を引くわ。悠介君、あの人の気を引いて！」'
             : d.id === 'slime' ? '澪の足に巻きついたスライムを「たたかう」で攻撃！'
               : d.escorts.length ? '敵は'+(1+d.escorts.length)+'体。W / E で標的を選択。範囲攻撃でまとめて狙える。'
               : '矢印で近づく。敵も仕掛けも「たたかう」。W / E で対象変更。',
@@ -871,7 +871,7 @@ const Battle = (() => {
     if (!u.slot && f.shoulder && !f.rescued && u.hp <= n) {
       f.rescued = true;
       n = 0;
-      fx(u, '肩の巨人が守った！', '#ffdf77', 117);
+      fx(u, '巨人が守った！', '#ffdf77', 117);
     }
     u.taken += Math.min(u.hp, n);
     u.hp = Math.max(0, u.hp - n);
