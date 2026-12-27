@@ -108,7 +108,7 @@ async function main() {
     assert.ok(Object.values(flags).every(Boolean));
     await p.close();
     const q = await start();
-    const result = await q.evaluate(() => {
+    const result = await q.evaluate(async () => {
       const check = (v, msg) => {
         if (!v) throw Error(msg);
       };
@@ -142,6 +142,25 @@ async function main() {
         }
         check(!fight, 'Battle stalled');
       }
+      // Start Shiori's errand on the actual sandpit notice before meeting her mother.
+      // This imported town save predates the giant's second morning.
+      S.mio.morning=true;
+      S.rate=0;
+      talk(18);
+      check(!el('overlay').innerText.includes('引き受けて現地へ'), 'Premature Ritsuko request');
+      click();check(el('overlay').innerText.includes('掲示板へ向かう'), 'Missing directions');
+      click();advance();
+      check(el('overlay').innerText.includes('写真を撮ってくれる人、募集'), 'Missing poster '+el('overlay').innerText+' '+S.x+' '+S.y);
+      click();click();
+      for(let n=0;n<1500&&!S.episodes?.[19]?.met;n++){
+        if(document.querySelector('#akane .ak-foot'))
+          window.dispatchEvent(new KeyboardEvent('keydown',{key:'a'}));
+        else await new Promise(resolve=>setTimeout(resolve,10));
+      }
+      check(S.episodes[19].met&&S.stage[18]===0, 'Shiori did not introduce her mother');
+      document.querySelector('#akane [data-cmd=back]').click();
+      // Run all request routes at the same Monday time as the original field test.
+      jump(540);
       for (let id = 0; id < 30; id++) {
         book();
         click(id);
@@ -151,7 +170,7 @@ async function main() {
         click();
         advance();
         if (fight) win();
-        check(S.stage[id] === 2, 'Could not resolve ' + id);
+        check(S.stage[id] === 2, 'Could not resolve ' + id+' stage '+S.stage[id]+' '+S.time+' '+el('overlay').innerText);
         click();
         advance();
         check(S.stage[id] === 3, 'Could not report ' + id);

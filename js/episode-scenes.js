@@ -32,7 +32,7 @@ const EpisodeScenes=(()=>{
         replace(0,5,...branch('withoutShiro',[
           'バスの後ろへ回って窓の下にしゃがむ。',choose('狩野が座席を離れた。',['下から窓をたたく']),
           '外をのぞく狩野の後ろで吉乃が悠太を引き離した。立ち上がり、非常口を開ける。'
-        ],a.slice(0,4)),null);s.cue=null;
+        ],[a[0],choose('姿を消して狩野を非常口へ誘う',['窓をたたく']),a[2],a[3]]),null);s.cue=null;
         a.unshift(...branch('broken',['前扉が割れた！　吉乃は車内にいる。非常口へ回ろう。'],[]));break;
       case '7.5':
         replace(1,1,choose('夏帆にどう伝える？',['噴水の裏にいます',null,'fountain'],['旅行のお金の話からします']),

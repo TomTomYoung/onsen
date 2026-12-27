@@ -68,6 +68,8 @@ assert.equal(attempts,3);assert.match(r.text,/やり直す/);
 assert.match(chapter(5,7).text,/腰を落とす/);
 assert.equal(play(6,6,['窓の手を払う','扉を押さえる']).next,7);
 assert.equal(chapter(6,6).next,8);
+assert.match(play(6,7,['窓をたたく'],{broken:true}).text,/前扉が割れた/);
+assert.doesNotMatch(play(6,7,['下から窓をたたく'],{withoutShiro:true}).text,/姿を消/);
 assert.match(play(7,5,['旅行のお金の話からします']).text,/階段の下.*私、それを聞いて/);
 assert.match(chapter(7,5).text,/噴水の裏へ/);
 for(const [choice,re] of [['奥で話す',/扉を閉める/],['誠一を廊下に呼ぶ',/千夏ちゃんに聞いた/]]){

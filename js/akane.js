@@ -322,6 +322,8 @@ const Akane = (() => {
     if(step.task){
       const old=step;
       step.act(n);
+      // The decision is final even if the user exits during the following pan.
+      if(!run.task)checkpoint();
       if(old.task==='duel'&&run.task){
         const hurt=run.task.life<old.stats.life;
         BattleSound.effect(hurt?'heavy':run.task.energy?'guard':'sweep',.29);

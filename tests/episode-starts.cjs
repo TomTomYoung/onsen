@@ -115,6 +115,17 @@ const {pathToFileURL}=require('node:url');
    assert.equal(await p.evaluate(()=>S.episodes[20].run.flags.refused),true);
    await choose('指輪を受け取る');
    assert.equal(await p.evaluate(()=>S.episodes[20].run.flags.ring),true);
+   for(const paused of [true,false]){
+     await keys(10,5,{searchMs:paused?1000:59900});await through('search');
+     if(paused)await p.keyboard.press('Space');
+     await p.waitForTimeout(800);
+     if(paused)await p.keyboard.press('Space');
+     await choose('階段へ');await choose('地下搬送機へ');await choose('声を掛ける');
+     await p.keyboard.press('Escape');
+     const result=await p.evaluate(()=>JSON.parse(localStorage.getItem(saveKey)).episodes[10].run.flags);
+     assert.equal(result.late,!paused);
+     assert.equal(result.metEmi,true);
+   }
    await keys(29,6);
    await through('prints');await choose('一枚焼く');
    await p.keyboard.press('Escape');

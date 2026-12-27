@@ -128,6 +128,8 @@ async function test() {
       }
       S.rate = 0;
       S.time = 780;
+      // Test home conversations after the introduction exercised by playthrough.cjs.
+      (S.episodes??={})[19]={met:true};
       for (const r of residents) {
         const id = r.id;
         toApartment(id);
