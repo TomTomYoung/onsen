@@ -7,7 +7,6 @@ const MountainArt = (() => {
       Math.round(x-size/2),Math.round(y-height),Math.round(size),height);
   }
   const tool=(c,i,x,y,w)=>sprite(c,'ridgeTools',i,4,130,114,x,y,w);
-  const site=(c,i,x,y,w)=>sprite(c,'ridgeSites',i,5,204,180,x,y,w);
   function foe(c,i,x,y,t,scale=1,moving=0,wind=0,flip=false){
     c.save();
     const flying=[1,3,13,18,19].includes(i), w=width[i]*scale;
@@ -23,25 +22,140 @@ const MountainArt = (() => {
     sprite(c,'ridgeFoes',i,6,200,180,0,1,w,1+Math.sin(phase)*.02-wind*.08);
     c.restore();
   }
-  // The walking anchor stays on the road. The footprint sits alongside it.
-  const offsets=[-176,174,-178,154,161,-163,0,175,147,0,151,156,155,-152,151,154,-156,-151,-151,0,0,153,145,0,-148,0];
+  // All sizes here are in world pixels, independent of the size of a map.
+  // The combat renderer continues to use its own portrait scale.
+  const fieldWidth=[56,42,48,45,86,89,101,68,39,47,83,119,94,58,51,73,50,65,70,55,121,132,163,103];
+  const sites=[
+    [-175,-59,312],[190,-28,298],[-190,-44,296],[192,-18,292],[199,-18,340],[-180,-54,245],
+    [-116,-25,236],[210,-80,306],[185,-24,298],[0,17,227],[107,-39,214],[183,-47,274],
+    [183,-23,273],[-175,-31,268],[181,-23,247],[174,-59,272],[-175,-45,253],[-154,-44,229],
+    [-171,-22,228],[0,-64,232],[0,4,338],[-108,-12,237],[175,-65,212],[0,-55,251],
+    [-157,-46,220],[0,-5,251], [13,5,237]
+  ];
+  const station=i=>i===21||i===26;
   function landmark(n){
-    const i=n.kind==='site'?n.index:n.link===5 && n.upper?21:-1;
-    return {x:n.x+(offsets[i]||0),y:n.y-(i===20?54:i===9?60:27)};
+    const i=n.kind==='site'?n.index:n.upper?21:26;
+    const [dx,dy,w]=sites[i];
+    return {i,x:n.x+dx,y:n.y+dy,w,h:Math.round(w*(station(i)?530/520:320/360))};
   }
-  // Register the two bridges and staircase landings to the path coordinates.
-  function terrain(c,map) {
-    const img=art[{woods:'mountWoods',trail:'mountTrail',vents:'mountVents'}[map]];
-    const [xs,ys]=map==='trail'?
-      [[[0,0],[24,198],[47,410],[95,825],[133,1088],[182,1440],[219,1708],[253,2030],[310,2510],[335,2690],[360,2880]],
-       [[0,0],[29,210],[58,480],[85,700],[107,904],[152,1220],[185,1502],[208,1708],[241,1970],[266,2160],[300,2400]]]:
-      map==='vents'?[[[0,0],[29,245],[65,560],[117,940],[139,1150],[164,1320],[222,1790],[266,2140],[294,2350],[334,2630],[360,2880]],
-      [[0,0],[42,335],[87,700],[110,860],[147,1190],[210,1700],[249,1990],[270,2150],[300,2400]]]:
-      [[[0,0],[360,2880]],[[0,0],[300,2400]]];
-    for (let i=1;i<xs.length;i++)for(let j=1;j<ys.length;j++){
-      const [a,x]=xs[i-1],[b,y]=ys[j-1],[u,r]=xs[i],[v,s]=ys[j];
-      c.drawImage(img,a*img.width/360,b*img.height/300,(u-a)*img.width/360,(v-b)*img.height/300,x,y,r-x,s-y);
+  function transit(c,i,x,y,w,h){
+    c.drawImage(art.ridgeTransit,i%2*520,Math.floor(i/2)*530,520,530,Math.round(x-w/2),y-h,w,h);
+  }
+  function place(c,p){
+    const {i,x,y,w,h}=p;
+    c.fillStyle='#231a275c';
+    c.beginPath();c.ellipse(x,y-(station(i)?22:10),w*.41,station(i)?21:12,0,0,Math.PI*2);c.fill();
+    if(station(i)){
+      c.save();
+      c.translate(x,y);
+      if(i===21)c.scale(-1,1);
+      const wire=new Path2D();
+      for(const d of [0,6]){
+        wire.moveTo(86,-h+24+d);
+        wire.lineTo(1350,-h-375+d);
+      }
+      c.lineWidth=3;c.strokeStyle='#2c2222';c.stroke(wire);
+      transit(c,0,0,0,w,h);
+      c.restore();
     }
+    else sprite(c,'ridgeLand'+Math.floor(i/9),i%9,3,360,320,x,y,w);
+  }
+  // Each swatch wraps at its own resolution, independent of map dimensions.
+  function ground(c,i){
+    const tile=document.createElement('canvas'),size=art.ridgeSoil.width/2;
+    tile.width=tile.height=size;
+    tile.getContext('2d').drawImage(art.ridgeSoil,-size*(i%2),-size*Math.floor(i/2));
+    return c.createPattern(tile,'repeat');
+  }
+  function terrain(c,map){
+    const {width:W,height:H}=c.canvas, area=Ridges[map];
+    const valley=map==='trail', hot=map==='vents';
+    let seed=hot?301:valley?197:25;
+    const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+    const choose=arr=>arr[Math.floor(rand()*arr.length)];
+    const dirt=ground(c,0), grass=ground(c,hot?3:1);
+    c.fillStyle=grass;c.fillRect(0,0,W,H);
+    c.fillStyle=hot?'#391f29a0':valley?'#19343589':'#10372885';
+    c.fillRect(0,0,W,H);
+    const path=new Path2D();
+    for(const line of area.lanes){
+      path.moveTo(...line[0]);
+      for(const [x,y] of line.slice(1))path.lineTo(x,y);
+    }
+    const [sx,sy]=area.south,[nx,ny]=area.north;
+    path.moveTo(sx,sy);path.lineTo(sx,H);
+    path.moveTo(nx,ny);path.lineTo(nx,0);
+    function stroke(p,w,fill){
+      c.lineJoin=c.lineCap='round';c.lineWidth=w;c.strokeStyle=fill;c.stroke(p);
+    }
+    stroke(path,195,hot?'#875c43':'#769033');
+    stroke(path,182,hot?'#d88a52':'#c8af52');
+    stroke(path,170,dirt);
+    stroke(path,170,hot?'#71434275':'#f9d89571');
+    // Feather the verge without changing the path footprint or blocking movement.
+    const stamps=[];
+    function plant(i,x,y,w){stamps.push([i,Math.round(x),Math.round(y),Math.round(w)]);}
+    for(let y=0;y<H;y+=12)for(let x=0;x<W;x+=12){
+      const a=x+rand()*12,b=y+rand()*12;
+      if(valley&&Math.abs(a-1440)<145) continue;
+      if((b>sy&&Math.abs(a-sx)<83)||(b<ny&&Math.abs(a-nx)<83))continue;
+      if(Mountain.pass(map,a,b))continue;
+      if(Mountain.pass(map,a+15,b)||Mountain.pass(map,a-15,b)||
+        Mountain.pass(map,a,b-15)||Mountain.pass(map,a,b+15)){
+        if(hot && rand()<.4)continue;
+        const w=10+rand()*(hot?52:27);
+        plant(hot?choose([3,7,7,7]):choose([5,3,5,5,5,4]),a,b+w*.38,w);
+      }
+    }
+    if(valley){
+      const river=new Path2D();
+      river.moveTo(1440,-100);
+      for(let y=0;y<=H+80;y+=40)river.lineTo(1440+14*Math.sin(y/85)+rand()*13-6,y);
+      stroke(river,341,'#474743');stroke(river,322,'#928466');
+      stroke(river,305,'#96eee0');stroke(river,296,ground(c,2));
+      for(let y=-12;y<H+100;y+=19)for(const side of [-1,1]){
+        plant(choose([3,3,7]),1440+side*(151+rand()*12)+14*Math.sin(y/85),y,34+rand()*51);
+      }
+    }
+    // Crown, trunk and base all stay outside the walkable strip.
+    const open=(x,y)=>{
+      if((y>sy&&Math.abs(x-sx)<90)||(y<ny&&Math.abs(x-nx)<90))return true;
+      return (valley&&Math.abs(x-1440)<152)||Mountain.pass(map,x,y);
+    };
+    const grove=hot?[7,7,7,7,3,7,1,6]:valley?[1,2,3,0,1,2,3,0]:[0,0,1,0,8,3,0,1,8];
+    for(let j=-1;j<H/81+3;j++)for(let i=-1;i<W/81+2;i++){
+      const x=i*81+rand()*69,y=j*81+rand()*64;
+      if(open(x,y))continue;
+      let w=111+rand()*94,k=choose(grove);
+      if(rand()<.28){w=58+rand()*66;k=hot?7:choose([5,4,3,6]);}
+      for(;w>=35;w*=.72){
+        const r=w*.43;
+        if([y-5,y-w*.48,y-w*.86].every(b=>!open(x-r,b)&&!open(x,b)&&!open(x+r,b)))break;
+      }
+      if(w<35)continue;
+      if(w<80)k=hot?7:choose([3,4,5]);
+      plant(k,x,y,w);
+    }
+    c.imageSmoothingEnabled=true;
+    stamps.sort((a,b)=>a[2]-b[2]);
+    for(const [k,x,y,w] of stamps){
+      if(w>45){
+        c.fillStyle='#13212165';c.beginPath();c.ellipse(x+3,y-4,w*.4,w*.094,0,0,Math.PI*2);c.fill();
+      }
+      sprite(c,'ridgeFlora',k,3,264,264,x,y,w);
+    }
+    if(valley){
+      // Both bridge decks are centred on their actual collision lines.
+      for(const [i,y] of [[2,904],[3,1502]])transit(c,i,1440,y+87,408,307);
+    }
+    transit(c,1,sx,sy+114,178,197);
+    transit(c,1,nx,ny+26,178,197);
+    if(map==='woods') {
+      const [,x,y]=Mountain.shortcuts[5][1];
+      place(c,landmark({link:5,x,y}));
+    }
+    for(const [,,x,y,index] of area.sites)place(c,landmark({kind:'site',index,x,y}));
+    c.imageSmoothingEnabled=false;
   }
   function build(q){
     const canvas=document.createElement('canvas');
@@ -56,19 +170,11 @@ const MountainArt = (() => {
       c.drawImage(art.ridgeRooms,0,q.map==='lodge'?0:627,1254,627,0,0,1120,560);
     }else{
       terrain(c,q.map);
-      for (const [id,,x,y,i] of area.sites) {
-        const w=({inn:323,shop:206,athletic:249,slide:246,oak:255,dump:219,fish:186,mill:221,pipe:170,lift:294,camp:245})[id]||208;
-        const p=landmark({kind:'site',index:i,x,y});
-        c.fillStyle='#3821264d';c.beginPath();
-        c.ellipse(p.x,p.y-4,w*.47,21,0,0,Math.PI*2);c.fill();
-        site(c,i,p.x,p.y,w);
-      }
-      if(q.map==='woods') site(c,26,1690,2010,124);
-      if(q.map==='trail')for(const x of [1240,1642])for(const y of [860,1452])FieldArt.prop(c,4,x,y,42,69);
     }
     if(Mountain.night()){
       c.fillStyle='#161b58a1';c.fillRect(0,0,canvas.width,canvas.height);
-      for(const [,,x,y] of area?.sites||[]){
+      for(const [,,a,b,index] of area?.sites||[]){
+        const {x,y}=landmark({kind:'site',index,x:a,y:b});
         const glow=c.createRadialGradient(x,y-55,5,x,y-55,152);
         glow.addColorStop(0,'#ffcf744c');glow.addColorStop(1,'#ffad4400');
         c.fillStyle=glow;c.fillRect(x-152,y-207,304,304);
@@ -78,11 +184,11 @@ const MountainArt = (() => {
   }
   function object(c,q,n,t,person){
     if(Math.abs(n.x-q.x)>1050||Math.abs(n.y-q.y)>700)return;
-    const x=(n.x+(offsets[n.index]||0))/2,y=n.y/2;
-    if(n.kind==='robot')foe(c,n.species,x,y,t,.5,0,0,n.x<q.x);
-    if(n.kind==='chest')FieldArt.prop(c,1,x,y,35,30);
+    const x=(n.x+(sites[n.index]?.[0]||0))/2,y=(n.y+(sites[n.index]?.[1]||0))/2;
+    if(n.kind==='robot')foe(c,n.species,x,y,t,fieldWidth[n.species]/(2*width[n.species]),0,0,n.x<q.x);
+    if(n.kind==='chest')FieldArt.prop(c,1,x,y,23,19);
     if(n.kind==='visitor')person(n.who,x,y,q.x>n.x?1:3,1.52);
-    if(n.kind==='link' && n.link!==5)tool(c,11,x,y,42);
+    if(n.kind==='link' && n.link!==5)tool(c,11,x,y,25);
     if(n.kind==='ledger')FieldArt.prop(c,1,x,y,36,30);
     if((n.kind==='hidden'||n.kind==='find')&&!n.found){
       const r=(n.kind==='find'?8:4)+2*Math.sin(t/205);
@@ -98,19 +204,19 @@ const MountainArt = (() => {
     }
   }
   function label(q,n,t,plaque,marker){
-    const x=(n.x+(offsets[n.index]||0))/2,y=n.y/2,d=dist(q,n);
+    const x=(n.x+(sites[n.index]?.[0]||0))/2,y=n.y/2,d=dist(q,n);
     if(d>700)return;
-    if(n.kind==='robot' && (d<232||n.optional))plaque(x,y-width[n.species]*.46-10,n.label.slice(0,-3),'#ffa580');
+    if(n.kind==='robot' && (d<150||(n.optional&&d<240)))plaque(x,y-fieldWidth[n.species]*.46-10,n.label.slice(0,-3),'#ffa580');
     if(n.kind==='find'&&!n.found)plaque(x,y-31,n.label,'#ffde86');
-    if(n.kind==='visitor')plaque(x,y-55,n.label,'#a3ffe1');
-    if(n.main||n.kind==='exit'||n.kind==='stairs'){
-      plaque(x,y-29,n.label,n.main?'#ffe173':'#fff');
+    if(n.kind==='visitor' && d<160)plaque(x,y-55,n.label,'#a3ffe1');
+    if((n.main||n.kind==='exit'||n.kind==='stairs') && (d<98 || (n.main&&d<205))){
+      plaque(x,y+(n.id==='south'?24:-29),n.label,n.main?'#ffe173':'#fff');
       if(n.main && d>n.r)marker(x,y-16,t);
     }
-    if(n.kind==='site' && d<360)plaque(x,y-77,n.label,'#ffedb7');
-    if(n.kind==='link' && d<300){
-      const title=Mountain.shortcuts[n.link][0];
-      plaque(n.upper&&n.link===5?x+52:x,y-(n.link===5?73:52),title+(n.unlocked?'':'・未開通'),'#99eafa');
+    if(n.kind==='site' && d<145)plaque(x,y-55,n.label,'#ffedb7');
+    if(n.kind==='link' && d<125){
+      const title=n.link===5?(n.upper?'山頂駅':'山麓駅'):Mountain.shortcuts[n.link][0];
+      plaque(n.link===5?landmark(n).x/2:x,y-62,title,'#99eafa');
     }
   }
   function map(canvas,bg,q,objects,move){
@@ -162,5 +268,5 @@ const MountainArt = (() => {
       else move(p,null);
     };
   }
-  return {landmark,build,object,label,map,foe,tool,width};
+  return {landmark,build,object,label,map,foe,tool,width,fieldWidth};
 })();

@@ -98,7 +98,7 @@ const Mountain = (() => {
   const state = () => S.mountain ??= {loot:[],secrets:[],links:[],bosses:[],flags:{}};
   const night = () => S.time%1440>=1080 || S.time%1440<300;
   const phase = () => night() ? '夜' : S.time%1440<660 ? '朝' : '昼';
-  const arrival = map => rooms[map]?[528,535]:Ridges[map] ? [Ridges[map].south[0],Ridges[map].south[1]-104] : [560,440];
+  const arrival = map => rooms[map]?[528,535]:Ridges[map] ? [Ridges[map].south[0],Ridges[map].south[1]-(map==='woods'?150:104)] : [560,440];
   const chestKey = (map,i) => treasure[map][i][2] || 'chest-'+map+i;
   function migrate(q) {
     if (!q.ridgeVersion && q.map==='trail') {
@@ -128,7 +128,7 @@ const Mountain = (() => {
   function visitors(map,add) {
     if (!night()) {
       const day=weekday(S.time), weekend=day>=5;
-      if (map==='woods') add('walker',day%2?1100:1860,day%2?1150:2040,weekend?'家族連れ':'登山客','visitor',{who:weekend?'boy':'parent',
+      if (map==='woods') add('walker',day%2?1100:1960,day%2?1150:1610,weekend?'家族連れ':'登山客','visitor',{who:weekend?'boy':'parent',
         line:weekend?'売店のお菓子、全部お猿さんに持っていかれたんだって。':'梯子は上から下ろすと、次からずっと使えますよ。'});
       if (map==='trail') add('angler',weekend?2490:950,weekend?1480:1502,weekend?'釣り大会の参加者':'釣り人','visitor',
         {who:'parent',line:'滝壺の主が釣り竿ごと持っていった。水門を開けば、あいつも泳げんだろうに。'});

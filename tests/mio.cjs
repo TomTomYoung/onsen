@@ -89,7 +89,7 @@ async function run(browser, alt) {
           const cx = Math.min(w - 960, Math.max(0, Math.round(q.x - 480))),
             cy = Math.min(
               h - 536,
-              Math.max(0, Math.round(q.y - (q.map === 'spring' && q.step === 'pool' ? 466 : 295))),
+              Math.max(0, Math.round(q.y - (q.map === 'spring' && q.step === 'pool' ? 466 : q.map==='woods' ? 355 : 295))),
             );
           return [
             r.left + ((x - cx) * r.width) / 960,

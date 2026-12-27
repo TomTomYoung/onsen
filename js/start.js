@@ -246,7 +246,7 @@ async function run() {
   restore();
   addEventListener('resize', resize);
   const sheets = ['town', 'rooms', 'office', 'baths', 'bandai', 'faces', 'enemies', 'residence', 'utility', 'atelier', 'interests', 'foyers', 'battleFoes', 'battleCast'];
-  sheets.push('stageMap', 'hallMap', 'mountWoods','mountTrail','mountVents','ridgeRooms','ridgeHide0','ridgeHide1','ridgeHide2','ridgeSites','ridgeTools','ridgeFoes', 'springMap', 'dryPool', 'fieldProps', 'homeProps', 'castExtras');
+  sheets.push('stageMap', 'hallMap', 'ridgeSoil','ridgeFlora','ridgeTransit','ridgeLand0','ridgeLand1','ridgeLand2','ridgeRooms','ridgeHide0','ridgeHide1','ridgeHide2','ridgeTools','ridgeFoes', 'springMap', 'dryPool', 'fieldProps', 'homeProps', 'castExtras');
   const sprites = new URLSearchParams(location.search).get('sprites');
   if (sprites !== 'classic') sheets.push(sprites === 'dot' ? 'walk' : 'walkCast');
   await Promise.all(

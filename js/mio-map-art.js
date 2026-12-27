@@ -102,6 +102,14 @@ const RpgPaint = (() => {
         }
         function plaque(x, y, label, col = '#fffadc') {
           const w = label.length * 9 + 14;
+          if(Mountain.has(q.map)){
+            if(x<cx/2 || x>(cx+960)/2 || y<cy/2 || y>(cy+536)/2)return;
+            x=clamp(x,cx/2+w/2+3,(cx+960)/2-w/2-3);
+            y=clamp(y,cy/2+43,(cy+536)/2-9);
+            // The action bar also names the nearby target. Keep faces clear.
+            const covers=p=>Math.abs(x-p.x/2)<w/2+12 && y>p.y/2-48 && y<p.y/2+8;
+            if(covers(q)||follow.some(covers))return;
+          }
           r(x - w / 2 - 1, y - 11, w + 2, 17, ink);
           r(x - w / 2, y - 10, w, 15, '#27263ce8');
           text(label, x, y + 1, 9, col);

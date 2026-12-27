@@ -40,6 +40,38 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
         }
         if(Ridges[map]){
           assert(w===2880&&h===2400,map);
+          // Four walkers must fit at a fresh entrance, after a saved game and
+          // while turning on the same walkable path used by click navigation.
+          const checkParty=(leader,trail)=>{
+            const team=[leader,...hikingParty(leader,trail,3,MioField.pass)];
+            assert(team.length===4,map+' party');
+            for(const [i,p] of team.entries()){
+              assert(MioField.pass(p.x,p.y),map+' off trail');
+              assert(team.slice(0,i).every(a=>Math.abs(a.x-p.x)>=52||Math.abs(a.y-p.y)>=88),
+                map+' party overlap');
+            }
+          };
+          checkParty(q,[]);
+          for(const lane of Ridges[map].lanes){
+            const trail=[];
+            let before={x:lane[0][0],y:lane[0][1]};
+            for(const [x,y] of lane.slice(1)){
+              const a=before;
+              const count=Math.ceil(Math.hypot(x-a.x,y-a.y)/12);
+              for(let k=1;k<=count;k++){
+                const p={x:a.x+(x-a.x)*k/count,y:a.y+(y-a.y)*k/count,dir:direction(x-a.x,y-a.y)};
+                recordTrail(trail,p,p.dir,before,340);
+                checkParty(p,trail);
+                before=p;
+              }
+            }
+          }
+          for(const n of list.filter(n=>n.kind==='site'||n.link===5)){
+            const p=MountainArt.landmark(n);
+            assert(p.x-p.w/2>=0&&p.x+p.w/2<=w&&p.y-p.h>=0&&p.y<=h,map+' cropped '+n.id);
+            assert(p.w<=(n.link===5?520:360),map+' upscaled '+n.id);
+          }
+          assert(seen.size>20000,map+' reachable area');
           assert(list.filter(n=>n.kind==='robot'&&!n.optional).length===15,map+' packs');
           assert(list.filter(n=>n.kind==='chest').length===9,map+' loot');
           for(const o of list.filter(n=>n.kind==='robot')){
@@ -53,6 +85,11 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
         }
         all.push(...list);
       }
+      const stations=all.filter(n=>n.link===5).map(MountainArt.landmark);
+      assert(stations.length===2&&stations[0].w===stations[1].w&&stations[0].w>210,'cabin size');
+      assert(MountainArt.fieldWidth.length===MountainCombat.list.length,'field sizes');
+      assert(MountainArt.fieldWidth[0]===56&&MountainArt.width[0]===100,'separate field and battle art');
+      assert(art.ridgeSoil.width===960&&!art.mountWoods&&!art.mountTrail&&!art.mountVents,'native terrain');
       assert(!Mountain.pass('trail',1440,1200),'river');
       assert(Mountain.pass('trail',1440,904)&&Mountain.pass('trail',1440,1502),'bridges');
       assert(all.filter(o=>o.kind==='hidden').length===12,'hidden');
