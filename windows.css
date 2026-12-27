@@ -151,7 +151,12 @@ body:has(#restart:not([hidden])) #tips {display:none}
 #status .st-help button {font-size:15px;padding:3px 12px}
 .st-loggrid {margin-bottom:14px}
 .st-row {padding:6px 12px;background:#111831;border-radius:4px;font-size:16px;height:38px}
-.st-row b {color:var(--tide)}
+.st-row b,.st-healed {color:var(--tide)}
+.st-healed {font-size:16px}
+#status [data-drink] {font-size:16px;padding:5px 11px;background:#19434e;border-color:#78c8b9}
+#status [data-drink]:enabled:hover {background:#275961;border-color:var(--gold)}
+#status [data-drink]:disabled {opacity:1;color:var(--pale);background:#151c36;border-color:#464d69}
+#status [data-drink]:disabled b {color:var(--pale)}
 .rename {text-align:center;padding:117px 20px}
 #status .rename input {width:215px;font-size:25px}
 
@@ -162,7 +167,9 @@ body:has(#restart:not([hidden])) #tips {display:none}
 #stats:has(.team-faces) {gap:9px;padding:0 10px}
 .menu-banner {display:flex;align-items:center;justify-content:space-between}
 .book-foot {display:flex;justify-content:space-between;align-items:center;margin-top:9px}
-#overlay [data-party] {color:var(--gold);font-size:17px;padding:6px 17px;height:37px}
+.menu-shortcuts {display:grid;gap:9px}
+#overlay [data-party],#overlay [data-bag] {color:var(--gold);font-size:17px;padding:6px 17px;height:37px}
+#tips #bagBtn:hover {color:#fff4bd}
 .team-line {display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}
 .team-line>div {display:flex;align-items:center;gap:10px;height:68px;background:#141932;padding:6px 10px;border:1px solid var(--rule);border-radius:5px}
 .team-line kbd {font-size:15px;align-self:flex-start}
