@@ -349,6 +349,7 @@ const Battle = (() => {
     view = BattleView.mount(d);
     if (d.result) return showResult(d);
     Music.combat();
+    if (!resume) BattleSound.enemy(d, -1, 'cry');
     render();
     if (d.story) save();
   }
@@ -402,6 +403,7 @@ const Battle = (() => {
     const f=fight;
     placeEscort(e,[...f.units,...f.props,...f.escorts]);
     f.escorts.push(e);
+    BattleSound.enemy(f, -1 - f.escorts.length, 'cry');
     f.hp+=e.hp;f.max+=e.max;
   }
   // Navigation in arena coordinates. The story uses the exploration map's collision mask.
@@ -655,6 +657,7 @@ const Battle = (() => {
       for (const a of f.props) if (a.type === 'drain') a.spent = true;
       f.enemy = { x: 912 * f.cam.sx, y: 450 * f.cam.sy };
       f.cast = f.period - 2650;
+      BattleSound.enemy(f, -1, 'cry');
       f.aim = { x: u.x, y: u.y, r: 91, slot: 0, smash: true };
       view.change();
       say('澪「抜けた！　拳が来るわよ、よけて！」', 2800);
@@ -768,7 +771,12 @@ const Battle = (() => {
     const f = fight, a = f.action;
     // Trigger at execution, after the weapon/projectile is known. Resuming
     // an in-flight or already-struck attack must not replay its audio.
-    if (!a.elapsed) BattleSound.swing(f.units[a.slot], a);
+    if (!a.elapsed) {
+      if (a.slot < 0) {
+        BattleSound.enemy(f, a.slot, 'effort', a.heavy);
+        BattleSound.enemy(f, a.slot, 'launch', a.heavy);
+      } else BattleSound.swing(f.units[a.slot], a);
+    }
     a.elapsed += ms;
     if (!a.struck && a.elapsed >= a.contact) {
       a.struck = true;
@@ -781,7 +789,8 @@ const Battle = (() => {
           fx(target,'ミス！','#94ffe5');
           say(target.name + 'が攻撃をかわした！');
         } else {
-          BattleSound.impact(a, target.guard || target.shield);
+          if (target.guard || target.shield) BattleSound.impact(a, true);
+          else BattleSound.enemy(f, a.slot, 'impact', a.heavy);
           if (f.ridge) MountainCombat.contact(f,a,target,ridgeAPI);
           else hurt(target, a.amount, a.heavy, false, a.covered);
         }
@@ -864,7 +873,7 @@ const Battle = (() => {
     f.cast = 0;
     f.aim = null;
     if (a.smash) {
-      BattleSound.effect('heavy', .42, .86);
+      BattleSound.enemy(f, -1, 'impact', true);
       f.turn++;
       f.fx.push({ burst: true, x: a.x, y: a.y, r: a.r, born: f.time });
       const u = f.units[a.slot];
