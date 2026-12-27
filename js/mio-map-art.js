@@ -2,8 +2,79 @@
 const RpgPaint = (() => {
   const ink = '#201c30',
     sun = '#ffda70';
-  // This scene can resume on any line. Keep the cut and the canal in sync.
-  const braced = q => q.step === 'cover' && !q.after && q.hp > 0 && q.talk.length > 3;
+  // World coordinates. The map and both battle views use the same post and outlet.
+  function springDrain(c,open) {
+    const ring=(x,y,w,h,fill,stroke,width=1,angle=0)=>{
+      c.beginPath(); c.ellipse(x,y,w,h,angle,0,Math.PI*2);
+      if(fill){c.fillStyle=fill;c.fill();}
+      if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}
+    };
+    const box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
+    c.save();
+    // The painted grate in the dry floor is replaced with matching paving.
+    if(open) {
+      c.save();
+      c.beginPath(); c.ellipse(556,465,40,26,0,0,Math.PI*2);c.clip();
+      c.drawImage(art.dryPool,190,211,90,64,511,433,90,64);c.restore();
+    }
+    const cx=722,cy=370;
+    ring(cx,cy+6,32,21,'#05222bc0');
+    ring(cx,cy,31,21,'#87512a',ink,3);
+    ring(cx,cy-3,29,18,'#bb8134','#ffdc86',2);
+    ring(cx,cy-3,23,14,'#0d151c','#643416',2);
+    for(let i=0;i<8;i++){
+      let a=i*Math.PI/4;
+      ring(cx+26*Math.cos(a),cy-3+16*Math.sin(a),1.9,1.6,'#fff6ca','#523115',1);
+    }
+    if(open)for(let j=-2;j<=2;j++){
+      const h=13-Math.abs(j)*1.8;
+      box(cx+8*j-2,cy-3-h,4,2*h,'#ac7739');
+      box(cx+8*j-2,cy-3-h,1,2*h,'#f6c877');
+    }
+    // Bronze-bound wooden stake on the flagstones above the rock rim.
+    ring(829,263,24,8,'#15102699');
+    box(805,249,38,15,ink);box(808,250,32,11,'#7e6a54');
+    box(810,251,28,4,'#d6b274');
+    box(810,200,27,57,ink);box(813,201,21,53,'#7b4326');
+    box(815,202,6,52,'#cb8240');box(828,204,4,48,'#4d2820');
+    for(let y of [205,239]){
+      box(807,y,33,12,ink);box(809,y+2,29,7,'#996427');
+      box(810,y+2,26,2,'#ffe8a2');box(815,y+3,5,5,'#fff6b8');
+    }
+    ring(823,200,14,6,'#c98c50',ink,3);ring(823,200,9,3,null,'#fdd892',1.5);
+    ring(816,224,8,9,'#493027',ink,5);ring(816,224,8,9,null,'#f5ca6c',3);
+    // The cap stays attached to the chain when lifted clear of the opening.
+    const x=open?771:cx,y=open?289:cy-5;
+    ring(x,y-4,24,15,'#18212a',ink,3);
+    ring(x,y-10,23,14,'#784426','#ffe19a',3);
+    ring(x,y-11,17,10,'#432924','#c68b47',2);
+    ring(x,y-20,7,10,null,ink,7);ring(x,y-20,7,10,null,'#ffd17a',3.5);
+    // First hang between the stake and the lip, then drape down into the water.
+    const arc=(x0,y0,x1,y1,x2,y2,n)=>{
+      for(let i=0;i<n;i++){
+        const t=(i+.5)/n,u=1-t;
+        const px=u*u*x0+2*u*t*x1+t*t*x2, py=u*u*y0+2*u*t*y1+t*t*y2;
+        const angle=Math.atan2(u*(y1-y0)+t*(y2-y1),u*(x1-x0)+t*(x2-x1));
+        const h=i%2?2.2:4.9;
+        ring(px,py+4,8,h,null,'#12202775',5,angle);
+        ring(px,py,8,h,null,'#261a21',6,angle);
+        ring(px,py,8,h,null,i%2?'#cc873e':'#edbd6b',3,angle);
+        ring(px-1,py-1,7.5,h,null,i%2?'#e7ba6c':'#fff2bc',1.4,angle);
+      }
+    };
+    arc(816,224,828,293,752,279,11);
+    if(open)arc(752,279,729,312,771,265,7);
+    else {
+      arc(752,279,719,292,x,y-28,7);
+      ring(cx-1,cy-6,37,21,'#0cb9ae30');
+      box(cx-38,cy-14,12,2,'#befff2');box(cx+26,cy-9,15,2,'#abfff3');
+      box(cx-12,cy+21,27,2,'#b6fce4');box(cx-7,cy+24,11,1,'white');
+    }
+    c.restore();
+  }
+
+  const cue=q=>q.talk[0]?.[2];
+  const braced=q=>q.step==='cover' && ['recover','lift'].includes(cue(q));
   function build(q, [w, h], seats) {
     if (Mountain.has(q.map)) return MountainArt.build(q);
     if (q.map === 'office') return Office.build();
@@ -26,29 +97,18 @@ const RpgPaint = (() => {
       FieldArt.plate(c, 100, 412, '客席', '#452433', 19, 78);
     } else if (q.map === 'spring') {
       // The dry image is registered to the rock rim. Only the basin changes.
-      if (q.dry || q.step === 'dry') c.drawImage(art.dryPool, 230, 219);
+      if (q.dry || q.step === 'dry' || q.step === 'rush') c.drawImage(art.dryPool, 230, 219);
       FieldArt.plate(c,222,111,'源泉小屋','#743c24',16,96);
       if (['pool','lure','rush','dry'].includes(q.step) || braced(q)) {
         // The dry bed starts directly under the wedged saucer.
         c.drawImage(art.springMap,1001,490,106,76,1001,402,106,76);
       } else {
-        // The sluice opens only after the saucer has fallen. Preserve the footbridge.
+        // The sluice opens only after the giant has carried away the saucer. Preserve the footbridge.
         for (const [top,height] of [[476,101],[729,215]]) {
           c.drawImage(art.springMap,1001,209,106,height,1001,top,106,height);
         }
       }
-      if (['pool','lure','rush'].includes(q.step)) {
-        c.save();
-        c.translate(557,464);
-        c.rotate(.63);
-        for (let i=0; i<27; i++) {
-          c.beginPath();
-          c.ellipse(i*11, 0, 7, i%2 ? 2 : 4, 0, 0, Math.PI*2);
-          c.strokeStyle='#251929'; c.lineWidth=5; c.stroke();
-          c.strokeStyle=i%2 ? '#a67240' : '#f4d392'; c.lineWidth=2; c.stroke();
-        }
-        c.restore();
-      }
+      springDrain(c,!!q.dry || q.step==='dry' || q.step==='rush');
     }
     return img;
   }
@@ -97,7 +157,6 @@ const RpgPaint = (() => {
         giant,
         disk,
         marker,
-        handDetail,
       }) => {
         function shade(x, y, w, h, col) {
           r(x - 1, y - 1, w + 2, h + 2, ink);
@@ -131,56 +190,73 @@ const RpgPaint = (() => {
             r(x - 41, y - 75, 82, 6, ink);
             r(x - 40, y - 74, (80 * q.rush) / 162, 4, '#ff594a');
           }
-          const falling = s === 'cover' && !q.after && q.hp > 0 && q.talk.length === 3;
-          const k = falling ? Math.max(0, 1 - age / 760) : 0;
-          if (braced(q)) {
-            giant(581,260,1.32,'control',t);
+          // Narrative shots are keyed by the cue on each line, including after reload.
+          const key=cue(q);
+          const smooth=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};
+          const lift=key==='lift', waiting=key==='recover';
+          const taking=lift || waiting;
+          const approach=smooth(age/620), hoist=smooth((age-620)/380), carry=smooth((age-1000)/580);
+          if (taking) {
+            const gx=400+(lift?56*approach+104*carry:0);
+            const hop=lift?Math.abs(Math.sin((approach+carry)*Math.PI*3))*4:0;
+            giant(gx,255-hop,1.32,'pal',t);
+            if (lift && hoist>0) {
+              // Keep the hull between the hands already drawn in the walking pose.
+              const px=527+(gx-527)*hoist, py=198+20*hoist-hop;
+              disk(px,py);
+              c.save();
+              c.beginPath();
+              c.rect(gx-62,207-hop,25,32);c.rect(gx+37,207-hop,25,32);
+              c.clip();giant(gx,255-hop,1.32,'pal',t);
+              c.restore();
+            } else disk(527,198);
+          } else if (wet || s==='rush' || s==='dry') disk(527,198);
+          else {
+            disk(602,161);
+            if(s==='cover'||s==='cabin')giant(472,262,1.32,'pal',t);
           }
-          if (wet || s === 'rush' || s === 'dry' || braced(q)) disk(527, 198);
-          else disk(598 - k * 71, 96 + k * 102);
-          if (q.after === 'fight' && q.talk.length <= 5)
-            BattleArt.draw(c,'drone',429,154+bob,64);
-          if (!braced(q) && ['cover', 'second', 'pickup'].includes(s)) {
-            giant(354 + k * 227, 315 - k * 55, 0.25 + k * 1.07, 'broken', t);
+          const controlled=q.after==='fight' && q.talk.length===1;
+          const ready=key==='target'||key==='flow'||(s==='cover'&&!q.talk.length);
+          const fired=['shield','hit','wounded','aim','repel'].includes(key);
+          if ((q.after==='fight' && q.talk.length<=8) || s==='lure'&&!q.after ||
+              s==='rush' || s==='dry' || taking || ready || fired) {
+            const repel=key==='repel', flee=repel?smooth((age-500)/750):0;
+            // While walking, keep the attacker just inside the right edge of the ordinary field camera.
+            const hovering=s==='cover'&&!q.talk.length;
+            const dx=(hovering?510:ready||fired?565:taking?334:445)+flee*190;
+            const dy=(ready||fired?296:taking?182:156)+bob-flee*100;
+            o(dx,dy-10,43,13,ink);o(dx,dy-13,40,12,'#3b3d52');
+            o(dx,dy-17,35,8,'#171e33');
+            BattleArt.draw(c,'drone',dx,dy+2,65);
+            for(let i=-3;i<=3;i++)r(dx+i*11-2,dy-12,4,2,i%2?'#ff3f53':'#ffbe7d');
+            if(controlled) {
+              line(dx,dy-3,285,200,12,'#ff232d6f');
+              line(dx,dy-3,285,200,4,'#ff2d45');
+            }
+            if (ready || key==='aim' || key==='shield') {
+              o(dx,dy-4,8+bob,7+bob,'#ff334884');o(dx,dy-4,4,4,'#fff9ab');
+              if (key!=='flow')for(let i=0;i<11;i++)r(dx-i*(dx-384)/11,dy-3+i*1.6,4,1,'#ff6978');
+            }
+            if (repel) {
+              silver(498,271,1.3);
+              const p=smooth(age/290);
+              line(495+60*p,259+29*p,500+66*p,260+29*p,5,'#aeffff');
+              if(age>220&&age<740)BattleArt.impact(c,dx,dy-6,(age-220)/520,true,false);
+            }
           }
-          if ((s === 'cover' && !braced(q)) || s === 'second') {
-            // The wrist is still under military control after the rest of the body shrinks.
-            const reaching = s === 'second' || q.talk.length <= 1 || q.hp === 0;
-            if (q.after === 'pickup' && q.talk.length <= 3) {
-              fist(472,320,0.58,'savedHand');
-              if (q.talk.length === 3) {
-                o(498,327,9,6,ink); o(498,327,5,3,'#b38977');
-              } else {
-                r(493,330,8,4,ink); r(505,330,5,4,ink);
-              }
-            } else if (reaching) {
-              const lunge = s === 'cover' && q.talk.length === 1 ? Math.min(1,age / 315) : 1;
-              const x = 528 - 70*lunge, y = 222 + 85*lunge;
-              // The forearm rises out of the water and narrows toward the bracelet.
-              for (const [inset,offset,color] of [[0,0,ink],[2,0,'#891535'],[4,-1,'#c52a36'],[7,-3,'#f64b37']]) {
-                for (let j=0;j<=32;j++) {
-                  const u=j/32, width=13+3*Math.sin(u*Math.PI)-3*u-inset;
-                  o(528+(x-528)*u+offset,218+(y-242)*u+offset,width,width,color);
-                }
-              }
-              for (let i=0;i<3;i++) r(506+i*7,219+i*3,13,1,'#93ece3');
-              fist(x+bob,y,1.12,'reach');
-            } else fist(529,223+bob,1.14);
-          }
-          if (q.hp === 0 && q.after === 'saveLife' && q.talk.length <= 2) silver(462, 284, 1.24);
-          if (s === 'second' && now.startsWith('……どくん')) {
-            o(q.x / 2, q.y / 2 - 22, 14, 10, '#b2fff881');
-            silver(q.x / 2, q.y / 2 - 17, 0.61);
-          }
+          if (key==='land') silver(463,317,1.2);
         }
-        if (q.map === 'hut' && s === 'give') {
-          const mended = q.after === 'join' && q.talk.length <= 5;
-          giant(338,175,0.48,mended ? 'little' : 'broken',t);
-          if (!mended) fist(303,176,0.45,'savedHand');
-          if (mended && q.talk.length <= 4) {
-            const h=144+Math.floor(t/74)%13;
-            o(349,h,1.6,2.4,'#5aecfd'); r(349,h-1,1,2,'#fff');
+        if (q.map==='hut' && (s==='give'||s==='soak'&&q.talk.length===1)) {
+          // He is still outside. The sash hides his body below the window.
+          c.save();
+          c.beginPath();c.rect(281,0,98,85);c.clip();
+          giant(328,144,1.16,'pal',t);
+          if(q.after==='join' && q.talk.length<=4) {
+            const h=67+Math.floor(t/72)%12;
+            o(341,h,2,3,'#87eaff');r(340,h-2,1,3,'white');
           }
+          c.restore();
+          r(280,83,100,4,ink);r(281,84,98,2,'#b48548');
         }
         if (q.map === 'stage') {
           person('girl', 308, 116, 0, 1.22);
@@ -286,9 +362,9 @@ const RpgPaint = (() => {
             case 'giant':
               {
                 const west = s === 'rush' && q.route === 'call';
-                const calm = s === 'pool' || q.after === 'fight';
+                const calm = s === 'pool' || (q.after === 'fight' && q.talk.length>1);
                 if (wet) {
-                  // Sink the legs under the surface while keeping the bracelet in view.
+                  // Sink the legs under the surface below the surface ripples.
                   c.save();
                   c.beginPath();
                   c.rect(x-72, y-142, 144, 133);
@@ -297,11 +373,6 @@ const RpgPaint = (() => {
                   giant(x, y+22, 1.32, calm ? 'normal' : 'control', t);
                   c.restore();
                 } else giant(west ? 165 : x, y, 1.32, calm ? 'normal' : 'control', t);
-                if (q.after === 'fight' && q.talk.length === 1) {
-                  const pulse = 5 + Math.round(2*Math.sin(t/70));
-                  o(x-46,y-25,pulse,pulse,'#ff224ba6');
-                  o(x-46,y-25,3,3,'#ffeaaa');
-                }
               }
               if (wet) {
                 o(x,y-6,51,7,'#249e9eb0');
@@ -343,26 +414,44 @@ const RpgPaint = (() => {
             else person(p.id,p.x/2,p.y/2,p.dir,1.5,frame);
           }
         }
-        if (!q.hp && q.after === 'saveLife')
+        const key=cue(q);
+        const rescue=q.map==='spring' && q.after==='saveLife';
+        if (rescue && !['shield','hit'].includes(key))
           local(q.x / 2, q.y / 2 - 12, 1, () => {
             c.rotate(-Math.PI / 2);
             person(-1, 0, 18, 0, 1.52);
           });
         else person(-1, q.x / 2, q.y / 2, q.dir, q.map === 'bath' ? 1.5 : 1.56, frame);
-        if(q.kind==='hike' && !Mio.fullSize())giant(q.x/2-11,q.y/2-25,.21,'little',t);
-        if (q.kind === 'main' && joined) {
-          const x = q.x / 2 - 11, y = q.y / 2 - 25;
-          const home = q.map === 'town' && q.after === 'plaza';
-          const mx = q.x > 769 ? 354 : 415, my = 474;
-          if (home) person(0,mx,my,mx > q.x/2 ? 3 : 1,1.55);
-          if (home && q.talk.length >= 5) {
-            const jump = q.talk.length === 7 ? Math.min(1, age / 390) : 1;
-            const drop = q.talk.length === 7 ? Math.min(1, age / 500) : 1;
-            giant(x+(mx-x)*jump,y+(my-43-y)*jump-18*Math.sin(Math.PI*jump),.22,'little',t);
-            const sy = my-127+44*drop*drop;
+        if(rescue && key==='hit') {
+          const x=q.x/2,y=q.y/2-24;
+          line(565,293,x,y,16,'#ff1f4990');line(565,293,x,y,8,'#ff4437');
+          line(565,293,x,y,3,'#fff99f');
+          BattleArt.impact(c,x,y,Math.min(.73,age/640),true,true);
+        }
+        if(key==='fuse') {
+          const u=clamp(age/550,0,1), x=q.x/2, y=q.y/2-20;
+          if(u<1)silver(x+30*(1-u),y-18*(1-u),1.2-u);
+          const beat=(age%820)/820;
+          o(x,y,6+12*beat,6+12*beat,'#70ffff5c');
+          r(x-1,y-8,3,17,'#fff');r(x-8,y-1,17,3,'#dfffff');
+        }
+        if (q.kind === 'main' && joined && q.map==='town' && q.after==='plaza') {
+          const mx=q.x>769?354:415,my=474,dir=mx>q.x/2?1:-1;
+          const drop=q.talk.length===7?Math.min(1,age/450):1;
+          const sy=my-119+49*drop*drop;
+          giant(mx+dir*64,my-17,1.19,'pal',t);
+          person(0,mx,my,dir,1.55);
+          if(q.talk.length>=5) {
             shade(mx-25,sy,50,15,'#93432b');
             text('本日休業',mx,sy+11,10);
-          } else giant(x,y,.21,'little',t);
+            // His near hand overlaps the top corner of the falling board.
+            if (drop>.85) {
+              c.save();c.beginPath();
+              c.rect(mx+(dir===1?14:-41),my-54,27,28);c.clip();
+              giant(mx+dir*64,my-17,1.19,'pal',t);
+              c.restore();
+            }
+          }
         }
         for (const n of objs) {
           const x = n.x / 2,
@@ -428,7 +517,6 @@ const RpgPaint = (() => {
           if (n.kind === 'robot') plaque(x, y - 51, '警備機', '#ff9274');
         }
         c.setTransform(2, 0, 0, 2, 0, 0);
-        if (q.map === 'hut' && q.after === 'join' && q.talk.length <= 4) handDetail();
         if (!q.duel && !q.talk.length && !q.menu) {
           // Guide the player to the nearer staircase while the bath is off screen.
           const stairs = q.map === 'town' && s === 'meet' && q.y <= 620;

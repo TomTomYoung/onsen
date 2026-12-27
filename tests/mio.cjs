@@ -116,7 +116,7 @@ async function run(browser, alt) {
     }
     async function talk() {
       await check(() => S.mio.run?.talk.length);
-      for (let i = 0; i < 15; i++) {
+      for (let i = 0; i < 40; i++) {
         if (!(await read())?.talk.length) return;
         await p.keyboard.press('a');
       }
@@ -260,7 +260,7 @@ async function run(browser, alt) {
     const spout = await read();
     assert.equal(spout.after, 'scream');
     assert(spout.talk.some(([,line])=>line==='澪さん……っ！？'));
-    assert(spout.talk.some(([who, line]) => who === '用務員' && line.includes('一滴も')));
+    assert(spout.talk.some(([who, line]) => who === '＠' && line.includes('一滴も')));
     await talk();
     await is('scream');
     await shot('spout');
@@ -411,19 +411,21 @@ async function run(browser, alt) {
     await is('cover');
     await afterReload();
     await shot('cover');
+    const afterGiantHP=(await read()).hp;
     await at(869, 659);
-    await check(() => S.mio.run.hp === 0);
-    assert(!(await read()).menu);
+    await check(() => S.mio.run.after === 'saveLife');
+    const rescue=await read();
+    assert.equal(rescue.hp,afterGiantHP);
+    assert(rescue.talk.some(l=>l[2]==='hit'));
+    assert(rescue.talk.some(l=>l[2]==='repel'));
+    assert(rescue.talk.some(l=>l[1].includes('コア')));
+    assert(!rescue.menu);
     await afterReload();
     await talk();
-    await is('second');
-    assert.equal(await p.evaluate(() => S.mio.fused), true);
-    await at(869, 659);
-    await talk();
-    await is('pickup');
-    await at(944, 654);
     await is('cabin');
-    assert((await read()).taken.includes('arm'));
+    assert.equal(await p.evaluate(() => S.mio.fused), true);
+    assert.equal((await read()).hp,afterGiantHP);
+    assert(!(await read()).taken.includes('arm'));
     await walk(552, 684);
     await walk(202, 596);
     await walk(188, 357);

@@ -32,7 +32,10 @@ const Mio = (() => {
     if (scenes[id]) throw Error('Duplicate story node ' + id);
     scenes[id] = { part, place, view, who, line, options };
   }
-  const read = (value) => (typeof value === 'function' ? value() : value);
+  const read = (value) => {
+    const v = typeof value === 'function' ? value() : value;
+    return typeof v === 'string' ? v.replaceAll('＠',Commands.heroName()) : v;
+  };
   function enter(id, msg = '') {
     if (id === 'call') return MioField.start();
     if (!scenes[id]) throw Error('Unknown story node ' + id);
@@ -208,7 +211,7 @@ const Mio = (() => {
       ? recovered
         ? '巨人は自分で戦える。史郎は朝まで外出できる。'
         : '巨人は自分で戦える。史郎も短い時間なら外出できる。'
-      : '巨人は今、あなたの肩の上。明朝７時に様子を見よう。';
+      : '巨人は肩の傷を療養中。明朝７時に様子を見よう。';
     const options = [];
     if (!grown())
       options.push([
@@ -250,7 +253,7 @@ const Mio = (() => {
         '<br><br>「夫婦の事情」<br>' +
         (love ? '✓ 澪と好意を伝え合った' : '澪を誘って一緒に戦い、「二人で過ごす」で好意を伝える') +
         '<br>' +
-        (recovered ? '✓ 史郎が朝まで外出できる' : '巨人が大きくなった翌朝７時から、史郎が朝まで外出できる'),
+        (recovered ? '✓ 史郎が朝まで外出できる' : '巨人の肩が治った翌朝７時から、史郎が朝まで外出できる'),
       options,
       null,
       closePanel,
@@ -276,7 +279,7 @@ const Mio = (() => {
       look = 1;
     }
     exit();
-    if (!prior) toast('団地に湯が戻った。巨人は明朝７時に大きくなります。');
+    if (!prior) toast('団地に湯が戻った。巨人は明朝７時から戦えます。');
   }
   scene(
     'big',
@@ -284,7 +287,7 @@ const Mio = (() => {
     '用務員室',
     'big',
     '巨人',
-    'おい、用務員。もう肩には乗れそうにない。源泉小屋の湯にひと晩つかってたら、この通りだ。',
+    'おはよう、＠。ひと晩、源泉に浸かったら、もう肩もこの通りや。今日からはわしも戦えるで！',
     ['隣に並ぶ', 'knock'],
   );
   scene(
@@ -307,7 +310,7 @@ const Mio = (() => {
     7,
     '用務員室',
     'big',
-    '用務員',
+    '＠',
     '……おかえりなさい。鈴ちゃん、片っぽだけ三つ編みですか？',
     [
       '史郎の外出を調べる',
@@ -346,7 +349,7 @@ const Mio = (() => {
     ['史郎の帰りを待つ', () => depart('dust', false)],
     ['送り出して自由行動へ', () => depart('dust', true)],
   );
-  family('dust', 'earth', '用務員', '……頭のてっぺんに赤い土、ついてますよ。', ['別の日の外出を待つ', 'next']);
+  family('dust', 'earth', '＠', '……頭のてっぺんに赤い土、ついてますよ。', ['別の日の外出を待つ', 'next']);
   family(
     'next',
     'office',
@@ -394,7 +397,7 @@ const Mio = (() => {
   family(
     'race',
     'race',
-    '用務員',
+    '＠',
     '９時２０分、運動会の親子競走。史郎さんの外出メモと照らしてみよう。',
     ['午後１時・白い粉', () => enter('race', MioLines.wrongRace())],
     ['朝９時２０分・赤土', match(1, 'matchedRace')],
@@ -402,14 +405,14 @@ const Mio = (() => {
   family(
     'matchedRace',
     'race',
-    '用務員',
+    '＠',
     '史郎さん、帰ってきたときに頭まで赤土がついてた。……二人とも、ひざが真っ赤だ。',
     [otherLabel, other],
   );
   family(
     'class',
     'school',
-    '用務員',
+    '＠',
     '授業参観は午後１時。黒板には「７×８」。この日のメモは……。',
     ['午後１時・白い粉', match(2, 'matchedClass')],
     ['朝９時２０分・赤土', () => enter('class', MioLines.wrongClass())],
@@ -417,7 +420,7 @@ const Mio = (() => {
   family(
     'matchedClass',
     'school',
-    '用務員',
+    '＠',
     '……しちは、五十四。史郎さん、ここで一緒に九九をやってたんだろうか。',
     [otherLabel, other],
   );
@@ -438,7 +441,7 @@ const Mio = (() => {
   family(
     'away',
     'tickets',
-    '用務員',
+    '＠',
     '……返事がない。史郎さん、今日は鈴ちゃんの出番の前に、ちょっと出ますって。行き先までは、僕にも……。',
     ['招待券を見る', 'invite'],
   );

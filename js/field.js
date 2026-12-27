@@ -328,7 +328,7 @@ function worldScene() {
         actor.shadow.setPosition(x, y);
       };
       place(this.player, S, -1, look);
-      const large = this.giant && Party.giant();
+      const large = this.giant && !Party.full();
       const positions = formation(S, look, trail, this.partners.length + (large ? 1 : 0),
         (x,y) => ground(x, y, S.area), 51);
       this.partners.forEach((member, i) => {

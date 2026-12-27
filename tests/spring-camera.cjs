@@ -64,14 +64,22 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
     await press();
     await shot('澪','見て……！',570,374);
     await press();
-    await shot('澪','あのUFOが水路を塞いでしまってる……',1054,372);
+    await shot('澪','あのＵＦＯが水路を塞いでしまってる……。あれじゃあ、ひなた湯にお湯が届かないわ。',1054,372);
     assert(await p.evaluate(()=>shots.some(([x])=>x>600 && x<1020)));
+    await press();
+    await shot('悠介','えっ、ＵＦＯ！？　……ちょ、ちょっと待ってください！　あのでっかいの、今、こっち見ましたよ！？',570,374);
+    await press();
+    await shot('悠介','えーっと、澪さん。やけに落ち着いてらっしゃいますけど……。',572,623);
+    await press();
+    await shot('澪','そうね。説明するのは難しいんだけれど……ここの温泉では、よくあることなの。',572,623);
+    await press();
+    await shot('悠介','（よくあるんだ……！？）',572,623);
     await press();
     await settled();
     assert.equal(await p.evaluate(()=>cameraTestDistance),0);
     assert.match(await p.innerText('#q-act'),/巨人に話しかける/);
     assert.equal(await p.evaluate(()=>shots.at(-1)[2]),1);
-    console.log('1280x800, first line to free movement: Z x 5, no pointer travel');
+    console.log('1280x800, first line to free movement: Z x 9, no pointer travel');
     await approach(); await press();
     assert.equal(await p.evaluate(()=>S.mio.run.talk.length),0);
     // A save from the former single-line explanation migrates only once.
@@ -92,8 +100,9 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
     await p.emulateMedia({reducedMotion:'reduce'});
     await p.setViewportSize({width:800,height:450});
     for(let i=0;i<3;i++) await p.click('#q-msg');
-    await shot('澪','あのUFOが水路を塞いでしまってる……',1054,372);
-    await p.click('#q-msg'); await p.click('#q-act');
+    await shot('澪','あのＵＦＯが水路を塞いでしまってる……。あれじゃあ、ひなた湯にお湯が届かないわ。',1054,372);
+    for(let i=0;i<5;i++)await p.click('#q-msg');
+    await p.click('#q-act');
     assert.equal(await p.evaluate(()=>S.mio.run.after),'fight');
     assert.deepEqual(errors,[]);
     console.log('Spring revisit, legacy save, fast advance, resume, reduced motion and next event OK');

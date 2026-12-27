@@ -114,6 +114,17 @@ const MioArt = (() => {
     const bob = Math.round(Math.sin(t/320)*1.3*z);
     if (z > .3) BattleArt.shadow(c,x,y-2,39*z);
     BattleArt.draw(c,mode,x,y+bob,98*z);
+    // Both battle poses use the same bare forearm now that control comes from above.
+    if (mode==='control'||mode==='normal') local(x,y+bob,z,()=>{
+      const red=mode==='control';
+      line(-31,-62,-20,-69,3,'#771934');
+      line(-30,-62,-21,-68,1,'#ff6254');
+      line(-27,-64,-27,-60,1,'#b52737');
+      oval(-34,-36,11,9,red?'#7c192f':'#0b585e');
+      oval(-35,-38,9,7,red?'#c32332':'#168c90');
+      oval(-38,-39,5,5,red?'#ed2e2c':'#25a9a3');
+      line(-42,-31,-28,-35,2,red?'#70142c':'#07505c');
+    });
   }
   function rock(x, y, s) {
     local(x, y, s, () => {
@@ -285,29 +296,16 @@ const MioArt = (() => {
     }
   }
   function mount(scene, add) {
-    if (!S.mio.joined || (Mio.fullSize() && Party.full())) return null;
-    for (const form of ['pal','little']) {
-      makeTexture(scene, 'giantPal-' + form, (ctx) => {
-        ctx.imageSmoothingEnabled = false;
-        BattleArt.draw(ctx, form, 66, 104, 98);
-      }, 132, 108);
-    }
-    const key = Mio.fullSize() ? 'giantPal-pal' : 'giantPal-little';
-    return add(scene.add.image(0, 0, key).setOrigin(0.5, 1));
+    if (!S.mio.joined || Party.full()) return null;
+    makeTexture(scene, 'giantPal-pal', (ctx) => {
+      ctx.imageSmoothingEnabled = false;
+      BattleArt.draw(ctx, 'pal', 66, 104, 98);
+    }, 132, 108);
+    return add(scene.add.image(0, 0, 'giantPal-pal').setOrigin(0.5, 1));
   }
   function follow(sprite, p) {
     if (!sprite) return;
-    const big = Mio.fullSize();
-    const key = big ? 'giantPal-pal' : 'giantPal-little';
-    if (sprite.texture.key !== key) sprite.setTexture(key);
-    sprite.setVisible(!big || !Party.full());
-    if (!big) {
-      sprite
-        .setScale(0.19)
-        .setPosition(S.x - 19, S.y - 46)
-        .setDepth(S.y + 2);
-      return;
-    }
+    sprite.setVisible(!Party.full());
     const {x,y} = p || S;
     sprite
       .setScale(isFlat(S.area) ? 0.54 : 0.82)
