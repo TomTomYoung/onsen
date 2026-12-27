@@ -18,7 +18,7 @@ const Battle = (() => {
   const modeName = () => (auto ? 'オート' : 'ゲージ順');
   const current = () => fight.units[fight.focus];
   const waiting = () =>
-    fight.units.filter((u) => u.hp && u.ready !== null).sort((a, b) => a.ready - b.ready || a.slot - b.slot);
+    fight.units.filter((u) => u.hp && !(u.bound>fight.time) && u.ready !== null).sort((a, b) => a.ready - b.ready || a.slot - b.slot);
   const wet = () => fight.id === 'giant' && !S.mio.run.dry;
   const isAuto = (u) => auto && u.slot > 0 && u.slot !== fight.focus;
   const seq = Commands.keys;
@@ -172,7 +172,9 @@ const Battle = (() => {
     }
     const slime = id === 'slime', boss = id === 'giant',
       alien = id === 'invader';
-    const cam = slime ? { x:144, y:150, sx:1, sy:1 } : boss
+    const ridge=target?.species!=null;
+    const cam = ridge ? {x:clamp(target.x-480,0,Mountain.zones[q.map][0]-960),
+      y:clamp(target.y-218,0,Mountain.zones[q.map][1]-414),sx:1,sy:1} : slime ? { x:144, y:150, sx:1, sy:1 } : boss
       ? { x: 0, y: 70, sx: 960 / 1344, sy: 414 / 800 }
       : alien
         ? { x: 324, y: 115, sx: 960 / 1020, sy: 414 / 520 }
@@ -212,6 +214,13 @@ const Battle = (() => {
       drink: S.drinks,
       shoulder: q.kind === 'main' && S.mio.joined,
     };
+    if(ridge){
+      if(q.kind==='hike' && Party.giant()){
+        team.push(human('giant',-2,'巨人',hero.x-88,hero.y+68,48,48,6,3220,.26));
+      }
+      d.shoulder=S.mio.joined && !Mio.fullSize();
+      MountainCombat.setup(d,target,object);
+    }
     if (prev) d.hp = prev.hp;
     begin(d);
   }
@@ -228,7 +237,7 @@ const Battle = (() => {
         time: 0,
         turn: 1,
         cast: 0,
-        period: 4400,
+        period: d.period || 4400,
         aim: null,
         max: d.hp,
         fx: [],
@@ -268,10 +277,20 @@ const Battle = (() => {
         u.dir = direction(d.enemy.x - u.x, d.enemy.y - u.y);
         occupied.push(u);
       }
-      for (const o of d.props) if (o.type !== 'drain') Object.assign(o, spot(o.x, o.y, occupied));
+      if(d.ridge && d.extra){
+        Object.assign(d.extra,spot(d.extra.x,d.extra.y,occupied));
+        occupied.push(d.extra);
+      }
+      for (const o of d.props) if (o.type !== 'drain') {
+        Object.assign(o, spot(o.x, o.y, occupied));
+        const h=d.units[0];
+        if(d.ridge&&dist(h,o)>225)Object.assign(o,spot(h.x,h.y,occupied));
+      }
       say(
         d.practice
           ? '模擬戦　W / E で大王・タヌキ・湯桶を選択。Space で技を変更。'
+          : d.id==='char' ? '水門を操作して水を抜くと、主の守りを崩せる。'
+          : d.species===7 ? '正面は硬い甲羅に覆われている。背後に回るか、岩を使おう。'
           : wet()
             ? '澪「私が栓を抜きます。あの人を立たせて！」'
             : d.id === 'slime' ? '澪の足に巻きついたスライムを「たたかう」で攻撃！'
@@ -306,7 +325,7 @@ const Battle = (() => {
         if (
           open(p.x, p.y) &&
           occupied.every((v) => dist(v, p) > 57) &&
-          dist(p, fight.enemy) > (fight.id === 'invader' ? 92 : 42)
+          dist(p, fight.enemy) > (fight.ridge ? 101 : fight.id === 'invader' ? 92 : 42)
         )
           return p;
       }
@@ -482,7 +501,7 @@ const Battle = (() => {
     if (!target) return;
     u.queue = { command, bank:Commands.bank(u), key:c.key, target:single(c)?target.id:null, label:target.label || c.name, source };
     if (source === 'input' && u === current()) fight.pin = true;
-    if (u.ready !== null && !fight.action) execute(u);
+    if (u.ready !== null && !fight.action && !(u.bound>fight.time)) execute(u);
   }
   function valid(u) {
     const r = u.queue;
@@ -515,6 +534,7 @@ const Battle = (() => {
   function damage(n, source, target = enemies()[0]) {
     const f = fight;
     if (!n || !target) return;
+    if(f.ridge)n=MountainCombat.mitigate(f,target,source,n);
     f.flinch = f.time + 185;
     f.struck = target.slot;
     fx(target, '−' + n, '#ffe38d', 92);
@@ -530,6 +550,7 @@ const Battle = (() => {
         f.aim = null;
         f.cast = 0;
       }
+      if(f.ridge)MountainCombat.hit(f,target,ridgeAPI);
       if (f.id === 'slime' && !f.released) {
         f.released = true;
         f.cast = f.period - 2800;
@@ -541,6 +562,7 @@ const Battle = (() => {
   function applyObject(o, u) {
     let f = fight;
     o.spent = true;
+    if (o.type==='ridge')return MountainCombat.use(f,o,u,ridgeAPI);
     if (o.type === 'heal') {
       for (const t of f.units)
         if (t.hp) {
@@ -631,6 +653,7 @@ const Battle = (() => {
       lunge(u.slot, target.slot, hit, id==='skill');
       if (id === 'throw') f.action.projectile = true;
     }
+    if (!f.units[0].hp) return end('lost');
     if (!f.hp) return end('won');
     if (f.focus === u.slot) {
       f.pin = false;
@@ -671,7 +694,8 @@ const Battle = (() => {
         if (!a.heavy && target.evasion && Math.random()*100 < target.evasion) {
           fx(target,'ミス！','#94ffe5');
           say(target.name + 'が攻撃をかわした！');
-        } else hurt(target, a.amount, a.heavy, false, a.covered);
+        } else if(f.ridge)MountainCombat.contact(f,a,target,ridgeAPI);
+        else hurt(target, a.amount, a.heavy, false, a.covered);
         if (!a.heavy) target.evasion = 0;
         f.turn++;
       } else {
@@ -730,7 +754,7 @@ const Battle = (() => {
   function enemy() {
     const f = fight, heavy = f.turn % 3 === 0;
     if (!f.aim && f.cast >= f.period - (heavy ? 1950 : 1450)) {
-      const list = f.units.filter((u) => u.hp > 0);
+      const list = f.units.filter((u) => u.hp > 0 && !(u.swallowed>f.time));
       // A target slot follows the fighter. Only the scripted smash locks a floor tile.
       const alive = enemies();
       const attacker = alive[(f.turn - 1) % alive.length];
@@ -758,6 +782,7 @@ const Battle = (() => {
     const target = covered ? guard : f.units[a.slot];
     if (covered) f.cover = null;
     const attacker = enemies().find(t=>t.slot===a.enemy) || enemies()[0];
+    if(f.ridge)return MountainCombat.attack(f,attacker,target,a,covered,ridgeAPI);
     say(attacker.name + '　' + (a.heavy ? f.move : '攻撃') + ' → ' + target.name, 1100);
     lunge(attacker.slot, target.slot, a.heavy ? f.damage * 2 + 4 : f.damage, a.heavy);
     f.action.covered = covered;
@@ -766,15 +791,21 @@ const Battle = (() => {
     }
   }
 
+  const ridgeAPI={spot,fx,hurt,enemies,say,damage,lunge};
   function step(ms) {
     const f = fight;
     if (!f || dialog) return;
     f.time += ms;
     f.fx = f.fx.filter((x) => f.time - x.born < 940);
     if (f.action) return animate(ms);
+    if(f.ridge){
+      MountainCombat.tick(f,ridgeAPI);
+      if(!f.units[0].hp)return end('lost');
+      if(!f.hp)return end('won');
+    }
     f.cast += ms;
     for (const u of f.units) {
-      if (!u.hp) continue;
+      if (!u.hp || u.bound>f.time) continue;
       walk(u, ms);
       if (u.queue && !valid(u)) {
         cancel(u);
@@ -822,6 +853,7 @@ const Battle = (() => {
       : d.id === 'giant' ? '巨人の動きが止まった。'
       : d.id === 'invader' ? '男の子を襲った宇宙人を倒した。'
       : d.id === 'slime' ? '澪を助け出した。'
+      : d.ridge ? d.name+'を倒した。　＋'+d.reward+'円'+(d.stolen?'　盗まれた小銭を取り戻した。':'')
       : '警備機を倒した。　＋30円';
     Music.result(won);
     modal({
@@ -892,7 +924,7 @@ const Battle = (() => {
     render();
   }
   function canFlee() {
-    return !fight.story || S.mio.run.map === 'trail';
+    return !fight.story || Mountain.has(S.mio.run.map);
   }
   function pause() {
     const rows = [

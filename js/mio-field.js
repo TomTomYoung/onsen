@@ -8,48 +8,12 @@ const MioField = (() => {
     bandai: [960, 536, 'ひなた湯 ・ 番台'],
     bath: [1248, 630, 'ひなた湯 ・ 男湯'],
     women: [1248, 630, 'ひなた湯 ・ 女湯'],
-    trail: [1728, 1344, '裏山 ・ 渓流の道'],
+    ...Mountain.zones,
     spring: [1344, 944, '裏山 ・ 露天風呂'],
     hut: [1248, 630, '源泉小屋'],
     stage: [1248, 850, '集会室 ・ 発表会'],
     hall: [1344, 656, '集会室 ・ 廊下'],
   };
-  // A buried supply pipe follows the stream. Both bridges span its entire width.
-  const paths = [
-    [
-      [252, 1260],
-      [252, 974],
-      [512, 974],
-      [512, 666],
-      [248, 666],
-      [248, 376],
-      [648, 376],
-      [1112, 376],
-      [1448, 376],
-      [1448, 144],
-    ],
-    [
-      [512, 974],
-      [1160, 974],
-      [1160, 720],
-      [1464, 720],
-      [1464, 376],
-    ],
-    [
-      [1160, 974],
-      [1464, 974],
-      [1464, 1180],
-    ],
-    [
-      [248, 376],
-      [248, 172],
-      [512, 172],
-    ],
-    [
-      [1112, 376],
-      [1112, 644],
-    ],
-  ];
   const seats = [];
   for (let y = 375; y <= 645; y += 126) for (let x of [225, 643]) seats.push([x, y, 316, 67]);
   const inBox = (x, y, [a, b, w, h], s = 0) => x >= a - s && x <= a + w + s && y >= b - s && y <= b + h + s;
@@ -59,8 +23,6 @@ const MioField = (() => {
   const dot = (x, y) => ({ x, y });
   const here = () => zones[Q().map];
   const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-  const edgeDist = (x, y, [a, b], [u, v]) =>
-    Math.hypot(x - clamp(x, Math.min(a, u), Math.max(a, u)), y - clamp(y, Math.min(b, v), Math.max(b, v)));
   const stageIs = (...states) => states.includes(Q()?.step);
   // Outer silhouette of the boulders in springMap, unchanged after draining.
   const onRim = (x,y) => ((x-556)/343)**2 + ((y-395)/193)**2 < 1;
@@ -68,15 +30,12 @@ const MioField = (() => {
     const q = Q(),
       [w, h] = here();
     if (x < 16 || x > w - 16 || y < 20 || y > h - 14) return false;
+    if (Mountain.has(q.map)) return Mountain.pass(q.map,x,y);
     switch (q.map) {
       case 'office':
         return Office.pass(x, y);
       case 'town':
         return ground(x, y, 0);
-      case 'trail':
-        return paths.some((line) =>
-          line.some((v, i) => i && edgeDist(x, y, line[i - 1], v) < (x >= 760 && x <= 968 ? 49 : 65)),
-        );
       case 'bandai':
         return Bathhouse.lobbyFloor(x, y);
       case 'bath':
@@ -143,6 +102,7 @@ const MioField = (() => {
   }
   function resume() {
     const q = Q();
+    Mountain.migrate(q);
     if (q.map === 'office') Office.fitToFloor(q);
     if (q.map === 'spring' && onRim(q.x,q.y)) {
       // A restored save can lie on the new rim. Move out on the same bank.
@@ -264,23 +224,38 @@ const MioField = (() => {
     toast(returning && !previous ? '山道の続きを調べるときは、東の石段へ。'
       : '自由行動　住人のお願いを聞けます。裏山へは地図から「裏山の石段」を選択。', 6200);
   }
-  function climb() {
-    const q = S.mio.hill;
+  function climb(express=false) {
+    const q = S.mio.hill || (S.mio.joined && {kind:'hike',taken:[],beaten:[],duel:null,dry:true,gloves:S.mio.gloves});
+    const direct = express===true && Mountain.state().links.includes(5);
     if (!q || S.area || !reachable(hillGate,92) || fight || active()) return;
     const max = maxHP();
-    if (!Party.hike()) {
+    if (q.kind!=='hike' && !Party.hike()) {
       return exchange(0, old => {
         Party.add(0, old);
-        climb();
+        climb(direct);
       });
     }
     S.mio.hill = null;
     S.mio.run = q;
-    Object.assign(q,{map:'trail',x:252,y:1170,dir:2,step:'climb',ally:true,
+    Object.assign(q,{map:direct?'vents':'woods',x:direct?2580:1440,y:direct?1755:2130,dir:2,
+      step:q.kind==='hike'?'explore':'climb',ally:true,
       hp:S.hp,max,energy:S.mp,talk:[],after:'',menu:null,ignore:null});
     resume();
     save();
-    notify('澪と裏山へ。南の石段からいつでも団地に戻れます。');
+    notify(direct?'山頂駅に到着。北西の石段を上ると源泉です。':'Ｍで登山地図を開き、目的地を押すと自動で歩きます。',4700);
+  }
+  function descend(){
+    const q=Q();
+    if (q.kind==='hike'){
+      Object.assign(S,{area:0,x:hillGate.x-52,y:614,hp:Math.max(1,q.hp),mp:q.energy});
+      S.mio.gloves ||= q.gloves;
+      leave('town');
+      save();
+      return;
+    }
+    if (q.step==='climb' && !Mio.replaying()) return roam(true);
+    q.ally=q.step==='climb';
+    go('town',1046,614,0);
   }
   function leave(to) {
     Landline.ring(false);
@@ -452,7 +427,8 @@ const MioField = (() => {
       return q.y <= 620
         ? (q.x < 768 ? '噴水の左の階段を下りて、ひなた湯へ' : '噴水の右の階段を下りて、ひなた湯へ')
         : '階段を下りて、ひなた湯の前で澪と話す';
-    if (q.map === 'trail' && q.step === 'climb') return '橋を渡り、北東の石段から源泉へ';
+    if (Mountain.has(q.map)) return Mountain.task(q);
+    if (q.kind==='hike') return '南の出口から地獄谷へ';
     if (q.map === 'town' && stageIs('tap', 'bath')) return 'ひなた湯に入る';
     if (q.map === 'bandai') {
       if (q.step === 'scream') return '右の赤い暖簾から女湯へ！';
@@ -511,31 +487,14 @@ const MioField = (() => {
       if (hot) add('exit', 615, 584, '外へ出る', 'exit', s === 'downhill', 63);
       add('tap', ...Bathhouse.tap(q.map), hot ? '湯に浸かる' : '湯口を調べる',
         'spout', hot ? s === 'soak' : s === 'tap', hot ? 112 : 134);
-      if (hot) add('heal', 926, 347, '澪と話す', 'npc', s === 'give', 83, 0);
-      else add('bucket', 955, 412, '桶を調べる', 'bucket', false, 64);
+      if (hot && s!=='explore') add('heal', 926, 347, '澪と話す', 'npc', s === 'give', 83, 0);
+      else if (!hot) add('bucket', 955, 412, '桶を調べる', 'bucket', false, 64);
       if (!q.taken.includes('kit')) add('kit', hot ? 220 : 258, 350, '救急箱を開ける', 'chest');
     }
-    if (q.map === 'trail') {
-      add('south', 252, 1242, '団地へ戻る', 'exit', stageIs('downhill'), 65);
-      add('north', 1448, 166, '石段を上る', 'stairs', !stageIs('downhill'), 65);
-      add('sign', 516, 984, '道しるべ', 'sign', false, 55);
-      add('well', 245, 179, '湧き水を飲む', 'well');
-      for (let [id, x, y] of [
-        ['gloves', 1470, 1185],
-        ['milk', 518, 166],
-        ['fund', 1110, 634],
-      ])
-        if (!q.taken.includes(id)) add(id, x, y, '宝箱を開ける', 'chest');
-      for (let [id, x, y] of [
-        ['a', 253, 590],
-        ['b', 1160, 877],
-        ['c', 1448, 306],
-      ])
-        if (!q.beaten.includes(id)) add(id, x, y, '警備機と戦う', 'robot', false, 85);
-    }
+    if (Mountain.has(q.map)) return Mountain.objects(q);
     if (q.map === 'spring') {
       const first = stageIs('pool', 'lure');
-      if (stageIs('pool', 'lure', 'downhill')) add('south', 611, 817, '山道へ戻る', 'exit', stageIs('downhill'));
+      if (stageIs('pool', 'lure', 'downhill','explore')) add('south', 611, 817, '山道へ戻る', 'exit', stageIs('downhill'));
       if (stageIs('downhill')) add('cut', 1165, 809, '近道で下山', 'stairs', true);
       add('hut', 221, 214, '源泉小屋', 'door', stageIs('cabin', 'soak', 'give'), 80);
       if (first || stageIs('rush', 'dry'))
@@ -599,21 +558,17 @@ const MioField = (() => {
       id = n.id;
     if (far(q, n) > n.r + 1) return;
     clearWalk();
-    q.dir = direction(n.x - q.x, n.y - q.y);
+    const facing=n.kind==='site'||n.link===5?MountainArt.landmark(n):n;
+    q.dir = direction(facing.x - q.x, facing.y - q.y);
+    if (Mountain.has(q.map) && !(q.map==='vents' && id==='north')){
+      if (id==='south' && q.map==='woods') return descend();
+      return Mountain.interact(q,n,{go,menu,battle,say,speak,notify});
+    }
     if (n.kind === 'chest') {
       q.taken.push(id);
-      if (id === 'gloves') {
-        q.gloves = true;
-        return say('作業用の革手袋', '装備した。素手の攻撃が４上がった。');
-      }
-      if (id === 'fund') {
-        S.coins += 80;
-        return say('道具箱', '80円を手に入れた。');
-      }
       S.drinks++;
       return say('持ち物', '回復用の牛乳を１本手に入れた。');
     }
-    if (n.kind === 'robot') return battle(id);
     switch (id) {
       case 'office':
         return go('office', Office.inside.x, Office.inside.y);
@@ -740,29 +695,21 @@ const MioField = (() => {
       case 'hill':
         if (s !== 'climb') return say('裏山への道', 'ひなた湯の様子を確かめてからにしよう。');
         q.ally = true;
-        go('trail', 252, 1170);
-        return notify('澪が同行中。山道の先に、見慣れない機械が浮いている。');
-      case 'sign':
-        return say(
-          '道しるべ',
-          '源泉へは、北の石橋と東の木橋のどちらからでも行けます。東の橋を渡って直進すると作業道具置場。',
-        );
-      case 'well':
-        q.hp = q.max;
-        return say('湧き水', '冷たい水を飲んでひと休みした。体力が全快した。');
+        go('woods',...Mountain.arrival('woods'));
+        return notify('澪が同行中。Ｍで登山地図を開けます。');
       case 'south':
         if (q.map === 'spring') {
           if (s === 'pool' || s === 'lure') {
             q.ally = true;
             q.step = 'climb';
           }
-          return go('trail', 1448, 230, 0);
+          return go('vents',2350,262,0);
         }
         if (s === 'climb' && !Mio.replaying()) return roam(true);
         q.ally = s === 'climb';
         return go('town', 1046, 614, 0);
       case 'north':
-        if (s === 'downhill') return go('spring', 611, 764);
+        if (s === 'downhill' || s==='explore') return go('spring', 611, 764);
         q.step = 'pool';
         q.ally = false;
         go('spring', 609, 666);
@@ -820,7 +767,7 @@ const MioField = (() => {
         instant('cabin');
         return notify('しぼんだ右腕を拾った。澪と源泉小屋へ。');
       case 'hut':
-        if (!stageIs('cabin', 'soak', 'give', 'downhill'))
+        if (!stageIs('cabin', 'soak', 'give', 'downhill','explore'))
           return say('源泉小屋', '扉には鍵が掛かっている。澪が鍵を持っている。');
         if (s === 'cabin') q.step = 'soak';
         return go('hut', ...Bathhouse.arrival('hut'));
@@ -992,7 +939,7 @@ const MioField = (() => {
     if (outcome === 'fled') {
       q.ignore = d.id;
       save();
-      notify('警備機から離れた。');
+      notify(d.name+'から離れた。');
     } else finishBattle(q, d);
     if (active()) {
       save();
@@ -1027,7 +974,7 @@ const MioField = (() => {
     } else if (q.map === 'hall') {
       q.step = 'duel';
       go('hall', 400, 515, 1);
-    } else go('trail', 252, 1170);
+    } else go(q.map,...Mountain.arrival(q.map));
     notify('体力が回復した。もう一度挑もう。');
   }
   function milk() {
@@ -1070,6 +1017,7 @@ const MioField = (() => {
         ['鈴', '次、わたしの出番だよ！　お父さんはお母さんのとなりね！'],
       ]);
     }
+    if(d.ridge)return Mountain.win(q,d,notify,say);
     q.beaten.push(d.id);
     S.coins += 30;
     q.ignore = null;
@@ -1078,6 +1026,8 @@ const MioField = (() => {
   function commands() {
     const q = Q();
     if (q.menu === 'defeat') return [['retry', 'もう一度挑む']];
+    if (q.menu === 'cable') return [['descend','団地まで下りる'],['woods','森の駅まで下りる'],['close','やめる']];
+    if (q.menu === 'camp') return [['rest','休憩'],['morning','朝まで'],['day','昼まで'],['night','夜まで'],['close','戻る']];
     if (q.menu === 'milk')
       return [
         ['buy', '牛乳を１本買う　50円'],
@@ -1102,6 +1052,20 @@ const MioField = (() => {
     {
       q.menu = null;
       cursor = 0;
+      if (action==='descend') return descend();
+      if (action==='woods') return go('woods',1690,2040,0);
+      if (['rest','morning','day','night'].includes(action)){
+        q.hp=q.max;
+        q.energy=6;
+        if(action!=='rest'){
+          let next=midnight(S.time)+{morning:420,day:720,night:1140}[action];
+          if(next<=S.time)next+=1440;
+          S.time=Math.min(next,Mio.nextInterrupt());
+          q.beaten=[];
+          q.ignore=null;
+        }
+        notify('体力と気合が全快した。'+(S.time>=Mio.nextInterrupt()?'　団地へ戻ろう。':''));
+      }
       if (action === 'leave') return leave('return');
       if (action === 'retry') respawn();
       if (action === 'drink' && milk()) notify('牛乳を飲んで体力を回復した');
@@ -1204,6 +1168,10 @@ const MioField = (() => {
     let dest = dot(p.x + camera.x, p.y + camera.y);
     const ranked = objects()
       .map((o) => {
+        if(o.kind==='site'||o.link===5){
+          const a=MountainArt.landmark(o);
+          if(Math.abs(dest.x-a.x)<96 && dest.y>a.y-173 && dest.y<a.y+7)return [o,15];
+        }
         if (o.id === 'pipe' && Math.abs(dest.x - o.x - 34) < 40 && dest.y > o.y - 94 && dest.y <= o.y) return [o, 0];
         if (o.id === 'office' && Office.onDoor(dest.x, dest.y)) return [o, 0];
         if (q.map === 'office' && Office.onLabel(o.id, dest.x, dest.y)) return [o, 0];
@@ -1323,10 +1291,10 @@ const MioField = (() => {
         rush(walked);
         if (q.step !== 'rush' || inactive()) return;
       }
-      if (q.map === 'trail') {
+      if (Mountain.has(q.map)) {
         for (const o of objects().filter((o) => o.kind === 'robot')) {
           if (q.ignore === o.id && far(q, o) > 115) q.ignore = null;
-          if (q.ignore !== o.id && far(q, o) < 58) return battle(o.id);
+          if (!o.optional && q.ignore !== o.id && far(q, o) < o.alert) return battle(o.id);
         }
       }
     }
@@ -1396,7 +1364,9 @@ const MioField = (() => {
         '<b>' +
         here()[2] +
         '　／　現在地</b><canvas width="764" height="350"></canvas><div class="q-legend"><span style="color:#6efffd">● 用務員</span>　◆ 目的地　<span style="color:white">■ 出入口</span>　<span style="color:#ff706e">▲ 敵</span>　<span style="color:#ffae4a">● 宝箱</span></div>';
-    } else if (q.menu === 'bag')
+    } else if(q.menu==='camp') info='<b>キャンプ場</b><p>休憩すると体力と気合が全快します。時間を進めると敵も戻ります。</p>'+dayLabel(S.time)+'　'+fmt(S.time);
+    else if(q.menu==='cable') info='<b>山頂駅</b><p>赤いゴンドラが停まっている。</p>';
+    else if (q.menu === 'bag')
       info = `<b>用務員　HP ${q.hp} / ${q.max}　　${S.coins}円</b><p>牛乳 × ${S.drinks}　　${q.gloves ? '作業用の革手袋　攻撃＋４' : ''}${q.taken.includes('arm') && !S.mio.joined ? 'しぼんだ右腕' : ''}</p><p>${task()}</p><p>矢印で歩く　Shift で走る　A 決定　S 戻る　Space ステータス<br>地面を押すと移動。相手を押すとそばまで歩いて調べます。</p><p>${storageOK ? '進行は自動保存されます。' : 'この環境では保存できません。'}</p>`;
     else if (q.menu === 'defeat')
       info =
@@ -1420,7 +1390,21 @@ const MioField = (() => {
         )
         .join('') +
       '</div></section>';
-    if (q.menu === 'map') RpgPaint.minimap(elQ('card').querySelector('canvas'), bg, q, objects());
+    if (q.menu === 'map'){
+      const canvas=elQ('card').querySelector('canvas');
+      if (!Ridges[q.map]) return RpgPaint.minimap(canvas,bg,q,objects());
+      MountainArt.map(canvas,bg,q,objects(),(dest,target)=>{
+        if (Q()!==q || q.menu!=='map') return;
+        q.menu=null;
+        layout='';
+        clearWalk();
+        if(target && far(q,target)<=target.r) {use(target);save();return;}
+        aim=target;
+        path=routeTo(dest,target?target.r-10:6);
+        if(!path.length)aim=null;
+        sync();
+      });
+    }
   }
   function tick(time, ms) {
     const q = Q();
@@ -1439,7 +1423,11 @@ const MioField = (() => {
         delete q.enterMs;
         instant('bath');
       }
-    } else if (!inactive()) move(ms);
+    } else if (!inactive()){
+      if(q.kind==='hike' && S.rate && !document.hidden && S.time<Mio.nextInterrupt())
+        S.time=Math.min(Mio.nextInterrupt(),S.time+Math.min(ms,100)*S.rate/1000);
+      move(ms);
+    }
     if (!active() || fight) return;
     const [width, height] = here();
     camera = {
@@ -1454,7 +1442,7 @@ const MioField = (() => {
       }
       if (q.after === 'fight') camera = { x: 155, y: 160 };
     }
-    const tag = q.map + q.dry + (stageIs('pool', 'lure', 'rush', 'dry') || RpgPaint.braced(q)) + stageIs('pool', 'lure', 'rush');
+    const tag = q.map + (Mountain.has(q.map)?Mountain.phase():'') + q.dry + (stageIs('pool', 'lure', 'rush', 'dry') || RpgPaint.braced(q)) + stageIs('pool', 'lure', 'rush');
     if (!bg || painted !== tag) {
       bg = RpgPaint.build(q, here(), seats);
       painted = tag;
@@ -1462,6 +1450,7 @@ const MioField = (() => {
     targets = objects();
     const frame = timer - lastStep < 115 ? Math.floor(q.walked / (art.walkCast ? 22 : 14)) % 4 : 0;
     const members = Party.story(q);
+    if(q.kind==='hike' && Party.giant())members.push(-2);
     const positions = formation(q, q.dir, tail, members.length, pass, 50);
     const followers = members.map((id, i) => ({id, ...positions[i]}));
     RpgPaint.draw(tex.context, bg, q, camera, timer, frame, targets, followers, path.at(-1), timer - lineStart);

@@ -19,7 +19,7 @@ function reachable(n, limit = 0) {
   return true;
 }
 const nearest = () =>
-  (S.mio.hill && !S.area && reachable(hillGate,58) && hillGate) ||
+  ((S.mio.hill || S.mio.joined) && !S.area && reachable(hillGate,58) && hillGate) ||
   field.list
     .filter((n) => reachable(n))
     .sort((a, b) => Number(b.id != null) - Number(a.id != null) || dist(a, S) - dist(b, S))[0];
@@ -229,8 +229,8 @@ function worldScene() {
         if (!this.textures.exists(key)) this.textures.addImage(key, FieldArt.common(S.area));
         add(this.add.image(0, 0, key).setOrigin(0));
       } else {
-        const key = S.mio.hill ? 'townHill' : 'townOpen';
-        if (!this.textures.exists(key)) this.textures.addImage(key, FieldArt.town(!!S.mio.hill));
+        const key = (S.mio.hill || S.mio.joined) ? 'townHill' : 'townOpen';
+        if (!this.textures.exists(key)) this.textures.addImage(key, FieldArt.town(!!(S.mio.hill || S.mio.joined)));
         add(this.add.image(0, 0, key).setOrigin(0));
       }
       this.figures = [];

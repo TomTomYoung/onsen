@@ -5,6 +5,7 @@ const RpgPaint = (() => {
   // This scene can resume on any line. Keep the cut and the canal in sync.
   const braced = q => q.step === 'cover' && !q.after && q.hp > 0 && q.talk.length > 3;
   function build(q, [w, h], seats) {
+    if (Mountain.has(q.map)) return MountainArt.build(q);
     if (q.map === 'office') return Office.build();
     if (q.map === 'town') return FieldArt.town(true);
     if (['bandai', 'bath', 'women', 'hut'].includes(q.map)) return Bathhouse.build(q.map);
@@ -23,9 +24,6 @@ const RpgPaint = (() => {
       });
     } else if (q.map === 'hall') {
       FieldArt.plate(c, 100, 412, '客席', '#452433', 19, 78);
-    } else if (q.map === 'trail') {
-      for (const [x,y] of [[666,361],[1053,361],[666,951],[1053,951]])
-        FieldArt.prop(c,4,x,y,49,75);
     } else if (q.map === 'spring') {
       // The dry image is registered to the rock rim. Only the basin changes.
       if (q.dry || q.step === 'dry') c.drawImage(art.dryPool, 230, 219);
@@ -204,6 +202,10 @@ const RpgPaint = (() => {
         for (const n of objs) {
           const x = n.x / 2,
             y = n.y / 2;
+          if(Mountain.has(q.map)){
+            MountainArt.object(c,q,n,t,person);
+            continue;
+          }
           switch (n.kind) {
             case 'npc':
               person(
@@ -320,7 +322,10 @@ const RpgPaint = (() => {
           c.restore();
         }
         if (!q.duel) {
-          for (const p of follow) person(p.id, p.x / 2, p.y / 2, p.dir, 1.5, frame);
+          for (const p of follow) {
+            if(p.id===-2)giant(p.x/2,p.y/2,.75,'pal',t);
+            else person(p.id,p.x/2,p.y/2,p.dir,1.5,frame);
+          }
         }
         if (!q.hp && q.after === 'saveLife')
           local(q.x / 2, q.y / 2 - 12, 1, () => {
@@ -328,6 +333,7 @@ const RpgPaint = (() => {
             person(-1, 0, 18, 0, 1.52);
           });
         else person(-1, q.x / 2, q.y / 2, q.dir, q.map === 'bath' ? 1.5 : 1.56, frame);
+        if(q.kind==='hike' && !Mio.fullSize())giant(q.x/2-11,q.y/2-25,.21,'little',t);
         if (q.kind === 'main' && S.mio.joined) {
           const x = q.x / 2 - 11, y = q.y / 2 - 25;
           const home = q.map === 'town' && q.after === 'plaza';
@@ -345,6 +351,10 @@ const RpgPaint = (() => {
         for (const n of objs) {
           const x = n.x / 2,
             y = n.y / 2;
+          if(Mountain.has(q.map)){
+            MountainArt.label(q,n,t,plaque,marker);
+            continue;
+          }
           if (n.kind === 'noren') {
             if (n.main && !q.talk.length && dist(q, n) > n.r) marker(x, y - 21, t);
             continue;

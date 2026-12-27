@@ -149,6 +149,7 @@ const Mio = (() => {
   // so it must not take Mio away from either her routine or the party.
   function scenePlace() {
     const { run, at } = state();
+    if (run?.kind==='hike') return null;
     if (run) return run.kind === 'show' ? '鈴の発表会' : run.freeStarted ? '源泉の調査' : '早朝の調査';
     if (at === 'call') return 'ひなた湯';
     if (['prints', 'race', 'matchedRace', 'class', 'matchedClass', 'video', 'zip', 'away', 'invite',
@@ -177,6 +178,7 @@ const Mio = (() => {
     // Replays never overwrite the active file, including pagehide / blur.
     if (!replay) replay = S;
     S = JSON.parse(JSON.stringify(replay));
+    if (id==='call') delete S.mountain;
     S.mio = id === 'call' ? fresh() : { ...S.mio, log: [], checked: 0 };
     enter(id);
   }

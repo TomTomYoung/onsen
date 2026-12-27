@@ -108,6 +108,7 @@ function destination(id, activity) {
       label: residents[partner].first + 'と' + title };
   }
   if (k === 'away') {
+    if (activity.mount) return {...activity,dest:threshold(0,1450,605),gate:'裏山の石段'};
     // Only the threshold belongs to this map. Her shift is spent off-map.
     const west = [1, 4].includes(residents[id].block);
     return { ...activity, dest: threshold(0, west ? 40 : 1495, 965), gate: west ? '西口' : '東口' };
@@ -380,8 +381,9 @@ const Party = (() => {
   function story(q) {
     if (!q?.ally) return [];
     if (q.kind === 'show') return [0];
+    if (q.kind==='hike') return ids();
     if (S.mio.joined) return [];
-    return q.map === 'trail' && !Mio.replaying() ? [0, ...ids().filter(id => id !== 0)].slice(0, size) : [0];
+    return ['woods','trail','vents','lodge','grotto'].includes(q.map) && !Mio.replaying() ? [0, ...ids().filter(id => id !== 0)].slice(0, size) : [0];
   }
   return {size, ids, has, full, giant, since, normalize, set, remove, add, hike, story};
 })();

@@ -124,8 +124,9 @@ function waitForResident(id) {
   if (!p.away) return go(home(r));
   const t = midnight(S.time) + p.event.next;
   dialog(r.name + 'は団地の外です',
-    p.place + 'で「' + p.label + '」。' + fmt(t) + 'に銭湯通りの' + p.event.gate + 'へ戻ります。',
+    p.place + 'で「' + p.label + '」。' + fmt(t) + (p.event.mount?'に':'に銭湯通りの') + p.event.gate + 'へ戻ります。',
     [
+      ...(p.event.mount && (S.mio.hill||S.mio.joined) ? [['裏山の石段へ',()=>go(hillGate)]]:[]),
       [fmt(t) + 'まで待って会う', () => { if (waitUntil(t)) go(home(r)); }, 'primary'],
       ['週間予定', () => agenda(id, () => waitForResident(id))],
       ['戻る', closePanel],
@@ -168,7 +169,7 @@ function agenda(id, back = () => profile(id), offset = 0) {
     const now = !offset && p.event === e;
     const at = e.meeting ? meetingTime(e, start) : arrivalTime(e);
     const past = start + e.next <= S.time;
-    const place = (e.gate ? '外・' : '') + e.place;
+    const place = e.mount ? ({shrine:'森の稲荷社',oak:'クヌギ林',falls:'裏山・大滝',inn:'旧温泉旅館'})[e.mount] : (e.gate ? '外・' : '') + e.place;
     const label = e.meeting && Party.has(e.partner) ? '一人で' + meetings[e.meeting][3] : e.label;
     rows.push('<button class="period' + (now ? ' present' : '') + '" data-i="' + opts.length +
       '"' + (past ? ' disabled' : '') + '><b>' + fmt(at) + '</b><small>' + place +
