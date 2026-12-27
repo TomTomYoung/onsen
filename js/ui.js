@@ -26,6 +26,9 @@ function restore() {
     );
     // A save from the old single room may land on a bench in the new entrance.
     if (data?.area === 6 && !ground(data.x, data.y, 6)) Object.assign(data, { x: 480, y: 450 });
+    if (data && isFlat(data.area) && flats[data.area - 10]) fitApartment(data);
+    if (data?.area >= 1 && data.area <= 5 && !ground(data.x, data.y, data.area))
+      Object.assign(data, {x: 480, y: 420});
     if (data?.area === Office.area) Office.fitToFloor(data);
     if ([1, 2, 3].includes(data?.v) && data.stage?.length === 30 && ground(data.x, data.y, data.area)) {
       const mio = Mio.fresh(data.v < 3);

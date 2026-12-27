@@ -352,4 +352,16 @@ function steps(g, x) {
       }
     }
   }
+  // Two stone landings, with a worn lip and a shadow at the change of slope.
+  for (const y of [615, 928]) {
+    rect(-29, y, 58, 22, 0x55384a);
+    for (let i = 0; i < 3; i++) {
+      const edge = -28 + i * 19;
+      rect(edge, y + 2, 18, 16, [0xbb8873,0xd59d7b,0xc39976][i]);
+      rect(edge, y + 2, 18, 2, 0xffe6ab);
+      rect(edge + 1, y + 16, 17, 2, 0x875547);
+      rect(edge + 3, y + 8 + i, 7, 1, 0xe7b78a);
+    }
+    rect(-26, y + 19, 52, 2, 0x89503d);
+  }
 }

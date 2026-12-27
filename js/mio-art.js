@@ -56,11 +56,18 @@ const MioArt = (() => {
   }
   function person(n, x, y, d = 0, z = 2, frame = 0) {
     let id = typeof n === 'number' ? n : { dad: 2, girl: 0, boy: -1, parent: 5 }[n];
-    const k = typeof n === 'number' ? actorDensity() : 1;
+    const k = actorDensity();
     const chip = cache('p' + n + d + frame, 22*k, 28*k, () => {
       c.save();
       c.scale(k,k);
-      // Children and parents borrow a palette, not the resident's outfit or props.
+      if (typeof n === 'string' && art.walkCast) {
+        const row = {girl: 0, boy: 1, dad: 2, parent: 3}[n];
+        if (d === 3) { c.translate(22, 0); c.scale(-1, 1); }
+        c.drawImage(art.castExtras, (d === 3 ? 1 : d) * 66, row * 84, 66, 84, 0, 0, 22, 28);
+        c.restore();
+        return;
+      }
+      // Keep the original supporting actors in the two low-resolution modes.
       if (typeof n === 'string') drawClassicActor(c, id, d, frame);
       else drawActor(c, id, d, frame);
       c.restore();
@@ -221,31 +228,14 @@ const MioArt = (() => {
     }
   }
   function stage(v, t) {
-    room();
-    rect(37, 36, 406, 94, '#341d38');
-    rect(45, 37, 390, 87, '#ffdd9b');
-    for (let x = 44; x < 425; x += 35) rect(x, 39, 3, 81, '#ebb978');
-    for (let j = 0; j < 6; j++)
-      for (const k of [0, 1]) {
-        const x = k ? 380 + j * 10 : 38 + j * 10;
-        rect(x, 34, 12, 87 - j * 6, '#781f3e');
-        rect(x, 34, 6, 87 - j * 6, '#b74448');
-      }
-    rect(118, 43, 248, 23, '#fff6d6');
-    text('ひなた団地　手話劇 発表会', 242, 59, 12, '#ffc54c');
-    rect(40, 120, 406, 17, '#623c35');
-    rect(39, 120, 407, 6, '#e9ac64');
-    for (let j = 0; j < 6; j++) {
-      let x = 74 + j * 66;
-      rect(x - 20, 148, 40, 37, ink);
-      rect(x - 18, 150, 36, 33, '#983e49');
-      rect(x - 16, 151, 32, 4, '#fe9972');
-    }
+    c.drawImage(art.stageMap, 0, 0, 1248, 541, 0, 0, 480, 208);
+    FieldArt.plate(c, 240, 19, 'ひなた団地　手話劇 発表会', '#742731', 11, 192);
     if (['camera', 'album', 'seats'].includes(v)) {
-      person('girl', 240, 118, 0, 1.82);
-      person(0, 206, 175, 2, 2);
-      if (v !== 'seats') person('dad', 272, 175, 2, 2);
-      else silver(275, 177);
+      person('girl', 240, 92, 0, 1.6);
+      person(0, 193, 165, 2, 1.9);
+      if (v !== 'seats') person('dad', 287, 165, 2, 1.9);
+      else silver(287, 157);
+      c.drawImage(art.stageMap, 443, 380, 360, 70, 170, 146, 139, 27);
       if (v === 'camera')
         for (let x of [125, 354])
           for (let y of [70, 190]) {

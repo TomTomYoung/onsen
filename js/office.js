@@ -33,34 +33,8 @@ const Office = (() => {
   function front() {
     const a = canvas(96, 104);
     const c = a.getContext('2d');
-    c.scale(2, 2);
-    MioArt.paint(c, ({ rect: r, text }) => {
-      const ink = '#29263e';
-      r(6, 7, 36, 34, ink);
-      r(7, 9, 34, 31, '#e2c5a0');
-      r(9, 10, 30, 30, '#57495a');
-      for (const x of [10, 24]) {
-        r(x, 11, 13, 28, '#95b5ac');
-        r(x + 1, 12, 11, 18, ink);
-        r(x + 2, 13, 9, 16, '#45627a');
-        r(x + 2, 15, 9, 11, '#a1dbde');
-        for (let i = 0; i < 6; i++) r(x + i + 3, 21 - i, 2, 2, '#e8fbf2');
-        r(x + 2, 32, 9, 6, '#597e84');
-        r(x + 6, 12, 1, 18, '#483e50');
-        r(x + 1, 21, 11, 1, '#483e50');
-      }
-      r(21, 25, 5, 5, ink);
-      r(22, 26, 3, 2, '#ffcb5c');
-      for (let j = 0; j < 3; j++) {
-        r(5 - j * 2, 40 + j * 4, 38 + j * 4, 4, ink);
-        r(6 - j * 2, 40 + j * 4, 36 + j * 4, 3, '#c39582');
-        r(6 - j * 2, 40 + j * 4, 36 + j * 4, 2, '#fff1ce');
-      }
-      r(0, 0, 48, 13, ink);
-      r(1, 1, 46, 11, '#f7e0a5');
-      r(2, 2, 44, 9, '#206259');
-      text('管理室', 24, 9.5, 8, '#fff6be');
-    });
+    FieldArt.prop(c, 11, 48, 104, 96, 104, -1);
+    FieldArt.plate(c, 48, 1, '管理室', '#265244', 15, 74);
     return a;
   }
   const left = door.x - 48, top = door.y - 100;

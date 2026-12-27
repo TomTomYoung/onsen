@@ -42,7 +42,7 @@ const BattleView = (() => {
       } else {
         // Keep the matching play equipment, vending machines and fountain on the far side.
         const sx = [0, 947, 480][f.index];
-        b.drawImage(art.town, sx, 291, 560, 260, 0, -181, 960, 327);
+        b.drawImage(FieldArt.town(false), sx, 291, 560, 260, 0, -181, 960, 327);
         b.fillStyle = '#efc886';
         b.fillRect(0, 143, 960, 271);
         let seed = 77;
@@ -317,10 +317,7 @@ const BattleView = (() => {
             rect(-2, -35, 20, 13, '#dd3352');
             rect(0, -34, 18, 2, '#ff995d');
           } else if (o.type === 'heal') {
-            rect(-15, -21, 30, 22, ink);
-            rect(-13, -19, 26, 18, '#fff6dc');
-            rect(-3, -18, 6, 16, '#e84a4e');
-            rect(-8, -13, 16, 6, '#e84a4e');
+            FieldArt.prop(c,8,0,0,33,26);
           } else if (o.type === 'stun') {
             rect(-9, -23, 18, 23, ink);
             rect(-7, -21, 14, 19, '#cc3c46');
@@ -402,8 +399,12 @@ const BattleView = (() => {
             } else {
               giant(x,y,1.67,'control',now);
               if(wet && !moving){
-                ellipse(x,y-2,82,8,'#208c9e9c');
-                for(let j=-3;j<=3;j++) rect(x+21*j-8,y-2+Math.sin(now/310+j)*3,16,2,'#b3fae6');
+                ellipse(x,y-5,70,11,'#168a8caa');
+                c.save();
+                c.translate(x,y-4);
+                c.scale(1.33,1.4);
+                RpgPaint.ripples(c,0,0,now);
+                c.restore();
               }
             }
           } else if (f.id==='slime') {

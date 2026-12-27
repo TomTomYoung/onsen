@@ -62,6 +62,8 @@ const MioField = (() => {
   const edgeDist = (x, y, [a, b], [u, v]) =>
     Math.hypot(x - clamp(x, Math.min(a, u), Math.max(a, u)), y - clamp(y, Math.min(b, v), Math.max(b, v)));
   const stageIs = (...states) => states.includes(Q()?.step);
+  // Outer silhouette of the boulders in springMap, unchanged after draining.
+  const onRim = (x,y) => ((x-556)/343)**2 + ((y-395)/193)**2 < 1;
   function pass(x, y) {
     const q = Q(),
       [w, h] = here();
@@ -84,7 +86,7 @@ const MioField = (() => {
       case 'spring':
         if (x < 91 || x > 1250 || y < 128 || y > 855) return false;
         if (x > 990 && x < 1120 && !(y >= 592 && y <= 709)) return false;
-        if (((x - 572) / 294) ** 2 + ((y - 414) / 163) ** 2 < 1) return false; // Stone rim remains.
+        if (onRim(x,y)) return false;
         return !(x < 342 && y < 224);
       case 'stage':
         return x > 78 && x < 1174 && y >= 251 && y < 814 && !seats.some((b) => inBox(x, y, b, 11));
@@ -142,6 +144,12 @@ const MioField = (() => {
   function resume() {
     const q = Q();
     if (q.map === 'office') Office.fitToFloor(q);
+    if (q.map === 'spring' && onRim(q.x,q.y)) {
+      // A restored save can lie on the new rim. Move out on the same bank.
+      const angle = Math.atan2((q.y-395)/193,(q.x-556)/343);
+      q.x = Math.round(556 + 349*Math.cos(angle));
+      q.y = Math.round(395 + 198*Math.sin(angle));
+    }
     // Old saves may still face the desk during the opening monologue.
     if (q.map === 'office' && q.step === 'ring' && !q.walked &&
         (q.after === 'ring' || !q.talk.length)) q.dir = 0;
@@ -952,6 +960,7 @@ const MioField = (() => {
       return;
     }
     q.step = 'dry';
+    q.dry = true;
     q.aim = null;
     clearWalk();
     say('澪', 'よけた！　お湯が抜けたから、もう傷が塞がってないわ！');
@@ -969,7 +978,7 @@ const MioField = (() => {
     Battle.story(id, target, prev);
   }
   function combatBase() {
-    return RpgPaint.build(Q(), here(), paths, seats);
+    return RpgPaint.build(Q(), here(), seats);
   }
   function combatEnd(d, outcome) {
     const q = Q();
@@ -1195,6 +1204,7 @@ const MioField = (() => {
     let dest = dot(p.x + camera.x, p.y + camera.y);
     const ranked = objects()
       .map((o) => {
+        if (o.id === 'pipe' && Math.abs(dest.x - o.x - 34) < 40 && dest.y > o.y - 94 && dest.y <= o.y) return [o, 0];
         if (o.id === 'office' && Office.onDoor(dest.x, dest.y)) return [o, 0];
         if (q.map === 'office' && Office.onLabel(o.id, dest.x, dest.y)) return [o, 0];
         if (o.kind === 'noren' && Bathhouse.onCurtain(o, dest.x, dest.y)) return [o, 0];
@@ -1446,7 +1456,7 @@ const MioField = (() => {
     }
     const tag = q.map + q.dry + (stageIs('pool', 'lure', 'rush', 'dry') || RpgPaint.braced(q)) + stageIs('pool', 'lure', 'rush');
     if (!bg || painted !== tag) {
-      bg = RpgPaint.build(q, here(), paths, seats);
+      bg = RpgPaint.build(q, here(), seats);
       painted = tag;
     }
     targets = objects();
