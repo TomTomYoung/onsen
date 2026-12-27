@@ -982,13 +982,6 @@ const MioField = (() => {
     } else go(q.map,...Mountain.arrival(q.map));
     notify('体力が回復した。もう一度挑もう。');
   }
-  function milk() {
-    const q = Q();
-    if (!S.drinks || q.hp === q.max) return false;
-    S.drinks--;
-    q.hp = Math.min(q.max, q.hp + 30);
-    return true;
-  }
   function finishBattle(q, d) {
     field.cameras.main.flash(160, 247, 202, 112);
     if (d.id === 'slime') {
@@ -1040,8 +1033,9 @@ const MioField = (() => {
       ];
     if (q.menu === 'map') return [['close', '地図を閉じる']];
     if (q.menu === 'bag') {
+      const {gain,reason} = Milk.field();
       const a = [
-        ['drink', '牛乳を飲む', q.hp === q.max || !S.drinks],
+        ['drink', '牛乳を飲む　'+(gain ? 'HP＋'+gain : reason), !gain],
         ['close', '戻る'],
       ];
       if (Mio.replaying()) a.push(['leave', '回想を終える']);
@@ -1073,7 +1067,10 @@ const MioField = (() => {
       }
       if (action === 'leave') return leave('return');
       if (action === 'retry') respawn();
-      if (action === 'drink' && milk()) notify('牛乳を飲んで体力を回復した');
+      if (action === 'drink') {
+        const gain = Milk.drink();
+        if (gain) notify('牛乳を飲んだ。HP＋'+gain+'　残り'+S.drinks+'本');
+      }
       if (action === 'buy' && S.coins >= 50) {
         S.coins -= 50;
         S.drinks++;
@@ -1225,7 +1222,7 @@ const MioField = (() => {
       const list = commands();
       if (ok && !repeat) return interact();
       if (!repeat && back && !q.duel && q.menu !== 'defeat') return select('close');
-      if (k === 'm' && q.menu === 'map' && !repeat) return select('close');
+      if (!repeat && ((k === 'm' && q.menu === 'map') || (k === 'i' && q.menu === 'bag'))) return select('close');
       const delta = ['ArrowLeft', 'ArrowUp'].includes(k)
         ? -1
         : ['ArrowRight', 'ArrowDown'].includes(k)
@@ -1383,7 +1380,7 @@ const MioField = (() => {
             ? '子供たちは無事だ。敵の大技に合わせて防御しよう。'
             : '手に入れた物はそのまま。山道の入口から再開できます。') +
         '</p>';
-    else info = '<b>牛乳　１本 50円</b><p>HPを30回復します。　所持金 ' + S.coins + '円</p>';
+    else info = '<b>牛乳　１本 50円</b><p>HPを最大30回復。持ち物から飲めます。　所持金 ' + S.coins + '円</p>';
     elQ('card').innerHTML =
       '<section>' +
       info +
