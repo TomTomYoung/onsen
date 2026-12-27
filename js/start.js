@@ -149,6 +149,7 @@ function listen() {
   addEventListener('keydown', (e) => {
     const k = normalized(e);
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if ((k === 'Enter' || k === ' ') && e.target.matches?.('#attackSound, #battleVoice')) return;
     if (StartMenu.open()) {
       e.preventDefault();
       if (!e.repeat) StartMenu.key(k);
