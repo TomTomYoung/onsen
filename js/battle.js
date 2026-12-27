@@ -630,9 +630,10 @@ const Battle = (() => {
         f.cover = u.slot;
         fx(u,'かばう','#8df7fd');
       } else {
+        const gain = Milk.amount(u.hp,u.max);
         f.drink--;
-        u.hp = Math.min(u.max, u.hp + 30);
-        fx(u,'牛乳 ＋30','#85ffc0');
+        u.hp += gain;
+        fx(u,'牛乳 ＋'+gain,'#85ffc0');
       }
     } else if (id === 'act') {
       hit = base;
