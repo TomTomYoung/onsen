@@ -326,6 +326,7 @@ function toast(msg, duration = 4300) {
   timer = setTimeout(() => (t.hidden = true), duration);
 }
 function date(id) {
+  if (id===9 && S.episodes?.[10]?.missed) return dialog('平松 笑美','今、ちょっと手が離せなくて。',null,id);
   const r = residents[id];
   function intimate(title, body, opts) {
     panel(
@@ -427,6 +428,7 @@ function profile(id, fromList = true) {
     );
   }
   if (id === 1 && s === 3) opts.push(Akane.option());
+  if (id >= 2 && s === 3) opts.push(Akane.episodeOption(id+1));
   if (id === 0 && fromList) opts.push([Mio.grown() ? '史郎の外出・夫婦の事情' : '澪の話・翌朝へ', Mio.hub]);
   if (fromList) {
     const trip = appointmentOption(id);

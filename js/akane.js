@@ -2,7 +2,8 @@
 // The theatre never installs its state on S. Story checkpoints include the
 // composition and camera so resuming a line never repeats an impact or reward.
 const Akane = (() => {
-  const root=el('akane'), chapters=AkaneStory;
+  const root=el('akane');
+  let book=null, chapters=AkaneStory, fromCatalogue=false;
   const $=s=>root.querySelector(s);
   const open=()=>!root.hidden;
   const direct=new URLSearchParams(location.search).get('events')==='akane';
@@ -12,7 +13,7 @@ const Akane = (() => {
   const pad=n=>String(n).padStart(2,'0');
   const script=()=>chapters[run.ch].steps;
   const fresh=(ch=0,flags={})=>({ch,pos:0,flags,frame:{cam:[480,259,1],cast:{}}});
-  const shortTitle=n=>n===18?'あたしと組んでくれる？':chapters[n].title;
+  const shortTitle=n=>book?chapters[n].title:n===18?'あたしと組んでくれる？':chapters[n].title;
   function enter(view){
     previousMusic=Music.cue;
     watching=view;
@@ -43,20 +44,50 @@ const Akane = (() => {
     if(!items.length)return;
     index=(i+items.length)%items.length;
     items.forEach((item,n)=>item.classList.toggle('sel',n===index));
+    const box=items[index].parentElement;
+    if(box.classList.contains('ak-grid')){
+      const top=items[index].offsetTop,bottom=top+items[index].offsetHeight;
+      if(top<box.scrollTop)box.scrollTop=top;
+      if(bottom>box.scrollTop+box.clientHeight)box.scrollTop=bottom-box.clientHeight;
+    }
+  }
+  // A chapter is compiled once and its instruction positions are stable across reloads.
+  function choose(k){
+    book=EpisodeBooks[k]||null;
+    chapters=book?EpisodeDirector.prepare(book):AkaneStory;
+  }
+  function pageControls(count,limit){
+    return count>limit?'<button data-cmd="up" aria-label="前のページ">▲</button> <button data-cmd="down" aria-label="次のページ">▼</button> ':'';
+  }
+  function catalogue(){
+    if(!open())enter(true);
+    fromCatalogue=true;
+    clear();
+    Music.scene('town');
+    mode='catalogue';
+    root.innerHTML=`<section class="ak-list"><header><div><small>湯けむり団地　／　イベント確認</small>
+      <h2>人物を選ぶ　<small>全29人</small></h2></div><div>${pageControls(29,18)}<button data-cmd="exit">${StartMenu.open()?'タイトルへ':'団地へ'}</button></div></header>
+      <div class="ak-grid ak-people">${Array.from({length:29},(_,i)=>{
+        const k=i+2, b=EpisodeBooks[k];
+        return `<button data-pick="${i}">${face(k-1,48)}<span><b>${pad(k)}　${b?.full||'野中 茜'}</b><small>${b?.title||'今度はあたしを倒してくれ'}</small></span></button>`
+      }).join('')}</div><div class="ak-note">↑↓←→ 選択　　Ａ 決定　　Ｓ 戻る　　確認中は本編のセーブに影響しません</div></section>`;
+    select((book?.k||2)-2);
   }
   function list(initial=0){
     clear();
     Music.scene('town');
     mode='list';
-    root.innerHTML=`<section class="ak-list"><header><div><small>イベント確認　／　野中 茜</small>
-      <h2>今度はあたしを倒してくれ</h2></div><button data-cmd="exit">${StartMenu.open()?"タイトルへ":"団地へ"}</button></header>
+    root.innerHTML=`<section class="ak-list"><header><div><small>イベント確認　／　${book?.full||'野中 茜'}</small>
+      <h2>${book?.title||'今度はあたしを倒してくれ'}</h2></div><div>${pageControls(chapters.length+1,24)}${fromCatalogue?'<button data-cmd="catalogue">人物一覧</button> ':''}<button data-cmd="exit">${StartMenu.open()?"タイトルへ":"団地へ"}</button></div></header>
       <div class="ak-grid">${chapters.map((c,i)=>`<button data-pick="${i}"><b>${pad(i+1)}</b>${shortTitle(i)}</button>`).join('')}
-      <button data-pick="23" class="ak-all">▶ 全23場面を自動再生</button></div>
+      <button data-pick="${chapters.length}" class="ak-all">▶ ${book?"選択に沿って連続再生":"全23場面を自動再生"}</button></div>
       <div class="ak-note">場面を選んで再生　／　本編のセーブに影響しません　／　Ｓ 戻る</div></section>`;
     select(initial);
   }
-  function theatre(){
+  function theatre(k=2){
     enter(true);
+    fromCatalogue=false;
+    choose(k);
     list();
   }
   async function start(state){
@@ -64,8 +95,8 @@ const Akane = (() => {
     mode='loading';
     const key=token;
     run=state;
-    root.innerHTML='<div class="ak-loading">野中 茜　　読み込み中…</div>';
-    try{await AkaneArt.load()}catch(err){
+    root.innerHTML='<div class="ak-loading">' + (book?.full||'野中 茜') + '　　読み込み中…</div>';
+    try{await (book?EpisodeArt.load(book):AkaneArt.load())}catch(err){
       if(key===token) root.innerHTML='<div class="ak-loading">画像を読み込めませんでした。 <button data-cmd="retry">再試行</button> <button data-cmd="back">戻る</button></div>';
       return;
     }
@@ -92,20 +123,53 @@ const Akane = (() => {
   }
   function checkpoint(){
     if(watching)return;
-    S.akane={reserved:true,run:structuredClone(run)};
+    if(book){
+      const progress=(S.episodes??={})[book.k]??={};
+      progress.run=structuredClone(run);
+    }else S.akane={reserved:true,run:structuredClone(run)};
     save();
+  }
+  function nextChapter(){
+    return run.next??(book?EpisodeDirector.next(chapters[run.ch],run.flags,run.ch):run.ch+1);
   }
   function finish(){
     cancelAnimationFrame(raf);
+    const next=nextChapter(),more=next>=0 && next<chapters.length;
     if(watching){
-      if(continuous&&run.ch<chapters.length-1)return start(fresh(run.ch+1,run.flags));
+      if(continuous&&more&&(!book||next!==chapters.length-1))return start(fresh(next,run.flags));
       mode='done';
       $('.ak-foot').innerHTML=`<b>第${pad(run.ch+1)}場　${chapters[run.ch].title}　終</b>
-        <div class="ak-actions">${run.ch<22?'<button data-cmd="next" data-pick="0">次の場面</button>':''}
+        <div class="ak-actions">${more?'<button data-cmd="next" data-pick="0">次の場面</button>':''}
         <button data-cmd="start" data-pick="1">もう一度</button><button data-cmd="back" data-pick="2">場面一覧</button></div>`;
       select(0);return;
     }
-    if(run.ch<22)return start(fresh(run.ch+1,run.flags));
+    if(book){
+      const id=book.k-1,progress=(S.episodes??={})[book.k]??={};
+      if(more&&next!==chapters.length-1)return start(fresh(next,run.flags));
+      delete progress.run;
+      if(run.ch===chapters.length-1){
+        const love=run.flags.love;
+        if(!(love?S.dates:S.friends).includes(id)){
+          const other=love?S.friends:S.dates;
+          if(other.includes(id))other.splice(other.indexOf(id),1);
+          (love?S.dates:S.friends).push(id);
+        }
+      }else if(next===-2||run.flags.lost){
+        progress.missed=true;
+      }else if(run.flags.park||run.flags.home){
+        progress.follow=run.flags.park?5:8;
+        if(run.flags.home&&!progress.done){progress.done=true;S.bonds[id]++}
+      }else{
+        delete progress.follow;
+        if(!progress.done)S.bonds[id]++;
+        progress.done=true;
+        if(book.k===10 && run.ch===9)progress.chiyo=true;
+        progress.flags=run.flags;
+      }
+      close(); save(); refresh();
+      return;
+    }
+    if(more)return start(fresh(next,run.flags));
     const flags=run.flags;
     S.akane={done:true,flags};
     S.bonds[1]+=Number(!!flags.riverDone)+Number(!!flags.roofDone);
@@ -128,7 +192,7 @@ const Akane = (() => {
       else run.pos++;
     }
     prev=run.frame;
-    const frame=run.frame={
+    const frame=run.frame=book?EpisodeArt.frame(chapters[run.ch],prev,step):{
       map:step.map||prev.map,place:step.place||prev.place,
       cam:step.cam||(step.map?[480,260,1.02]:prev.cam),
       music:step.music || prev.music || ([7,8,9,12,14,15,19,20].includes(run.ch+1)?'battle':
@@ -136,15 +200,16 @@ const Akane = (() => {
       cast:AkaneArt.pose(step.map?{}:prev.cast,step.cast)
     };
     Music.scene(frame.music);
-    if(step.map)prev=frame;
+    if(step.map||step.cut)prev=frame;
     clock=0;seconds=0;index=0;
     $('.ak-head span').textContent=pad(run.ch+1)+'　'+frame.place;
+    if(book&&frame.place.length>17)$('.ak-head span').style.fontSize='15px';
     if(step.sound)BattleSound.effect(step.sound,step.sound==='engine'?.23:.32);
     const foot=$('.ak-foot');
     foot.className='ak-foot';
     if(step.ms){
       foot.classList.add('ak-between');
-      foot.innerHTML='<small>野中 茜　　'+pad(run.ch+1)+' / 23</small><div>'+frame.place+'</div>';
+      foot.innerHTML='<small>'+(book?.full||'野中 茜')+'　　'+pad(run.ch+1)+' / '+chapters.length+'</small><div>'+(step.caption||frame.place)+'</div>';
     }else if(step.options){
       foot.innerHTML='<b>'+step.body+'</b><div class="ak-actions">'+step.options.map(([s],i)=>'<button data-pick="'+i+'">'+s+'</button>').join('')+'</div>';
       select(0);
@@ -153,13 +218,13 @@ const Akane = (() => {
       $('input').oninput=e=>seek(+e.target.value);
     }else{
       const masked=['仮面の女','ロゼ・マスカラス'].includes(step.who)||step.who==='茜'&&['rose','run','kick','kneel'].includes(frame.cast.rose?.k);
-      const portrait=masked?'<i class="ak-face"></i>':step.who==='茜'?face(1,106):'';
+      const portrait=book?(step.who===book.name?face(book.k-1,106):''):masked?'<i class="ak-face"></i>':step.who==='茜'?face(1,106):'';
       foot.innerHTML='<button class="ak-line" data-cmd="advance">'+portrait+'<span><b></b><span class="ak-text"></span></span><em>Ａ ▼</em></button>';
       if(masked)$('.ak-face').style.backgroundImage='url("'+asset('akRose')+'")';
       $('.ak-line b').textContent=step.who.replaceAll('悠介',Commands.heroName());
       $('.ak-text').textContent=step.body.replaceAll('悠介',Commands.heroName());
     }
-    if(!step.ms)checkpoint();
+    if(!step.ms||step.cut)checkpoint();
     draw();
   }
   function seek(v){
@@ -180,10 +245,12 @@ const Akane = (() => {
       if(history.length>75)history.shift();
     }
     if(flag)run.flags[flag]=true;
+    if(typeof target==='number'){run.next=target-1;run.pos++;return play()}
     if(target)locate(target);else run.pos++;
     play();
   }
   function draw(){
+    if(book)return EpisodeArt.draw(ctx,book,chapters[run.ch],run.frame,prev,step,step.ms?Math.min(1,clock/step.ms):1,performance.now(),step.stats);
     AkaneArt.draw(ctx,run.frame,prev,step,step.ms?Math.min(1,clock/step.ms):1,performance.now(),seconds);
   }
   let lastTime=0;
@@ -199,24 +266,37 @@ const Akane = (() => {
     else draw();
     if(step.ms){
       if(clock>=step.ms)advance();
-    }else if(autoplay&&clock>(step.film?6700:step.options?1850:Math.max(1900,950+step.body.length*100)))advance();
+    }else if(autoplay&&clock>(step.film?6700:step.options?1850:Math.max(1900,950+step.body.length*100)))advance(step.solution??0);
   }
   function pick(i){
+    if(mode==='catalogue'){choose(i+2);return list()}
     if(mode==='list'){
-      auto=continuous=i===23;
-      return start(fresh(i===23?0:i));
+      auto=continuous=i===chapters.length;
+      return start(fresh(continuous?0:i));
     }
     if(mode==='story')advance(i);
   }
   function back(){
-    if(!watching||mode==='list')return close();
+    if(!watching||mode==='catalogue')return close();
+    if(mode==='list')return fromCatalogue?catalogue():close();
     list(run.ch);
   }
   function cmd(c){
     switch(c){
-      case 'exit':case 'back':return back();
+      case 'up':case 'down':{
+        const size=mode==='catalogue'?18:24;
+        const count=mode==='catalogue'?29:chapters.length+1;
+        const target=c==='up'?0:Math.min(size,count-1);
+        select(target);
+        const grid=$('.ak-grid');
+        grid.scrollTop=c==='up'?0:grid.scrollHeight;
+        return;
+      }
+      case 'exit':return close();
+      case 'catalogue':return catalogue();
+      case 'back':return back();
       case 'start':return start(fresh(run.ch));
-      case 'next':return start(fresh(run.ch+1,run.flags));
+      case 'next':return start(fresh(nextChapter(),run.flags));
       case 'retry':return start(run);
       case 'pause':paused=!paused;Music.scene(paused?'quiet':run.frame.music);break;
       case 'auto':auto=!auto;break;
@@ -246,12 +326,16 @@ const Akane = (() => {
     if(['s','escape','x'].includes(k))return back();
     if(mode==='loading')return;
     if(k==='v')return Music.toggle();
+    if(mode==='list'||mode==='catalogue'){
+      if(k==='pageup')return cmd('up');
+      if(k==='pagedown')return cmd('down');
+    }
     if(mode==='story'&&k===' ')return cmd('pause');
     if(paused)return;
     if(mode==='story'&&k==='backspace'&&watching&&history.length){
       auto=false;bar();run=history.pop();return play();
     }
-    const d={arrowleft:-1,arrowright:1,arrowdown:mode==='list'?3:1,arrowup:mode==='list'?-3:-1,tab:1}[k];
+    const d={arrowleft:-1,arrowright:1,arrowdown:['list','catalogue'].includes(mode)?3:1,arrowup:['list','catalogue'].includes(mode)?-3:-1,tab:1}[k];
     if(d)return mode==='story'&&step.film?seek(seconds+d*.5):select(index+d);
     if(['a','z','enter',' '].includes(k)){
       if(mode==='done')return root.querySelectorAll('[data-pick]')[index]?.click();
@@ -259,6 +343,7 @@ const Akane = (() => {
     }
   },true);
   function story(){
+    choose(2);
     const a=S.akane;
     if(a?.done)return theatre();
     if(!a?.reserved){
@@ -280,6 +365,24 @@ const Akane = (() => {
     enter(false);
     start(a.run?structuredClone(a.run):fresh(0,{away:!!S.mio.separated}));
   }
-  return {open,theatre,direct,watching:()=>open()&&watching,
+  function episodeOption(k){
+    const b=EpisodeBooks[k],p=S.episodes?.[k],id=k-1;
+    function launch(ch){
+      closePanel();
+      choose(k);
+      enter(false);
+      start(p?.run?structuredClone(p.run):fresh(ch,{played:true,loveBefore:S.dates.includes(id),friendBefore:S.friends.includes(id)}));
+    }
+    if(p?.run)return [b.name+'の話を再開',()=>launch(0)];
+    if(p?.follow!==undefined)return [k===10?'笑美と常世荘へ':'花壇の鍵を使う',()=>launch(p.follow)];
+    if(p?.done)return [b.name+'の後日談',()=>dialog(b.full,b.title+(
+      p.chiyo?' <br>千代も仲間になった。通常戦で空きがあれば加勢してくれます。':''),[
+      ...(p.chiyo?[[p.rest?'千代に加勢を頼む':'千代に休んでもらう',()=>{p.rest=!p.rest;save();profile(id)}]]:[]),
+      ['二人で過ごす',()=>launch(b.shots.length-1)],['イベント確認',()=>theatre(k)],['戻る',()=>profile(id)]],id)];
+    if(p?.missed)return ['イベント確認',()=>theatre(k)];
+    return ['もう一つの話',()=>dialog(b.full,b.title+'<br>'+b.shots[0].loc,[
+      ['始める',()=>launch(0),'primary'],['また今度',closePanel]],id)];
+  }
+  return {open,theatre,catalogue,episodeOption,direct,watching:()=>open()&&watching,
     option:()=>[S.akane?.done?'イベント確認':S.akane?.run?'茜の話を再開':'もう一つの話',story]};
 })();

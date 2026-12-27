@@ -17,6 +17,7 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
     await p.waitForSelector('.ak-entry');
     const original=await saved();
     await p.tap('.ak-entry');
+    await p.tap('.ak-people [data-pick="0"]');
     assert.equal(await p.locator('.ak-grid button').count(),24);
     async function walk(alt,normal=false){
       const out=await p.evaluate(({alt,normal})=>{

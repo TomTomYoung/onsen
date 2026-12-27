@@ -161,6 +161,13 @@ const Battle = (() => {
       team.push(human('friend', id, residents[id].first, ...positions[i], 0.44 - 0.07*i));
     });
     if (fullSize) team.push(human('giant', -2, '巨人', ...positions[Math.max(1,members.length)], 0.26));
+    // Chiyo looks like Emi after the bite. She uses the same equipment,
+    // takes only an empty seat and never awards a second set of XP or bonds.
+    const chiyo=S.episodes?.[10];
+    if (!practice && chiyo?.chiyo && !chiyo.rest && team.length<=Party.size) {
+      const pos=positions.filter(([x,y])=>!team.some(u=>u.x===x&&u.y===y))[0];
+      if(pos)team.push(human('guest',9,'千代',...pos,.28));
+    }
     const props = [
       object(
         'ammo',
@@ -715,7 +722,8 @@ const Battle = (() => {
       u.mp += Weapons.get(u).id==='bat'?2:1;
     } else if (id === 'skill') {
       const skill = u.role === 'friend' ? residents[u.id].skill : null;
-      if (main || giant) hit = giant ? 22 : !f.practice && !S.mio.fused ? base + 7 : 2 * base + 4;
+      if(u.role==='guest') hit=base+10;
+      else if (main || giant) hit = giant ? 22 : !f.practice && !S.mio.fused ? base + 7 : 2 * base + 4;
       else if (skill === 0) {
         h.hp = Math.min(h.max,h.hp + 16);
         fx(h,'手当て ＋16','#a3ffb1');
@@ -1211,7 +1219,7 @@ function victory(d) {
     newBonds = members.filter(id => !S.bonds[id]);
   S.coins += 60;
   S.wins[index]++;
-  d.growth = Growth.plan(d.units.map(u=>u.id), Growth.reward(d));
+  d.growth = Growth.plan(d.units.filter(u=>u.role!=='guest').map(u=>u.id), Growth.reward(d));
   Growth.award(d.growth);
   fight = null;
   for (const id of members) S.bonds[id]++;
