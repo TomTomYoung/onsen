@@ -190,11 +190,14 @@ async function run(browser, alt) {
     await walk(1046, 822);
     await walk(1046, 958);
     await at(837, 951);
-    await talk();
-    await is('bench');
-    await at(955,961);
+    await check(() => S.mio.run?.talk.length);
+    const greeting = await read();
+    assert.equal(greeting.after, 'walkIn');
+    assert.match(greeting.talk[0][1], /男湯.*女湯/);
+    await shot('mio-greeting');
     await talk();
     await is('bath');
+    assert.equal(await p.innerText('#q-quest'), 'ひなた湯に入る');
     await at(769, 921);
     await zone('bandai');
     await shot('bandai');
