@@ -86,7 +86,7 @@ async function run(browser, alt) {
               hall: [1344, 656],
             }[q.map];
           const r = document.querySelector('#view canvas').getBoundingClientRect();
-          const cx = Math.min(w - 960, Math.max(0, Math.round(q.x - 480))),
+          const cx = Math.min(w - 960, Math.max(0, Math.round(q.x - (q.map === 'spring' && q.step === 'pool' ? 300 : 480)))),
             cy = Math.min(
               h - 536,
               Math.max(0, Math.round(q.y - (q.map === 'spring' && q.step === 'pool' ? 466 : q.map==='woods' ? 355 : 295))),
@@ -347,6 +347,7 @@ async function run(browser, alt) {
     assert((await read()).beaten.length>=6);
     await zone('spring');
     await talk();
+    await p.locator('#q-act').waitFor();
     assert.equal(await p.evaluate(()=>level()),2);
     assert.match(await p.innerText('#q-quest'),/推奨 Lv.5/);
     console.log('Spring route',alt?'gloves':'milk',await p.evaluate(()=>Growth.progress(-1)));

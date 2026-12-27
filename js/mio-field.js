@@ -53,6 +53,43 @@ const MioField = (() => {
         return x > 84 && x < 1260 && y > 195 && y < 601 && !inBox(x, y, [553, 352, 212, 93], 14);
     }
   }
+  // Each line owns its shot. Continue restores that shot immediately, even
+  // when the game was closed during a pan. The pan itself is never saved.
+  const poolShots = {
+    pair: { x: 572, y: 623, zoom: 2.15 },
+    giant: { x: 570, y: 374, zoom: 1.55 },
+    disk: { x: 1054, y: 372, zoom: 1.86 },
+  };
+  let pan = null;
+  function springIntro(q) {
+    q.sawSpring = true;
+    Object.assign(q, { x: 536, y: 660, dir: 2, ally: false, after: 'springIntro' });
+    q.talk = [
+      ['＠', 'あ、あれは……', 'pair'],
+      ['＠', '（な、なんだあの化け物……）', 'giant'],
+      ['＠', '（温泉に浸かってる……？）', 'giant'],
+      ['澪', '見て……！', 'giant'],
+      ['澪', 'あのUFOが水路を塞いでしまってる……', 'disk'],
+    ];
+  }
+  function moveShot(from, to) {
+    if (from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    pan = { from: poolShots[from], start: timer, duration: to === 'disk' ? 860 : to ? 780 : 520 };
+    clearWalk();
+  }
+  function springCamera(q, fieldCam) {
+    const target = q.after === 'springIntro' && poolShots[q.talk[0]?.[2]];
+    if (!target && !pan) return fieldCam;
+    // Center each subject in the space above the message window.
+    const dest = target || { x: fieldCam.x + 480, y: fieldCam.y + 230, zoom: 1 };
+    const u = pan ? Math.min(1, (timer - pan.start) / pan.duration) : 1;
+    const t = u * u * (3 - 2 * u);
+    const mix = key => pan ? pan.from[key] * (1 - t) + dest[key] * t : dest[key];
+    const zoom = mix('zoom');
+    const x = mix('x') - 480 / zoom, y = mix('y') - 230 / zoom;
+    if (u === 1) pan = null;
+    return { x, y, zoom };
+  }
   let tex,
     screen,
     camera,
@@ -103,7 +140,10 @@ const MioField = (() => {
   }
   function resume() {
     const q = Q();
+    pan = null;
     Mountain.migrate(q);
+    if (q.map === 'spring' && q.step === 'pool' && !q.after &&
+        q.talk[0]?.[1].startsWith('下の団地に湯を送る水路')) springIntro(q);
     if (q.map === 'office') Office.fitToFloor(q);
     if (q.map === 'spring' && onRim(q.x,q.y)) {
       // A restored save can lie on the new rim. Move out on the same bank.
@@ -333,7 +373,7 @@ const MioField = (() => {
   }
   function continueEvent(name) {
     const q = Q();
-    if (!name) return;
+    if (!name || name === 'springIntro') return;
     if (name === 'walkIn') {
       q.enterMs = 0;
       return instant('walkIn');
@@ -523,7 +563,8 @@ const MioField = (() => {
       if (first) {
         add('disk', 1053, 390, '円盤を押す', 'disk', stageIs('lure'), 124);
         add('west', 194, 420, '対岸から呼ぶ', 'flag', stageIs('lure'), 87);
-        add('chain', 796, 639, '澪と話す', 'npc', false, 78, 0);
+        const beside = q.sawSpring && (s === 'pool' || q.after === 'fight');
+        add('chain', beside ? 608 : 796, beside ? 660 : 639, '澪と話す', 'npc', false, 78, 0);
       }
       if (stageIs('cover', 'second', 'pickup', 'cabin')) {
         add('mio2', 768, 659, '澪と話す', 'npc', false, 66, 0);
@@ -714,11 +755,8 @@ const MioField = (() => {
         if (s === 'downhill' || s==='explore') return go('spring', 611, 764);
         q.step = 'pool';
         q.ally = false;
-        go('spring', 609, 666);
-        return say(
-          '澪',
-          '下の団地に湯を送る水路、あの円盤が塞いでる。行き場のない湯が、こっちの露天風呂にあふれて……。',
-        );
+        if (!q.sawSpring) springIntro(q);
+        return go('spring', 536, 660);
       case 'giant':
         if (s === 'pool') return reveal();
         if (s === 'rush') return;
@@ -975,7 +1013,7 @@ const MioField = (() => {
       q.remaining = 0;
       q.route = null;
       S.mio.route = '';
-      go('spring', 609, 666);
+      go('spring', 536, 660);
     } else if (q.map === 'hall') {
       q.step = 'duel';
       go('hall', 400, 515, 1);
@@ -1090,8 +1128,15 @@ const MioField = (() => {
   function interact() {
     if (!active() || stageIs('walkIn')) return;
     const q = Q();
+    if (pan) {
+      // Confirm during a pan completes the camera move, never the unread line.
+      pan = null;
+      tick(0, 0);
+      return;
+    }
     if (q.talk.length) {
-      q.talk.shift();
+      const line = q.talk.shift();
+      if (q.after === 'springIntro') moveShot(line[2], q.talk[0]?.[2]);
       if (!q.talk.length) {
         const after = q.after;
         q.after = '';
@@ -1166,7 +1211,7 @@ const MioField = (() => {
   function click(p) {
     const q = Q();
     if (!q || q.duel || q.menu || stageIs('walkIn')) return;
-    if (q.talk.length) return interact();
+    if (q.talk.length || pan) return interact();
     let dest = dot(p.x + camera.x, p.y + camera.y);
     const ranked = objects()
       .map((o) => {
@@ -1214,7 +1259,7 @@ const MioField = (() => {
       return;
     }
     if (q.after === 'ring' && k === 'b' && !repeat) return Battle.practice();
-    if (q.talk.length) {
+    if (q.talk.length || pan) {
       if (!repeat && ok) interact();
       return;
     }
@@ -1324,7 +1369,7 @@ const MioField = (() => {
       q.hp,
       q.energy,
       q.menu,
-      line, Commands.heroName(),
+      line, Commands.heroName(), !!pan,
       cursor,
       n?.id,
       status,
@@ -1336,6 +1381,8 @@ const MioField = (() => {
     ]);
     if (stamp === layout) return;
     layout = stamp;
+    el('quest').classList.toggle('spring-shot', !!pan || q.after === 'springIntro');
+    el('quest').classList.toggle('panning', !!pan);
     elQ('drill').hidden = !stageIs('ring', 'meet') || (!!line && q.after !== 'ring') || open;
     elQ('region').textContent = stageIs('ring') ? '勤務初日　２号棟１階・管理室' : here()[2];
     for (const id of ['act','bag','map']) elQ(id).disabled = stageIs('walkIn');
@@ -1350,7 +1397,7 @@ const MioField = (() => {
       elQ('msg').innerHTML =
         (line[0].includes('澪') ? face(0, 84) : '') +
         '<div><b>' +
-        line[0] +
+        (line[0] === '＠' ? Commands.heroName() : line[0]) +
         '</b><p>' +
         line[1].replaceAll('＠',Commands.heroName()) +
         '</p></div><i class="q-next" aria-hidden="true">▼</i>';
@@ -1425,25 +1472,27 @@ const MioField = (() => {
         delete q.enterMs;
         instant('bath');
       }
-    } else if (!inactive()){
+    } else if (!pan && !inactive()){
       if(q.kind==='hike' && S.rate && !document.hidden && S.time<Mio.nextInterrupt())
         S.time=Math.min(Mio.nextInterrupt(),S.time+Math.min(ms,100)*S.rate/1000);
       move(ms);
     }
     if (!active() || fight) return;
     const [width, height] = here();
-    const focus = q.map==='spring' && q.step==='pool' ? 466 : q.map==='woods' ? 355 : 295;
+    const pool = q.map === 'spring' && q.step === 'pool';
+    const focus = pool ? 466 : q.map==='woods' ? 355 : 295;
     camera = {
-      x: clamp(Math.round(q.x - 480), 0, width - 960),
+      x: clamp(Math.round(q.x - (pool ? 300 : 480)), 0, width - 960),
       y: clamp(Math.round(q.y - focus), 0, height - 536),
     };
+    if (q.map === 'spring' && (q.after === 'springIntro' || pan)) camera = springCamera(q, camera);
     if (q.talk.length && q.map === 'spring') {
       if (q.step === 'dry') camera = { x: 384, y: 192 };
       if (q.step === 'cover' && q.hp > 0) {
         const pan = RpgPaint.braced(q) ? 0 : q.talk.length === 3 ? Math.min(1,(timer-lineStart)/760) : 1;
         camera = { x:384, y:Math.round(185+151*pan) };
       }
-      if (q.after === 'fight') camera = { x: 155, y: 160 };
+      if (q.after === 'fight') camera = { x: 222, y: 205 };
     }
     const tag = q.map + (Mountain.has(q.map)?Mountain.phase():'') + q.dry + (stageIs('pool', 'lure', 'rush', 'dry') || RpgPaint.braced(q)) + stageIs('pool', 'lure', 'rush');
     if (!bg || painted !== tag) {
@@ -1464,6 +1513,7 @@ const MioField = (() => {
     }
   }
   function reset() {
+    pan = null;
     clearWalk();
     screen?.destroy();
     screen = bg = null;

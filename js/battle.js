@@ -638,8 +638,11 @@ const Battle = (() => {
           t.hp = Math.min(t.max, t.hp + 20);
           fx(t, '手当て', '#82ffb5');
         }
-    } else if (o.type === 'throw') damage(17, u);
-    else if (o.type === 'stun') {
+    } else if (o.type === 'throw') {
+      BattleSound.swing(u, {projectile:true});
+      BattleSound.effect('wood');
+      damage(17, u);
+    } else if (o.type === 'stun') {
       f.cast = -1300;
       f.aim = null;
       fx(f.enemy, '足止め', '#a7efff');
@@ -687,6 +690,8 @@ const Battle = (() => {
       fx(u,'回避率 75％','#96ffee');
     } else if (id === 'throw') hit = 10;
     else if (id === 'sweep') {
+      BattleSound.swing(u, {weapon:'broom'});
+      BattleSound.effect('hit');
       f.fx.push({burst:true,x:u.x,y:u.y,r:c.range,born:f.time});
       for (const t of c.opts) damage(12,u,t);
     } else if (id === 'item') {
@@ -761,6 +766,9 @@ const Battle = (() => {
   }
   function animate(ms) {
     const f = fight, a = f.action;
+    // Trigger at execution, after the weapon/projectile is known. Resuming
+    // an in-flight or already-struck attack must not replay its audio.
+    if (!a.elapsed) BattleSound.swing(f.units[a.slot], a);
     a.elapsed += ms;
     if (!a.struck && a.elapsed >= a.contact) {
       a.struck = true;
@@ -772,14 +780,20 @@ const Battle = (() => {
         if (!a.heavy && target.evasion && Math.random()*100 < target.evasion) {
           fx(target,'ミス！','#94ffe5');
           say(target.name + 'が攻撃をかわした！');
-        } else if(f.ridge)MountainCombat.contact(f,a,target,ridgeAPI);
-        else hurt(target, a.amount, a.heavy, false, a.covered);
+        } else {
+          BattleSound.impact(a, target.guard || target.shield);
+          if (f.ridge) MountainCombat.contact(f,a,target,ridgeAPI);
+          else hurt(target, a.amount, a.heavy, false, a.covered);
+        }
         if (!a.heavy) target.evasion = 0;
         f.turn++;
       } else {
         const source = f.units[a.slot], all = enemies(), target = all.find(t=>t.slot===a.victim);
         const radius = ({fire:155, broom:100, paddle:125})[a.weapon];
-        if (target) damage(a.amount, source, target, a.weapon==='wrench');
+        if (target) {
+          BattleSound.impact(a);
+          damage(a.amount, source, target, a.weapon==='wrench');
+        }
         if (target && radius) {
           f.fx.push({burst:true, fire:a.weapon==='fire', x:target.x,y:target.y,r:radius,born:f.time});
           for (const other of all) if (other!==target && dist(other,target)<=radius)
@@ -850,6 +864,7 @@ const Battle = (() => {
     f.cast = 0;
     f.aim = null;
     if (a.smash) {
+      BattleSound.effect('heavy', .42, .86);
       f.turn++;
       f.fx.push({ burst: true, x: a.x, y: a.y, r: a.r, born: f.time });
       const u = f.units[a.slot];
@@ -1132,6 +1147,7 @@ const Battle = (() => {
     });
   }
   function reset() {
+    BattleSound.stop();
     view?.destroy();
     view = fight = dialog = grid = null;
     held = {};

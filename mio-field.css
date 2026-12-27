@@ -202,3 +202,9 @@ body:has(.expedition):not(:has(#combat:not([hidden]))) #tips:after {
 #quest:has(#q-msg:not([hidden])) .q-foot {
   visibility: hidden;
 }
+
+#quest.spring-shot .q-nav,
+#quest.spring-shot .q-foot,
+#quest.panning #q-msg {
+  visibility: hidden;
+}
