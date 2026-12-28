@@ -117,8 +117,13 @@ async function run(browser, alt) {
     async function talk() {
       await check(() => S.mio.run?.talk.length);
       for (let i = 0; i < 40; i++) {
-        if (!(await read())?.talk.length) return;
+        const q=await read();
+        if (!q?.talk.length) return;
         await p.keyboard.press('a');
+        if(q.talk[0][2]==='flow'){
+          await check(()=>S.mio.run.talk[0]?.[2]==='target');
+          assert.equal(await p.innerText('#q-msg b'),'黒い警備機');
+        }
       }
       throw Error('Dialogue not closing');
     }

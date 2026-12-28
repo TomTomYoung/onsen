@@ -3,7 +3,7 @@
 // Coordinates here are on the 672 x 472 actor grid (two map pixels per unit).
 const SpringStage = (() => {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const wreck={x:527,y:270}, hover={x:wreck.x,y:175}, aim={x:535,y:297};
+  const wreck={x:527,y:270}, hover={x:wreck.x,y:175}, aim={x:528,y:297};
   const battle={x:752,y:240}, dryGiant={x:730,y:558}, parked={x:613,y:259};
   // Let both actors disappear behind the rocks before the patrol enters.
   const hiddenMs=2260, entryMs=hiddenMs+260, arrivalMs=entryMs+1230;
@@ -16,6 +16,14 @@ const SpringStage = (() => {
   function active(q){
     return q.map==='spring' && q.talk.length>0 &&
       (q.after==='fight' || ((q.step==='cover'||q.step==='cabin') && !!cue(q)));
+  }
+  // Confirming Mio's phone call starts a silent shot. Keep its clock out
+  // of the saved dialogue and leave the next line unread until it hovers.
+  const descentAt=540, descentMs=700;
+  function returnFlight(q,age){
+    if(q?.map!=='spring'||cue(q)!=='flow'||reduced.matches)return null;
+    const returnAt=Math.max(990,age)+60; // giant clears the channel, Mio turns
+    return {pose:{...q,returnAt},until:returnAt+descentAt+descentMs+160};
   }
   function patrolPose(q,age){
     const key=cue(q);
@@ -40,11 +48,17 @@ const SpringStage = (() => {
     if(q.step!=='cover')return null;
     if(['regroup','recover','lift'].includes(key))return null;
     if(key==='flow'){
-      // The giant steps away first. Leave the phone call a beat of its own.
-      if(age<1850 || reduced.matches)return null;
-      const u=progress(age,1850,920),s=Math.sin(Math.PI*u);
-      return {x:mix(723,aim.x,u),y:aim.y-112*(1-u)-81*s,
-        bank:.15*s,scale:.68+.32*u,thrust:s};
+      if(q.returnAt==null||age<q.returnAt)return null;
+      // Enter above the parked transport. Turn down only once clear of it.
+      const t=age-q.returnAt;
+      const u=progress(t,0,820),v=progress(t,descentAt,descentMs);
+      if(v===1)return aim;
+      const thrust=Math.sin(Math.PI*u);
+      // Keep a narrow silhouette between the giant's arm and the hull,
+      // then come forward over the bridge.
+      const x=mix(714,550,u)+(aim.x-550)*progress(t,675,505);
+      return {x,y:mix(174,aim.y,v),scale:.58+.03*u+.39*ease((v-.58)/.42),
+        bank:.13*thrust-.08*Math.sin(Math.PI*v),thrust};
     }
     if(key==='repel'){
       const kick=progress(age,260,200),escape=progress(age,880,910);
@@ -292,5 +306,5 @@ const SpringStage = (() => {
       o(429,320,2+6*a-6*b,2+6*a-6*b,'#f1fffd');
     }
   }
-  return {wreck,hover,aim,parked,battle,dryGiant,hiddenMs,arrivalMs,toStake,active,actors,camera,patrolPose,draw};
+  return {wreck,hover,aim,parked,battle,dryGiant,hiddenMs,arrivalMs,toStake,active,actors,camera,returnFlight,patrolPose,draw};
 })();

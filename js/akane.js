@@ -14,7 +14,7 @@ const Akane = (() => {
   let previousMusic, viewMode=0, returnIndex=0;
   let modes, maps, fights;
   let watching=false, auto=false, continuous=false, speed=1, mode='', paused=false;
-  let run,step,prev,ctx,clock,raf,token=0,index=0,focus,seconds=0,history=[];
+  let run,step,prev,ctx,clock,raf,token=0,index=0,focus,seconds=0,history=[],interlude=null;
   const pad=n=>String(n).padStart(2,'0');
   const script=()=>chapters[run.ch].steps;
   const fresh=(ch=0,flags={})=>({version:4,ch,pos:0,flags,frame:{cam:[480,259,1],cast:{}}});
@@ -33,6 +33,7 @@ const Akane = (() => {
     cancelAnimationFrame(raf);
     EventPlay.close();
     MioTheatre.release();
+    interlude=null;
     root.replaceChildren();
     paused=false;
     history=[];
@@ -312,6 +313,7 @@ const Akane = (() => {
     });
   }
   function play(){
+    interlude=null;
     while(true){
       if(run.leave)run.pos=script().length;
       step=script()[run.pos];
@@ -395,6 +397,15 @@ const Akane = (() => {
   }
   function advance(n=index){
     if(mode!=='story'||paused)return;
+    if(interlude){
+      if(clock<interlude.until)return;
+    }else if(isMio()){
+      interlude=SpringStage.returnFlight(step.q,clock);
+      if(interlude){
+        $('.ak-foot').replaceChildren();
+        return;
+      }
+    }
     if(step.film&&(seconds<4.6||seconds>6.3)){
       $('.ak-foot b').textContent=seconds<4.6?'鉄平　「もっとあと。倒れてからだよ」':'鉄平　「ちょっと戻して。車が来る前」';
       return;
@@ -424,7 +435,7 @@ const Akane = (() => {
     play();
   }
   function draw(){
-    if(isMio())return book.draw(ctx,run.frame.scene,step,clock);
+    if(isMio())return book.draw(ctx,run.frame.scene,step,clock,interlude?.pose);
     if(book){
       const duration=step.motion.duration;
       EpisodeArt.draw(ctx,book,chapters[run.ch],run.frame,prev,step,duration?Math.min(1,clock/duration):1,performance.now(),step.stats);
@@ -444,11 +455,13 @@ const Akane = (() => {
       if(step.timer.remaining<=0){advance(step.timeoutIndex);return}
     }
     if(step.task==='search')run.flags.searchMs+=Math.max(0,dt);
-    clock+=dt*speed;
+    clock+=interlude?Math.min(90,dt*speed):dt*speed;
     const autoplay=auto&&(watching||!step.options&&!step.film);
     if(step.film&&autoplay)seek(Math.min(5.8,clock/1000));
     else draw();
-    if(step.ms){
+    if(interlude){
+      if(clock>=interlude.until)advance();
+    }else if(step.ms){
       if(clock>=step.ms)advance();
     }else if(autoplay){
       const hold=step.film?6700:step.options?1850:Math.max(isMio()?MioTheatre.hold(step):1900,950+step.body.length*100);

@@ -104,6 +104,37 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
     for(let i=0;i<5;i++)await p.click('#q-msg');
     await p.click('#q-act');
     assert.equal(await p.evaluate(()=>S.mio.run.after),'fight');
+    // Confirming the phone must show a complete entrance, even if the
+    // phone line is advanced on the very same frame as the previous line.
+    await p.emulateMedia({reducedMotion:'no-preference'});
+    const flight=await p.evaluate(()=>{
+      field.scene.pause();
+      const q=S.mio.run,draw=RpgPaint.draw,frames=[];
+      RpgPaint.draw=(...args)=>{
+        const pose=args[2],ship=SpringStage.patrolPose(pose,args[11]);
+        frames.push([pose.talk[0]?.[2],ship?.x,ship?.y]);
+        return draw(...args);
+      };
+      const ok=()=>{MioField.key('a',true);MioField.key('a',false)};
+      Object.assign(q,{step:'cover',dry:true,after:'',talk:MioLines.fall().slice(-4)});
+      MioField.tick(0,0);
+      ok();ok();ok();
+      for(let i=0;i<45;i++){
+        MioField.tick(0,50);
+        if(i%5===0)MioField.click({x:500,y:320});
+      }
+      const hidden=document.querySelector('#q-msg').hidden;
+      for(let i=0;i<8;i++)MioField.tick(0,50);
+      RpgPaint.draw=draw;
+      return {frames,hidden,cue:q.talk[0][2],saved:q.returnAt!=null};
+    });
+    assert(flight.hidden&&!flight.saved);
+    assert.equal(flight.cue,'target');
+    assert.equal(await p.innerText('#q-msg b'),'黒い警備機');
+    const path=flight.frames.filter(f=>f[1]!=null);
+    assert(path[0][1]>672 && path.some(([k,x,y])=>k==='flow'&&x<610&&y<190));
+    assert(path.some(([k,x,y])=>k==='flow'&&x<555&&y>210&&y<260));
+    assert.deepEqual(path.filter(f=>f[0]==='flow').at(-1).slice(1),path.at(-1).slice(1));
     assert.deepEqual(errors,[]);
     console.log('Spring revisit, legacy save, fast advance, resume, reduced motion and next event OK');
   } finally {await browser.close();}
