@@ -75,3 +75,19 @@ body:has(#akane:not([hidden])) #tips {display:none}
 #akane .ak-grid.ak-checkpoints button {height:49px}
 #akane .ak-fights small+small {margin-top:7px;color:#ffce91}
 .event-preview #familyBtn.event-goal {background:#714153;outline:2px solid #ffcf84}
+
+/* The manuscript stays in the browser. Keep the review readable at native scale. */
+#akane .ak-note button {font-size:15px;padding:4px 10px;color:#ffe1a0}
+#phoneProof {width:min(940px,96vw);max-height:92dvh;background:#181e34;color:#f9f1df;border:1px solid #747d99;border-radius:12px;padding:clamp(12px,3vw,24px);font:15px/1.6 system-ui,sans-serif;user-select:text;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+#phoneProof::backdrop {background:#080e22bd}
+#phoneProof .pr-row {display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+#phoneProof strong {margin-right:auto;font-size:18px}
+#phoneProof button {background:#384060;border:1px solid #848bab;border-radius:6px;padding:9px 14px}
+#phoneProof button:focus-visible {outline:2px solid white}
+#phoneProof #prPlay,#phoneProof #prOpen {background:#ffdc93;color:#211622}
+#phoneProof .prItem {display:grid;grid-template-columns:82px 1fr 1fr;border-bottom:1px solid #4d536a;gap:10px;padding:8px}
+#phoneProof .prItem.altered {background:#493048}
+#phoneProof .prItem.altered span:first-child {color:#ffcd89}
+#phoneProof .prItem:first-child {background:#2a3653;color:#8fdfda}
+#phoneProof #prCheck {width:20px;height:20px;vertical-align:middle}
+@media(max-width:600px){#phoneProof .prItem{grid-template-columns:1fr;gap:4px}#phoneProof .prItem:first-child{display:none}#phoneProof .prItem span:nth-child(2)::before{content:'原稿　';color:#9ee0df}#phoneProof .prItem span:nth-child(3)::before{content:'ゲーム　';color:#d2c9ff}}
