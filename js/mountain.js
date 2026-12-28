@@ -199,6 +199,7 @@ const Mountain = (() => {
     const m=state(),id=n.id,map=q.map,i=maps.indexOf(map);
     if(n.kind==='robot')return battle(id);
     if(n.kind==='chest'){
+      globalThis.FieldSound?.action('chest');
       m.loot.push(id);
       q.taken.push(id);
       if(id==='gloves'){q.gloves=true;return say('作業用の革手袋','装備した。武器と一緒に使える。通常攻撃＋４。');}
@@ -217,6 +218,7 @@ const Mountain = (() => {
     if(n.kind==='link'){
       if(!n.unlocked){
         if(!n.upper)return say(n.label,n.link===5?'山頂駅で電源を入れると、団地の石段からも乗れる。':'山の上側から開通できそうだ。');
+        if(n.link===5)globalThis.FieldSound?.action('power');
         m.links.push(n.link);
         return say(shortcuts[n.link][0],n.link===5?'電源が入った。これで団地の石段から山頂駅まで直通だ。':'近道が開通した。もう一度調べると反対側へ移動する。');
       }

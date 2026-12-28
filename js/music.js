@@ -88,6 +88,10 @@ const Music = (() => {
   label();
   return {
     toggle,
+    silence() {
+      clearInterval(fadeTimer);
+      for (const a of Object.values(tracks)) { a.pause(); a.volume = 0; }
+    },
     combat() { victory = false; switchTo('battle'); },
     result(won) {
       victory = won && level > 0;

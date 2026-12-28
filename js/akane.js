@@ -498,6 +498,7 @@ const Akane = (() => {
   });
   addEventListener('keydown',e=>{
     if(!open()||e.metaKey||e.ctrlKey||e.altKey)return;
+    if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('#controls > button'))return;
     e.stopImmediatePropagation();e.preventDefault();
     const k=e.key.toLowerCase();
     if(e.repeat&&!k.startsWith('arrow'))return;
@@ -585,6 +586,8 @@ const Akane = (() => {
     if(p?.missed)return ['イベント確認',()=>theatre(k)];
     return [p?.reserved?'予約した回に出発':k===19?'砂場の掲示板':'もう一つの話',()=>EpisodeVisits.open(k,()=>launch(0))];
   }
-  return {open,theatre,catalogue,episodeOption,direct,watching:()=>open()&&watching,
+  const soundScene=()=>open() && mode==='story' && isMio() && !paused && !step?.ms &&
+    run?.frame?.music!=='quiet' ? step?.q : null;
+  return {open,theatre,catalogue,episodeOption,direct,soundScene,watching:()=>open()&&watching,
     option:()=>[S.akane?.done?'イベント確認':S.akane?.run?'茜の話を再開':S.akane?.reserved?'予約した回に出発':'もう一つの話',story]};
 })();
