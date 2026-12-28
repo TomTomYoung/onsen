@@ -1,0 +1,295 @@
+'use strict';
+const MotionGallery=(()=>{
+  const $=id=>document.getElementById(id),stage=$('stage'),ctx=stage.getContext('2d');
+  const {cast,allies,enemies,actions,record}=MotionSim;
+  const svg={
+    pause:'M8 5v14M16 5v14',play:'M7 4l12 8-12 8z',rewind:'M3 4v6h6M4 10a8 8 0 1 1 2 8',
+    back:'M5 5v14M18 5 8 12l10 7z',forward:'M19 5v14M6 5l10 7-10 7z',
+    loop:'M4 12V9a3 3 0 0 1 3-3h13m-4-4 4 4-4 4m4 2v3a3 3 0 0 1-3 3H4m4-4-4 4 4 4',
+    full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',exit:'M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6',
+    mute:'M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6',loud:'M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q6 7 0 14'
+  };
+  const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="'+(k==='play'?'currentColor':'none')+'" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(k==='pause'?4:2)+'"><path d="'+svg[k]+'"/></svg>';
+  const compact=matchMedia('(max-width:850px)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let current,clip,route,choices=[],tab='ally',weapon='bare',playing=false,loop=true,sound=false,time=0,last=0,background=0;
+  const textures=[],styleNames=['ひなた湯','露天風呂','方眼'];
+  const asset=name=>window.ON_ART?.[name]||'assets/'+name+'.webp';
+  function makeBackground(k){
+    const tile=document.createElement('canvas');tile.width=1080;tile.height=462;
+    const c=tile.getContext('2d');c.imageSmoothingEnabled=false;
+    if(!k){
+      // Reuse the mural and tile floor, without placing the actors in the bath.
+      c.drawImage(art.baths,0,0,1254,229,0,0,1080,194);
+      for(let i=0;i<10;i++){
+        c.save();c.translate(i*108+(i%2?108:0),194);if(i%2)c.scale(-1,1);
+        c.drawImage(art.baths,206,230,128,300,0,0,108,268);c.restore();
+      }
+      const shade=c.createLinearGradient(0,194,0,452);
+      shade.addColorStop(0,'#38213955');shade.addColorStop(.15,'#38213916');shade.addColorStop(1,'#38162b44');
+      c.fillStyle=shade;c.fillRect(0,194,1080,268);
+    }else if(k===1){
+      c.drawImage(art.dryPool,0,0,1080,462);
+    }else{
+      c.fillStyle='#182539';c.fillRect(0,0,1080,462);
+      c.fillStyle='#25384b';
+      for(let x=12;x<1080;x+=24)c.fillRect(x,0,1,462);
+      for(let y=21;y<462;y+=24)c.fillRect(0,y,1080,1);
+      c.fillStyle='#466879';c.fillRect(0,357,1080,1);
+    }
+    return tile;
+  }
+  function portrait(a){
+    const tile=document.createElement('canvas'),c=tile.getContext('2d');
+    tile.width=96;tile.height=92;c.imageSmoothingEnabled=false;
+    if(a.group==='ally'){
+      if(a.id===-2)BattleArt.draw(c,'pal',48,87,79);
+      else BattleArt.actor(c,a.id,48,89,false,0,false,0,95);
+    }else if(a.species!=null)MountainArt.foe(c,a.species,48,88,0,81/MountainArt.width[a.species]);
+    else if(a.key==='boss'){c.scale(.36,.36);BattleArt.foe(c,'boss',134,222,0);}
+    else if(a.key==='slime')BattleArt.draw(c,'swollen',48,83,84);
+    else BattleArt.draw(c,a.key==='giant'?'control':a.key,48,88,{punk:72,invader:76}[a.key]||82);
+    return tile;
+  }
+  const norm=s=>s.normalize('NFKC').toLowerCase().replace(/\s/g,'');
+  const faces=new Map(),tokens=new Map();
+  function roster(){
+    document.querySelectorAll('[data-group]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.group===tab));
+    const needle=norm($('search').value),box=$('roster');
+    choices=(tab==='ally'?allies:enemies).filter(a=>tokens.get(a).includes(needle));
+    box.replaceChildren();
+    for(const a of choices){
+      const b=document.createElement('button'),name=document.createElement('span');
+      b.dataset.unit=a.code;b.className=tab;b.title=b.ariaLabel=a.name;name.textContent=a.first;
+      b.append(faces.get(a),name);
+      b.onclick=()=>{openRoster(false);pick(a)};
+      box.append(b);
+    }
+    if(!choices.length)box.innerHTML='<div class="empty">該当する人物がいません</div>';
+    $('next').disabled=$('previous').disabled=!choices.length;
+    highlight();
+  }
+  function highlight(){
+    const node=$('roster');
+    for(const b of node.children){
+      if(!b.dataset.unit)continue;
+      const on=b.dataset.unit===current?.code;
+      b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+      if(on){
+        const r=b.getBoundingClientRect(),p=node.getBoundingClientRect();
+        if(r.left<p.left)node.scrollLeft+=r.left-p.left;
+        if(r.right>p.right)node.scrollLeft+=r.right-p.right;
+        if(r.top<p.top)node.scrollTop+=r.top-p.top-1;
+        if(r.bottom>p.bottom)node.scrollTop+=r.bottom-p.bottom+1;
+      }
+    }
+  }
+  function openRoster(open){
+    $('roster').classList.toggle('open',open);
+    $('expand').setAttribute('aria-expanded',open);
+    $('expand').textContent=open?'閉じる':'一覧';
+  }
+  function switchGroup(k){
+    if(tab===k)return;
+    tab=k;$('search').value='';openRoster(false);roster();
+    pick(choices[0],k==='enemy'?'skill':'act');
+  }
+  function cycle(n){
+    if(!choices.length)return;
+    const at=choices.indexOf(current);
+    openRoster(false);pick(choices[at<0?0:(at+n+choices.length)%choices.length]);
+  }
+  function weaponMenu(){
+    const holder=$('weapons');
+    for(const w of Weapons.list){
+      const b=document.createElement('button'),c=document.createElement('canvas');
+      b.dataset.weapon=w.id;b.title=w.desc;c.width=c.height=48;WeaponArt.icon(c,w.id);
+      b.append(c,document.createTextNode(w.name));
+      b.onclick=()=>{weapon=w.id;pick(current,'act')};
+      holder.append(b);
+    }
+  }
+  function pick(a,preferred){
+    BattleSound.stop();
+    const moves=actions(a,weapon);
+    const query=norm($('search').value);
+    const match=query&&moves.find(v=>norm(v.name).includes(query));
+    const key=preferred||match?.key||clip?.move.key;
+    const pickMove=moves.find(v=>v.key===key)||moves.find(v=>v.key==='skill');
+    current=a;
+    clip=record(a,pickMove.key,weapon);
+    const {move,impact}=clip;
+    $('name').textContent=a.name;
+    $('name').classList.toggle('long',a.name.length>=7);
+    $('code').textContent=a.code.toUpperCase();
+    $('role').textContent=a.group==='enemy'?(a.species!=null?'裏山':'団地・物語'):a.role==='hero'?'用務員':a.role==='giant'?'仲間':'固有技　'+skills[a.skill][0];
+    $('motion').textContent=move.name;
+    $('description').textContent=move.key==='act'&&a.group==='ally'?Weapons.byId[weapon].name+'　'+Weapons.byId[weapon].desc:move.desc;
+    const cost=move.cost?'気合 −'+move.cost:move.key==='guard'?'気合 ＋2':move.command==='act'?'気合 ＋'+(weapon==='bat'?2:1):'';
+    $('cost').textContent=[move.range?'射程 '+move.range:'',cost].filter(Boolean).join('　');
+    $('cost').hidden=!$('cost').textContent;
+    $('moves').replaceChildren();
+    for(const m of moves){
+      const b=document.createElement('button');b.dataset.action=m.key;
+      b.classList.toggle('on',move.key===m.key);b.classList.toggle('long',m.name.length>=6);
+      b.setAttribute('aria-pressed',move.key===m.key);b.textContent=m.name;
+      b.title=m.desc;b.onclick=()=>pick(a,m.key);
+      $('moves').append(b);
+    }
+    $('equipment').hidden=!(move.key==='act'&&a.group==='ally');
+    for(const b of $('weapons').children){
+      b.classList.toggle('on',b.dataset.weapon===weapon);
+      b.setAttribute('aria-pressed',b.dataset.weapon===weapon);
+    }
+    $('hit').textContent=({命中:'命中へ',回避:'回避へ',弾く:'弾く瞬間',防ぐ:'防ぐ瞬間'})[impact.label]||'発動へ';
+    $('seek').max=clip.duration;$('seek').step=10;
+    $('pins').replaceChildren();
+    for(const m of clip.marks.filter(m=>m===impact||m.label==='反撃命中')){
+      const tag=document.createElement('i');tag.style.left=m.time/clip.duration*100+'%';$('pins').append(tag);
+    }
+    route='#'+a.code+'/'+move.key+(!clip.hostile&&move.key==='act'?'/'+weapon:'');
+    try{history.replaceState(null,'',route)}catch{}
+    highlight();
+    time=reduced.matches?impact.time:0;last=performance.now();play(!reduced.matches);paint();
+  }
+  function loadRoute(){
+    const [code,key,w]=location.hash.slice(1).split('/');
+    const a=cast.find(v=>v.code===code)||allies[1];tab=a.group;
+    weapon=Weapons.list.some(item=>item.id===w)?w:'bare';
+    $('search').value='';roster();pick(a,key||(!code?'cover':'skill'));
+  }
+  function phase(f){
+    const a=f.action;
+    if(a){
+      if(a.elapsed>a.contact+a.hold)return '戻り';
+      if(a.struck)return a.counter?'反撃命中':clip.impact.label;
+      return a.counter?'反撃':a.projectile||a.special?'飛翔':'踏み込み';
+    }
+    if(clip.reactive&&time>=clip.impact.time&&time<clip.impact.time+920)return clip.move.name;
+    if(f.aim){
+      if(clip.move.key==='cover'){
+        const u=f.units.find(x=>x.cover);
+        return !u?'予告':u.path.length?'移動':AttackLine.first(f,f.enemy,f.units[f.aim.slot])?'射線を遮断':'構え';
+      }
+      return f.aim.smash?'地点予告':f.aim.heavy?'大技予告':'予告';
+    }
+    if(time<clip.impact.time)return '構え';
+    if(clip.marks.at(-1).label==='戻り'&&time>=clip.marks.at(-1).time)return '終了';
+    if(time>clip.impact.time+910)return '終了';
+    if(clip.move.key==='cover')return '弾いた';
+    return clip.impact.label===clip.move.name?'発動':clip.impact.label;
+  }
+  function paint(){
+    const f=clip.frames[Math.round(time/10)];
+    const a=clip.a;
+    const large=a.key==='giant'||a.key==='boss'||a.species>=20;
+    const scale=clip.move.key==='smash'?1.42:large?1.55:clip.wide||clip.hostile?1.97:2.28;
+    ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(textures[background]??=makeBackground(background),0,0);
+    ctx.save();ctx.translate(540,clip.move.key==='smash'?312:357);ctx.scale(scale,scale);ctx.translate(-480,-257);
+    BattleView.drawMotion(ctx,f,clip.solo);
+    ctx.restore();
+    $('phase').textContent=phase(f);
+    $('seek').value=time;$('seek').style.setProperty('--pc',(time/clip.duration*100)+'%');
+    $('time').textContent=(time/1000).toFixed(2)+' / '+(clip.duration/1000).toFixed(2)+' s';
+  }
+  function play(on){
+    playing=on;last=performance.now();
+    $('play').innerHTML=icon(on?'pause':'play');$('play').ariaLabel=on?'一時停止':'再生';
+    if(!on)BattleSound.stop();
+  }
+  function seek(target){
+    play(false);time=clamp(Math.round(target/10)*10,0,clip.duration);paint();
+  }
+  function toggle(){
+    if(!playing&&time>=clip.duration)time=0;
+    play(!playing);paint();
+  }
+  function tick(now){
+    if(playing&&!document.hidden){
+      const prev=time;
+      time+=clamp(now-last,0,100)*Number($('speed').value);
+      if(sound)for(const e of clip.events)if(e.time>prev&&e.time<=time)BattleSound[e.fn](...e.args);
+      if(time>=clip.duration){
+        if(loop)time=0;
+        else{time=clip.duration;play(false)}
+      }
+      paint();
+    }
+    last=now;
+    requestAnimationFrame(tick);
+  }
+  function expand(){
+    const root=$('player');
+    if(document.fullscreenElement)document.exitFullscreen();
+    else if(root.classList.contains('expanded'))root.classList.remove('expanded');
+    else if(root.requestFullscreen)root.requestFullscreen().catch(()=>{root.classList.add('expanded');sizeIcon()});
+    else root.classList.add('expanded');
+    sizeIcon();
+  }
+  function sizeIcon(){
+    const full=document.fullscreenElement||$('player').classList.contains('expanded');
+    $('full').innerHTML=icon(full?'exit':'full');$('full').ariaLabel=full?'拡大を解除':'拡大表示';
+  }
+  function wire(){
+    for(const id of ['rewind','back','forward','loop','full'])$(id).innerHTML=icon(id);
+    $('sound').firstElementChild.innerHTML=icon('mute');
+    $('sound').onclick=()=>{
+      sound=!sound;if(!sound)BattleSound.stop();
+      $('sound').firstElementChild.innerHTML=icon(sound?'loud':'mute');
+      $('sound').lastElementChild.textContent=sound?'入':'切';
+      $('sound').setAttribute('aria-pressed',sound);
+    };
+    $('search').oninput=()=>{if(compact.matches)openRoster(!!$('search').value);roster()};
+    $('search').onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'&&choices.length){openRoster(false);pick(choices[0]);$('search').blur()}};
+    $('expand').onclick=()=>{openRoster(!$('roster').classList.contains('open'));highlight()};
+    document.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>switchGroup(b.dataset.group));
+    $('previous').onclick=()=>cycle(-1);$('next').onclick=()=>cycle(1);
+    $('seek').oninput=e=>seek(Number(e.target.value));
+    $('bg').onclick=()=>{
+      background=(background+1)%styleNames.length;$('bg').textContent='背景　'+styleNames[background];paint();
+    };
+    stage.onclick=$('play').onclick=toggle;
+    $('back').onclick=()=>seek(time-10);$('forward').onclick=()=>seek(time+10);
+    $('hit').onclick=()=>seek(clip.impact.time);
+    $('rewind').onclick=()=>{time=0;play(true);paint()};
+    $('loop').onclick=()=>{loop=!loop;$('loop').setAttribute('aria-pressed',loop)};
+    $('full').onclick=expand;
+    document.addEventListener('fullscreenchange',sizeIcon);
+    document.addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden)BattleSound.stop()});
+    window.addEventListener('hashchange',loadRoute);
+    let notice;
+    $('link').onclick=async()=>{
+      const link='https://tomtomyoung.github.io/onsen/motion.html'+route;
+      try{await navigator.clipboard.writeText(link);$('link').textContent='リンクをコピーしました'}
+      catch{window.prompt('この動きのリンク',link)}
+      clearTimeout(notice);notice=setTimeout(()=>$('link').textContent='この動きのリンクをコピー',1800);
+    };
+    window.addEventListener('keydown',e=>{
+      if(e.target.matches('input,select')||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+      const key=e.key.toLowerCase();
+      const action=({' ':toggle,arrowleft:$('back').onclick,arrowright:$('forward').onclick,
+        arrowup:()=>cycle(-1),arrowdown:()=>cycle(1),h:$('hit').onclick,home:$('rewind').onclick,l:$('loop').onclick,f:expand,
+        escape:()=>{$('player').classList.remove('expanded');sizeIcon()}})[key];
+      if(typeof action==='function'){e.preventDefault();action()}
+    });
+  }
+  async function start(){
+    try{
+      await Promise.all(['akD','battleCast','baths','battleFoes','ridgeFoes','dryPool'].map(async name=>{
+        const img=new Image();img.src=asset(name);await img.decode();art[name]=img;
+      }));
+      if(document.hidden)await new Promise(resolve=>document.addEventListener('visibilitychange',resolve,{once:true}));
+      for(const a of cast){
+        faces.set(a,portrait(a));
+        tokens.set(a,norm([a.name,a.code,...actions(a).map(m=>m.name)].join(' ')));
+      }
+      wire();weaponMenu();loadRoute();$('loading').hidden=true;
+      requestAnimationFrame(tick);
+    }catch(e){
+      $('loading').textContent='読み込めませんでした。ページを再読み込みしてください。';
+      throw e;
+    }
+  }
+  start();
+  return {get current(){return clip},get position(){return time},get playing(){return playing}};
+})();

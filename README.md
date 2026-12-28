@@ -6,6 +6,20 @@
 
 **[澪編のマップと攻略・再現試験](docs/mio-trial.md)** に分岐、失敗時の扱い、保存と再開、チャートから判断できなかった項目をまとめました。結末に触れます。
 
+## 戦闘アニメ図鑑
+
+[澪が攻撃を弾く](https://tomtomyoung.github.io/onsen/motion.html#01/cover)　／　[悠介の貫通砲](https://tomtomyoung.github.io/onsen/motion.html#00/cannon)　／　[裏山の巨人の地点攻撃](https://tomtomyoung.github.io/onsen/motion.html#e06/smash)
+
+本編の「イベント確認」から「戦闘アニメ図鑑」を開けます。各人物の場面一覧で「戦闘アニメ」を押すと、その人の固有技から始まります。どちらも M キーに対応しています。
+
+`motion.html` で味方32人・敵34体を選び、同じ技を別の人物で続けて再生できます。「たたかう」は素手を含む12通り。Space で再生・停止、左右で0.01秒ずつ送り戻し、H で命中・発動へ移動、上下で人物を変更します。
+
+本編と同じ戦闘処理を図鑑用の配置とステータスで実行し、記録した各コマを再生します。「身かわし」は回避成功時の例です。セーブデータは読み書きしません。
+
+- `node tools/revision.cjs` で本編と図鑑の参照先を更新します。
+- `node tools/motion-portable.cjs Onsen-Motions.html` で画像・効果音を含む単体版を作成できます。
+- `node tests/motion.cjs` で全キャラクター・武器・再生操作を検査します。単体版を検査するときは引数にそのファイルを指定します。
+
 ## PlotNoteの原稿照合
 
 [30人の原稿照合を開く](index.html?events=proof)　／　[編集・採用・検査の手順](docs/plotnote-proof.md)

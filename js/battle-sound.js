@@ -6,6 +6,7 @@ const BattleSound = (() => {
   const variants = { m: 0, f: 0 };
   function toggle(id, label) {
     const button = document.getElementById(id), key = 'onsen:' + id;
+    if(!button)return ()=>true; // Standalone viewer has its own master mute.
     let on = true;
     try { on = localStorage.getItem(key) !== 'off'; } catch {}
     const render = () => {

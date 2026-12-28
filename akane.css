@@ -10,6 +10,9 @@ body:has(#akane:not([hidden])) #tips {display:none}
 #akane .ak-dark {background:#060b20ab;inset:48px 0 144px;font-size:28px}
 .ak-list {height:100%;padding:18px 24px;background:radial-gradient(ellipse at 85% 0,#742f50,transparent 53%),linear-gradient(155deg,#282b4d,#11172f)}
 #akane .ak-list header {pointer-events:auto;position:static;display:flex;align-items:center;justify-content:space-between;height:80px;margin-bottom:12px}
+#akane .ak-motion {display:inline-block;color:#80f0db;font-size:17px;padding:4px 9px;text-underline-offset:4px;white-space:nowrap}
+#akane .ak-motion:hover,#akane .ak-motion:focus {color:#ffdf96}
+#akane header>.ak-motion {margin-left:20px;border:2px solid #60cdb9;border-radius:6px;padding:8px 12px;text-decoration:none;background:#142c42}
 .ak-list small {font-size:17px;letter-spacing:2px;color:#ffb5c6}
 .ak-list h2 {font-weight:400;font-size:29px;margin:1px 0;color:#ffe1a0}
 .ak-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:7px 9px}
