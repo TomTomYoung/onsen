@@ -114,28 +114,47 @@ const url = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'.
     assert.doesNotMatch([reports[6],reports[8],reports[9]].join(' '),/こちら本隊|警備機、|円盤からの声|離脱しろ/);
     const flight=await p.evaluate(()=>{
       const shots=MioTheatre.prepare().slice(6,10).flatMap(ch=>ch.steps).filter(s=>s.q);
-      const at=(cue,t)=>RpgPaint.patrolPose(shots.find(s=>s.focus===cue).q,t);
+      const state=cue=>shots.find(s=>s.focus===cue).q;
+      const at=(cue,t)=>RpgPaint.patrolPose(state(cue),t);
+      const actors=(cue,t)=>SpringStage.actors(state(cue),t);
+      const cam=SpringStage.camera(state('question'),0);
+      const above=(2*(SpringStage.hover.y-39)-cam.y)*cam.zoom;
       return {
-        before:RpgPaint.patrolPose(shots[0].q,2000),
+        before:at('care',5000),entry:[0,450,1200,2000].map(t=>at('arrival',t)),
         speakers:shots.filter(s=>s.who==='黒い警備機').map(s=>s.focus),
-        x:[0,530,920,1700].map(t=>at('arrival',t).x),
-        ask:at('question',0).x, swoop:[at('flow',0).x,at('flow',820).x,at('flow',1500).x],
-        target:at('target',0).x, exit:at('repel',1800).x, after:at('landIn',0)
+        hover:at('question',0),wreck:SpringStage.wreck,above,
+        still:at('flow',900),dive:at('flow',1600),target:at('target',0),
+        aim:at('flow',2200),exit:at('repel',1800).x,after:at('landIn',0),
+        waiting:actors('arrival',2000),cover:actors('watch',1200),caught:actors('found',440),
+        start:actors('shield',0),block:actors('shield',840),
+        fallen:actors('hit',800),kneel:actors('worry',720),
       };
     });
     assert.deepEqual(flight.speakers,['question','found','charge','target','repel']);
     assert.equal(flight.before,null);
-    assert(flight.x[0]>615+43 && Math.abs(flight.x[1]-527)<20 && flight.x[2]<410);
-    assert.equal(flight.x[3],flight.ask);
-    assert(flight.ask<285 && flight.swoop[0]<flight.swoop[1] && flight.swoop[1]<flight.target);
-    assert.equal(flight.swoop[2],flight.target);
+    assert(flight.entry[0].x>672 && flight.entry[1].x>672 && flight.entry[2].x<672);
+    assert.equal(flight.entry[3].x,flight.hover.x);
+    assert.equal(flight.entry[3].y,flight.hover.y);
+    assert.equal(flight.wreck.x,flight.hover.x);
+    assert(flight.wreck.y-flight.hover.y>52 && flight.above>54);
+    for(const who of ['hero','mio']){
+      assert(flight.cover[who].x < flight.waiting[who].x-65);
+      assert(flight.cover[who].duck && !flight.caught[who].duck);
+    }
+    assert.equal(flight.still.y,flight.hover.y);
+    assert(flight.still.y<flight.dive.y && flight.dive.y<flight.target.y);
+    assert.equal(flight.aim.y,flight.target.y);
+    assert(flight.start.hero.x<flight.start.mio.x);
+    assert(flight.block.mio.x<flight.block.hero.x && flight.block.hero.x<flight.target.x);
+    assert.equal(flight.fallen.hero.fall,1);
+    assert(flight.kneel.mio.x>flight.fallen.mio.x && flight.kneel.mio.duck);
     assert(flight.exit>672+43);
     assert.equal(flight.after,null);
     await p.emulateMedia({reducedMotion:'reduce'});
     assert.equal(await p.evaluate(()=>{
       const s=MioTheatre.prepare()[6].steps.find(s=>s.focus==='arrival');
       return RpgPaint.patrolPose(s.q,0).x;
-    }),flight.ask);
+    }),flight.hover.x);
     await p.emulateMedia({reducedMotion:'no-preference'});
     // Start continuous playback via touch. Use the real advance key to
     // fast-forward ordinary lines. Take the correct answer at both prompts.

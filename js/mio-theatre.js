@@ -167,9 +167,10 @@ const MioTheatre = (() => {
     }
     if(q.map==='hall'){x=q.step==='seat'?494:658;y=329;zoom=1;}
     if(q.map==='spring'){
+      if(SpringStage.active(q))return SpringStage.camera(q,time);
       zoom=1;
       if(focus && MioField.poolShots[focus]) ({x,y,zoom}=MioField.poolShots[focus]);
-      else if(q.step==='lure'){x=696;y=446;zoom=.90;}
+      else if(q.step==='lure'){x=696;y=446;zoom=.81;}
       else if(q.step==='rush'){x=q.route==='call'?487:858;y=433;}
       else if(q.step==='dry'){x=859;y=420;}
       else if(RpgPaint.braced(q)){x=815;y=450;zoom=.91;}
@@ -192,9 +193,8 @@ const MioTheatre = (() => {
       return;
     }
     if(scene.focus==='arrival')arrivalAge=time;
-    time+=arrivalOffset;
     const {bg,objects}=scenery,q=scene.q,cam=camera(q,scene.focus,bg,time);
-    RpgPaint.draw(ctx,bg,q,cam,time,0,objects,[],null,time,!!q.joined);
+    RpgPaint.draw(ctx,bg,q,cam,time,0,objects,[],null,time,!!q.joined,time+arrivalOffset);
     if(step.hit && time<420) {
       const [x,y]=step.hit;
       BattleArt.impact(ctx,(x-cam.x)*cam.zoom,(y-cam.y)*cam.zoom,time/420,true,false);

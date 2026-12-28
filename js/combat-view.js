@@ -303,17 +303,23 @@ const BattleView = (() => {
     }
     MioArt.paint(c, ({ person, disk, giant, patrol, local, oval, rect, fist, silver, line }) => {
       if (f.id === 'giant') {
-        BattleArt.actor(c,0,653,104,true,0,false,0,73);
-        // The wreck stays lodged at the same point, even after the drain is pulled.
-        if (!wet) local(752,166,1.5,()=>disk(0,-6));
-        if(!f.result) {
-          const y=78+2*Math.sin(now/235);
-          const foe=f.enemy;
-          line(243,y-4,foe.x,foe.y-88,7,'#ff33502e');
-          line(243,y-4,foe.x,foe.y-88,2,'#ff486aab');
-          patrol(243,y,now,{scale:1.06});
-          block(243,y-22,49,y+9);
+        const berth=SpringStage.battle;
+        if(!wet)local(berth.x,berth.y,1.5,()=>disk(0,-6));
+        // The black craft remains directly over the stranded transporter.
+        const x=berth.x,y=berth.hoverY+1.5*Math.sin(now/290);
+        if(!f.result){
+          const a=f.aim,foe=f.enemy;
+          const k=a?.smash?clamp((2650-(f.period-f.cast))/880,0,1):1;
+          const gx=407+(foe.x-407)*k,gy=210+(foe.y-210)*k;
+          line(x,y-11,gx,gy-88,6,'#ff33502e');
+          line(x,y-11,gx,gy-88,2,'#ff486aab');
         }
+        const p=SpringStage.toStake(now);
+        const mx=(2*p.x-f.cam.x)*f.cam.sx,my=(2*p.y-f.cam.y)*f.cam.sy;
+        if(now<1740 && wet) person(0,mx,my,p.dir,2.2,p.frame);
+        else BattleArt.actor(c,0,646,101,true,0,false,0,73);
+        patrol(x,y,now,{scale:1.06});
+        block(x,y-43,49,y+9);
       }
       if (f.id === 'invader') {
         person('boy', 61, 210, 3, 1.9);

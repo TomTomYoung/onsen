@@ -234,7 +234,7 @@ const Battle = (() => {
     const props = slime ? [] : boss
       ? [
           object('west', 'drain', '対岸の旗', '挑発', 139, 181, 74),
-          object('disk', 'drain', '輸送船', '輸送船を押す', 752, 166, 87),
+          object('disk', 'drain', '輸送船', '輸送船を押す', SpringStage.battle.x, SpringStage.battle.y, 87),
           object('bucket', 'throw', '湯桶', '桶を投げる', 336, 365),
         ]
       : alien
@@ -315,6 +315,10 @@ const Battle = (() => {
       // Legacy saves may contain a route auto-generated for an out-of-range strike.
       if (u.autoPath) u.path = [];
       delete u.autoPath;
+    }
+    if(resume && d.id==='giant'){
+      const wreck=d.props.find(o=>o.id==='disk');
+      if(wreck)Object.assign(wreck,{x:SpringStage.battle.x,y:SpringStage.battle.y});
     }
     fight = d;
     lock = true;
