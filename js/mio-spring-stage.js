@@ -4,9 +4,9 @@
 const SpringStage = (() => {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const wreck={x:527,y:270}, hover={x:wreck.x,y:175}, aim={x:535,y:297};
-  const battle={x:752,y:240,hoverY:77};
+  const battle={x:752,y:240}, dryGiant={x:730,y:558}, parked={x:613,y:259};
   // Let both actors disappear behind the rocks before the patrol enters.
-  const hiddenMs=1960, entryMs=hiddenMs+260, arrivalMs=entryMs+1230;
+  const hiddenMs=2260, entryMs=hiddenMs+260, arrivalMs=entryMs+1230;
   const cue=q=>q.talk[0]?.[2];
   const ease=t=>{const u=clamp(t,0,1);return u*u*(3-2*u);};
   const mix=(a,b,t)=>a+(b-a)*t;
@@ -27,16 +27,24 @@ const SpringStage = (() => {
           bank:-.14*Math.sin(Math.PI*u)+.14*(u-brake),scale:.65+.35*u,
           thrust:Math.sin(Math.PI*u)};
       }
-      return ['question','search','found','refuse','charge','control'].includes(key)?hover:null;
+      if(key==='control'){
+        // The pulse ends before the ship accelerates. Red skin carries the
+        // effect through both versions of the battle, without a tether.
+        const u=progress(age,570,700);
+        if(u===1)return null;
+        return {x:hover.x+213*u,y:hover.y-42*u,scale:1-.38*u,
+          bank:-.22*Math.sin(Math.PI*u),thrust:-Math.sin(Math.PI*u)};
+      }
+      return ['question','search','found','refuse','charge'].includes(key)?hover:null;
     }
-    if(['lure','rush','dry'].includes(q.step))return hover;
     if(q.step!=='cover')return null;
-    if(['regroup','recover','lift'].includes(key))return hover;
+    if(['regroup','recover','lift'].includes(key))return null;
     if(key==='flow'){
-      // Wait for the distant bath to answer before diving toward the bridge.
-      const u=progress(age,1080,1050),s=Math.sin(Math.PI*u);
-      return {x:mix(hover.x,aim.x,u)+53*s,y:mix(hover.y,aim.y,u),
-        bank:.18*Math.sin(Math.PI*2*u),thrust:-s};
+      // The giant steps away first. Leave the phone call a beat of its own.
+      if(age<1850 || reduced.matches)return null;
+      const u=progress(age,1850,920),s=Math.sin(Math.PI*u);
+      return {x:mix(723,aim.x,u),y:aim.y-112*(1-u)-81*s,
+        bank:.15*s,scale:.68+.32*u,thrust:s};
     }
     if(key==='repel'){
       const kick=progress(age,260,200),escape=progress(age,880,910);
@@ -57,11 +65,12 @@ const SpringStage = (() => {
       if(key==='phone')view=pair;
       else if(key==='request')view=cut(pair,wide,200,680);
       else view=wide;
-    }else if(['regroup','recover','lift','flow','target','warn'].includes(key))view=bridge;
+    }else if(q.talk[0][0]==='巨人' && (key==='wounded'||key==='pulse'))view=[431,246,1.02];
+    else if(['regroup','recover','lift','flow','target','warn'].includes(key))view=bridge;
     else if(key==='shield')view=cut(bridge,rescue,30,730);
     else if(key==='hit')view=rescue;
     else if(key==='worry')view=cut(rescue,bedside,210,670);
-    else if(key==='aim')view=cut(bedside,rescue,0,410);
+    else if(key==='aim')view=cut([431,246,1.02],rescue,0,410);
     else if(key==='repel')view=rescue;
     else if(key==='landIn')view=cut(rescue,bedside,90,660);
     else view=bedside;
@@ -91,8 +100,8 @@ const SpringStage = (() => {
         // Approach along the paving, round the lantern, then crouch behind
         // the flowering rocks. They stay put through the giant's refusal.
         const shelter=(p,delay,x0,y0,x1,y1,x2,y2)=>{
-          const enter=key==='arrival'?move(delay,1140):1;
-          const run=key==='control'?move(470+(delay-620),1220):0;
+          const enter=key==='arrival'?move(delay,860):1;
+          const run=key==='control'?move(1310+delay-460,850):0;
           const u=enter-run;
           const bend=Math.min(1,u/.68), turn=Math.max(0,(u-.68)/.32);
           p.x=mix(mix(x0,x1,bend),x2,turn);
@@ -103,10 +112,10 @@ const SpringStage = (() => {
           if(key==='found')p.duck*=1-.46*(move(80,180)-move(450,235));
         };
         hero.dir=1;mio.dir=3;
-        shelter(hero,620,268,330,113,293,120,243);
-        shelter(mio,820,304,313,145,292,148,255);
+        shelter(hero,460,268,330,113,293,120,243);
+        shelter(mio,1400,304,313,145,292,148,255);
         if(key==='control'){
-          const finish=move(1500,390);
+          const finish=move(2930,170);
           mio.x+=16*finish;mio.y+=8*finish;
           if(finish===1)hero.dir=2;
         }
@@ -116,9 +125,9 @@ const SpringStage = (() => {
     Object.assign(mio,{x:384,y:329.5,dir:2});
     Object.assign(hero,{x:317.5,y:332.5,dir:1});
     if(['regroup','recover','lift','flow','target','warn'].includes(key)){
-      if(key==='flow'||key==='target')mio.dir=0;
+      if(key==='target'||(key==='flow'&&move(820,170)>.5))mio.dir=0;
       if(key==='warn')mio.dir=move(175,175)>.5?1:0;
-      if(key==='warn')hero.x+=11*move(110,220);
+      if(key==='warn')hero.x+=11*move(395,220);
       return {hero,mio};
     }
     // In play, start from the actual point the player reached. The theatre
@@ -129,11 +138,13 @@ const SpringStage = (() => {
         frame:walk(u),dir:1});
       mio.dir=1;
     }else{
-      const fall=key==='hit'?move(275,490):1;
+      const fall=key==='hit'?move(310,490):1;
       const tend=key==='hit'?0:key==='worry'?move(70,490):1;
       const stand=key==='pulse'?(q.talk.length===3?move(80,610):1):0;
+      const aside=key==='land'&&q.talk.length<=5?(q.talk.length===5?move(310,480):1):
+        key==='fuse'||key==='pulse'?1:0;
       Object.assign(hero,{x:434.5-6*fall,y:329.5+3*fall,dir:stand===1?3:1,fall:fall*(1-stand)});
-      Object.assign(mio,{x:384+18*tend,y:329.5+2*tend,dir:1,frame:walk(tend),duck:tend*(1-stand)});
+      Object.assign(mio,{x:384+7*tend-7*aside,y:329.5+6*tend-6*aside,dir:1,frame:walk(aside)||walk(tend),duck:tend*(1-aside)});
       if(key==='landIn'||key==='land')mio.dir=q.talk[0][0]==='澪'?2:1;
     }
     return {hero,mio};
@@ -176,7 +187,7 @@ const SpringStage = (() => {
       const hurt=key==='injury'?move(160,520)-move(900,230):0;
       const flinch=key==='injury'?move(880,240):key==='care'?1-move(260,620):0;
       const control=key==='control'&&move(0,230)===1;
-      const recoil=control&&!still?Math.sin(ms/34)*Math.max(0,1-(ms-220)/470)*4:0;
+      const recoil=control&&!still?Math.sin(ms/34)*Math.max(0,1-(ms-220)/340)*4:0;
       const stand=key==='refuse'?move(230,420):['charge','control'].includes(key)?1:0;
       const gx=285+14*hurt+recoil+stand*5,gy=259.5-13*hurt+flinch*8-stand*7;
       c.save();c.beginPath();c.rect(190,90,184,139);
@@ -194,7 +205,7 @@ const SpringStage = (() => {
       }
       c.restore();
       o(285,231,51,7,'#249e9eb0');ripples(c,285,235,t);
-      if(key==='charge'||key==='control'){
+      if(ship && (key==='charge'||(key==='control' && ms<530))){
         const power=key==='charge'?move(1250,730):1-move(0,250);
         o(dx,eyeY,7+12*power,6+12*power,'#ff224955');o(dx,eyeY,3+4*power,3+4*power,'#ffdb72');
         if(key==='control'){
@@ -210,16 +221,16 @@ const SpringStage = (() => {
         const walk=lifting?move(1170,750):0, lower=lifting?move(1920,360):0;
         const gx=400+63*step+106*walk, gy=257+52*step-3*Math.sin(3*Math.PI*(step+walk));
         giant(gx,gy,1.32,'pal',t);
-        const x=mix(mix(wreck.x,gx,lift),607,lower),y=mix(mix(wreck.y,gy-40,lift),210,lower);
+        const x=mix(mix(wreck.x,gx,lift),parked.x,lower),y=mix(mix(wreck.y,gy-32,lift),parked.y,lower);
         disk(x,y);
         if(lift>0){
           c.save();c.beginPath();c.rect(gx-62,gy-48,25,32);c.rect(gx+37,gy-48,25,32);
           c.clip();giant(gx,gy,1.32,'pal',t);c.restore();
         }
       }else{
-        disk(607,210);
+        disk(parked.x,parked.y);
         const u=key==='flow'?move(20,750):1;
-        const gx=569-103*u,gy=309-47*move(310,490)-3*Math.sin(3*Math.PI*u);
+        const gx=569-113*u,gy=309-55*(key==='flow'?move(310,490):1)-3*Math.sin(3*Math.PI*u);
         // The giant steps clear of the open channel to look back at the phone.
         local(gx,gy,1,()=>{
           if(u>.5)c.scale(-1,1);
@@ -246,14 +257,14 @@ const SpringStage = (() => {
       }
     }
     if(key==='aim'||key==='repel'||key==='landIn'||key==='land'||key==='fuse'){
-      const arrive=key==='aim'?move(555,650):1;
-      const land=key==='landIn'?move(0,680):key==='land'||key==='fuse'?1:0;
+      const arrive=key==='aim'?move(555,720):1;
+      const land=key==='landIn'?move(120,740):key==='land'||key==='fuse'?1:0;
       const fuse=key==='fuse'?move(70,630):0;
-      const sx=mix(mix(255,388,arrive)+31*land,430,fuse);
-      const sy=mix(mix(143,240,arrive)+57*land,334,fuse);
+      const sx=mix(mix(206,364,arrive)+54*land,427,fuse);
+      const sy=mix(mix(143,244,arrive)+44*land,329,fuse);
       if(fuse<1)silver(sx,sy,1.18*(1-fuse));
       if(key==='repel'){
-        const u=move(0,260),bx=mix(388,aim.x,u),by=mix(218,aim.y-11,u);
+        const u=move(0,260),bx=mix(364,aim.x,u),by=mix(224,aim.y-11,u);
         if(!still&&ms<280){line(bx-35,by-16,bx,by,7,'#39dffe');line(bx-27,by-12,bx,by,3,'#efffff');}
         if(!still&&ms>245&&ms<680)BattleArt.impact(c,dx,dy-8,(ms-245)/435,true,false);
         if(!still&&ms>270)for(let i=0;i<11;i++){
@@ -268,10 +279,10 @@ const SpringStage = (() => {
       c.drawImage(art.springMap,340,522,56,112,170,261,28,56);
     if(approach && (hero.y<275||mio.y<275))bank(c);
     if(key==='hit' && ms<520 && !still){
-      const u=move(0,135),x=mix(aim.x,434,u),y=mix(aim.y-11,306,u);
+      const u=move(0,135),x=mix(aim.x,434,u),y=mix(aim.y-11,312,u);
       if(ms<310){
-        line(aim.x,aim.y-11,x,y,15,'#ff1f497d');line(aim.x,aim.y-11,x,y,7,'#ff4437');
-        line(aim.x,aim.y-11,x,y,3,'#fff99f');
+        line(aim.x,aim.y-11,x,y,9,'#ff1f497d');line(aim.x,aim.y-11,x,y,5,'#ff4437');
+        line(aim.x,aim.y-11,x,y,2,'#fff99f');
       }
       if(ms>130)BattleArt.impact(c,x,y,(ms-130)/390,true,true);
     }
@@ -281,5 +292,5 @@ const SpringStage = (() => {
       o(429,320,2+6*a-6*b,2+6*a-6*b,'#f1fffd');
     }
   }
-  return {wreck,hover,aim,battle,hiddenMs,arrivalMs,toStake,active,actors,camera,patrolPose,draw};
+  return {wreck,hover,aim,parked,battle,dryGiant,hiddenMs,arrivalMs,toStake,active,actors,camera,patrolPose,draw};
 })();

@@ -444,7 +444,7 @@ const Akane = (() => {
     else draw();
     if(step.ms){
       if(clock>=step.ms)advance();
-    }else if(autoplay&&clock>(step.film?6700:step.options?1850:Math.max(1900,950+step.body.length*100)))advance(step.solution??0);
+    }else if(autoplay&&clock>(step.film?6700:step.options?1850:Math.max(isMio()?MioTheatre.hold(step):1900,950+step.body.length*100)))advance(step.solution??0);
   }
   function pick(i){
     if(mode==='catalogue'){choose(i+1);return list()}

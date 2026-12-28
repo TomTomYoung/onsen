@@ -18,7 +18,7 @@ const MioTheatre = (() => {
     const scenes = (...ids) => {
       for(const id of ids) {
         const {view,place,who,line}=Mio.dialogue(id);
-        add({view,place,who,body:line,music:['night','shift','visit','tea'].includes(view)?'quiet':'town'});
+        add({id,view,place,who,body:line,music:['night','shift','visit','tea'].includes(view)?'quiet':'town'});
       }
     };
     // Keep the remaining lines in each shot. The field uses them to time the
@@ -33,7 +33,7 @@ const MioTheatre = (() => {
     const town=(step,x,y,dir,lines,after,extra)=>field('ひなた湯の前','town',step,x,y,dir,lines,after,extra);
     const spring=(step,x,y,dir,lines,after,extra)=>field('裏山の源泉','spring',step,x,y,dir,lines,after,
       {sawSpring:true,...extra});
-    const hall=(step,x,y,dir,lines,after)=>field('集会室の廊下','hall',step,x,y,dir,lines,after,{kind:'show'});
+    const hall=(step,x,y,dir,lines,after)=>field('集会室の廊下','hall',step,x,y,dir,lines,after,{kind:'show',held:step==='talk'&&x>882});
     const cut = (duel,caption,hit) => add(playable?{duel}:{caption,ms:920,hit,sound:'metal',music:'battle'});
     chapter('勤務初日・澪からの電話');
     field('管理室','office','ring',Office.start.x,Office.start.y,0,l.intro(),'ring');
@@ -60,14 +60,14 @@ const MioTheatre = (() => {
     if(!playable){
       ask('澪が杭の鎖を引けるように、巨人の気を引く。',[['対岸から呼ぶ','west'],['輸送船を押す','east']]);
       label('west');
-      spring('rush',210,546,1,[['対岸の旗','巨人がこちらを向いた。澪が鎖を引いて栓を抜く。']],'',{route:'call',rush:94,aim:{x:205,y:423},music:'battle'});
+      spring('rush',169,572,1,[['対岸の旗','巨人がこちらを向いた。澪が鎖を引いて栓を抜く。']],'',{route:'call',rush:94,aim:{x:205,y:423},music:'battle'});
       jump('dry');
       label('east');
-      spring('rush',985,550,2,[['輸送船','巨人が輸送船の方へ踏み出した。澪が鎖を引いて栓を抜く。']],'',{route:'push',rush:94,aim:{x:995,y:403},music:'battle'});
+      spring('rush',1032,655,2,[['輸送船','巨人が輸送船の方へ踏み出した。澪が鎖を引いて栓を抜く。']],'',{route:'push',rush:94,aim:{x:995,y:403},music:'battle'});
       label('dry');
-      spring('dry',781,573,1,l.dried(),'',{dry:true,music:'battle'});
+      spring('dry',514,665,1,l.dried(),'',{dry:true,music:'battle'});
     }
-    cut('giant','湯の引いた露天風呂で巨人を止める',[913,451]);
+    cut('giant','湯の引いた露天風呂で巨人を止める','giant');
 
     chapter('ひなた湯にお湯が戻る');
     spring('cover',635,665,1,l.fall(),'',{dry:true,music:'battle'});
@@ -81,9 +81,9 @@ const MioTheatre = (() => {
     town('downhill',760,961,2,l.returnHome(),'plaza',{joined:true});
     field('噴水広場','town','plaza',710,585,1,l.plaza(),'finish',{joined:true});
     chapter(resident.quest);
-    field('噴水広場','town','plaza',710,585,1,[['澪',resident.ask]],'',{joined:true});
+    field('噴水広場','town','plaza',710,585,1,[['澪',resident.ask]],'',{joined:true,scarf:'ask'});
     add(playable?{duel:'tanuki'}:{caption:'遊び場でタヌキから手ぬぐいを取り返した。',ms:1600});
-    field('噴水広場','town','plaza',710,585,1,[['澪',resident.thanks]],'',{joined:true});
+    field('噴水広場','town','plaza',710,585,1,[['澪',resident.thanks]],'',{joined:true,scarf:'return'});
 
     chapter('翌朝の用務員室');
     scenes('big','knock','grown');
@@ -131,7 +131,7 @@ const MioTheatre = (() => {
     chapter('家族写真');
     scenes('seats','camera','album');
     chapter('澪と二人で');
-    field('ひなた湯の前・夕暮れ','town','meet',761,958,1,[['ひなた団地',resident.date]]);
+    field('ひなた湯の前・夕暮れ','town','meet',761,958,1,[['ひなた団地',resident.date]],'',{scarf:'sew'});
     ask('澪にどう答える？',[[resident.answer,'love'],['友人として過ごす','friends','friends']]);
     label('love');add({who:'澪',body:resident.end});jump('end');
     label('friends');add({who:'ひなた団地',body:l.friends()});
@@ -153,26 +153,23 @@ const MioTheatre = (() => {
   let current,scenery,arrivalAge=0,arrivalOffset=0;
   const release=()=>{current=scenery=null;};
   function frame(prev,step) {
-    const scene=step.q||step.view ? step : prev.scene;
+    let scene=step.q||step.view ? step : prev.scene;
+    if(step.q?.step==='dry'&&prev?.scene?.q?.step==='rush'){
+      scene={...step,q:{...step.q,route:prev.scene.q.route}};
+    }
     return {scene,place:scene.place,music:step.music||scene.music};
   }
   function camera(q,focus,bg,time) {
     let x=q.x,y=q.y-49,zoom=1.32;
     if(q.map==='town') y-=40;
-    if(q.map==='town' && q.after==='plaza'){y=866;zoom=1.12;}
-    if(q.map==='hut'){x=700;y=245;zoom=.88;}
-    if(q.map==='stage'){
-      const wide=q.step==='find'&&!q.found;
-      x=q.found==='wing'?835:617;y=wide?420:300;zoom=wide ? .8 : 1;
-    }
-    if(q.map==='hall'){x=q.step==='seat'?494:658;y=329;zoom=1;}
+    if(MioScenes.scene(q))return MioScenes.camera(q);
     if(q.map==='spring'){
       if(SpringStage.active(q))return SpringStage.camera(q,time);
       zoom=1;
       if(focus && MioField.poolShots[focus]) ({x,y,zoom}=MioField.poolShots[focus]);
-      else if(q.step==='lure'){x=696;y=446;zoom=.81;}
-      else if(q.step==='rush'){x=q.route==='call'?487:858;y=433;}
-      else if(q.step==='dry'){x=859;y=420;}
+      else if(q.step==='lure'){x=669;y=431;zoom=.79;}
+      else if(q.step==='rush'){x=669;y=431;zoom=.79;}
+      else if(q.step==='dry'){x=669;y=431;zoom=.79;}
       else if(RpgPaint.braced(q)){x=815;y=450;zoom=.91;}
       else {x=855;y=470;zoom=.89;}
     }
@@ -189,17 +186,67 @@ const MioTheatre = (() => {
       ctx.resetTransform();
       ctx.fillStyle='#101426';
       ctx.fillRect(0,0,960,40);
-      MioArt.draw(ctx.canvas,scene.view,time);
+      MioArt.draw(ctx.canvas,scene.view,step.view?time:6000,scene.id);
       return;
     }
     if(scene.focus==='arrival')arrivalAge=time;
     const {bg,objects}=scenery,q=scene.q,cam=camera(q,scene.focus,bg,time);
-    RpgPaint.draw(ctx,bg,q,cam,time,0,objects,[],null,time,!!q.joined,time+arrivalOffset);
+    // Choices and battle captions hold the finished pose of the preceding
+    // line. In particular, do not send Mio up to the post a second time.
+    const age=step.q?time:6000;
+    if(q.step==='rush' && q.map==='spring'){
+      if(!scenery.wet)scenery.wet=MioField.scenery({...q,step:'lure'}).bg;
+      const west=q.route==='call', move=(a,d)=>MioScenes.beat(age,a,d);
+      const cross=move(20,870), face=move(970,330), tug=move(1430,480), drain=move(1900,520);
+      const dodge=move(2480,465), walk=u=>u===0||u===1?0:Math.floor(age/90)%4;
+      const {x,y,zoom}=cam;
+      ctx.setTransform(zoom,0,0,zoom,-x*zoom,-y*zoom);
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(scenery.wet,0,0);
+      if(drain>0){
+        ctx.globalAlpha=drain;ctx.drawImage(bg,0,0);ctx.globalAlpha=1;
+      }
+      ctx.scale(2,2);
+      MioArt.paint(ctx,({person,giant,disk,local,rect,oval})=>{
+        const dest=west?106:490;
+        const hx=268+(dest-268)*cross+(west?-22:-47)*dodge;
+        const hy=330-(west?93:12)*cross+(west?60:24)*dodge+24*Math.sin(cross*Math.PI);
+        const gx=285+(west?-66:76)*face,gy=230+38*drain;
+        const bend=Math.sin(tug*Math.PI);
+        disk(SpringStage.wreck.x,SpringStage.wreck.y);
+        rect(96,176,3,34,'#dba55d');rect(99,177,20,12,'#e43959');
+        person(-1,hx,hy,cross<1?(west?3:1):dodge>0?0:west?1:2,1.56,walk(cross)||walk(dodge));
+        person(0,452-17*bend,151+3*bend,3,1.6);
+        local(gx,gy,1,()=>{
+          if(west&&face>.45)ctx.scale(-1,1);
+          ctx.beginPath();ctx.rect(-77,-140,154,140);ctx.clip();
+          giant(0,17*(1-drain),1.32,'control',0);
+        });
+        if(drain===0)RpgPaint.ripples(ctx,gx,gy,age);
+        if(drain===1&&dodge<1)oval(dest,west?237:318,41,23,'#ed344672');
+      });
+      ctx.resetTransform();
+      return;
+    }
+    let pose=q;
+    if(q.map==='spring'&&q.step==='dry'){
+      const west=q.route==='call', u=MioScenes.beat(age,90,1100);
+      const x=west?168:886,y=west?594:684;
+      pose={...q,x:x+(q.x-x)*u,y:y+(q.y-y)*u+45*Math.sin(Math.PI*u),dir:u===1?2:west?1:3};
+      const giant=objects.find(o=>o.kind==='giant');
+      giant.x=2*(west?219:361)+(SpringStage.dryGiant.x-2*(west?219:361))*MioScenes.beat(age,1220,520);
+    }
+    RpgPaint.draw(ctx,bg,pose,cam,age,pose!==q&&age>90&&age<1190?Math.floor(age/96)%4:0,objects,[],null,age,!!q.joined,age+arrivalOffset);
+    if(pose!==q)MioArt.paint(ctx,({person})=>{
+      person(0,(904-cam.x)*cam.zoom,(302-cam.y)*cam.zoom,3,3.2*cam.zoom);
+    });
     if(step.hit && time<420) {
-      const [x,y]=step.hit;
+      const [x,y]=step.hit==='giant'?[SpringStage.dryGiant.x,SpringStage.dryGiant.y-91]:step.hit;
       BattleArt.impact(ctx,(x-cam.x)*cam.zoom,(y-cam.y)*cam.zoom,time/420,true,false);
     }
   }
+  // Autoplay must let silent actions finish even on very short lines.
+  const hold=step=>step.q?.step==='rush'?3210:({arrival:3940,control:3300,lift:2490,flow:3020,repel:2020}[step.focus]||1900);
   const portrait=who=>/^(三浦 )?澪($|[（の])/.test(who);
-  return {portrait,k:1,name:resident.first,full:resident.name,title:'ひなた湯を救え！',prepare,frame,draw,release};
+  return {portrait,k:1,name:resident.first,full:resident.name,title:'ひなた湯を救え！',prepare,frame,draw,hold,release};
 })();

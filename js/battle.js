@@ -319,6 +319,10 @@ const Battle = (() => {
     if(resume && d.id==='giant'){
       const wreck=d.props.find(o=>o.id==='disk');
       if(wreck)Object.assign(wreck,{x:SpringStage.battle.x,y:SpringStage.battle.y});
+      if(S.mio.run.dry && d.cam){
+        const mark=SpringStage.dryGiant;
+        d.enemy={x:(mark.x-d.cam.x)*d.cam.sx,y:(mark.y-d.cam.y)*d.cam.sy};
+      }
     }
     fight = d;
     lock = true;
@@ -668,7 +672,8 @@ const Battle = (() => {
       q.dry = true;
       q.step = 'dry';
       for (const a of f.props) if (a.type === 'drain') a.spent = true;
-      f.enemy = { x: 912 * f.cam.sx, y: 450 * f.cam.sy };
+      const mark=SpringStage.dryGiant;
+      f.enemy = { x:(mark.x-f.cam.x)*f.cam.sx, y:(mark.y-f.cam.y)*f.cam.sy };
       f.cast = f.period - 2650;
       BattleSound.enemy(f, -1, 'cry');
       f.aim = { x: u.x, y: u.y, r: 91, slot: 0, smash: true };

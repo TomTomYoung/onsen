@@ -92,6 +92,7 @@ const RpgPaint = (() => {
         const audience = [[0,2,'parent'],[1,2,'boy'],[2,1,13],[2,2,7],[3,1,6],
           [4,0,8],[4,3,'parent'],[5,2,9],[5,3,2]];
         for (const [bank,index,id] of audience) seated(c,person,id,seats[bank],index);
+        if(q.step==='find' && !q.found)seated(c,person,0,seats[0],3);
       });
     } else if (q.map === 'hall') {
       FieldArt.plate(c, 100, 412, '客席', '#452433', 19, 78);
@@ -142,6 +143,11 @@ const RpgPaint = (() => {
     c.imageSmoothingEnabled = false;
     c.drawImage(bg, cx, cy, 960/zoom, 536/zoom, cx, cy, 960/zoom, 536/zoom);
     c.scale(2, 2);
+    if(MioScenes.scene(q)){
+      MioArt.paint(c,paint=>MioScenes.draw(c,q,age,paint));
+      c.resetTransform();
+      return;
+    }
     if(SpringStage.active(q)){
       MioArt.paint(c,paint=>SpringStage.draw(c,q,t,age,paint,ripples,flightAge));
       c.resetTransform();
@@ -201,9 +207,9 @@ const RpgPaint = (() => {
           const wreck=SpringStage.wreck;
           if(wet||s==='rush'||s==='dry')disk(wreck.x,wreck.y);
           else {
-            disk(607,210);
+            disk(SpringStage.parked.x,SpringStage.parked.y);
             if(s==='cover'||s==='cabin'){
-              local(466,262,1,()=>{c.scale(-1,1);giant(0,0,1.32,'pal',t);});
+              local(456,254,1,()=>{c.scale(-1,1);giant(0,0,1.32,'pal',t);});
             }
           }
           const pose=patrolPose(q,age);
@@ -213,59 +219,52 @@ const RpgPaint = (() => {
               for(let i=1;i<=18;i++)r(dx+(384-dx)*i/18,dy-11+(317-dy)*i/18,4,2,'#ff5361');
               c.save();c.strokeStyle='#ff5361';c.lineWidth=1.4;
               c.beginPath();c.arc(384,306,18,0,Math.PI*2);c.stroke();c.restore();
-            }else{
-              const eye=objs.find(n=>n.kind==='giant');
-              const gx=s==='rush'&&q.route==='call'?165:(eye?.x??570)/2;
-              const gy=(eye?.y??475)/2-(wet?80:88);
-              line(dx,dy-11,gx,gy,5,'#ff18336b');
-              line(dx,dy-11,gx,gy,1.5,'#ff6a66');
             }
             patrol(dx,dy,t,pose);
           }
         }
-        if (q.map==='hut' && (s==='give'||s==='soak'&&q.talk.length===1)) {
+        if (q.map==='hut' && s==='give') {
           // He is still outside. The sash hides his body below the window.
           c.save();
           c.beginPath();c.rect(281,0,98,85);c.clip();
-          giant(328,144,1.16,'pal',t);
-          if(q.after==='join' && q.talk.length<=4) {
-            const h=67+Math.floor(t/72)%12;
-            o(341,h,2,3,'#87eaff');r(340,h-2,1,3,'white');
-          }
+          giant(328,156,1.16,'pal',t);
           c.restore();
           r(280,83,100,4,ink);r(281,84,98,2,'#b48548');
         }
         if (q.map === 'stage') {
           person('girl', 308, 116, 0, 1.22);
           if (s === 'foyer') {
-            const x = q.found === 'wing' ? 515 : 264;
-            person(0, x - 29, 160, 1, 1.55);
-            if (q.talk.length >= 5) person('dad', x + 18, 161, 3, 1.55);
-            else silver(x, 147, 0.95);
+            const x=q.found==='wing'?444:278;
+            person(0,x,170,1,1.55);
+            silver(x+19,152,.85);
           }
           if (s === 'seat') {
             c.save();
             c.scale(.5,.5);
             seated(c,person,0,[225,375],3);
-            seated(c,person,'dad',[643,375],0);
+            silver(341,383,1.45);
             c.restore();
           }
         }
         if (q.map === 'hall') {
           if (s === 'kid' || s === 'shoes') {
-            silver(232, 121, 0.84);
-            BattleArt.draw(c,'drone',456,75,52);
+            silver(s==='kid'?235:358,s==='kid'?123:136,.79);
+            if(s==='shoes')BattleArt.draw(c,'drone',457,71,42);
           }
           if (s === 'split') line(464, 219, 514, 222, 2, sun);
           if (s === 'duel' || s === 'seat') {
-            person('boy', 178, 185, 0, 1.2);
-            person(0, 213, 188, 3, 1.55);
-            person('girl', 133, 188, 1, 1.25);
+            if(s==='seat'){
+              person('parent',133,251,1,1.64);
+              person('boy',146,254,3,1.26);
+              person(0,243,183,3,1.55);
+              person('girl',73,226,3,1.26);
+            }else person('boy',201,248,3,1.22);
           }
         }
         for (const n of objs) {
           const x = n.x / 2,
             y = n.y / 2;
+          if(n.id==='double')continue;
           if(Mountain.has(q.map)){
             MountainArt.object(c,q,n,t,person);
             continue;
@@ -354,7 +353,7 @@ const RpgPaint = (() => {
                   c.clip();
                   giant(x, y+22, 1.32, calm ? 'normal' : 'control', t);
                   c.restore();
-                } else giant(west ? 165 : x, y, 1.32, calm ? 'normal' : 'control', t);
+                } else giant(west ? 201 : x, y, 1.32, calm ? 'normal' : 'control', t);
               }
               if (wet) {
                 o(x,y-6,51,7,'#249e9eb0');
@@ -397,24 +396,6 @@ const RpgPaint = (() => {
           }
         }
         person(-1, q.x / 2, q.y / 2, q.dir, q.map === 'bath' ? 1.5 : 1.56, frame);
-        if (q.kind === 'main' && joined && q.map==='town' && q.after==='plaza') {
-          const mx=q.x>769?354:415,my=474,dir=mx>q.x/2?1:-1;
-          const drop=q.talk.length===7?Math.min(1,age/450):1;
-          const sy=my-119+49*drop*drop;
-          giant(mx+dir*64,my-17,1.19,'pal',t);
-          person(0,mx,my,dir,1.55);
-          if(q.talk.length>=5) {
-            shade(mx-25,sy,50,15,'#93432b');
-            text('本日休業',mx,sy+11,10);
-            // His near hand overlaps the top corner of the falling board.
-            if (drop>.85) {
-              c.save();c.beginPath();
-              c.rect(mx+(dir===1?14:-41),my-54,27,28);c.clip();
-              giant(mx+dir*64,my-17,1.19,'pal',t);
-              c.restore();
-            }
-          }
-        }
         for (const n of objs) {
           const x = n.x / 2,
             y = n.y / 2;
@@ -469,8 +450,8 @@ const RpgPaint = (() => {
             }
             // Keep Suzu and the centre of the stage clear during the chase.
             if (n.id === 'double') {
-              plaque(x-62,y-44,label,sun);
-              marker(x-21,y-45,t);
+              plaque(203,167,label,sun);
+              marker(251,162,t);
               continue;
             }
             if (!onStairs(q, n)) marker(x, y - high, t);

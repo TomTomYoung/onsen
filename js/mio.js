@@ -108,7 +108,7 @@ const Mio = (() => {
       if (now - last > 32) {
         if (seq !== serial) return;
         last = now;
-        MioArt.draw(canvas, view, now - t);
+        MioArt.draw(canvas, view, now - t,id);
       }
       requestAnimationFrame(draw);
     }
