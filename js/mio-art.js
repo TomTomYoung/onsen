@@ -150,6 +150,35 @@ const MioArt = (() => {
       }
     }
   }
+  // Only the patrol craft has a red lens and a voice. The wreck is unpowered.
+  function patrol(x,y,t,{speaking=false,bank=0,scale=1,thrust=0}={}) {
+    oval(x,y+19,32*scale,6*scale,'#14152e50');
+    local(x,y,scale,()=>{
+      c.rotate(bank);
+      if (thrust) {
+        const tail=(24+4*Math.sin(t/35))*thrust;
+        for(const sign of [-1,1]){
+          const sx=sign*24;
+          line(sx,-9,sx+tail,-9,6,'#ff472f75');
+          line(sx,-9,sx+tail*.84,-9,3,'#ffb742');
+          line(sx,-9,sx+tail*.45,-9,2,'#fffad3');
+        }
+      }
+      oval(0,-10,43,13,'#121225');oval(0,-13,40,12,'#3b3d52');
+      oval(0,-17,35,8,'#171e33');
+      BattleArt.draw(c,'drone',0,2,65);
+      const pulse=speaking ? .5+.5*Math.cos(t/78) : 0;
+      for(let i=-3;i<=3;i++){
+        if (Math.abs(i)<2) continue;
+        rect(i*11-2,-12,4,2,speaking&&pulse>.44?'#fff7c2':i%2?'#ff394c':'#ffae62');
+      }
+      if(speaking){
+        oval(0,-12,8+6*pulse,7+5*pulse,'#ff113b55');
+        oval(0,-12,5+2*pulse,5+2*pulse,'#ff2938');
+        oval(0,-12,2+2*pulse,2+2*pulse,'#fff2b6');
+      }
+    });
+  }
   function disk(x,y) {
     BattleArt.shadow(c,x,y+7,42);
     BattleArt.draw(c,'wreck',x,y+14,90);
@@ -330,6 +359,7 @@ const MioArt = (() => {
         silver,
         fist,
         giant,
+        patrol,
         disk,
         marker,
         shoe,

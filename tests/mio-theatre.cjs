@@ -108,6 +108,35 @@ const url = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'.
     assert.match(alt[4],/鈴の劇団/);
     assert.match(alt[5],/お茶/);
     assert.match(reports[22],/今晩/);
+    // One visible speaker. The grounded transporter is only a battle interaction.
+    assert.match(reports[6],/わしの輸送船/);
+    assert.match(alt[0],/輸送船の方へ/);
+    assert.doesNotMatch([reports[6],reports[8],reports[9]].join(' '),/こちら本隊|警備機、|円盤からの声|離脱しろ/);
+    const flight=await p.evaluate(()=>{
+      const shots=MioTheatre.prepare().slice(6,10).flatMap(ch=>ch.steps).filter(s=>s.q);
+      const at=(cue,t)=>RpgPaint.patrolPose(shots.find(s=>s.focus===cue).q,t);
+      return {
+        before:RpgPaint.patrolPose(shots[0].q,2000),
+        speakers:shots.filter(s=>s.who==='黒い警備機').map(s=>s.focus),
+        x:[0,530,920,1700].map(t=>at('arrival',t).x),
+        ask:at('question',0).x, swoop:[at('flow',0).x,at('flow',820).x,at('flow',1500).x],
+        target:at('target',0).x, exit:at('repel',1800).x, after:at('landIn',0)
+      };
+    });
+    assert.deepEqual(flight.speakers,['question','found','charge','target','repel']);
+    assert.equal(flight.before,null);
+    assert(flight.x[0]>615+43 && Math.abs(flight.x[1]-527)<20 && flight.x[2]<410);
+    assert.equal(flight.x[3],flight.ask);
+    assert(flight.ask<285 && flight.swoop[0]<flight.swoop[1] && flight.swoop[1]<flight.target);
+    assert.equal(flight.swoop[2],flight.target);
+    assert(flight.exit>672+43);
+    assert.equal(flight.after,null);
+    await p.emulateMedia({reducedMotion:'reduce'});
+    assert.equal(await p.evaluate(()=>{
+      const s=MioTheatre.prepare()[6].steps.find(s=>s.focus==='arrival');
+      return RpgPaint.patrolPose(s.q,0).x;
+    }),flight.ask);
+    await p.emulateMedia({reducedMotion:'no-preference'});
     // Start continuous playback via touch. Use the real advance key to
     // fast-forward ordinary lines. Take the correct answer at both prompts.
     await p.tap('#akane .ak-all');

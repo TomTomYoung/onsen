@@ -234,7 +234,7 @@ const Battle = (() => {
     const props = slime ? [] : boss
       ? [
           object('west', 'drain', '対岸の旗', '挑発', 139, 181, 74),
-          object('disk', 'drain', '円盤', '円盤を押す', 752, 166, 87),
+          object('disk', 'drain', '輸送船', '輸送船を押す', 752, 166, 87),
           object('bucket', 'throw', '湯桶', '桶を投げる', 336, 365),
         ]
       : alien
@@ -620,7 +620,7 @@ const Battle = (() => {
     fx(target, '−' + n, '#ffe38d', 92);
     if (wet()) {
       fx(target, '全回復', '#80ffcf', 124);
-      say('湯で全回復！　西の旗か東の円盤を「たたかう」で操作。', 3300);
+      say('湯で全回復！　西の旗か東の輸送船を「たたかう」で操作。', 3300);
     } else {
       const actual = Math.min(target.hp,n);
       source.dealt += actual;

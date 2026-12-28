@@ -127,7 +127,7 @@ const BattleView = (() => {
         now < f.until
           ? f.note
           : wet
-            ? (Commands.shortcut(hero,'act') ? '西の旗か東の円盤を選び、「たたかう」で操作' : 'Space で「たたかう」を装備し、旗か円盤を操作')
+            ? (Commands.shortcut(hero,'act') ? '西の旗か東の輸送船を選び、「たたかう」で操作' : 'Space で「たたかう」を装備し、旗か輸送船を操作')
             : aim
               ? aim.smash ? '赤い円の外へ移動！' : f.units[aim.slot].name + ' が狙われている！　' + (Commands.shortcut(f.units[aim.slot],'guard') ? Commands.shortcut(f.units[aim.slot],'guard') + ' 防御' : 'Space で防御を装備')
               : f.shoulder && !f.rescued
@@ -301,10 +301,19 @@ const BattleView = (() => {
       const p = h.path.at(-1);
       ellipse(p.x, p.y, 8, 5, '#fff39b44', ink);
     }
-    MioArt.paint(c, ({ person, disk, giant, local, oval, rect, fist, silver, line }) => {
+    MioArt.paint(c, ({ person, disk, giant, patrol, local, oval, rect, fist, silver, line }) => {
       if (f.id === 'giant') {
         BattleArt.actor(c,0,653,104,true,0,false,0,73);
-        if (!wet) disk(767,143);
+        // The wreck stays lodged at the same point, even after the drain is pulled.
+        if (!wet) local(752,166,1.5,()=>disk(0,-6));
+        if(!f.result) {
+          const y=78+2*Math.sin(now/235);
+          const foe=f.enemy;
+          line(243,y-4,foe.x,foe.y-88,7,'#ff33502e');
+          line(243,y-4,foe.x,foe.y-88,2,'#ff486aab');
+          patrol(243,y,now,{scale:1.06});
+          block(243,y-22,49,y+9);
+        }
       }
       if (f.id === 'invader') {
         person('boy', 61, 210, 3, 1.9);
