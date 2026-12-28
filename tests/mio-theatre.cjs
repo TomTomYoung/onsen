@@ -75,12 +75,12 @@ const url = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'.
           const text=$('.ak-foot').innerText;
           if(!text){
             // Rapid advance cannot bypass the silent return or read its next line.
-            assertReturning();
+            assertInterlude();
             press('a');
-            assertReturning();
+            assertInterlude();
             const deadline=performance.now()+8000;
             while(!$('.ak-line')&&performance.now()<deadline)await new Promise(requestAnimationFrame);
-            if($('.ak-line b')?.textContent!=='黒い警備機')throw Error('Missing patrol after phone');
+            if($('.ak-line b')?.textContent!==(i===8?'黒い警備機':'澪'))throw Error('Missing line after interlude');
             continue;
           }
           if(text.includes('＠')||text.includes('undefined'))throw Error(text);
@@ -100,8 +100,8 @@ const url = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'.
         }
         throw Error('Loop '+i+' '+lines.slice(-3));
       }
-      function assertReturning(){
-        if(!$('.ak-head span').textContent.startsWith('09')||$('.ak-line'))throw Error('Unexpected interlude');
+      function assertInterlude(){
+        if(!/^09|^10/.test($('.ak-head span').textContent)||$('.ak-line'))throw Error('Unexpected interlude');
       }
       for(let i=0;i<23;i++)reports.push(await watch(i,false));
       const alt=[];
@@ -112,7 +112,9 @@ const url = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'.
     const {reports,alt}=result;
     assert.match(reports[0],/大家の三浦/);
     assert.match(reports[6],/逃げろ/);
+    assert.match(reports[8],/我々に逆らうつもりか。.*ええい、まとめて始末してくれる/s);
     assert.match(reports[9],/合体/);
+    assert.match(reports[10],/ナノマシン.*男気が目に染みたんや.*弟子にしてくれ.*働かせてくれ.*いいの！？/s);
     assert.match(reports[16],/ファスナー/);
     assert.match(alt[1],/赤土をつけてきた日/);
     assert.match(alt[1],/午後１時は授業/);
@@ -154,7 +156,7 @@ const url = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'.
         fallen:actors('hit',800),kneel:actors('worry',720),
       };
     });
-    assert.deepEqual(flight.speakers,['question','found','charge','target','repel']);
+    assert.deepEqual(flight.speakers,['question','found','charge','target','lockOn','repel']);
     assert.equal(flight.before,null);
     assert.deepEqual(flight.entry.slice(0,3),[null,null,null]);
     assert(flight.entry[3].x>672 && flight.entry[4].x<672);

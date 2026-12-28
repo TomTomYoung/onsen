@@ -289,11 +289,13 @@ const Battle = (() => {
         max: d.hp,
         fx: [],
         rescued: false,
-        cover: null,
         flinch: 0,
       });
       d.units.forEach((u, i) => (u.slot = i));
     }
+    // A legacy save stored a single protecting slot on the fight.
+    if(Number.isInteger(d.cover)&&d.units[d.cover]?.hp)d.units[d.cover].cover='input';
+    delete d.cover;
     for (const u of d.units) {
       if (!resume) {
         if (u.role !== 'hero') u.hp = u.max = Growth.allyMax(u.id,d.story);
@@ -423,7 +425,7 @@ const Battle = (() => {
     f.hp+=e.hp;f.max+=e.max;
   }
   // Navigation in arena coordinates. The story uses the exploration map's collision mask.
-  function routeFor(u, dest, radius) {
+  function routeFor(u, dest, radius, reached = null) {
     const delta = 6,
       w = 161,
       h = 70,
@@ -455,6 +457,10 @@ const Battle = (() => {
           if (!grid[j] || prev[j] || !grid[at + dx] || !grid[at + dy]) continue;
           prev[j] = at;
           nodes[count++] = j;
+          if(reached){
+            if(reached(pos(j))){best=j;break outer;}
+            continue;
+          }
           const d = dist(pos(j), dest);
           if (d < bd) {
             best = j;
@@ -517,6 +523,8 @@ const Battle = (() => {
       (f.escorts.length && id==='act' && opts.find(t=>!t.type)) || opts[0];
     let reason = '';
     if (!target) reason = c.target === 'hero' ? '用務員が範囲外' : '範囲内に対象なし';
+    else if (c.cover && u.cover) reason='かばう構え中';
+    else if (c.cover && !f.units.some(v=>v!==u&&v.hp)) reason='味方がいない';
     else if (c.cost > u.mp) reason = '気合が足りない';
     else if (id === 'item' && u.role !== 'giant' && (!f.drink || u.hp >= u.max))
       reason = f.drink ? 'HP満タン' : '牛乳がない';
@@ -528,6 +536,7 @@ const Battle = (() => {
     const label = id === 'act' && target?.type ? target.label : c.name;
     let hint = c.range ? '半径' + c.range : '自分';
     if (c.cost) hint += '　−' + c.cost;
+    if (c.cover) hint = '射線で弾く';
     if (id === 'guard') hint = '軽減・気合＋2';
     if (id === 'item' && u.role !== 'giant') hint = 'HP＋30 ×' + f.drink;
     if (id === 'dodge') hint = '回避率 75％';
@@ -579,7 +588,7 @@ const Battle = (() => {
     const c = describe(u,command);
     u.preview = command;
     if (!u.hp || c.reason) {
-      if (c.reason) say(c.name + '　' + c.reason + (c.opts.length ? '' : '（半径' + c.range + '）'));
+      if (c.reason) say(c.name + '　' + c.reason + (c.opts.length || !c.range ? '' : '（半径' + c.range + '）'));
       return;
     }
     const target = targetId == null ? c.target : c.opts.find(t=>t.id===targetId);
@@ -594,11 +603,27 @@ const Battle = (() => {
     const c = describe(u,r.command);
     return !c.reason && (!single(c) || c.opts.some(t=>t.id===r.target));
   }
+  // Only CPU orders move a protector automatically. Walk through the same
+  // terrain grid as player input. The actual position at launch still decides.
+  function seekLine(u){
+    const f=fight,a=f.aim;
+    if(!a||a.heavy||a.smash||a.slot===u.slot){u.path=[];return;}
+    const from=enemyAt(a.enemy),to=f.units[a.slot];
+    if(!from||!to?.hp||AttackLine.cross(from,to,u,AttackLine.radius(u))){
+      u.path=[];return;
+    }
+    if(u.repath>f.time)return;
+    u.repath=f.time+180;
+    // Search for the first reachable guard position along the whole
+    // segment, including the banks when the middle crosses deep water.
+    u.path=routeFor(u,to,0,p=>AttackLine.cross(from,to,p,AttackLine.radius(u)));
+  }
   function autoMove(u) {
     const items = commands(u), h = fight.units[0];
     const usable = id => items.find(c=>c.id===id && !c.reason);
     const skill = usable('skill');
-    if (u.role === 'giant' && h.hp <= 18 && fight.cover == null && usable('item')) return request(u,'item','cpu');
+    if(u.cover)return;
+    if (u.role === 'giant' && h.hp <= 18 && usable('item')) return request(u,'item','cpu');
     if (u.role === 'friend' && skill && skill.targetKind !== 'enemy') {
       const kind = residents[u.id].skill;
       if ((kind === 0 && h.hp <= h.max-12) || (kind === 2 && !h.shield) || (kind === 3 && h.mp<=3))
@@ -718,16 +743,16 @@ const Battle = (() => {
       BattleSound.effect('hit');
       f.fx.push({burst:true,x:u.x,y:u.y,r:c.range,born:f.time});
       for (const t of c.opts) damage(12,u,t);
+    } else if (c.cover) {
+      u.cover=r.source;
+      if(u.cover==='cpu')u.path=[];
+      fx(u,'かばう','#8df7fd');
+      say(u.name+'　敵と味方の間に入ると通常攻撃を弾く。',1500);
     } else if (id === 'item') {
-      if (giant) {
-        f.cover = u.slot;
-        fx(u,'かばう','#8df7fd');
-      } else {
-        const gain = Milk.amount(u.hp,u.max);
-        f.drink--;
-        u.hp += gain;
-        fx(u,'牛乳 ＋'+gain,'#85ffc0');
-      }
+      const gain = Milk.amount(u.hp,u.max);
+      f.drink--;
+      u.hp += gain;
+      fx(u,'牛乳 ＋'+gain,'#85ffc0');
     } else if (id === 'act') {
       hit = base;
       u.mp += Weapons.get(u).id==='bat'?2:1;
@@ -767,7 +792,7 @@ const Battle = (() => {
     if (!f.units[0].hp) return end('lost');
     if (!f.hp) return end('won');
     if (f.focus === u.slot) {
-      f.pin = false;
+      f.pin = c.cover && r.source==='input';
       assign();
     }
     if (f.story) {
@@ -780,7 +805,11 @@ const Battle = (() => {
   const enemyAt = slot => EnemyGroup.at(fight,slot);
   function lunge(slot, victim, amount, heavy, counter = false) {
     const f = fight, from = slot < 0 ? enemyAt(slot) : f.units[slot];
-    const to = slot < 0 ? f.units[victim] : enemyAt(victim);
+    const target = slot < 0 ? f.units[victim] : enemyAt(victim);
+    // Movement stops throughout contact. Freeze the SAME segment as the
+    // telegraph, keeping the original victim for saves and result accounting.
+    const intercept=slot<0&&!heavy?AttackLine.first(f,from,target):null;
+    const to=intercept||target;
     const len = Math.max(1, dist(from, to));
     const gap = f.id === 'giant' ? 86 : f.index === 3 ? 64 : 39;
     const stop = Math.max(.35, 1 - gap / len);
@@ -789,7 +818,7 @@ const Battle = (() => {
     f.action = {
       slot, victim, amount, heavy, counter, dx, dy, contact, elapsed: 0,
       hold: heavy ? 106 : 72, back: 174, struck: false,
-      targetX: to.x, targetY: to.y,
+      targetX: to.x, targetY: to.y, intercept,
     };
   }
   function animate(ms) {
@@ -805,9 +834,18 @@ const Battle = (() => {
     a.elapsed += ms;
     if (!a.struck && a.elapsed >= a.contact) {
       a.struck = true;
-      f.fx.push({ impact: true, x: a.targetX, y: a.targetY - 38,
-        born: f.time, heavy: a.heavy, enemy: a.slot < 0 });
-      if (a.slot < 0) {
+      if(a.intercept){
+        const guard=f.units[a.intercept.slot];
+        guard.cover=null;
+        guard.path=[];
+        if(f.focus===guard.slot&&!guard.queue)f.pin=false;
+        BattleSound.impact(a,true);
+        f.fx.push({deflect:true,x:a.targetX,y:a.targetY-38,born:f.time});
+        fx(guard,'弾いた！','#94fff4',108);
+        say(guard.name+'が'+f.units[a.victim].name+'への攻撃を弾いた！',1350);
+        f.turn++;
+      }else if (a.slot < 0) {
+        f.fx.push({impact:true,x:a.targetX,y:a.targetY-38,born:f.time,heavy:a.heavy,enemy:true});
         const target = f.units[a.victim];
         a.riposte = target.guard && a.heavy;
         if (!a.heavy && target.evasion && Math.random()*100 < target.evasion) {
@@ -817,11 +855,12 @@ const Battle = (() => {
           if (target.guard || target.shield) BattleSound.impact(a, true);
           else BattleSound.enemy(f, a.slot, 'impact', a.heavy);
           if (f.ridge) MountainCombat.contact(f,a,target,ridgeAPI);
-          else hurt(target, a.amount, a.heavy, false, a.covered);
+          else hurt(target, a.amount, a.heavy, false);
         }
         if (!a.heavy) target.evasion = 0;
         f.turn++;
       } else {
+        f.fx.push({impact:true,x:a.targetX,y:a.targetY-38,born:f.time,heavy:a.heavy,enemy:false});
         const source = f.units[a.slot], all = enemies(), target = all.find(t=>t.slot===a.victim);
         const radius = ({fire:155, broom:100, paddle:125})[a.weapon];
         if (target) {
@@ -867,9 +906,8 @@ const Battle = (() => {
     }
     if (f.story) save();
   }
-  function hurt(u, amount, heavy, smash, covered = false) {
+  function hurt(u, amount, heavy, smash) {
     const f = fight;
-    if (covered) fx(u, 'かばった！', '#fff1a2', 115);
     let n = amount;
     if (u.shield) {
       n = Math.floor(n / 2);
@@ -892,6 +930,7 @@ const Battle = (() => {
     say(smash ? '巨人の拳が直撃！　' + n + 'ダメージ。'
       : u.name + '　' + (n ? n + 'ダメージ' : '攻撃を防いだ！'));
     if (!u.hp) {
+      u.cover=null;
       cancel(u);
       u.ready = null;
       u.path = [];
@@ -908,7 +947,8 @@ const Battle = (() => {
       // A target slot follows the fighter. Only the scripted smash locks a floor tile.
       const alive = enemies();
       const attacker = alive[(f.turn - 1) % alive.length];
-      f.aim = { enemy:attacker.slot, slot: list[(f.turn - 1) % list.length].slot, heavy };
+      const victim=(f.ridge && attacker.species===10 && list.find(u=>u.slot)) || list[(f.turn-1)%list.length];
+      f.aim = { enemy:attacker.slot, slot:victim.slot, heavy };
     }
     if (f.cast < f.period) return;
     const a = f.aim;
@@ -928,16 +968,12 @@ const Battle = (() => {
       }
       return;
     }
-    const guard = f.units[f.cover];
-    const covered = a.slot === 0 && !!guard?.hp;
-    const target = covered ? guard : f.units[a.slot];
-    if (covered) f.cover = null;
+    const target = f.units[a.slot];
     const attacker = enemies().find(t=>t.slot===a.enemy) || enemies()[0];
-    if(f.ridge)return MountainCombat.attack(f,attacker,target,a,covered,ridgeAPI);
+    if(f.ridge)return MountainCombat.attack(f,attacker,target,a,ridgeAPI);
     const power=attacker.damage ?? f.damage;
     say(attacker.name + '　' + (a.heavy ? attacker.move || f.move : '攻撃') + ' → ' + target.name, 1100);
     lunge(attacker.slot, target.slot, a.heavy ? power * 2 + 4 : power, a.heavy);
-    f.action.covered = covered;
     if (a.heavy && attacker.slot === -1 && ['boss','alien','invader'].includes(f.id)) {
       Object.assign(f.action,{ special:f.id, contact:420, back:100 });
     }
@@ -958,6 +994,7 @@ const Battle = (() => {
     f.cast += ms;
     for (const u of f.units) {
       if (!u.hp || u.bound>f.time) continue;
+      if(u.cover==='cpu'&&isAuto(u))seekLine(u);
       walk(u, ms);
       if (u.queue && !valid(u)) {
         cancel(u);
@@ -1091,7 +1128,7 @@ const Battle = (() => {
       kind: 'pause',
       title: '戦闘設定',
       rows,
-      sub: '矢印・地面を押して移動。Ａ・Ｓ・Ｄ・Ｆで行動、Ｘで予約取消。<br>「たたかう」で攻撃・仕掛けの操作。Ｗ・Ｅで対象を変更。<br>通常攻撃は移動ではかわせません。「身かわし」で回避率が上がります。赤い円の地点攻撃は範囲の外へ。<br>１〜４で交代。Ｇで次のスロットへ。Space で技を入れ替え。'
+      sub: '「かばう」は敵と味方の間で通常攻撃を一度弾く。Ｘで構えを解く。<br>矢印・地面を押して移動。Ａ・Ｓ・Ｄ・Ｆで行動、Ｘで予約取消。<br>「たたかう」で攻撃・仕掛けの操作。Ｗ・Ｅで対象を変更。<br>通常攻撃は移動ではかわせません。「身かわし」で回避率が上がります。赤い円の地点攻撃は範囲の外へ。<br>１〜４で交代。Ｇで次のスロットへ。Space で技を入れ替え。'
     });
   }
   function option(i) {
@@ -1109,6 +1146,7 @@ const Battle = (() => {
     const a = fight.units[i];
     if (!a?.hp) return;
     if (a.queue?.source === 'cpu') cancel(a);
+    if(a.cover==='cpu'){a.cover='input';a.path=[];}
     focus(i, true);
     say(a.name + 'を操作中。' + (auto && i ? '１回行動するとオートに戻ります。' : ''));
   }
@@ -1143,7 +1181,10 @@ const Battle = (() => {
       const a = current();
       cancel(a);
       a.path = [];
-      say('予約と移動を取り消した。');
+      if(a.cover){
+        a.cover=null;fight.pin=false;assign();
+        say('かばう構えを解いた。');
+      }else say('予約と移動を取り消した。');
     }
     if (fight) render();
   }

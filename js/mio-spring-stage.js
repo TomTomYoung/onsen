@@ -25,6 +25,31 @@ const SpringStage = (() => {
     const returnAt=Math.max(990,age)+60; // giant clears the channel, Mio turns
     return {pose:{...q,returnAt},until:returnAt+descentAt+descentMs+160};
   }
+  // Leave the save cursor on the consent line until both heartbeats finish.
+  // The two controllers advance this same local clock, including on pause.
+  const heartbeats=[1570,2690];
+  function transition(q,age){
+    if(q?.map==='spring'&&q.after==='saveLife'&&cue(q)==='land'&&q.talk.length===1){
+      return {pose:{...q,step:'cabin',talk:[['','','fuse']]},start:age,until:age+3450,beat:0};
+    }
+    return returnFlight(q,age);
+  }
+  function advanceShot(shot,age){
+    if(shot.start==null)return;
+    if(age-shot.start>=heartbeats[shot.beat]){
+      BattleSound.effect('heartbeat',shot.beat===0?.47:.61);
+      shot.beat++;
+    }
+  }
+  // The patrol's special beam is lethal. It stops on the first chest it
+  // crosses, without acquiring the protector as a new target.
+  const muzzle={x:aim.x,y:aim.y-11},mioChest={x:384,y:306};
+  function beamStop(hero){
+    const chest={x:hero.x,y:hero.y-24};
+    if(!AttackLine.cross(muzzle,mioChest,chest,13))return null;
+    const t=(chest.x-muzzle.x)/(mioChest.x-muzzle.x);
+    return {x:chest.x,y:mix(muzzle.y,mioChest.y,t)};
+  }
   function patrolPose(q,age){
     const key=cue(q);
     if(q.step==='lure' && q.after==='fight'){
@@ -80,7 +105,7 @@ const SpringStage = (() => {
       else if(key==='request')view=cut(pair,wide,200,680);
       else view=wide;
     }else if(q.talk[0][0]==='巨人' && (key==='wounded'||key==='pulse'))view=[431,246,1.02];
-    else if(['regroup','recover','lift','flow','target','warn'].includes(key))view=bridge;
+    else if(['regroup','recover','lift','flow','target','lockOn','warn'].includes(key))view=bridge;
     else if(key==='shield')view=cut(bridge,rescue,30,730);
     else if(key==='hit')view=rescue;
     else if(key==='worry')view=cut(rescue,bedside,210,670);
@@ -138,8 +163,8 @@ const SpringStage = (() => {
     }
     Object.assign(mio,{x:384,y:329.5,dir:2});
     Object.assign(hero,{x:317.5,y:332.5,dir:1});
-    if(['regroup','recover','lift','flow','target','warn'].includes(key)){
-      if(key==='target'||(key==='flow'&&move(820,170)>.5))mio.dir=0;
+    if(['regroup','recover','lift','flow','target','lockOn','warn'].includes(key)){
+      if(key==='target'||key==='lockOn'||(key==='flow'&&move(820,170)>.5))mio.dir=0;
       if(key==='warn')mio.dir=move(175,175)>.5?1:0;
       if(key==='warn')hero.x+=11*move(395,220);
       return {hero,mio};
@@ -148,7 +173,7 @@ const SpringStage = (() => {
     // performs the same crossing in full, including the arc around Mio.
     if(key==='shield'){
       const u=move(30,710), a=q.coverFrom||{x:657,y:665};
-      Object.assign(hero,{x:mix(a.x/2,434.5,u),y:mix(a.y/2,329.5,u)+Math.min(25,Math.abs(a.x/2-434.5)*.30)*Math.sin(u*Math.PI),
+      Object.assign(hero,{x:mix(a.x/2,434.5,u),y:mix(a.y/2,329.5,u)+Math.min(25,Math.max(0,384-a.x/2)*.5)*Math.sin(u*Math.PI),
         frame:walk(u),dir:1});
       mio.dir=1;
     }else{
@@ -156,7 +181,7 @@ const SpringStage = (() => {
       const tend=key==='hit'?0:key==='worry'?move(70,490):1;
       const stand=key==='pulse'?(q.talk.length===3?move(80,610):1):0;
       const aside=key==='land'&&q.talk.length<=5?(q.talk.length===5?move(310,480):1):
-        key==='fuse'||key==='pulse'?1:0;
+        ['fuse','revive','pulse'].includes(key)?1:0;
       Object.assign(hero,{x:434.5-6*fall,y:329.5+3*fall,dir:stand===1?3:1,fall:fall*(1-stand)});
       Object.assign(mio,{x:384+7*tend-7*aside,y:329.5+6*tend-6*aside,dir:1,frame:walk(aside)||walk(tend),duck:tend*(1-aside)});
       if(key==='landIn'||key==='land')mio.dir=q.talk[0][0]==='澪'?2:1;
@@ -255,10 +280,10 @@ const SpringStage = (() => {
     if(ship){
       const speaking=who==='黒い警備機';
       patrol(dx,dy,still?0:t,{...ship,speaking});
-      if(['target','warn','shield','aim'].includes(key)){
-        const u=key==='target'?move(640,880):key==='aim'?move(0,390):1;
-        const covered=key==='shield' && hero.x>384 && hero.y<341;
-        const tx=key==='aim'?432:covered?hero.x:384,ty=key==='aim'?320:306;
+      if(['lockOn','warn','shield','aim'].includes(key)){
+        const u=key==='lockOn'?move(370,780):key==='aim'?move(0,390):1;
+        const stop=key==='shield'&&beamStop(hero);
+        const {x:tx,y:ty}=key==='aim'?{x:432,y:320}:stop||mioChest;
         for(let j=1;j<=19*u;j++){
           const v=j/19;
           r(mix(dx,tx,v)-1,mix(eyeY,ty,v),4,2,'#ff5361');
@@ -275,7 +300,7 @@ const SpringStage = (() => {
       const land=key==='landIn'?move(120,740):key==='land'||key==='fuse'?1:0;
       const fuse=key==='fuse'?move(70,630):0;
       const sx=mix(mix(206,364,arrive)+54*land,427,fuse);
-      const sy=mix(mix(143,244,arrive)+44*land,329,fuse);
+      const sy=mix(mix(143,244,arrive)+44*land,321,fuse);
       if(fuse<1)silver(sx,sy,1.18*(1-fuse));
       if(key==='repel'){
         const u=move(0,260),bx=mix(364,aim.x,u),by=mix(224,aim.y-11,u);
@@ -293,7 +318,8 @@ const SpringStage = (() => {
       c.drawImage(art.springMap,340,522,56,112,170,261,28,56);
     if(approach && (hero.y<275||mio.y<275))bank(c);
     if(key==='hit' && ms<520 && !still){
-      const u=move(0,135),x=mix(aim.x,434,u),y=mix(aim.y-11,312,u);
+      const stop=beamStop(actors(q,0).hero)||mioChest;
+      const u=move(0,135),x=mix(aim.x,stop.x,u),y=mix(aim.y-11,stop.y,u);
       if(ms<310){
         line(aim.x,aim.y-11,x,y,9,'#ff1f497d');line(aim.x,aim.y-11,x,y,5,'#ff4437');
         line(aim.x,aim.y-11,x,y,2,'#fff99f');
@@ -301,10 +327,18 @@ const SpringStage = (() => {
       if(ms>130)BattleArt.impact(c,x,y,(ms-130)/390,true,true);
     }
     if(key==='fuse'){
-      const a=move(250,450),b=move(695,530);
-      o(429,320,7+17*a-17*b,7+17*a-17*b,'#67fafa67');
-      o(429,320,2+6*a-6*b,2+6*a-6*b,'#f1fffd');
+      const glow=move(250,450)-move(700,380);
+      if(glow>0){
+        o(427,321,22*glow,22*glow,'#67fafa67');
+        o(427,321,8*glow,8*glow,'#f1fffd');
+      }
+      for(const [index,start] of heartbeats.entries()){
+        const t=(ms-start)/475;
+        if(t<0||t>1)continue;
+        const k=still?.35:Math.sin(Math.PI*Math.sqrt(t))*(index?.98:.62);
+        paint.core(427,321,k);
+      }
     }
   }
-  return {wreck,hover,aim,parked,battle,dryGiant,hiddenMs,arrivalMs,toStake,active,actors,camera,returnFlight,patrolPose,draw};
+  return {wreck,hover,aim,parked,battle,dryGiant,hiddenMs,arrivalMs,toStake,active,actors,camera,returnFlight,transition,advanceShot,beamStop,patrolPose,draw};
 })();

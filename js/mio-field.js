@@ -186,6 +186,21 @@ const MioField = (() => {
       const updated=lines.slice(-q.talk.length);
       if(updated[0][1]===q.talk[0][1])q.talk=updated;
     }
+    // Dialogue itself is serialized. Keep the cursor when upgrading the
+    // former one-line threat, the old fusion cue or the shorter hut exchange.
+    if(q.talk.length){
+      const key=q.talk[0][2];
+      if(q.map==='spring'&&q.step==='cover'&&!q.after&&q.talk.some(l=>l[1].includes('三匹まとめて')))
+        q.talk=MioLines.fall().slice(-q.talk.length-1);
+      if(q.map==='spring'&&q.step==='cabin'&&key==='fuse')q.talk=MioLines.pulse();
+      if(q.map==='hut'&&q.after==='give'){
+        const bath=MioLines.soak();
+        const old=q.talk.some(l=>l[1].includes('自分で動けるように'));
+        q.talk=old?bath.slice([0,1,2,4][5-q.talk.length]):bath.slice(-q.talk.length);
+      }
+      if(q.map==='hut'&&q.after==='join'&&q.talk.some(l=>l[1].includes('わしも、あれがやりたい')))
+        q.talk=MioLines.heal().slice([0,1,2,3,4,6,7,8,9,10,11][11-q.talk.length]);
+    }
     // Old saves can be mid-conversation or waiting for the second interaction.
     if (q.kind === 'main' && (q.step === 'bench' || q.after === 'bench')) {
       const atDoor = q.map === 'town' && Math.hypot(q.x - 837, q.y - 956) <= 180;
@@ -423,7 +438,7 @@ const MioField = (() => {
       S.mio.fused = true;
       delete q.coverFrom;
       q.step = 'cabin';
-      field.cameras.main.flash(390, 160, 230, 254);
+      Music.field();
       return speak(MioLines.pulse(),'cabin');
     }
     if (name === 'join') {
@@ -571,7 +586,7 @@ const MioField = (() => {
       }
       if (stageIs('cover', 'cabin')) {
         add('mio2', 768, 659, '澪と話す', 'npc', false, 66, 0);
-        if (s === 'cover' && !q.talk.length) add('cover', 869, 659, 'かばう', 'target', true, 52);
+        if (s === 'cover' && !q.talk.length) add('cover', 869, 645, 'かばう', 'target', true, 28);
       }
     }
     if (q.map === 'stage') {
@@ -612,7 +627,7 @@ const MioField = (() => {
     const q = Q(),
       s = q.step,
       id = n.id;
-    if (!inReach(q, n)) return;
+    if (!canUse(q, n)) return;
     clearWalk();
     const facing=n.kind==='site'||n.link===5?MountainArt.landmark(n):n;
     q.dir = direction(facing.x - q.x, facing.y - q.y);
@@ -721,7 +736,7 @@ const MioField = (() => {
         if (s === 'pool') return reveal();
         return battle('giant');
       case 'mio2':
-        return say('澪', s === 'cabin' ? 'あの小屋に湯船があります。急ぎましょう。' : '……はい、もしもし。');
+        return say('澪', s === 'cabin' ? 'あの小屋に湯船があります。急ぎましょう。' : '＠君、危ない！');
       case 'cover':
         q.coverFrom={x:q.x,y:q.y};
         Object.assign(q,{x:869,y:659,dir:1});
@@ -960,10 +975,16 @@ const MioField = (() => {
     layout = '';
     sync();
   }
+  // The marker is a walk-to destination. Both input methods test the
+  // player's chest against the whole beam, including away from the marker.
+  function canUse(q,n){
+    if(n.id!=='cover')return inReach(q,n);
+    return !!SpringStage.beamStop({x:q.x/2,y:q.y/2});
+  }
   function nearby() {
     const q = Q();
     return objects()
-      .filter((o) => inReach(q, o))
+      .filter((o) => canUse(q, o))
       .sort((a, b) => Number(b.main) - Number(a.main) || far(a, q) - far(b, q))[0];
   }
   function nextLine(q) {
@@ -987,7 +1008,7 @@ const MioField = (() => {
     if (q.talk.length) {
       // Key and touch input can both arrive before the next render.
       syncLineClock(q);
-      interlude=SpringStage.returnFlight(q,timer-lineStart);
+      interlude=SpringStage.transition(q,timer-lineStart);
       if(!interlude)nextLine(q);
     } else if (q.menu || q.duel) return select(commands()[cursor]?.[0]);
     else {
@@ -1088,7 +1109,7 @@ const MioField = (() => {
     const top = ranked[0],
       o = top && top[1] < (top[0].kind === 'giant' ? 114 : top[0].kind === 'disk' ? 86 : 53) ? top[0] : null;
     clearWalk();
-    if (o && inReach(q, o)) {
+    if (o && canUse(q, o)) {
       use(o);
       save();
       return;
@@ -1201,7 +1222,7 @@ const MioField = (() => {
     if (aim && !path.length) {
       const n = objects().find((o) => o.id === aim.id);
       aim = null;
-      if (n && inReach(q, n)) {
+      if (n && canUse(q, n)) {
         use(n);
         save();
       } else notify('別の方向から近づこう。');
@@ -1300,7 +1321,7 @@ const MioField = (() => {
         q.menu=null;
         layout='';
         clearWalk();
-        if(target && inReach(q,target)) {use(target);save();return;}
+        if(target && canUse(q,target)) {use(target);save();return;}
         aim=target;
         path=routeTo(dest,target?target.r-10:6);
         if(!path.length)aim=null;
@@ -1313,6 +1334,7 @@ const MioField = (() => {
     if (lastLine !== voice) {
       // A quick first press must not snap the approaching patrol to its destination.
       const focus=q.talk[0]?.[2];
+      if(q.map==='spring'&&q.after==='saveLife'&&q.talk.length===1)Music.scene('quiet');
       arrivalOffset=focus==='watch'?(previousCue==='arrival'?Math.max(SpringStage.hiddenMs,timer-lineStart):RpgPaint.arrivalMs):0;
       lineStart=timer;
       previousCue=focus;
@@ -1324,6 +1346,7 @@ const MioField = (() => {
     if (!q) return;
     if (StatusMenu.open()) return;
     timer += interlude ? Math.min(ms,90) : ms;
+    if(interlude)SpringStage.advanceShot(interlude,timer-lineStart);
     if(interlude && timer-lineStart>=interlude.until){
       interlude=null;
       nextLine(q);
@@ -1368,7 +1391,8 @@ const MioField = (() => {
     if (S.mio.joined && members.length<3 && (q.kind==='hike'||(q.kind==='main' && q.map!=='hut' && q.after!=='plaza')))members.push(-2);
     const positions = Mountain.has(q.map) ? hikingParty(q,tail,members.length,pass) : formation(q, q.dir, tail, members.length, pass, 50);
     const followers = members.map((id, i) => ({id, ...positions[i]}));
-    RpgPaint.draw(tex.context, bg, interlude?.pose||q, camera, timer, frame, targets, followers, path.at(-1), timer - lineStart, S.mio.joined, timer-lineStart+arrivalOffset);
+    const age=timer-lineStart-(interlude?.start||0);
+    RpgPaint.draw(tex.context, bg, interlude?.pose||q, camera, timer, frame, targets, followers, path.at(-1), age, S.mio.joined, age+arrivalOffset);
     sync();
     if (timer - autosave > 1050) {
       save();

@@ -25,7 +25,6 @@ const Commands = (() => {
       sweep: {name:'なぎ払い', target:'all', range:220, cost:2, desc:'範囲内の敵全員に12ダメージずつ。'},
       dodge: {name:'身かわし', target:'self', desc:'次の通常攻撃に対する回避率を75％にする。'},
     };
-    if (u.role === 'giant') list.item = {name:'かばう', target:'hero', range:340, desc:'次の攻撃から用務員を守る。'};
     if (u.role === 'friend') {
       const kind = residents[u.id].skill, [name,desc] = skills[kind];
       list.skill = {name, desc, target:['hero','enemy','party','hero'][kind], range:[320,280,320,320][kind]};
@@ -39,6 +38,9 @@ const Commands = (() => {
       list.tsubame = {name:'ツバメキック',target:'enemy',range:290,cost:3,
         desc:'茜と特訓した両足蹴り。敵１体に強力な一撃。'};
     }
+    // Retain the giant's original F binding and all saved skill indices.
+    list[u.role==='giant'?'item':'cover']={name:'かばう',target:'self',cover:true,
+      desc:'敵と味方の間で通常攻撃を一度弾く。構えたまま移動可。Ｘで解除。'};
     return list;
   }
   function power(u, weapon = Weapons.get(u)) {
@@ -49,7 +51,7 @@ const Commands = (() => {
   }
   function valid(list, actorId) {
     return Array.isArray(list) && list.length === keys.length && new Set(list).size === keys.length &&
-      list.every(id => presets.some(p => p.includes(id)) ||
+      list.every(id => presets.some(p => p.includes(id)) || (id==='cover'&&actorId!=='-2') ||
         (actorId === '-1' && S.akane?.done && ['claw','cannon','tsubame'].includes(id)));
   }
   function migrate() {

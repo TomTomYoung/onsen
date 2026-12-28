@@ -400,7 +400,7 @@ const Akane = (() => {
     if(interlude){
       if(clock<interlude.until)return;
     }else if(isMio()){
-      interlude=SpringStage.returnFlight(step.q,clock);
+      interlude=SpringStage.transition(step.q,clock);
       if(interlude){
         $('.ak-foot').replaceChildren();
         return;
@@ -435,7 +435,10 @@ const Akane = (() => {
     play();
   }
   function draw(){
-    if(isMio())return book.draw(ctx,run.frame.scene,step,clock,interlude?.pose);
+    if(isMio()){
+      if(interlude)SpringStage.advanceShot(interlude,clock);
+      return book.draw(ctx,run.frame.scene,step,clock-(interlude?.start||0),interlude?.pose);
+    }
     if(book){
       const duration=step.motion.duration;
       EpisodeArt.draw(ctx,book,chapters[run.ch],run.frame,prev,step,duration?Math.min(1,clock/duration):1,performance.now(),step.stats);

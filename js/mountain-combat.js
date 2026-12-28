@@ -73,7 +73,7 @@ const MountainCombat = (() => {
     EnemyGroup.adjust(f,slot,gain);
     fx(unit,'＋'+gain,'#99ffb7');
   }
-  function attack(f,attacker,target,a,covered,api){
+  function attack(f,attacker,target,a,api){
     const {fx,say,lunge}=api;
     const i=attacker.species,[,,power,move]=list[i];
     const base=attacker.slot===-1?f.damage:power;
@@ -93,16 +93,15 @@ const MountainCombat = (() => {
         say('修理機が'+damaged.name+'を修理した。');f.turn++;return;
       }
     }
-    if(i===10 && !covered)target=f.units.find(u=>u.slot && u.hp && !(u.swallowed>f.time))||target;
     const heavy=a.heavy,amount=heavy?base*2+2:base;
     lunge(attacker.slot,target.slot,amount,heavy);
-    Object.assign(f.action,{species:i,covered,projectile:[2,5,6,12,18,20].includes(i)});
+    Object.assign(f.action,{species:i,projectile:[2,5,6,12,18,20].includes(i)});
     if(f.action.projectile)f.action.contact=390;
     say(attacker.name+'　'+move+' → '+target.name,1500);
   }
   function contact(f,a,target,{hurt,fx,say}){
     const i=a.species,origin=EnemyGroup.at(f,a.slot),hp=target.hp,defended=target.guard;
-    hurt(target,a.amount,a.heavy,false,a.covered);
+    hurt(target,a.amount,a.heavy,false);
     const lost=hp-target.hp;
     if(defended||!lost)return;
     if(i===1 && !f.stolen){

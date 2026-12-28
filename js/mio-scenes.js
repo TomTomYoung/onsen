@@ -53,29 +53,49 @@ const MioScenes=(()=>{
     const move=(a,d)=>beat(age,a,d);
     const {rect,oval,line,person,silver,giant,local,text,shoe}=paint;
     const walk=u=>u>0&&u<1?Math.floor(ms/95)%4:0;
+    const [speaker,,cue]=q.talk[0];
+    const voice=(x,y)=>{
+      if(speaker!=='史郎'&&speaker!=='史郎と巨人')return;
+      const pulse=still.matches?.6:.22+.78*(.5+.5*Math.cos(ms/75))**2;
+      paint.core(x,y,pulse);
+    };
     if(k==='soak'||k==='window'){
       const bath=k==='soak';
       person(0,463,173,3,1.55);
       if(bath){
         // The lip of the pool hides the lower body. The silver stitches come
         // into view only after Shiro explains what his core does.
-        const u=left===5?move(140,830):1;
-        const x=310,y=258-53*u;
-        c.save();c.beginPath();c.rect(x-24,y-58,48,58-u*12);c.clip();
-        person(-1,x,y,u<1?2:1,1.64,walk(u));c.restore();
-        if(u>.6)oval(x,y-12*u,18,1,'#bafaff');
-        if(left===2){
+        // Walk in once. Only after the giant has stopped at the window do
+        // we leave the water, returning to the field's actual interaction
+        // point or the next mark beside Mio in the event viewer.
+        const start={x:q.x/2,y:q.y/2},dest=q.exitPool||start;
+        const enter=cue==='enterPool'?move(140,830):1;
+        const leave=cue==='leavePool'?move(1330,1150):0;
+        const x=lerp(lerp(start.x,310,enter),dest.x,leave);
+        const y=lerp(lerp(start.y,205,enter),dest.y,leave);
+        const depth=Math.min(enter*2,1,2*(1-leave));
+        const dir=enter<1?2:leave>0&&!q.exitPool?0:1;
+        c.save();c.beginPath();c.rect(x-24,y-58,48,58-depth*12);c.clip();
+        person(-1,x,y,dir,1.64,walk(enter)||walk(leave));c.restore();
+        if(depth>.6)oval(x,y-12*depth,18,1,'#bafaff');
+        if(cue==='thread'){
           const thread=move(240,1150);
           for(const side of [-1,1])for(let i=0;i<19*thread;i++){
             rect(x+7+i*side,y-20+Math.round(Math.sin(i*.48)*3),2,2,i%3?'#f5ffff':'#72d7f2');
           }
         }
-      }else person(-1,411,184,left>=10?1:2,1.6);
-      if(!bath||left===1){
+        voice(x+6,y-19);
+      }else{
+        const faceMio=left>=20||cue==='surprise'||(cue==='hire'&&move(340,240)>.5);
+        person(-1,411,184,faceMio?1:2,1.6);
+        voice(416,165);
+      }
+      if(!bath||cue==='leavePool'){
         const up=bath?move(290,730):1;
         c.save();c.beginPath();c.rect(281,0,98,85);c.clip();
-        giant(328,156+79*(1-up),1.16,'pal',0);
-        if(!bath && left===4){
+        const bow=cue==='bow'?move(200,420)-move(980,460):0;
+        giant(328,156+79*(1-up)+13*bow,1.16,'pal',0);
+        if(!bath && cue==='tear'){
           const h=71+Math.round(move(100,940)*11);
           oval(341,h,2,3,'#87eaff');rect(340,h-2,1,3,'white');
         }
@@ -92,6 +112,7 @@ const MioScenes=(()=>{
       const leave=left===1?move(540,960):0;
       const sx=420+119*put,sy=352+61*drop-24*Math.sin(Math.PI*put)+50*put;
       person(-1,358,482,1,1.56);
+      voice(363,463);
       person(0,420-19*leave,478-46*leave,leave?2:3,1.55,walk(leave));
       local(503,468,1,()=>{
         // Fold the near forearm up as one piece instead of drawing a second fist.
