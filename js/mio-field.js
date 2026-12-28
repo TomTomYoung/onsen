@@ -138,7 +138,7 @@ const MioField = (() => {
   }
   function resume() {
     const q = Q();
-    pan = null;
+    pan = interlude = null;
     Mountain.migrate(q);
     if (q.map === 'spring' && q.step === 'pool' && !q.after &&
         q.talk[0]?.[1].startsWith('下の団地に湯を送る水路')) springIntro(q);
@@ -812,7 +812,7 @@ const MioField = (() => {
   let cursor = 0,
     lineStart = 0,
     lastLine = '',
-    arrivalOffset=0, previousCue = '';
+    arrivalOffset=0, previousCue = '', interlude=null;
   function battle(id, prev) {
     clearWalk();
     pop = null;
@@ -966,8 +966,17 @@ const MioField = (() => {
       .filter((o) => inReach(q, o))
       .sort((a, b) => Number(b.main) - Number(a.main) || far(a, q) - far(b, q))[0];
   }
+  function nextLine(q) {
+    const line = q.talk.shift();
+    if (q.after === 'springIntro') moveShot(line[2], q.talk[0]?.[2]);
+    if (!q.talk.length) {
+      const after = q.after;
+      q.after = '';
+      continueEvent(after);
+    }
+  }
   function interact() {
-    if (!active() || stageIs('walkIn')) return;
+    if (!active() || stageIs('walkIn') || interlude) return;
     const q = Q();
     if (pan) {
       // Confirm during a pan completes the camera move, never the unread line.
@@ -976,13 +985,10 @@ const MioField = (() => {
       return;
     }
     if (q.talk.length) {
-      const line = q.talk.shift();
-      if (q.after === 'springIntro') moveShot(line[2], q.talk[0]?.[2]);
-      if (!q.talk.length) {
-        const after = q.after;
-        q.after = '';
-        continueEvent(after);
-      }
+      // Key and touch input can both arrive before the next render.
+      syncLineClock(q);
+      interlude=SpringStage.returnFlight(q,timer-lineStart);
+      if(!interlude)nextLine(q);
     } else if (q.menu || q.duel) return select(commands()[cursor]?.[0]);
     else {
       const n = nearby();
@@ -1216,7 +1222,7 @@ const MioField = (() => {
       q.hp,
       q.energy,
       q.menu,
-      line, Commands.heroName(), !!pan,
+      line, Commands.heroName(), !!pan, !!interlude,
       cursor,
       n?.id,
       status,
@@ -1239,7 +1245,7 @@ const MioField = (() => {
     elQ('act').classList.toggle('gold', !!n);
     elQ('notice').hidden = !status || !!line || open;
     elQ('notice').textContent = status;
-    elQ('msg').hidden = !line;
+    elQ('msg').hidden = !line || !!interlude;
     if (line)
       elQ('msg').innerHTML =
         (line[0].includes('澪') ? face(0, 84) : '') +
@@ -1302,11 +1308,7 @@ const MioField = (() => {
       });
     }
   }
-  function tick(time, ms) {
-    const q = Q();
-    if (!q) return;
-    if (StatusMenu.open()) return;
-    timer += ms;
+  function syncLineClock(q) {
     const voice = q.step + (q.talk[0]?.[1] || '');
     if (lastLine !== voice) {
       // A quick first press must not snap the approaching patrol to its destination.
@@ -1316,6 +1318,18 @@ const MioField = (() => {
       previousCue=focus;
       lastLine = voice;
     }
+  }
+  function tick(time, ms) {
+    const q = Q();
+    if (!q) return;
+    if (StatusMenu.open()) return;
+    timer += interlude ? Math.min(ms,90) : ms;
+    if(interlude && timer-lineStart>=interlude.until){
+      interlude=null;
+      nextLine(q);
+      save();
+    }
+    syncLineClock(q);
     Landline.ring(q.step === 'ring' && !q.talk.length && !q.menu);
     if (q.step === 'walkIn') {
       q.enterMs += Math.min(65, ms);
@@ -1354,7 +1368,7 @@ const MioField = (() => {
     if (S.mio.joined && members.length<3 && (q.kind==='hike'||(q.kind==='main' && q.map!=='hut' && q.after!=='plaza')))members.push(-2);
     const positions = Mountain.has(q.map) ? hikingParty(q,tail,members.length,pass) : formation(q, q.dir, tail, members.length, pass, 50);
     const followers = members.map((id, i) => ({id, ...positions[i]}));
-    RpgPaint.draw(tex.context, bg, q, camera, timer, frame, targets, followers, path.at(-1), timer - lineStart, S.mio.joined, timer-lineStart+arrivalOffset);
+    RpgPaint.draw(tex.context, bg, interlude?.pose||q, camera, timer, frame, targets, followers, path.at(-1), timer - lineStart, S.mio.joined, timer-lineStart+arrivalOffset);
     sync();
     if (timer - autosave > 1050) {
       save();
@@ -1362,7 +1376,7 @@ const MioField = (() => {
     }
   }
   function reset() {
-    pan = null;
+    pan = interlude = null;
     clearWalk();
     screen?.destroy();
     screen = bg = null;

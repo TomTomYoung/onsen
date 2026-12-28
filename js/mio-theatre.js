@@ -175,7 +175,7 @@ const MioTheatre = (() => {
     }
     return {x:clamp(x-480/zoom,0,bg.width-960/zoom),y:clamp(y-246/zoom,0,bg.height-456/zoom),zoom};
   }
-  function draw(ctx,scene,step,time) {
+  function draw(ctx,scene,step,time,transitionPose) {
     if(scene!==current){
       arrivalOffset=scene.focus==='watch' ?
         (current?.focus==='arrival'?Math.max(SpringStage.hiddenMs,arrivalAge):RpgPaint.arrivalMs) : 0;
@@ -190,7 +190,7 @@ const MioTheatre = (() => {
       return;
     }
     if(scene.focus==='arrival')arrivalAge=time;
-    const {bg,objects}=scenery,q=scene.q,cam=camera(q,scene.focus,bg,time);
+    const {bg,objects}=scenery,q=transitionPose||scene.q,cam=camera(q,scene.focus,bg,time);
     // Choices and battle captions hold the finished pose of the preceding
     // line. In particular, do not send Mio up to the post a second time.
     const age=step.q?time:6000;
@@ -246,7 +246,7 @@ const MioTheatre = (() => {
     }
   }
   // Autoplay must let silent actions finish even on very short lines.
-  const hold=step=>step.q?.step==='rush'?3210:({arrival:3940,control:3300,lift:2490,flow:3020,repel:2020}[step.focus]||1900);
+  const hold=step=>step.q?.step==='rush'?3210:({arrival:3940,control:3300,lift:2490,repel:2020}[step.focus]||1900);
   const portrait=who=>/^(三浦 )?澪($|[（の])/.test(who);
   return {portrait,k:1,name:resident.first,full:resident.name,title:'ひなた湯を救え！',prepare,frame,draw,hold,release};
 })();

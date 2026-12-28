@@ -49,7 +49,7 @@ const url = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'.
     await p.setViewportSize({width:800,height:450});
     // Replay both branches, try a wrong answer in both photos, and check
     // the dialogue against the actual box on a small landscape screen.
-    const result=await p.evaluate(()=>{
+    const result=await p.evaluate(async()=>{
       const $=s=>document.querySelector('#akane '+s);
       const press=k=>window.dispatchEvent(new KeyboardEvent('keydown',{key:k}));
       const overflow=[],reports=[];
@@ -62,7 +62,7 @@ const url = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'.
             overflow.push(e.innerText.slice(0,45));
         }
       };
-      function watch(i,alt){
+      async function watch(i,alt){
         $('.ak-grid [data-pick="'+i+'"]').click();
         const lines=[],seen=new Set();
         for(let j=0;j<100;j++){
@@ -73,6 +73,16 @@ const url = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'.
           }
           inspect();
           const text=$('.ak-foot').innerText;
+          if(!text){
+            // Rapid advance cannot bypass the silent return or read its next line.
+            assertReturning();
+            press('a');
+            assertReturning();
+            const deadline=performance.now()+8000;
+            while(!$('.ak-line')&&performance.now()<deadline)await new Promise(requestAnimationFrame);
+            if($('.ak-line b')?.textContent!=='黒い警備機')throw Error('Missing patrol after phone');
+            continue;
+          }
           if(text.includes('＠')||text.includes('undefined'))throw Error(text);
           lines.push(text);
           const options=[...document.querySelectorAll('#akane .ak-actions [data-pick]')];
@@ -90,8 +100,12 @@ const url = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'.
         }
         throw Error('Loop '+i+' '+lines.slice(-3));
       }
-      for(let i=0;i<23;i++)reports.push(watch(i,false));
-      const alt=[7,16,17,18,20,22].map(i=>watch(i,true));
+      function assertReturning(){
+        if(!$('.ak-head span').textContent.startsWith('09')||$('.ak-line'))throw Error('Unexpected interlude');
+      }
+      for(let i=0;i<23;i++)reports.push(await watch(i,false));
+      const alt=[];
+      for(const i of [7,16,17,18,20,22])alt.push(await watch(i,true));
       return {reports,alt,overflow:[...new Set(overflow)]};
     });
     assert.deepEqual(result.overflow,[]);
@@ -120,6 +134,8 @@ const url = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'.
       const actors=(cue,t)=>SpringStage.actors(state(cue),t);
       const cam=SpringStage.camera(state('question'),0);
       const above=(2*(SpringStage.hover.y-39)-cam.y)*cam.zoom;
+      const phone=state('flow'),early=SpringStage.returnFlight(phone,0),late=SpringStage.returnFlight(phone,8500);
+      const path=shot=>Array.from({length:71},(_,i)=>RpgPaint.patrolPose(shot.pose,shot.pose.returnAt+i*20));
       return {
         before:at('care',5000),entry:[0,1250,2340,2520,3130,3830].map(t=>at('arrival',t)),
         speakers:shots.filter(s=>s.who==='黒い警備機').map(s=>s.focus),
@@ -127,8 +143,9 @@ const url = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'.
         shot:at('control',300),leaving:at('control',920),gone:at('control',1350),
         absent:['regroup','recover','lift','flow'].map(k=>at(k,1570)),
         battle:MioTheatre.prepare()[7].steps.filter(s=>s.q).map(s=>RpgPaint.patrolPose(s.q,2000)),
-        dive:at('flow',2330),target:at('target',0),
-        aim:at('flow',2990),exit:at('repel',1800).x,after:at('landIn',0),
+        phone:at('flow',12000),early:path(early),late:path(late),target:at('target',0),
+        beforeReturn:RpgPaint.patrolPose(early.pose,early.pose.returnAt-1),
+        turn:early.pose.returnAt,exit:at('repel',1800).x,after:at('landIn',0),
         waiting:actors('arrival',100),first:actors('arrival',1150),second:actors('arrival',1740),cover:actors('arrival',2350),
         pulse:actors('control',1050),out:actors('control',1800),last:actors('control',2720),
         ready:actors('control',3200),
@@ -162,8 +179,18 @@ const url = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'.
     assert(flight.leaving.x>flight.hover.x && flight.leaving.x<672);
     assert.equal(flight.gone,null);
     assert(flight.absent.concat(flight.battle).every(x=>x===null));
-    assert(flight.dive.x>flight.target.x && flight.dive.y<flight.target.y);
-    assert.equal(flight.aim.y,flight.target.y);
+    assert.equal(flight.phone,null);
+    assert.equal(flight.beforeReturn,null);
+    assert(flight.turn>990);
+    assert.deepEqual(flight.early,flight.late);
+    assert(flight.early[0].x-43*flight.early[0].scale>672);
+    assert(flight.early[23].x<630 && flight.early[23].y<190);
+    assert(flight.early[44].y>210 && flight.early[44].y<270);
+    for(const [i,pose] of flight.early.entries()){
+      const prev=flight.early[i-1]||pose;
+      assert(pose.x<=prev.x && pose.y>=prev.y && Math.hypot(pose.x-prev.x,pose.y-prev.y)<7);
+    }
+    assert.deepEqual(flight.early.at(-1),flight.target);
     assert(flight.start.hero.x<flight.start.mio.x);
     assert(flight.block.mio.x<flight.block.hero.x && flight.block.hero.x<flight.target.x);
     assert.equal(flight.fallen.hero.fall,1);
@@ -196,12 +223,17 @@ const url = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'.
     // Start continuous playback via touch. Use the real advance key to
     // fast-forward ordinary lines. Take the correct answer at both prompts.
     await p.tap('#akane .ak-all');
-    const chain=await p.evaluate(()=>{
+    const chain=await p.evaluate(async()=>{
       const $=s=>document.querySelector('#akane '+s);
       const visited=new Set();
       let last='';
       for(let j=0;j<300;j++){
         if($('.ak-foot [data-cmd=start]'))return [...visited];
+        if(!$('.ak-foot').innerText){
+          const deadline=performance.now()+8000;
+          while(!$('.ak-line')&&performance.now()<deadline)await new Promise(requestAnimationFrame);
+          if(!$('.ak-line'))throw Error('Return flight stalled');
+        }
         visited.add($('.ak-head span').textContent.slice(0,2));
         if($('.ak-actions')&&$('.ak-foot').innerText.includes('写真に合う')&&last.includes('運動会'))
           $('.ak-actions [data-pick="1"]').click();

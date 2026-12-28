@@ -69,12 +69,17 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
     await p.tap('.ak-all');
     const seen=new Set();
     for(const id of ['slime','giant','tanuki','invader','end']){
-      const result=await p.evaluate(()=>{
+      const result=await p.evaluate(async()=>{
         const $=s=>document.querySelector('#akane '+s), visited=[];
         let last='';
         for(let j=0;j<300;j++){
           if(document.querySelector('.ak-play'))return {visited,done:false};
           if($('.ak-foot [data-cmd=start]'))return {visited,done:true};
+          if(!$('.ak-foot').innerText){
+            const deadline=performance.now()+8000;
+            while(!$('.ak-line')&&performance.now()<deadline)await new Promise(requestAnimationFrame);
+            if($('.ak-line b')?.textContent!=='黒い警備機')throw Error('Return flight stalled');
+          }
           visited.push($('.ak-head span').textContent.slice(0,2));
           if($('.ak-actions')&&$('.ak-foot').innerText.includes('写真に合う')&&last.includes('運動会'))
             $('.ak-actions [data-pick="1"]').click();
