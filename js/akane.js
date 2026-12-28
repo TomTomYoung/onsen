@@ -10,6 +10,7 @@ const Akane = (() => {
   const direct=eventName==='mio'?1:eventName==='akane'?2:null;
   const person=k=>k===1?MioTheatre:EpisodeBooks[k]||null;
   const isMio=()=>book===MioTheatre;
+  let proofOriginal=null;
   let previousMusic, viewMode=0, returnIndex=0;
   let modes, maps, fights;
   let watching=false, auto=false, continuous=false, speed=1, mode='', paused=false;
@@ -112,6 +113,7 @@ const Akane = (() => {
       <button data-pick="${chapters.length}" class="ak-all">▶ ${book?"選択に沿って連続再生":"全23場面を自動再生"}</button></div>`;
   }
   function list(initial=0){
+    if(proofOriginal){chapters=proofOriginal;proofOriginal=null;continuous=auto=false;}
     clear();
     Music.scene('town');
     mode='list';
@@ -119,7 +121,7 @@ const Akane = (() => {
     root.innerHTML=`<section class="ak-list"><header><div><small>イベント確認　／　${book?.full||'野中 茜'}</small>
       ${tabs()}</div><div>${viewMode?'':pageControls(chapters.length+1,24)}${fromCatalogue?'<button data-cmd="catalogue">人物一覧</button> ':''}<button data-cmd="exit">${StartMenu.open()?"タイトルへ":"団地へ"}</button></div></header>
       ${entries()}
-      <div class="ak-note">${note}　／　${modes.length>1?'Ｑ・Ｅ 切替　／　':''}本編のセーブに影響しません　／　Ｓ 戻る</div></section>`;
+      <div class="ak-note">${isMio()&&!viewMode?'<button data-cmd="proof">電話の原稿照合</button> ':''}${note}　／　${modes.length>1?'Ｑ・Ｅ 切替　／　':''}本編のセーブに影響しません　／　Ｓ 戻る</div></section>`;
     select(initial);
   }
   function theatre(k=2){
@@ -355,7 +357,14 @@ const Akane = (() => {
       foot.classList.add('ak-between');
       foot.innerHTML='<small>'+(book?.full||'野中 茜')+'　　'+pad(run.ch+1)+' / '+chapters.length+'</small><div>'+(step.caption||frame.place)+'</div>';
     }else if(step.options){
-      foot.innerHTML='<b>'+step.body+'</b><div class="ak-actions">'+step.options.map(([s],i)=>'<button data-pick="'+i+'">'+s+'</button>').join('')+'</div>';
+      if(proofOriginal){
+        foot.innerHTML='<b></b><div class="ak-actions"></div>';
+        foot.querySelector('b').textContent=step.body;
+        step.options.forEach(([name],i)=>{
+          const b=document.createElement('button');b.textContent=name;b.dataset.pick=i;
+          foot.querySelector('.ak-actions').append(b);
+        });
+      }else foot.innerHTML='<b>'+step.body+'</b><div class="ak-actions">'+step.options.map(([s],i)=>'<button data-pick="'+i+'">'+s+'</button>').join('')+'</div>';
       select(0);showKeys();
     }else if(step.film){
       foot.innerHTML='<b>鉄平　　左右で映像を送って、Ａで止める。</b><div class="ak-actions"><button data-cmd="rew">◀</button><input type="range" aria-label="映像の時刻" min="0" max="8" value="0" step=".1"><button data-cmd="fwd">▶</button><button data-cmd="freeze">止める</button></div>';
@@ -465,6 +474,17 @@ const Akane = (() => {
         grid.scrollTop=c==='up'?0:grid.scrollHeight;
         return;
       }
+      case 'proof':{
+        if(!watching||!isMio()||mode!=='list'||viewMode)return;
+        const shot=chapters[0].steps.find(t=>t.q?.map==='office'&&t.q.after==='meet');
+        if(!shot)return;
+        return PhoneProof.open(shot,steps=>{
+          proofOriginal=chapters;
+          chapters=[{title:'管理室・電話（原稿確認）',steps}];
+          auto=continuous=false;
+          start(fresh());
+        });
+      }
       case 'exit':return close();
       case 'catalogue':return catalogue((book?.k||2)-1);
       case 'back':return back();
@@ -497,6 +517,7 @@ const Akane = (() => {
     if(!paused&&b&&(e.movementX||e.movementY))select([...root.querySelectorAll('[data-pick]')].indexOf(b));
   });
   addEventListener('keydown',e=>{
+    if(document.querySelector("#phoneProof[open]"))return;
     if(!open()||e.metaKey||e.ctrlKey||e.altKey)return;
     if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('#controls > button'))return;
     e.stopImmediatePropagation();e.preventDefault();
