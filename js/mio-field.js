@@ -58,7 +58,7 @@ const MioField = (() => {
   const poolShots = {
     pair: { x: 572, y: 623, zoom: 2.15 },
     giant: { x: 570, y: 374, zoom: 1.55 },
-    disk: { x: 1054, y: 372, zoom: 1.86 },
+    disk: { x: SpringStage.wreck.x*2, y: (SpringStage.wreck.y-12)*2, zoom: 1.86 },
   };
   let pan = null;
   function springIntro(q) {
@@ -181,6 +181,11 @@ const MioField = (() => {
         if(q.hp<=0)q.hp=Math.max(1,S.hp);
       }
     }
+    if(q.map==='spring' && q.step==='cover' && q.talk.length) {
+      const lines=q.after==='saveLife'?MioLines.wound():MioLines.fall();
+      const updated=lines.slice(-q.talk.length);
+      if(updated[0][1]===q.talk[0][1])q.talk=updated;
+    }
     // Old saves can be mid-conversation or waiting for the second interaction.
     if (q.kind === 'main' && (q.step === 'bench' || q.after === 'bench')) {
       const atDoor = q.map === 'town' && Math.hypot(q.x - 837, q.y - 956) <= 180;
@@ -231,6 +236,8 @@ const MioField = (() => {
     clearWalk();
     tail = [];
     timer = 0;
+    lastLine=previousCue='';
+    lineStart=arrivalOffset=0;
     lastStep = 0;
     pop = null;
     layout = '';
@@ -414,6 +421,7 @@ const MioField = (() => {
 
     if (name === 'saveLife') {
       S.mio.fused = true;
+      delete q.coverFrom;
       q.step = 'cabin';
       field.cameras.main.flash(390, 160, 230, 254);
       return speak(MioLines.pulse(),'cabin');
@@ -556,7 +564,7 @@ const MioField = (() => {
           first ? 228 : 124,
         );
       if (first) {
-        add('disk', 1053, 390, '輸送船を押す', 'disk', stageIs('lure'), 124);
+        add('disk', SpringStage.wreck.x*2, SpringStage.wreck.y*2, '輸送船を押す', 'disk', stageIs('lure'), 124);
         add('west', 194, 420, '対岸から呼ぶ', 'flag', stageIs('lure'), 87);
         const beside = q.sawSpring && (s === 'pool' || q.after === 'fight');
         add('chain', beside ? 608 : 906, beside ? 660 : 239, '澪と話す', 'npc', false, 78, 0);
@@ -715,6 +723,7 @@ const MioField = (() => {
       case 'mio2':
         return say('澪', s === 'cabin' ? 'あの小屋に湯船があります。急ぎましょう。' : '……はい、もしもし。');
       case 'cover':
+        q.coverFrom={x:q.x,y:q.y};
         Object.assign(q,{x:869,y:659,dir:1});
         field.cameras.main.shake(230, 0.012);
         return speak(MioLines.wound(), 'saveLife');
@@ -799,7 +808,7 @@ const MioField = (() => {
   let cursor = 0,
     lineStart = 0,
     lastLine = '',
-    previousCue = '';
+    arrivalOffset=0, previousCue = '';
   function battle(id, prev) {
     clearWalk();
     pop = null;
@@ -1211,7 +1220,7 @@ const MioField = (() => {
     ]);
     if (stamp === layout) return;
     layout = stamp;
-    el('quest').classList.toggle('spring-shot', !!pan || q.after === 'springIntro');
+    el('quest').classList.toggle('spring-shot', !!pan || q.after === 'springIntro' || SpringStage.active(q));
     el('quest').classList.toggle('panning', !!pan);
     elQ('drill').hidden = !stageIs('ring', 'meet') || (!!line && q.after !== 'ring') || open;
     elQ('region').textContent = stageIs('ring') ? '勤務初日　２号棟１階・管理室' : here()[2];
@@ -1294,7 +1303,8 @@ const MioField = (() => {
     if (lastLine !== voice) {
       // A quick first press must not snap the approaching patrol to its destination.
       const focus=q.talk[0]?.[2];
-      if(focus!=='watch'||previousCue!=='arrival')lineStart=timer-(focus==='watch'?RpgPaint.arrivalMs:0);
+      arrivalOffset=focus==='watch'?(previousCue==='arrival'?timer-lineStart:RpgPaint.arrivalMs):0;
+      lineStart=timer;
       previousCue=focus;
       lastLine = voice;
     }
@@ -1320,10 +1330,10 @@ const MioField = (() => {
     };
     if (q.map === 'spring' && (q.after === 'springIntro' || pan)) camera = springCamera(q, camera);
     if(q.map==='hut' && q.talk.length && q.step==='give') camera={x:240,y:0};
-    if (q.talk.length && q.map === 'spring') {
+    if(SpringStage.active(q))camera=SpringStage.camera(q,timer-lineStart);
+    else if (q.talk.length && q.map === 'spring') {
       if (q.step === 'dry') camera = { x: 384, y: 192 };
       if (q.step === 'cover' || q.step === 'cabin') camera = {x:384,y:RpgPaint.braced(q)?188:233};
-      if (q.after === 'fight') camera = { x: 222, y: 172 };
     }
     const tag = q.map + (Mountain.has(q.map)?Mountain.phase():'') + q.dry + (stageIs('pool', 'lure', 'rush', 'dry') || RpgPaint.braced(q)) + stageIs('pool', 'lure', 'rush');
     if (!bg || painted !== tag) {
@@ -1336,7 +1346,7 @@ const MioField = (() => {
     if (S.mio.joined && members.length<3 && (q.kind==='hike'||(q.kind==='main' && q.map!=='hut' && q.after!=='plaza')))members.push(-2);
     const positions = Mountain.has(q.map) ? hikingParty(q,tail,members.length,pass) : formation(q, q.dir, tail, members.length, pass, 50);
     const followers = members.map((id, i) => ({id, ...positions[i]}));
-    RpgPaint.draw(tex.context, bg, q, camera, timer, frame, targets, followers, path.at(-1), timer - lineStart);
+    RpgPaint.draw(tex.context, bg, q, camera, timer, frame, targets, followers, path.at(-1), timer - lineStart, S.mio.joined, timer-lineStart+arrivalOffset);
     sync();
     if (timer - autosave > 1050) {
       save();
