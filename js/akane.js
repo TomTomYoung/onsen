@@ -10,6 +10,9 @@ const Akane = (() => {
   const direct=eventName==='mio'?1:eventName==='akane'?2:eventName==='proof'?'proof':null;
   const person=k=>k===1?MioTheatre:EpisodeBooks[k]||null;
   const isMio=()=>book===MioTheatre;
+  // Mio.resume() can save before the theatre has mounted on a direct link.
+  // Protect that short interval as well as the ensuing review.
+  let openingProof=direct==='proof';
   let proofOriginal=null,proofReturn=null;
   const proofButton=()=>typeof StoryProof==='undefined'?'':'<button data-cmd="manuscript">原稿照合</button> ';
   let previousMusic, viewMode=0, returnIndex=0;
@@ -129,6 +132,7 @@ const Akane = (() => {
   function theatre(k=2){
     if(k==='proof'){
       catalogue();
+      openingProof=false;
       manuscript();
       return;
     }
@@ -672,6 +676,6 @@ const Akane = (() => {
   }
   const soundScene=()=>open() && mode==='story' && isMio() && !paused && !step?.ms &&
     run?.frame?.music!=='quiet' ? step?.q : null;
-  return {open,theatre,catalogue,episodeOption,direct,soundScene,watching:()=>open()&&watching,
+  return {open,theatre,catalogue,episodeOption,direct,soundScene,watching:()=>openingProof||(open()&&watching),
     option:()=>[S.akane?.done?'イベント確認':S.akane?.run?'茜の話を再開':S.akane?.reserved?'予約した回に出発':'もう一つの話',story]};
 })();
