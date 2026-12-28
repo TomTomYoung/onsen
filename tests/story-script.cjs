@@ -75,7 +75,7 @@ for(const [k,chapters] of Object.entries(books)){
     if(s.when&&s.to.endsWith('Yes'))fork.set(s.to,conditions[s.when]);
   }
   if(k==='29'&&ch===7)rows.push('**途中からの確認**　狭い枠で五十枚目まで渡した状態から。通常は第06場で同じ操作を続ける。');
-  if(k==='1'&&ch===7)rows.push('**開戦**　前の場面の「逃げろ！！」で戦闘開始。旗のある対岸から呼ぶか、円盤を押して栓から動かす。');
+  if(k==='1'&&ch===7)rows.push('**開戦**　前の場面の「逃げろ！！」で戦闘開始。旗のある対岸から呼ぶか、輸送船を押して巨人の気を引く。');
   for(const s of cmds){
     if(s.when&&fork.has(s.to)){rows.push('**分岐**　「'+fork.get(s.to)+'」に当てはまる場合は次の分岐先へ。');continue}
     if(s.label){
@@ -108,7 +108,7 @@ for(const [k,chapters] of Object.entries(books)){
     }else if(text(s.caption))rows.push('**画面**　'+text(s.caption));
   }
   if(k==='1'&&ch===7){
-    rows.push('**戦闘中**　湯の中では全回復する。西の旗か東の円盤を攻撃対象にし、澪が栓を抜いた後に巨人を倒す。');
+    rows.push('**戦闘中**　湯の中では全回復する。西の旗か東の輸送船を攻撃対象にし、澪が栓を抜いた後に巨人を倒す。');
     const extra=preview[ch].steps.filter(s=>s.body&&!bodies.includes(text(s.body)));
     for(const s of extra)rows.push('**場面のみ**　'+text(s.body)+(s.options?'　'+s.options.map(o=>o[0]).join(' ／ '):''));
   }
@@ -135,7 +135,7 @@ for(const [k,chapters] of Object.entries(books)){
 }
 assert.equal(Object.keys(script).length,30);
 assert.equal(Object.values(script).flat().length,454);
-assert.equal(script[1][6].bodies.at(-1),'……あかん。逃げろ！！');
+assert.equal(script[1][6].bodies.at(-1),'……あかん、体が勝手に……。逃げろ！！');
 if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify(script));
 else for(const [n,items] of Object.entries(script))
  console.log(two(n),res[n-1].name,items.length,items.reduce((a,c)=>a+c.bodies.length,0),items.reduce((a,c)=>a+c.buttons.length,0));

@@ -163,6 +163,14 @@ const MioField = (() => {
       const [x, y] = atTap ? Bathhouse.besideTap(q.map) : Bathhouse.arrival(q.map);
       Object.assign(q, { x, y, dir: atTap ? 1 : 2 });
     }
+    // Older saves store the dialogue itself. Preserve the cursor when restoring
+    // a scene recorded before the guard's flight and speaking cues were added.
+    if(q.map==='spring' && q.talk.length){
+      if(q.after==='fight' && !q.talk[0][2] && q.talk.length<=MioLines.giant().length)
+        q.talk=MioLines.giant().slice(-q.talk.length);
+      else if(q.step==='cover' && q.talk.some(l=>l[0]==='黒い円盤からの声'))
+        q.talk=(q.after==='saveLife'?MioLines.wound():MioLines.fall()).slice(-q.talk.length);
+    }
     // A save from the old two-part rescue can resume without a second target.
     if (q.kind === 'main' && q.map === 'spring') {
       if (q.step === 'second' || q.step === 'pickup') {
@@ -442,7 +450,7 @@ const MioField = (() => {
     lure: '巨人の気を引き、澪に鎖を引いてもらう',
     rush: '赤い範囲の外へ走って拳をよける',
     dry: '湯が引いた。操られた巨人を止める',
-    cover: '澪の東へ回り込み、黒い円盤のビームからかばう',
+    cover: '澪の東へ回り込み、黒い警備機のビームからかばう',
     cabin: '北西の源泉小屋に入る',
     soak: '源泉小屋の湯に浸かる',
     give: '窓のそばの澪と話す',
@@ -548,7 +556,7 @@ const MioField = (() => {
           first ? 228 : 124,
         );
       if (first) {
-        add('disk', 1053, 390, '円盤を押す', 'disk', stageIs('lure'), 124);
+        add('disk', 1053, 390, '輸送船を押す', 'disk', stageIs('lure'), 124);
         add('west', 194, 420, '対岸から呼ぶ', 'flag', stageIs('lure'), 87);
         const beside = q.sawSpring && (s === 'pool' || q.after === 'fight');
         add('chain', beside ? 608 : 906, beside ? 660 : 239, '澪と話す', 'npc', false, 78, 0);
@@ -763,7 +771,8 @@ const MioField = (() => {
     }
   }
   function reveal() {
-    Q().step = 'lure';
+    // Stage both witnesses in the searchlight, including approaches from the far bank.
+    Object.assign(Q(),{step:'lure',x:536,y:660,dir:2});
     speak(MioLines.giant(), 'fight');
   }
   function rush(d) {
@@ -789,7 +798,8 @@ const MioField = (() => {
 
   let cursor = 0,
     lineStart = 0,
-    lastLine = '';
+    lastLine = '',
+    previousCue = '';
   function battle(id, prev) {
     clearWalk();
     pop = null;
@@ -1282,7 +1292,10 @@ const MioField = (() => {
     timer += ms;
     const voice = q.step + (q.talk[0]?.[1] || '');
     if (lastLine !== voice) {
-      lineStart = timer;
+      // A quick first press must not snap the approaching patrol to its destination.
+      const focus=q.talk[0]?.[2];
+      if(focus!=='watch'||previousCue!=='arrival')lineStart=timer-(focus==='watch'?RpgPaint.arrivalMs:0);
+      previousCue=focus;
       lastLine = voice;
     }
     Landline.ring(q.step === 'ring' && !q.talk.length && !q.menu);
@@ -1335,7 +1348,7 @@ const MioField = (() => {
     clearWalk();
     screen?.destroy();
     screen = bg = null;
-    lastLine = '';
+    lastLine = previousCue = '';
     Landline.reset();
     el('quest').hidden = true;
     el('game').classList.remove('expedition');

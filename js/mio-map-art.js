@@ -74,7 +74,7 @@ const RpgPaint = (() => {
   }
 
   const cue=q=>q.talk[0]?.[2];
-  const braced=q=>q.step==='cover' && ['recover','lift'].includes(cue(q));
+  const braced=q=>q.step==='cover' && ['regroup','recover','lift'].includes(cue(q));
   function build(q, [w, h], seats) {
     if (Mountain.has(q.map)) return MountainArt.build(q);
     if (q.map === 'office') return Office.build();
@@ -134,6 +134,50 @@ const RpgPaint = (() => {
     c.restore();
   }
 
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const arrivalMs=1630;
+  const patrolAim = {x:511,y:299};
+  // Half-resolution map coordinates, shared by the playable field and the theatre.
+  // Cues are stable even if an earlier line is added, skipped or resumed.
+  function patrolPose(q, age) {
+    const key=cue(q), s=q.step;
+    const move=(start,duration)=>{
+      if(reduceMotion.matches)return 1;
+      const u=clamp((age-start)/duration,0,1);
+      return u*u*(3-2*u);
+    };
+    const hovering={x:190,y:165};
+    if(s==='lure' && q.after==='fight'){
+      if(!key)return null;
+      if(key==='arrival'||key==='watch'){
+        // Enter from above the waterway. Bank to brake, then settle over the far rim.
+        const u=move(20,1370), settle=move(1220,arrivalMs-1220);
+        return {x:677-497*u+10*settle, y:160+12*u-7*settle-16*Math.sin(u*Math.PI),
+          scale:.67+.33*u, bank:-.17*Math.sin(u*Math.PI)+.12*(u-settle),
+          thrust:Math.sin(u*Math.PI)};
+      }
+      return hovering;
+    }
+    if(['lure','rush','dry'].includes(s))return hovering;
+    if(s!=='cover')return null;
+    if(key==='regroup'){
+      const u=move(0,1000);
+      return {x:190+103*u,y:165+15*u,bank:.12*Math.sin(u*Math.PI)};
+    }
+    if(key==='recover'||key==='lift')return {x:293,y:180};
+    if(key==='flow'){
+      const u=move(130,1330);
+      return {x:293+218*u, y:180+119*u+56*Math.sin(u*Math.PI),
+        bank:.17*Math.sin(2*u*Math.PI),thrust:-Math.sin(u*Math.PI)};
+    }
+    if(key==='repel'){
+      const recoil=move(250,220), escape=move(790,920);
+      return {x:511+14*recoil+216*escape,y:299-6*recoil-185*escape,
+        bank:-.3*recoil,scale:1-.55*escape,thrust:-escape};
+    }
+    if(key==='land'||key==='landIn')return null;
+    return patrolAim;
+  }
   function draw(c, bg, q, cam, t, frame, objs, follow, end, age, joined = S.mio.joined) {
     const { x: cx, y: cy, zoom = 1 } = cam;
     c.setTransform(zoom, 0, 0, zoom, -cx * zoom, -cy * zoom);
@@ -155,6 +199,7 @@ const RpgPaint = (() => {
         silver,
         fist,
         giant,
+        patrol,
         disk,
         marker,
       }) => {
@@ -193,7 +238,7 @@ const RpgPaint = (() => {
           // Narrative shots are keyed by the cue on each line, including after reload.
           const key=cue(q);
           const smooth=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};
-          const lift=key==='lift', waiting=key==='recover';
+          const lift=key==='lift', waiting=key==='recover'||key==='regroup';
           const taking=lift || waiting;
           const approach=smooth(age/620), hoist=smooth((age-620)/380), carry=smooth((age-1000)/580);
           if (taking) {
@@ -215,36 +260,71 @@ const RpgPaint = (() => {
             disk(602,161);
             if(s==='cover'||s==='cabin')giant(472,262,1.32,'pal',t);
           }
-          const controlled=q.after==='fight' && q.talk.length===1;
-          const ready=key==='target'||key==='flow'||(s==='cover'&&!q.talk.length);
-          const fired=['shield','hit','wounded','aim','repel'].includes(key);
-          if ((q.after==='fight' && q.talk.length<=8) || s==='lure'&&!q.after ||
-              s==='rush' || s==='dry' || taking || ready || fired) {
-            const repel=key==='repel', flee=repel?smooth((age-500)/750):0;
-            // While walking, keep the attacker just inside the right edge of the ordinary field camera.
-            const hovering=s==='cover'&&!q.talk.length;
-            const dx=(hovering?510:ready||fired?565:taking?334:445)+flee*190;
-            const dy=(ready||fired?296:taking?182:156)+bob-flee*100;
-            o(dx,dy-10,43,13,ink);o(dx,dy-13,40,12,'#3b3d52');
-            o(dx,dy-17,35,8,'#171e33');
-            BattleArt.draw(c,'drone',dx,dy+2,65);
-            for(let i=-3;i<=3;i++)r(dx+i*11-2,dy-12,4,2,i%2?'#ff3f53':'#ffbe7d');
-            if(controlled) {
-              line(dx,dy-3,285,200,12,'#ff232d6f');
-              line(dx,dy-3,285,200,4,'#ff2d45');
+          const pose=patrolPose(q,age);
+          if (pose) {
+            const dx=pose.x, dy=pose.y+(reduceMotion.matches?0:bob);
+            const speaking=q.talk[0]?.[0]==='黒い警備機';
+            const drift=(start,ms)=>reduceMotion.matches?1:smooth((age-start)/ms);
+            // The light sweeps past the edge of the bath and catches both witnesses.
+            if(['search','found','refuse'].includes(key)){
+              const u=key==='search'?drift(110,1120):1;
+              const tx=118+((q.x+608)/4-118)*u,ty=227+(q.y/2-227)*u;
+              c.save();
+              const light=c.createLinearGradient(dx,dy,tx,ty);
+              light.addColorStop(0,'#fff8bc94');light.addColorStop(1,'#ffe7892e');
+              c.fillStyle=light;c.beginPath();c.moveTo(dx-4,dy-5);
+              c.lineTo(tx-53,ty);c.lineTo(tx+53,ty);c.lineTo(dx+4,dy-5);c.fill();
+              c.beginPath();c.ellipse(tx,ty,53,13,0,0,2*Math.PI);
+              c.fillStyle='#fff8ba53';c.fill();c.strokeStyle='#fff4a3';c.lineWidth=1.5;c.stroke();
+              c.restore();
             }
-            if (ready || key==='aim' || key==='shield') {
-              o(dx,dy-4,8+bob,7+bob,'#ff334884');o(dx,dy-4,4,4,'#fff9ab');
-              if (key!=='flow')for(let i=0;i<11;i++)r(dx-i*(dx-384)/11,dy-3+i*1.6,4,1,'#ff6978');
+            if(key==='control'||(q.step==='lure'&&!q.after)||q.step==='rush'||q.step==='dry'){
+              const eye=objs.find(n=>n.kind==='giant');
+              const gx=q.step==='rush'&&q.route==='call'?165:(eye?.x??570)/2;
+              const gy=(eye?.y??475)/2-(wet?51:77);
+              line(dx,dy-5,gx,gy,10,'#ff183345');
+              line(dx,dy-5,gx,gy,3,'#ff354c');
+              line(dx,dy-5,gx,gy,1,'#ffb080');
             }
-            if (repel) {
-              silver(498,271,1.3);
-              const p=smooth(age/290);
-              line(495+60*p,259+29*p,500+66*p,260+29*p,5,'#aeffff');
-              if(age>220&&age<740)BattleArt.impact(c,dx,dy-6,(age-220)/520,true,false);
+            patrol(dx,dy,t,{...pose,speaking});
+            if(speaking && key!=='repel')plaque(dx,dy+20,'黒い警備機','#ffbab0');
+            if(key==='charge'||key==='target'||key==='aim'||key==='shield'||(s==='cover'&&!q.talk.length)){
+              const power=key==='charge'?drift(0,780):1;
+              o(dx,dy-4,5+6*power,4+6*power,'#ff173978');
+              o(dx,dy-4,2+power*2,2+power*2,'#fff9ab');
+              if(key!=='charge'){
+                const tx=key==='shield'?q.x/2:384,ty=306;
+                for(let j=0;j<14;j++)r(dx-(dx-tx)*j/14,dy-4+(ty-dy+4)*j/14,4,1,'#ff606e');
+                if(key==='target'||!q.talk.length){
+                  const rad=12+Math.round(9*(1-drift(0,680)));
+                  c.save();c.strokeStyle='#ff435b';c.lineWidth=1.5;
+                  c.beginPath();c.arc(tx,ty,rad,0,Math.PI*2);c.stroke();c.restore();
+                }
+              }
+            }
+            if(key==='aim'){
+              const u=drift(185,700);
+              silver(695-241*u,130+133*u,1.25);
+            }
+            if(key==='repel'){
+              const p=drift(0,267);
+              silver(454,263,1.25);
+              if(age<310){
+                const bx=454+57*p, by=248+44*p;
+                line(bx-9,by-7,bx,by,6,'#53deff');o(bx,by,4,4,'#f8ffff');
+              }
+              if(age>235&&age<735)BattleArt.impact(c,dx,dy-7,(age-235)/500,true,false);
+              if(age>275)for(let i=0;i<11;i++){
+                const f=((age-275+i*51)%560)/560;
+                const sx=dx-12-f*(21+i*3), sy=dy-12+f*(i*6-25);
+                r(sx,sy,3,2,i%2?'#ff701d':'#ffe48a');
+              }
             }
           }
-          if (key==='land') silver(463,317,1.2);
+          if (key==='land'||key==='landIn') {
+            const u=key==='landIn' && !reduceMotion.matches?smooth(age/520):1;
+            silver(454+9*u,263+54*u,1.2);
+          }
         }
         if (q.map==='hut' && (s==='give'||s==='soak'&&q.talk.length===1)) {
           // He is still outside. The sash hides his body below the window.
@@ -362,7 +442,7 @@ const RpgPaint = (() => {
             case 'giant':
               {
                 const west = s === 'rush' && q.route === 'call';
-                const calm = s === 'pool' || (q.after === 'fight' && q.talk.length>1);
+                const calm = s === 'pool' || (q.after === 'fight' && cue(q)!=='control');
                 if (wet) {
                   // Sink the legs under the surface below the surface ripples.
                   c.save();
@@ -424,8 +504,8 @@ const RpgPaint = (() => {
         else person(-1, q.x / 2, q.y / 2, q.dir, q.map === 'bath' ? 1.5 : 1.56, frame);
         if(rescue && key==='hit') {
           const x=q.x/2,y=q.y/2-24;
-          line(565,293,x,y,16,'#ff1f4990');line(565,293,x,y,8,'#ff4437');
-          line(565,293,x,y,3,'#fff99f');
+          line(patrolAim.x,patrolAim.y-4,x,y,16,'#ff1f4990');line(patrolAim.x,patrolAim.y-4,x,y,8,'#ff4437');
+          line(patrolAim.x,patrolAim.y-4,x,y,3,'#fff99f');
           BattleArt.impact(c,x,y,Math.min(.73,age/640),true,true);
         }
         if(key==='fuse') {
@@ -485,7 +565,7 @@ const RpgPaint = (() => {
               phone: '電話',
               mio: '三浦 澪',
               west: '対岸',
-              disk: '円盤',
+              disk: '輸送船',
               north: '源泉',
               hill: '裏山',
               plaza: '澪',
@@ -599,5 +679,5 @@ const RpgPaint = (() => {
       c.restore();
     }
   }
-  return { build, draw, minimap, braced, ripples };
+  return { build, draw, minimap, braced, ripples, patrolPose, arrivalMs };
 })();

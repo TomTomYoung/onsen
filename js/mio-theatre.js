@@ -52,18 +52,18 @@ const MioTheatre = (() => {
 
     chapter('源泉の露天風呂');
     spring('pool',536,660,2,l.spring(),'springIntro');
-    chapter('巨人と円盤の通信');
+    chapter('黒い警備機の飛来');
     spring('lure',536,660,2,l.giant(),'fight');
     chapter('巨人の気を引いて栓を抜く');
     spring('lure',536,660,2,l.plug());
     // In play mode the player must actually reach the flag or the saucer.
     if(!playable){
-      ask('澪が杭の鎖を引けるように、巨人の気を引く。',[['対岸から呼ぶ','west'],['円盤を押す','east']]);
+      ask('澪が杭の鎖を引けるように、巨人の気を引く。',[['対岸から呼ぶ','west'],['輸送船を押す','east']]);
       label('west');
       spring('rush',210,546,1,[['対岸の旗','巨人がこちらを向いた。澪が鎖を引いて栓を抜く。']],'',{route:'call',rush:94,aim:{x:205,y:423},music:'battle'});
       jump('dry');
       label('east');
-      spring('rush',985,550,2,[['円盤','巨人が円盤の方へ踏み出した。澪が鎖を引いて栓を抜く。']],'',{route:'push',rush:94,aim:{x:995,y:403},music:'battle'});
+      spring('rush',985,550,2,[['輸送船','巨人が輸送船の方へ踏み出した。澪が鎖を引いて栓を抜く。']],'',{route:'push',rush:94,aim:{x:995,y:403},music:'battle'});
       label('dry');
       spring('dry',781,573,1,l.dried(),'',{dry:true,music:'battle'});
     }
@@ -150,7 +150,7 @@ const MioTheatre = (() => {
   }
 
   // Background canvases can be large. Retain only the shot currently on screen.
-  let current,scenery;
+  let current,scenery,arrivalAge=0,arrivalOffset=0;
   const release=()=>{current=scenery=null;};
   function frame(prev,step) {
     const scene=step.q||step.view ? step : prev.scene;
@@ -179,6 +179,8 @@ const MioTheatre = (() => {
   }
   function draw(ctx,scene,step,time) {
     if(scene!==current){
+      arrivalOffset=scene.focus==='watch' ?
+        (current?.focus==='arrival'?arrivalAge:RpgPaint.arrivalMs) : 0;
       current=scene;
       scenery=scene.q?MioField.scenery(scene.q):null;
     }
@@ -189,6 +191,8 @@ const MioTheatre = (() => {
       MioArt.draw(ctx.canvas,scene.view,time);
       return;
     }
+    if(scene.focus==='arrival')arrivalAge=time;
+    time+=arrivalOffset;
     const {bg,objects}=scenery,q=scene.q,cam=camera(q,scene.focus,bg,time);
     RpgPaint.draw(ctx,bg,q,cam,time,0,objects,[],null,time,!!q.joined);
     if(step.hit && time<420) {
