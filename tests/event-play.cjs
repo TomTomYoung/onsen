@@ -78,7 +78,7 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
           if(!$('.ak-foot').innerText){
             const deadline=performance.now()+8000;
             while(!$('.ak-line')&&performance.now()<deadline)await new Promise(requestAnimationFrame);
-            if($('.ak-line b')?.textContent!=='黒い警備機')throw Error('Return flight stalled');
+            if(!['黒い警備機','澪'].includes($('.ak-line b')?.textContent))throw Error('Interlude stalled');
           }
           visited.push($('.ak-head span').textContent.slice(0,2));
           if($('.ak-actions')&&$('.ak-foot').innerText.includes('写真に合う')&&last.includes('運動会'))

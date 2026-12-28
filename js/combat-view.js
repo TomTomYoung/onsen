@@ -95,6 +95,8 @@ const BattleView = (() => {
       const name = f.practice ? '模擬戦　' : '';
       const group=f.escorts.length>0;
       const attacker=aim ? enemies.find(e=>e.slot===aim.enemy) : enemies[(f.turn-1)%enemies.length];
+      const lane=aim&&!aim.smash&&!aim.heavy&&attacker
+        ? {from:attacker,to:f.units[aim.slot],stop:AttackLine.first(f,attacker,f.units[aim.slot])}:null;
       const move=f.ridge && attacker ? MountainCombat.list[attacker.species][3] : attacker?.move || f.move;
       text($('.cb-enemy b'), group ? name+'敵 残り'+enemies.length+'/'+(f.escorts.length+1)+'体' : f.name);
       text($('.cb-enemy small'), f.hp + ' / ' + f.max);
@@ -125,7 +127,9 @@ const BattleView = (() => {
       $('.cb-message').classList.toggle('cb-spring',wet);
       text(
         $('.cb-message'),
-        now < f.until
+        lane?.stop ? f.units[lane.stop.slot].name+'が'+lane.to.name+'への射線を遮っている！'
+          : lane && hero.cover && hero!==lane.to ? '赤い射線に入って'+lane.to.name+'への攻撃を弾く'
+          : now < f.until
           ? f.note
           : wet
             ? (Commands.shortcut(hero,'act') ? '西の旗か東の輸送船を選び、「たたかう」で操作' : 'Space で「たたかう」を装備し、旗か輸送船を操作')
@@ -147,11 +151,10 @@ const BattleView = (() => {
           ? '戦闘不能'
           : u.queue
             ? '予約・' + u.queue.label
+            : u.cover ? 'かばう'
             : u.guard
               ? '防御中'
-              : f.cover === u.slot
-                ? 'かばう'
-                : !active && auto && u.slot
+              : !active && auto && u.slot
                   ? 'オート'
                   : u.ready !== null
                     ? active
@@ -172,7 +175,7 @@ const BattleView = (() => {
       text($('.cb-target'),label);
       $('.cb-target').style.fontSize=label.length>12?'12px':'';
       button('w').disabled = button('e').disabled = count<2;
-      button('x').disabled = !hero.queue && !hero.path.length;
+      button('x').disabled = !hero.queue && !hero.path.length && !hero.cover;
       for (const cmd of commands) {
         const btn = button(cmd.key);
         const caption=btn.querySelector('span');
@@ -201,7 +204,7 @@ const BattleView = (() => {
       stamp = id;
       c.imageSmoothingEnabled = false;
       c.drawImage(bg, 0, 0);
-      drawStage(c, f, wet, enemies, selected, act);
+      drawStage(c, f, wet, enemies, selected, act, lane);
     }
     return {
       draw,
@@ -215,7 +218,7 @@ const BattleView = (() => {
       },
     };
   }
-  function drawStage(c, f, wet, enemies, selected, actCommand) {
+  function drawStage(c, f, wet, enemies, selected, actCommand, lane) {
     const now = f.time,
       bob = Math.sin(now / 260) * 3,
       h = f.units[f.focus];
@@ -267,7 +270,7 @@ const BattleView = (() => {
     }
     const isTarget = t => (selected.targetKind==='all' || selected.targetKind==='party')
       ? selected.opts.some(p=>p.id===t.id) : selected.target?.id === t.id;
-    if (selected.range) {
+    if (selected.range && !h.cover) {
       c.save();
       if (selected.id==='act' && selected.range!==240 && f.props.some(o=>!o.spent)) {
         c.setLineDash([3,7]);
@@ -372,6 +375,19 @@ const BattleView = (() => {
         block(x, y - height + 7, o.id === 'disk' ? 67 : 26, y + 11);
         label(x, y - height, y + 36, on ? (isTarget(o) ? actCommand.key.toUpperCase()+' ' : '') + o.label : o.name, on ? tide : gold, 15, on ? 4 : 1);
       }
+      if(lane){
+        const {from,to,stop}=lane;
+        const trace=(a,b,col)=>{
+          c.save();
+          c.beginPath();c.moveTo(a.x,a.y-38);c.lineTo(b.x,b.y-38);
+          c.strokeStyle='#250f22a8';c.lineWidth=6;c.stroke();
+          c.setLineDash([10,5]);c.lineDashOffset=-now/32;
+          c.strokeStyle=col;c.lineWidth=3;c.stroke();
+          c.restore();
+        };
+        if(stop)trace(stop,to,'#79fff1');
+        trace(from,stop||to,'#ff5354');
+      }
       const act = f.action;
       // Sort sprites at their displayed feet. Their home coordinates never move.
       let progress = 0;
@@ -464,7 +480,11 @@ const BattleView = (() => {
         if(u.swallowed>now)continue;
         let active = u === h;
         if (!u.hp) c.globalAlpha = 0.35;
-        if (u.guard || u.shield || u.slot === f.cover) ellipse(x, y - 32, 37, 48, '#84eaff59', '#bdffff', 3);
+        if (u.guard || u.shield) ellipse(x, y - 32, 37, 48, '#84eaff59', '#bdffff', 3);
+        if (u.cover && !(u.bound>now)){
+          const r=AttackLine.radius(u),ready=lane?.stop?.slot===u.slot;
+          ellipse(x,y-38,r,r,ready?'#00ffe448':'#86dff331',ready?'#76ffec':'#b6eafb',ready?4:2);
+        }
         if (active) ellipse(x, y, 30, 12, '#ffdf7b59', '#ffe375', 4);
         if (u.blink > now) x += Math.sin(now / 11) * 6;
         if (u.role === 'giant') giant(x,y,.85,'pal',now);
@@ -481,13 +501,14 @@ const BattleView = (() => {
         const badge = u.bound>now?'拘束中':u.poison?'毒 ×'+u.poison:active ? '▼ ' + u.name : u.ready !== null ? '待機' : String(u.slot+1)+' '+u.name;
         block(x, y - 83, 36, y + 16);
         if (a && !a.smash && a.slot === u.slot) {
-          ellipse(x, y, 32, 13, '#f2414433', '#ff665f', 3);
-          label(x, y - 91, y + 39, '狙い　' + u.name, '#ffae96', 15, 5);
+          ellipse(x, y, 32, 13, lane?.stop?'#57ffe833':'#f2414433', lane?.stop?tide:'#ff665f', 3);
+          label(x, y - 91, y + 39, (lane?.stop?'保護　':'狙い　') + u.name, lane?.stop?tide:'#ffae96', 15, 5);
         } else if (!moving) label(x, y - 91, y + 39, badge, active ? gold : '#fff5df', 14, active ? 3 : 2);
         rect(x - 21, y + 9, 42, 6, ink);
         rect(x - 20, y + 10, Math.floor(40 * u.fill), 4, u.ready !== null ? gold : tide);
         c.globalAlpha = 1;
       }
+      if(lane?.stop)ellipse(lane.stop.x,lane.stop.y-38,6,6,'#fcffff','#0ca8b7',3);
       if (act?.beam && Math.abs(act.elapsed-act.contact)<105) {
         const hero=f.units[act.slot],dx=act.targetX-hero.x,dy=act.targetY-hero.y;
         const scale=560/(Math.hypot(dx,dy)||1);
@@ -505,6 +526,16 @@ const BattleView = (() => {
       c.save();
       if (e.heal) {
         BattleArt.heal(c,e.x,e.y,Math.min(1,age/770));
+      } else if (e.deflect) {
+        const u=Math.min(1,age/330);
+        c.globalAlpha=1-u;
+        ellipse(e.x,e.y,9+36*u,9+36*u,'#75f8ff66','#d2fffd',4);
+        c.translate(e.x,e.y);
+        for(let j=0;j<10;j++){
+          c.rotate(Math.PI/5);
+          c.fillStyle=j%2?'#fff7be':'#6afff5';
+          c.fillRect(10+u*56,-2,18*(1-u),4);
+        }
       } else if (e.impact) {
         BattleArt.impact(c,e.x,e.y,Math.min(1,age/(e.heavy?340:235)),e.heavy,e.enemy);
       } else if (e.fire) {

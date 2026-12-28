@@ -75,7 +75,7 @@ const MioTheatre = (() => {
     spring('cover',869,659,1,l.wound(),'saveLife',{dry:true,music:'quiet'});
     spring('cabin',869,659,1,l.pulse(),'cabin',{dry:true,music:'quiet'});
     chapter('源泉小屋での手当て');
-    field('源泉小屋','hut','soak',610,510,2,l.soak(),'give');
+    field('源泉小屋','hut','soak',610,510,2,l.soak(),'give',{exitPool:{x:411,y:184}});
     field('源泉小屋','hut','give',849,347,1,l.heal(),'join');
     chapter('ひなた湯に戻る');
     town('downhill',760,961,2,l.returnHome(),'plaza',{joined:true});
@@ -246,7 +246,7 @@ const MioTheatre = (() => {
     }
   }
   // Autoplay must let silent actions finish even on very short lines.
-  const hold=step=>step.q?.step==='rush'?3210:({arrival:3940,control:3300,lift:2490,repel:2020}[step.focus]||1900);
+  const hold=step=>step.q?.step==='rush'?3210:({arrival:3940,control:3300,lift:2490,repel:2020,leavePool:2790}[step.focus]||1900);
   const portrait=who=>/^(三浦 )?澪($|[（の])/.test(who);
   return {portrait,k:1,name:resident.first,full:resident.name,title:'ひなた湯を救え！',prepare,frame,draw,hold,release};
 })();

@@ -68,7 +68,7 @@ const BattleSound = (() => {
   // Build short mono effects once. Keep noise independent of combat RNG.
   function render(kind) {
     const rate = 24000, tau = 2*Math.PI;
-    const seconds = {engine:1.12, brake:.48, bell:1, swing:.15, sweep:.25, snap:.16, fire:.49, guard:.32, metal:.29, heavy:.34, slash:.21}[kind] || .19;
+    const seconds = {heartbeat:.47, engine:1.12, brake:.48, bell:1, swing:.15, sweep:.25, snap:.16, fire:.49, guard:.32, metal:.29, heavy:.34, slash:.21}[kind] || .19;
     const buf = ctx.createBuffer(1, Math.ceil(rate*seconds), rate);
     const data = buf.getChannelData(0);
     let seed = 137, low = 0, mid = 0;
@@ -82,7 +82,11 @@ const BattleSound = (() => {
       const ring = (hz, decay) => Math.sin(tau*hz*t)*Math.exp(-decay*t);
       const knock = (base, bend) => Math.sin(tau*(base*t + .012*bend*(1-Math.exp(-t/.012))));
       let v;
-      if (kind === 'engine') {
+      if(kind==='heartbeat'){
+        const thump=(dt,hz)=>dt<0?0:Math.sin(tau*(hz*dt+1.6*(1-Math.exp(-32*dt))))*
+          (1-Math.exp(-220*dt))*Math.exp(-16*dt);
+        v=1.6*thump(t,69)+.87*thump(t-.136,82)+.28*thump(t,138);
+      } else if (kind === 'engine') {
         const phase=tau*(38*t+33*t*t);
         v=(.33*Math.sin(phase)+.24*Math.sin(phase*2)+low*1.6)*(.5+.5*Math.sin(phase*3))*(.65+s);
       } else if (kind === 'brake') {

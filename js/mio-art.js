@@ -102,6 +102,18 @@ const MioArt = (() => {
     oval(x, y - 1, z * 8, z * 1.8, '#21133556');
     c.drawImage(chip, Math.round(x - z * 11), Math.round(y - z * 28), Math.round(22 * z), Math.round(28 * z));
   }
+  function core(x,y,strength){
+    if(strength<=0)return;
+    c.save();
+    c.globalAlpha*=strength;
+    const w=2+strength*3;
+    oval(x,y,2.5*w,2*w,'#56fbffaa');
+    line(x-w*1.8,y,x+w*1.8,y,1.5,'#b6fffc');
+    line(x,y-w*1.6,x,y+w*1.6,1.5,'#b6fffc');
+    oval(x,y,w,w,'#fffecd');
+    rect(x-1,y-1,2,2,'white');
+    c.restore();
+  }
   function silver(x, y, z = 1) {
     BattleArt.shadow(c, x, y-1, z*10);
     BattleArt.draw(c, 'shiro', x, y, 24*z);
@@ -383,6 +395,7 @@ const MioArt = (() => {
         rock,
         random,
         person,
+        core,
         silver,
         fist,
         giant,

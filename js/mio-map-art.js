@@ -216,8 +216,12 @@ const RpgPaint = (() => {
           if(pose){
             const dx=pose.x,dy=pose.y+bob*.5;
             if(s==='cover'){
-              for(let i=1;i<=18;i++)r(dx+(384-dx)*i/18,dy-11+(317-dy)*i/18,4,2,'#ff5361');
-              c.save();c.strokeStyle='#ff5361';c.lineWidth=1.4;
+              const stop=SpringStage.beamStop({x:q.x/2,y:q.y/2});
+              for(let i=1;i<=18;i++){
+                const x=dx+(384-dx)*i/18;
+                r(x,dy-11+(317-dy)*i/18,4,2,stop&&x<=stop.x?'#79fff1':'#ff5361');
+              }
+              c.save();c.strokeStyle=stop?'#79fff1':'#ff5361';c.lineWidth=1.4;
               c.beginPath();c.arc(384,306,18,0,Math.PI*2);c.stroke();c.restore();
             }
             patrol(dx,dy,t,pose);

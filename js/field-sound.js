@@ -73,7 +73,9 @@ globalThis.FieldSound = (() => {
   function tick(){
     if(!player)return;
     const shot=Akane.soundScene();
-    const next=!page || document.hidden ? '' : Akane.open() ? (shot?'theatre':'') :
+    const q=S.mio.run;
+    const quiet=!Akane.open()&&q?.map==='spring'&&q.after==='saveLife'&&q.talk.length===1;
+    const next=!page || document.hidden || quiet ? '' : Akane.open() ? (shot?'theatre':'') :
       StartMenu.open() || EventPlay.duel ? '' : fight ? 'combat' : S.mio.at ? '' : 'field';
     if(next!==owner){
       silence();

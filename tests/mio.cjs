@@ -120,6 +120,9 @@ async function run(browser, alt) {
         const q=await read();
         if (!q?.talk.length) return;
         await p.keyboard.press('a');
+        if(q.after==='saveLife'&&q.talk.length===1){
+          await check(()=>S.mio.run.talk[0]?.[2]==='revive');
+        }
         if(q.talk[0][2]==='flow'){
           await check(()=>S.mio.run.talk[0]?.[2]==='target');
           assert.equal(await p.innerText('#q-msg b'),'黒い警備機');
@@ -510,9 +513,11 @@ async function run(browser, alt) {
     await p.evaluate(() => battle(3));
     await p.keyboard.press('3');
     await p.keyboard.press('f');
-    await check(() => fight.cover !== null);
+    await check(() => fight.units[2].cover);
+    // The starting position is off the attack segment. No automatic redirection.
+    const startingHP=await p.evaluate(()=>fight.units[2].hp);
     await check(() => fight.turn === 2 && !fight.action);
-    assert(await p.evaluate(() => fight.units[2].hp < 48 && fight.units[0].hp === maxHP()));
+    assert(await p.evaluate(hp=>fight.units[2].hp===hp&&fight.units[0].hp<maxHP()&&!!fight.units[2].cover,startingHP));
     await p.keyboard.press('r');
     await p.locator('#overlay .score[data-outcome=fled]').waitFor();
     await p.keyboard.press('a');

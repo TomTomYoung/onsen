@@ -116,7 +116,7 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
         return draw(...args);
       };
       const ok=()=>{MioField.key('a',true);MioField.key('a',false)};
-      Object.assign(q,{step:'cover',dry:true,after:'',talk:MioLines.fall().slice(-4)});
+      Object.assign(q,{step:'cover',dry:true,after:'',talk:MioLines.fall().slice(-5)});
       MioField.tick(0,0);
       ok();ok();ok();
       for(let i=0;i<45;i++){
@@ -135,6 +135,23 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
     assert(path[0][1]>672 && path.some(([k,x,y])=>k==='flow'&&x<610&&y<190));
     assert(path.some(([k,x,y])=>k==='flow'&&x<555&&y>210&&y<260));
     assert.deepEqual(path.filter(f=>f[0]==='flow').at(-1).slice(1),path.at(-1).slice(1));
+    const rescue=await p.evaluate(()=>{
+      const q=S.mio.run,press=()=>{MioField.key('a',true);MioField.key('a',false)};
+      const step=n=>{for(let i=0;i<n;i++)MioField.tick(0,50)};
+      press();press();press();step(1);
+      Object.assign(q,{x:869,y:694});step(1);press();
+      const missed=q.after!=='saveLife';
+      Object.assign(q,{x:942,y:636});step(1);press();
+      const inLine=q.after==='saveLife'&&q.coverFrom?.x===942;
+      q.talk=MioLines.wound().slice(-1);step(1);
+      const beats=[],orig=BattleSound.effect;
+      BattleSound.effect=(id,...args)=>{if(id==='heartbeat')beats.push(id);orig(id,...args)};
+      press();press();step(35);press();
+      const waiting=[q.talk[0]?.[2],beats.length,document.querySelector('#q-msg').hidden];
+      step(35);BattleSound.effect=orig;
+      return {missed,inLine,waiting,finished:[q.talk[0]?.[2],beats.length,S.mio.fused]};
+    });
+    assert.deepEqual(rescue,{missed:true,inLine:true,waiting:['land',1,true],finished:['revive',2,true]});
     assert.deepEqual(errors,[]);
     console.log('Spring revisit, legacy save, fast advance, resume, reduced motion and next event OK');
   } finally {await browser.close();}
