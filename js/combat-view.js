@@ -218,7 +218,7 @@ const BattleView = (() => {
       },
     };
   }
-  function drawStage(c, f, wet, enemies, selected, actCommand, lane) {
+  function drawStage(c, f, wet, enemies, selected, actCommand, lane, gallery=false) {
     const now = f.time,
       bob = Math.sin(now / 260) * 3,
       h = f.units[f.focus];
@@ -306,7 +306,7 @@ const BattleView = (() => {
       ellipse(p.x, p.y, 8, 5, '#fff39b44', ink);
     }
     MioArt.paint(c, ({ person, disk, giant, local, oval, rect, fist, silver, line }) => {
-      if (f.id === 'giant') {
+      if (!gallery && f.id === 'giant') {
         const berth=SpringStage.battle;
         if(!wet)local(berth.x,berth.y,1.5,()=>disk(0,-6));
         const p=SpringStage.toStake(now);
@@ -318,7 +318,7 @@ const BattleView = (() => {
           BattleArt.actor(c,0,646-19*lean,101+4*lean,true,0,false,0,73);
         }
       }
-      if (f.id === 'invader') {
+      if (!gallery && f.id === 'invader') {
         person('boy', 61, 210, 3, 1.9);
         BattleArt.actor(c,0,117,201,true,0,false,0,75);
         person('girl', 67, 139, 3, 2);
@@ -400,7 +400,7 @@ const BattleView = (() => {
         if (act.special) {
           progress=0;
         } else if (act.projectile) {
-          if (elapsed < contact) WeaponArt.missile(c,act,src);
+          if (!act.beam && elapsed < contact) WeaponArt.missile(c,act,src);
           progress=0;
         } else if (progress > .05 && progress < .98) {
           for (let j = 0; j < 5; j++) {
@@ -429,8 +429,9 @@ const BattleView = (() => {
           }else if (f.id === 'giant') {
             if (a?.smash) {
               const k = MioScenes.beat(2650-(f.period-f.cast),350,740);
-              x = Math.round(407 + (x - 407) * k);
-              y = Math.round(210 + (y - 210) * k);
+              const startX = gallery ? x - 85 : 407;
+              x = Math.round(startX + (x - startX) * k);
+              if(!gallery)y = Math.round(210 + (y - 210) * k);
               giant(x, y, 1.67, 'control', now);
               const t = clamp(1 - (f.period - f.cast) / 390, 0, 1);
               if (t > 0) {
@@ -452,7 +453,7 @@ const BattleView = (() => {
               }
             }
           } else if (f.id==='slime') {
-            BattleArt.actor(c,0,f.released?795:x+75,f.released?348:y-9,true,0,false,0,74);
+            if(!gallery)BattleArt.actor(c,0,f.released?795:x+75,f.released?348:y-9,true,0,false,0,74);
             if (!f.released) {
               line(x,y-13,x+75,y-16,13,'#106383');
               line(x,y-15,x+75,y-18,7,'#52e2d2');
@@ -466,6 +467,7 @@ const BattleView = (() => {
             const wind = a?.heavy && a.enemy===u.slot ? clamp((1950-f.period+f.cast)/470,0,1) : 0;
             BattleArt.foe(c,key,x,y,now,moving?progress:0,wind);
           }
+          if(gallery)continue;
           const top = f.ridge?MountainArt.width[u.species]+15:u.slot<-1 ? 108 : f.id === 'giant' ? 171 : f.story ? 115 : f.index === 3 ? 151 : 113;
           block(x, y - top + 8, f.index===3 && u.slot===-1 ? 131 : f.id==='giant' ? 83 : 51, y + 11);
           if (f.escorts.length) {
@@ -485,7 +487,7 @@ const BattleView = (() => {
           const r=AttackLine.radius(u),ready=lane?.stop?.slot===u.slot;
           ellipse(x,y-38,r,r,ready?'#00ffe448':'#86dff331',ready?'#76ffec':'#b6eafb',ready?4:2);
         }
-        if (active) ellipse(x, y, 30, 12, '#ffdf7b59', '#ffe375', 4);
+        if (active && !gallery) ellipse(x, y, 30, 12, '#ffdf7b59', '#ffe375', 4);
         if (u.blink > now) x += Math.sin(now / 11) * 6;
         if (u.role === 'giant') giant(x,y,.85,'pal',now);
         else if (u.form || (moving && act.kick)) {
@@ -498,6 +500,7 @@ const BattleView = (() => {
           WeaponArt.held(c,id,x,y,(moving?act.targetX:f.enemy.x)<u.x,moving?progress:0,moving);
         }
         if (!u.slot && f.shoulder && !f.rescued) giant(x<96?x+68:x-70,y-10,.72,'pal',now);
+        if(gallery)continue;
         const badge = u.bound>now?'拘束中':u.poison?'毒 ×'+u.poison:active ? '▼ ' + u.name : u.ready !== null ? '待機' : String(u.slot+1)+' '+u.name;
         block(x, y - 83, 36, y + 16);
         if (a && !a.smash && a.slot === u.slot) {
@@ -551,7 +554,16 @@ const BattleView = (() => {
       }
       c.restore();
     }
-    drawLabels();
+    if(!gallery)drawLabels();
   }
-  return { mount };
+  // The motion viewer plays snapshots, without the live command HUD or
+  // story bystanders. Use the same positions, effects and attack geometry.
+  function drawMotion(c,f,hideFoe=false){
+    const enemies=hideFoe?[]:EnemyGroup.living(f);
+    const a=f.aim,from=a&&!a.heavy&&!a.smash&&enemies.find(e=>e.slot===a.enemy);
+    const to=from&&f.units[a.slot];
+    const lane=to?{from,to,stop:AttackLine.first(f,from,to)}:null;
+    drawStage(c,f,false,enemies,{},null,lane,true);
+  }
+  return { mount, drawMotion };
 })();

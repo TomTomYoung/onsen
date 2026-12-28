@@ -15,6 +15,8 @@ const Akane = (() => {
   let openingProof=direct==='proof';
   let proofOriginal=null,proofReturn=null;
   const proofButton=()=>typeof StoryProof==='undefined'?'':'<button data-cmd="manuscript">原稿照合</button> ';
+  let motionNumber=1;
+  const motionLink=individual=>`<a class="ak-motion" target="_blank" rel="noopener" title="戦闘アニメを別のタブで見る（M）" href="motion.html#${individual?pad(motionNumber)+'/skill':'01/cover'}">${individual?'戦闘アニメ':'戦闘アニメ図鑑'} ↗</a>`;
   let previousMusic, viewMode=0, returnIndex=0;
   let modes, maps, fights;
   let watching=false, auto=false, continuous=false, speed=1, mode='', paused=false;
@@ -66,6 +68,7 @@ const Akane = (() => {
   // A chapter is compiled once and its instruction positions are stable across reloads.
   function choose(k){
     viewMode=0;
+    motionNumber=k;
     book=person(k);
     chapters=isMio()?book.prepare():book?EpisodeDirector.prepare(book):AkaneStory;
     maps=EventPlay.mapsFor(k-1);
@@ -87,7 +90,7 @@ const Akane = (() => {
     Music.scene('town');
     mode='catalogue';
     root.innerHTML=`<section class="ak-list"><header><div><small>湯けむり団地　／　イベント確認</small>
-      <h2>人物を選ぶ　<small>全${residents.length}人</small></h2></div>${proofButton()}<div>${pageControls(residents.length,18)}<button data-cmd="exit">${StartMenu.open()?'タイトルへ':'団地へ'}</button></div></header>
+      <h2>人物を選ぶ　<small>全${residents.length}人</small></h2></div>${motionLink(false)}${proofButton()}<div>${pageControls(residents.length,18)}<button data-cmd="exit">${StartMenu.open()?'タイトルへ':'団地へ'}</button></div></header>
       <div class="ak-grid ak-people">${residents.map((r,i)=>{
         const k=i+1, b=person(k);
         return `<button data-pick="${i}">${face(i,48)}<span><b>${pad(k)}　${r.name}</b><small>${b?.title||'今度はあたしを倒してくれ'}</small></span></button>`
@@ -123,7 +126,7 @@ const Akane = (() => {
     Music.scene('town');
     mode='list';
     const note=['場面を選んで再生',isMio()?'クリア想定の編成で戦闘　勝つと続きを再生':'戦闘のある場面を再生','実際のマップを歩いてイベントを開始'][viewMode];
-    root.innerHTML=`<section class="ak-list"><header><div><small>イベント確認　／　${book?.full||'野中 茜'}</small>
+    root.innerHTML=`<section class="ak-list"><header><div><small>イベント確認　／　${book?.full||'野中 茜'}</small> ${motionLink(true)}
       ${tabs()}</div><div>${viewMode?'':pageControls(chapters.length+1,24)}${fromCatalogue?'<button data-cmd="catalogue">人物一覧</button> ':''}<button data-cmd="exit">${StartMenu.open()?"タイトルへ":"団地へ"}</button></div></header>
       ${entries()}
       <div class="ak-note">${proofButton()}${isMio()&&!viewMode?'<button data-cmd="proof">電話の旧稿</button> ':''}${note}　／　${modes.length>1?'Ｑ・Ｅ 切替　／　':''}セーブなし　／　Ｓ 戻る</div></section>`;
@@ -593,6 +596,7 @@ const Akane = (() => {
       if(k==='backspace')return back();
       return document.querySelector('.ak-play iframe')?.focus();
     }
+    if((mode==='list'||mode==='catalogue')&&k==='m')return $('.ak-motion')?.click();
     if((mode==='list'||mode==='catalogue')&&k==='p')return manuscript();
     if(mode==='list'&&(k==='q'||k==='e')){
       let n=viewMode;
