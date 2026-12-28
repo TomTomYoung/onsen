@@ -1,0 +1,124 @@
+// Audit the same cast, timing and camera as the theatre, including alternate
+// static cues. The separate branch/play tests operate the interactive boards.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const files=['episode-stage','akane-art','akane-story','episodes','episode-games','episode-trials','episode-scenes','episode-director','episode-art'];
+const [stage,festival,akane,books,director,art,games]=vm.runInNewContext(
+  files.map(f=>fs.readFileSync(path.join(__dirname,'../js/'+f+'.js'),'utf8')).join('\n')+
+  '\n;[EpisodeStage,AkaneArt,AkaneStory,EpisodeBooks,EpisodeDirector,EpisodeArt,EpisodeGames]',
+  {structuredClone,matchMedia:()=>({matches:false})});
+const counts={scenes:0,speakers:0,sequenced:0},rehearsal=new Map(),people=new Set();
+const visible=a=>a&&a.x>0&&a.x<960&&a.y>0&&a.y<480;
+const actors=/^(hero|mother|man|akane|mugi|boy|girl|dad|rose|kid|kRun|tRun|run|vendor|H|P|B|F|K|J|D|W|yaku|suit|cop|guy|teen|sword|lil|oldm|school|gran|mourning|gh|swat|robot|dog|nurse|gov|wres|oni|teddy|knight|ins|idol|demon|mer|ninja|red|gor|star|acto|thief|kappa|kid2|chef|wolf|vamp|tech|big|god|zom)$/;
+// These contacts tell the story. The crab's interception and combat impacts
+// also have hand-authored timing independent of walking.
+const contact=new Set(['2.14:man/rose','4.6:cop/lil','5.1:D/gh']);
+function checkWalk(id,step,old,frame,m){
+  if(!m.beats)return;
+  people.add(Number(id.split('.')[0]));
+  if(m.beats.length>1)counts.sequenced++;
+  let end=m.pan;
+  for(const beat of m.beats){
+    assert.ok(beat.start>=end&&beat.end>beat.start&&beat.end<=m.duration,id);
+    end=beat.end;
+  }
+  const keys=Object.keys({...frame.cast,...m.tracks});
+  const sample=(k,p,reduce)=>stage.sample(m,k,p,old.cast[k],frame.cast[k],reduce);
+  for(const k of keys){
+    const v=frame.cast[k];
+    for(const at of [sample(k,1,false),sample(k,.3,true)]){
+      if(!v){assert.ok(!at);continue}
+      assert.equal(at.x,v.x,id);assert.equal(at.y,v.y,id);assert.equal(at.unit.k,v.k,id);
+      assert.ok(!at.walking);
+    }
+  }
+  for(let n=1;n<40;n++){
+    const onstage=[];
+    for(const k of keys){
+      const at=sample(k,n/40,false);
+      if(id.startsWith('2.')&&at?.unit.k==='red')continue; // the festival's glowing core
+      if(!visible(at)||!actors.test(at.unit.k)||at.unit.code?.includes('^')||at.unit.a)continue;
+      const h=Math.abs(at.unit.h||98),face=at.y-h*.64;
+      for(const a of onstage){
+        if(!a.walking&&!at.walking)continue;
+        const pair=id+':'+[k,a.k].sort().join('/');
+        if(contact.has(pair))continue;
+        const sum=h+a.h;
+        assert.ok(Math.abs(at.x-a.x)>=sum*.21||Math.abs(face-a.face)>=sum*.26,
+          pair+' crossed faces at '+n+'/40 on '+(step.body||step.cast||JSON.stringify(step.move)));
+      }
+      onstage.push({x:at.x,h,k,face,walking:at.walking});
+    }
+  }
+}
+function checkSpeaker(id,book,step,frame){
+  if(!step.who)return;
+  const c=frame.cast;
+  const k=book?step.who===book.name?'partner':step.who==='悠介'?'lead':step.focus:
+    ({'悠介':'hero','茜':c.akane?'akane':'rose','麦':'mugi','達也':'dad','鉄平':c.crab?'crab':'friend','仮面の女':'rose','ロゼ・マスカラス':'rose'})[step.who];
+  const v=k==='partner'?c.F||c.B||c.mourning:k==='lead'?c.H||c.P:c[k];
+  if(!visible(v)||v.a)return; // telephone, off-stage voice or fallen actor
+  const [x,y,z]=frame.cam;
+  const px=480+z*(v.x-Math.max(480/z,Math.min(960-480/z,x)));
+  const py=228+z*(v.y-Math.max(228/z,Math.min(536-228/z,y)));
+  const head=py-Math.abs(v.h||98)*z;
+  assert.ok(px>20&&px<940&&head>=53&&py<=456,id+' '+step.who+' '+[px,head,py]);
+  counts.speakers++;
+}
+function inspect(id,scene,book){
+  counts.scenes++;
+  const rows=[];
+  rehearsal.set(id,rows);
+  for(const [anchor] of stage.marks[id]||[]){
+    const matches=scene.steps.filter(s=>anchor?s.body?.startsWith(anchor):s.cut);
+    assert.equal(matches.length,1,id+' missing or ambiguous cue '+anchor);
+  }
+  let frame={cam:[480,259,1],cast:{}};
+  for(const raw of scene.steps){
+    if(raw.label||raw.record||raw.to)continue;
+    const step=stage.direct(id,raw);
+    assert.ok(!step.light,id);
+    let old=frame;
+    frame=book?art.frame(scene,old,step):{
+      cast:festival.pose(step.map?{}:old.cast,step.cast),
+      cam:step.cam||(step.map?[480,260,1.02]:old.cam)
+    };
+    if(step.map||step.cut)old=frame;
+    const motion=stage.plan(id,step,old,frame);
+    assert.ok(Number.isFinite(motion.duration));
+    assert.ok(frame.cam.every(Number.isFinite));
+    checkWalk(id,step,old,frame,motion);
+    checkSpeaker(id,book,step,frame);
+    rows.push({step,frame,motion});
+  }
+}
+akane.forEach((s,i)=>inspect('2.'+(i+1),s));
+for(const book of Object.values(books))for(const scene of director.prepare(book))inspect(scene.stage,scene,book);
+assert.equal(counts.scenes,431);
+assert.equal(people.size,29);
+for(const id of Object.keys(stage.marks))assert.ok(rehearsal.has(id),id);
+const at=(id,prefix)=>rehearsal.get(id).find(r=>r.step.body?.startsWith(prefix));
+const order=(id,key)=>rehearsal.get(id).find(r=>r.motion.tracks?.[key])?.motion.beats.map(b=>b.keys.join('+')).join(' ');
+assert.equal(order('2.15','child'),'woman child man');
+assert.equal(order('3.5','door'),'door yaku guy');
+assert.equal(order('16.7','guy'),'H F guy');
+assert.equal(at('6.4','何台集めます').step.who,'体育の先生');
+assert.equal(at('7.2','噴水の裏。').step.who,'作業員');
+assert.equal(at('4.6','巡査が駆け寄って').frame.cast.lil.y,348);
+assert.ok(visible(at('5.1','香織が出した').frame.cast.gh));
+assert.ok(!at('5.1','男が背中から').frame.cast.gh);
+assert.ok(!visible(at('9.7','万々歳製薬').frame.cast.robot));
+assert.equal(at('9.7','背後から五人').motion.beats.length,5);
+assert.ok(!visible(at('19.2','客席に二人').frame.cast.demon));
+assert.ok(!at('19.2','ほんとに来た').frame.cast.B);
+assert.ok(visible(at('19.2','ほんとに来た').frame.cast.P));
+for(const first of [0,1]){
+  const task={task:'seatsLive'},state={flags:{},pos:0};
+  games.view(task,state).act(first);
+  const chosen=games.view(task,state);
+  assert.equal(chosen.move[0][0],first?'W':'guy');
+  chosen.act(0);assert.equal(state.flags.guests,2);
+}
+assert.ok(at('30.3','鳴海の顔はまだ').frame.hideInk);
+assert.equal(at('30.3','一拍おいて').frame.hideInk,false);
+assert.ok(at('30.3','悠介に戻す').frame.hideInk);
+console.log('29 stories',counts);

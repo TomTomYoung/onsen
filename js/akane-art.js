@@ -166,7 +166,8 @@ function axle(x,y){for(let i=0;i<12;i++){g.save();g.translate(x,y);g.rotate(i*Ma
   }
   function draw(ctx,frame,prev,step,p,time,seconds){
     g=ctx;
-    const u=p*p*(3-2*p),lerp=(a,b)=>a+(b-a)*u;
+    const u=p*p*(3-2*p),pan=EpisodeStage.view(step.motion,p);
+    const lerp=(a,b)=>a+(b-a)*pan*pan*(3-2*pan);
     const [cx,cy,z]=frame.cam.map((v,i)=>reduced.matches?v:lerp(prev.cam[i],v));
     const [fx,x,y,X,Y]=step.fx||[];
     const intensity=Math.sin(p*Math.PI);
@@ -179,15 +180,19 @@ function axle(x,y){for(let i=0;i<12;i++){g.save();g.translate(x,y);g.rotate(i*Ma
     const layers=[];
     for(const [id,obj] of Object.entries(frame.cast)){
       const before=prev.cast[id]||obj;
-      const {h,k}=obj;
-      const x=lerp(before.x,obj.x),y=lerp(before.y,obj.y),a=lerp(before.a,obj.a);
-      const walking=before.x!==obj.x&&['akane','hero','boy','mugi','kid','man','dad','mother','run','tRun','kRun'].includes(k);
-      const bob=walking?Math.abs(Math.sin(p*4*Math.PI))*4:0;
-      const fixed=['van','bike','down'].includes(k);
-      const breath=!walking&&!fixed&&!a&&directory[k]&&k!=='kick'?Math.sin(.003*time+x)*.85:0;
+      const at=EpisodeStage.sample(step.motion,id,p,prev.cast[id],obj,reduced.matches);
+      if(!at)continue;
+      const {x,y,unit:{h,k}}=at;
+      const a=before.a+(obj.a-before.a)*at.p*at.p*(3-2*at.p);
+      const walking=at.walking&&['akane','hero','boy','mugi','kid','man','dad','mother','run','tRun','kRun'].includes(k);
+      const bob=walking?Math.abs(Math.sin(at.p*4*Math.PI))*4:0;
+
+      const flip=walking&&at.dx&&['hero','akane'].includes(k)?at.dx<0:h<0;
       layers.push({depth:directory[k]&&k!=='crest'?y:600,paint(){
-        if(directory[k])sprite(k,x,y-bob,Math.abs(h)+breath,h<0,!a&&k!=='kick'&&k!=='yKick'&&k!=='crest',a,walking?Math.floor(p*12)%4:0);
+        g.save();g.globalAlpha=at.alpha;
+        if(directory[k])sprite(k,x,y-bob,Math.abs(h),flip,!a&&k!=='kick'&&k!=='yKick'&&k!=='crest',a,walking?Math.floor(at.p*12)%4:0);
         else prop(k,x,y,h,a,time);
+        g.restore();
       }});
     }
     layers.sort((a,b)=>a.depth-b.depth).forEach(o=>o.paint());

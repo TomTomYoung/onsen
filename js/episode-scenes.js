@@ -28,7 +28,7 @@ const EpisodeScenes=(()=>{
         replace(4,2,choose('お母さんがまだ中にいる。',['戸を押さえる']),
           change(['lil',483,348,'lil-'],['hand',474,291,'ret',35]),
           choose('片手で戸を支えたまま、もう一方の手を上げる。',['巡査を呼ぶ']));
-        replace(at('巡査が紫乃')+1,0,change(['hand',null],['cop',554,369],['lil',525,322]));break;
+        replace(at('巡査が紫乃')+1,0,change(['hand',null],['cop',570,369],['lil',513,333]));break;
       case '4.10':
         replace(0,1,null,'額の隅から印画紙を抜いた。');a.splice(a.lastIndexOf(null),1);
         replace(at('「袖口を比べる'),1,choose('紫乃の手帳と印画紙の切れ端。',['袖口を比べる']),change(['card',365,259],['card_2',585,259]));
@@ -122,7 +122,7 @@ const EpisodeScenes=(()=>{
       case '15.6':
         replace(0,a.length,a[0],task('trial',{trial:'minister',music:'battle'}),
           ['蘭','ひなた湯の用務員さんから頼まれました'],a[3],a[4],a[5],
-          choose('メイク室の扉が開いた。',['大臣を階段へ送る']),change(['gov',785,380]),{record:'ministerSafe'},a[7],a[8],
+          choose('メイク室の扉が開いた。',['大臣を階段へ送る']),change(['gov',722,390]),{record:'ministerSafe'},a[7],a[8],
           ['榊','大臣を確保した。君も降りろ。残りはうちの突入班が引き継ぐ'],
           ['蘭','榊さん、最初に数えた四十三人、私を入れてだよね'],['榊','そうだ'],
           ['蘭','私が今そっち行ったら、ひとり上に残るよ'],null,'補助モーターが止まり、歩行速度が下がる。');
@@ -192,8 +192,8 @@ const EpisodeScenes=(()=>{
         replace(4,6,null,a[5],a[6],a[7]);trial('target');break;
       case '20.9':replace(0,a.length,null);trial('armor');break;
       case '20.10':
-        replace(1,5,choose('昇降台に運搬機が戻った。',['悠介を乗せる']),change(['H',625,383]),
-          choose('人形を操作して昇降台を下ろそう。',['下降ボタンを押す']),change(['robot',543,350]),
+        replace(1,5,choose('昇降台に運搬機が戻った。',['悠介を乗せる']),change(['H',638,274]),
+          choose('人形を操作して昇降台を下ろそう。',['下降ボタンを押す']),change(['robot',543,350],['H',518,258]),
           choose('鉄蓋はロックされている。',['機械の手の印を押さえる']),change(['orb',488,303,'orb!']),
           null,change(['cord',null],['cord_2',null],['orb',null]),a[3],a[4]);
         s.cue=['赤いプラグを抜く','鉄蓋が開いた。操作が悠介に戻る。'];break;
@@ -279,8 +279,13 @@ const EpisodeScenes=(()=>{
         replace(0,1,'薄い仕切りを外した。',input('隣のボックスが空いた。','二人で片方に入る'));
         s.cue=['身を伏せて紫乃を撮る','紫乃だけが鏡に映っている。'];break;
       case '5.5':s.route[2][0]='今すぐ祓ってください';break;
-      case '6.4':replace(a.indexOf(null),0,input('吉乃がヘルメットの顎紐を確かめた。','門を開ける'));break;
+      case '6.4':
+        a[at('押忍！')][0]='体育の先生';
+        a[at('何台集めます')][0]='体育の先生';
+        replace(a.indexOf(null),0,input('吉乃がヘルメットの顎紐を確かめた。','門を開ける'));break;
+      case '11.5':a[at('車が通り過ぎて')]='軽トラが通り過ぎるまで、ここで待つ。';break;
       case '7.1':s.cue=['手を出す','時空警察の手錠を二人で分ける'];break;
+      case '7.2':a[at('噴水の裏。')][0]='作業員';break;
       case '7.3':replace(a.indexOf(null),0,'予備電源・次の時報まで。時報の直後に本線から再充電。');break;
       case '8.2':a.unshift(['千代','ここから下りられたの。あの子がいなくなった頃はね']);break;
       case '8.6':s.route[3][0]='お父さんに引き渡す';break;
@@ -298,7 +303,7 @@ const EpisodeScenes=(()=>{
       case '12.1':replace(1,1,['千代・手話','お母さんの役、いつまでですか']);break;
       case '12.4':
         replace(1,5,'窓の右端だけに袖が見えている。',input('舞台袖が隠れている。','窓を右へずらす'),
-          change(['pic',666,264],['W_2',616,355,'W-',100]),input('母と通訳の二人が枠に入った。','ここで止める'),
+          change(['pic',666,264],['W_2',771,355,'W-',100]),input('母と通訳の二人が枠に入った。','ここで止める'),
           ['亡母・手話',a[4][1]],input('千代がうなずいた。','窓を閉じる'),change(['pic',null],['W_2',null]),'千代が純を捜す。',null);break;
       case '13.3':replace(9,0,input('桃が日記に描いた場所を確かめよう。','楽器店の裏へ'));break;
       case '14.3':replace(1,0,input('受取人「桃」　代金「後払い　七年分」','預かる','box'));break;

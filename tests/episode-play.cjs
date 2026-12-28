@@ -5,7 +5,7 @@ const {pathToFileURL}=require('node:url');
 const path=require('node:path');
 const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../index.html'))).href;
 (async()=>{
- const browser=await chromium.launch();
+ const browser=await chromium.launch({executablePath:process.env.CHROME || undefined});
  try{
    const p=await browser.newPage({viewport:{width:800,height:450},hasTouch:true});
    const errors=[];
@@ -17,14 +17,20 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
      const key=k=>window.dispatchEvent(new KeyboardEvent('keydown',{key:k}));
      const results=[];
      for(const [k,alternate={},again=false] of list){
-       S.mio=Mio.fresh(true);
+       S.mio=Mio.fresh(true);S.mio.morning=true;S.rate=0;S.time=480;
        S.stage[k-1]=3;
        if(!again&&S.episodes)delete S.episodes[k];
        await EpisodeArt.load(EpisodeBooks[k]);
+       const shots=EpisodeDirector.prepare(EpisodeBooks[k]);
+       if(k===19)Object.assign(S,{area:0,x:235,y:525});
+       else{
+         S.time=EpisodeVisits.work(k-1,S.time).from;
+         const {area,x,y}=lifeAt(k-1);Object.assign(S,{area,x,y});
+       }
        Akane.episodeOption(k)[1]();
-       if(!Akane.open()){
-         const start=[...document.querySelectorAll('#overlay button')].find(e=>e.textContent==='始める');
-         if(!start)throw Error('No start for '+k+' '+document.querySelector('#overlay').innerText);
+       for(const label of [k===19?'写真を撮ってくれる人、募集':'この回を予約する','出発する']){
+         const start=[...document.querySelectorAll('#overlay button')].find(e=>e.textContent===label);
+         if(!start)throw Error('No '+label+' for '+k+' '+document.querySelector('#overlay').innerText);
          start.click();
        }
        const route=[];
@@ -32,16 +38,23 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
          await new Promise(r=>setTimeout(r,1));
          const n=S.episodes[k].run.ch+1;
          route.push(n);
-         const accepted=new Set();
+         // Only the search step counts real, unscaled time.
+         if(k===10&&n===5&&alternate[n]==='時間切れ'){
+           const saved=S.episodes[k].run;
+           saved.flags.searchMs=60000;
+           $('[data-cmd=back]').click();
+           Akane.episodeOption(k)[1]();
+           await new Promise(r=>setTimeout(r,10));
+         }
          for(let j=0;$('.ak-foot')&&j<500;j++){
            const opts=[...document.querySelectorAll('#akane .ak-actions button')];
-           if(opts.length>1){
-             const s=EpisodeBooks[k].shots[n-1],msg=$('.ak-foot b').textContent;
-             const target=alternate[n]&&!accepted.has(msg)?opts.find(o=>o.textContent===alternate[n]):null;
-             const solution=s.puzzle&&opts.find(o=>o.textContent===s.puzzle[1]);
-             (target||solution||opts[0]).click();
-             accepted.add(msg);
-           }else key('a');
+           if(!opts.length){key('a');continue}
+           const state=structuredClone(S.episodes[k].run);
+           const step=shots[n-1].steps[state.pos];
+           const view=step.task?EpisodeGames.view(step,state):step;
+           const target=opts.find(o=>o.textContent===alternate[n]);
+           (target||opts[view.solution??0]).click();
+           if(j===499)throw Error('Stalled at '+k+'.'+n+' '+$('.ak-foot').innerText);
          }
        }
        if(Akane.open())throw Error('Loop in '+k+' at '+route.join(','));
@@ -52,11 +65,11 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
    const routes=await run(Array.from({length:28},(_,i)=>[i+3]));
    for(const {k,progress,route} of routes)assert.ok(progress.done&&!progress.run,'Normal route failed '+k+': '+route);
    const [short,late,long,arrest,other,returning]=await run([
-     [10,{2:'求人に応募する',5:'先に別棟を捜す'}],
-     [10,{5:'先に別棟を捜す'}],
+     [10,{2:'求人に応募する',5:'時間切れ'}],
+     [10,{5:'時間切れ'}],
      [10,{2:'求人に応募する',8:'笑美と常世荘へ行く'}],
      [4,{20:'仕切りを外す',24:'姿を消して待つ'}],
-     [30,{25:'航にしたことを話す'}],[8,{6:'父に引き渡す'}]
+     [30,{25:'航にしたことを話す'}],[8,{6:'お父さんに引き渡す'}]
    ]);
    assert.deepEqual(short.route,[1,2,4,5,6,7]);
    assert.ok(short.progress.missed&&late.progress.missed&&!late.progress.done);

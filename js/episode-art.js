@@ -164,7 +164,7 @@ function setPiece(s,d){
  if(m==='tag'||m==='panel'||m==='note'||m==='card'){let str=extra.join(' ').replace(/_/g,' ');if(m==='tag')label(str,x,y,'#ffdf92',Math.min(20,+sh||17));else if(m==='card')box(x,y,h,+sz||52,str);else notice(x,y,str,m==='note');return}
  let key=m.replace(/[-*!^?+]/g,'');let aliases={H:'w0',F:'w'+d.k,P:'b0',B:'b'+d.k,D:'dad',W:'mother',K:'mugi',J:'boy',S:'e18',G:'e0',U:'e19',T:'e4',X:'e6',L:'e5',R:'e8',Y:'e7',A:'e17'};key=aliases[key]||key;
  if(directory[key]){let flip=m.includes('-');let down=m.includes('^');let orig=directory[key];if(m.includes('+')&&key.startsWith('w')){directory[key]=['walkCast',[0,parseInt(key.slice(1))*336+168,66,84]]}
- g.save();if(m.includes('?'))g.globalAlpha=.45;
+ g.save();if(m.includes('?'))g.globalAlpha*=.45;
  if(down){ell(x,y,Math.floor(h*.5),9,'#16132970');sprite(key,x+h/2,y,h,flip,false,-Math.PI/2)}
  else sprite(key,x,y,h,flip);g.restore();directory[key]=orig;
  if(m.includes('!'))pin(x,y-h-14);if(m.includes('*'))ret(x,y-h*.50,Math.max(22,h*.48));
@@ -219,7 +219,16 @@ function frame(shot,prev,step){
   }
   const enemy=target(cast,step.foe),lead=locate(cast,'lead');
   const focus=step.focus || (step.attack?'wide':null);
-  const cam=step.cut?[480,254,1]:focus?camera(cast,focus,step.zoom):prev.cam;
+  const person=k=>suits.includes(k)||/^[HFPBDWKJ]$/.test(k);
+  if(step.talk&&!step.move&&cast.H&&cast.F){
+    for(const id of ['H','F']){
+      const unit=cast[id];
+      unit.code=EpisodeStage.facing({unit,x:unit.x},cast,true);
+    }
+  }
+  const cam=step.cut?[480,254,1]:step.talk&&!step.move?EpisodeStage.conversation(cast,person)
+    :step.body&&!step.move&&!step.task&&!step.options?prev.cam
+    :focus?camera(cast,focus,step.zoom):prev.cam;
   if(step.takeDown&&enemy)enemy.code=enemy.code.replace(/[*!]/g,'')+'^';
   if(step.attack&&lead&&enemy)cam[0]=(lead.x+enemy.x)/2;
   const carry=step.cut?{}:prev;
@@ -228,7 +237,8 @@ function frame(shot,prev,step){
 }
 function draw(ctx,book,shot,current,prev,step,p,time,stats){
   g=ctx;
-  const eased=p*p*(3-2*p),lerp=(a,b)=>a+(b-a)*eased;
+  const eased=p*p*(3-2*p),pan=EpisodeStage.view(step.motion,p);
+  const lerp=(a,b)=>a+(b-a)*pan*pan*(3-2*pan);
   const [cx,cy,z]=current.cam.map((v,i)=>reduced.matches?v:lerp(prev.cam[i],v));
   const hit=step.attack||step.impact;
   const shake=hit&&!reduced.matches&&p>.43&&p<.68;
@@ -240,18 +250,16 @@ function draw(ctx,book,shot,current,prev,step,p,time,stats){
   g.scale(z,z);
   g.translate(-clamp(cx,480/z,960-480/z),-clamp(cy,228/z,536-228/z));
   background(shot,false);
-  const focus=locate(cast,step.focus);
-  for(const [id,unit] of Object.entries(cast)){
-    const {k,code,h,z,extra}=unit;
-    const old=prev.cast[id]||unit;
-    let x=lerp(old.x,unit.x),y=lerp(old.y,unit.y);
-    if(step.cut&&heroNames.includes(k)&&!reduced.matches)
-      x=unit.x+(unit.x<480?-62:62)*(1-eased);
-    const walking=(old.x!==unit.x||old.y!==unit.y||step.cut)&&p<1;
-    stride=walking?Math.floor(p*8)%4:0;
-    if(!isProp(k)&&!code.includes('^')){
-      y-=walking?Math.abs(Math.sin(p*Math.PI*4))*3:Math.sin(time*.003+unit.x)*.95;
-    }
+  const ids=new Set([...Object.keys(cast),...Object.keys(step.motion?.tracks||{})]);
+  for(const id of ids){
+    const at=EpisodeStage.sample(step.motion,id,p,prev.cast[id],cast[id],reduced.matches);
+    if(!at)continue;
+    const {unit,walking}=at,{k,h,z,extra}=unit;
+    const code=EpisodeStage.facing(at,cast,false);
+    let {x,y}=at;
+    stride=walking?Math.floor(at.p*8)%4:0;
+    if(walking&&(suits.includes(k)||/^[HFPBDWKJ]$/.test(k))&&!code.includes('^'))
+      y-=Math.abs(Math.sin(at.p*Math.PI*4))*2;
     if(step.attack&&unit===from&&to&&!step.block&&!step.ranged){
       const t=Math.min(1,p/.46,(1-p)/.4);
       const stop=Math.max(0,1-64/Math.max(1,Math.hypot(to.x-from.x,to.y-from.y)));
@@ -259,12 +267,10 @@ function draw(ctx,book,shot,current,prev,step,p,time,stats){
       y+=(to.y-from.y)*stop*t-Math.sin(t*Math.PI)*14;
     }
     if(step.attack&&unit===to)x+=Math.sign(to.x-from.x)*pulse*17;
-    if(unit===focus && !step.ms && !isProp(k)){
-      ell(x,y-2,27,7,'#ffd57e82');
-    }
     const token=[code,x,y,h,z].join(',')+(extra?'~'+extra:'');
     if(k==='ink'&&current.hideInk)continue;
-    if(k==='ink'&&prev.hideInk){g.save();g.globalAlpha=eased;setPiece(token,book);g.restore()}
+    if(k==='ink'&&prev.hideInk){g.save();g.globalAlpha=step.effectMs?clamp((p-.32)/.68,0,1):eased;setPiece(token,book);g.restore()}
+    else if(at.alpha<1){g.save();g.globalAlpha=at.alpha;setPiece(token,book);g.restore()}
     else setPiece(token,book);
     if(k==='reel'&&(current.shutter||prev.shutter)){
       const closed=current.shutter?1:1-eased;
@@ -284,7 +290,6 @@ function draw(ctx,book,shot,current,prev,step,p,time,stats){
     const hitAt=step.impact?locate(cast,step.impact):to;
     if(hitAt)spark(hitAt.x,hitAt.y-46,pulse*84);
   }
-  if(step.light&&focus)spotlight(focus.x,focus.y-46,116,'#ffdf8d80');
   g.restore();
   if(current.eggs){
     // This same plate appears on the morning of both outcomes.
