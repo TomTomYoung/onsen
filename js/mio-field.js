@@ -1415,5 +1415,11 @@ const MioField = (() => {
   function scenery(q) {
     return { bg:RpgPaint.build(q,zones[q.map],seats), objects:objects(q) };
   }
-  return { poolShots, scenery, begin, reset, climb, task, release:()=>{ pressed={}; }, active, start, resume, tick, click, key, blur: clearWalk, pass, combatEnd, combatBase };
+  // Detached proof rendering needs object coordinates and map bounds only.
+  function proofLayout(q,canvas){
+    const [w,h]=zones[q.map];
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+    return {bg:canvas,wet:canvas,objects:objects(q)};
+  }
+  return { poolShots, scenery, proofLayout, begin, reset, climb, task, release:()=>{ pressed={}; }, active, start, resume, tick, click, key, blur: clearWalk, pass, combatEnd, combatBase };
 })();

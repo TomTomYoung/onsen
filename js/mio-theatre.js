@@ -245,8 +245,29 @@ const MioTheatre = (() => {
       BattleArt.impact(ctx,(x-cam.x)*cam.zoom,(y-cam.y)*cam.zoom,time/420,true,false);
     }
   }
+  function inspect(ctx,step,times,background){
+    const saved=[current,scenery,arrivalAge,arrivalOffset];
+    current=step;
+    scenery=step.q?MioField.proofLayout(step.q,background):null;
+    arrivalAge=arrivalOffset=0;
+    try {
+      return times.map(ms=>{
+        const cast={};
+        MioArt.observe(()=>draw(ctx,step,step,ms),(id,x,y)=>{
+          const key=id==='-1'?'悠介':id==='0'?'澪':id;
+          let name=key,n=1;
+          while(cast[name])name=key+'_'+(++n);
+          cast[name]={x,y};
+        });
+        const cam=step.q?camera(step.q,step.focus,scenery.bg,ms):{view:step.view};
+        return {ms,cast,cam};
+      });
+    } finally {
+      [current,scenery,arrivalAge,arrivalOffset]=saved;
+    }
+  }
   // Autoplay must let silent actions finish even on very short lines.
   const hold=step=>step.q?.step==='rush'?3210:({arrival:3940,control:3300,lift:2490,repel:2020,leavePool:2790}[step.focus]||1900);
   const portrait=who=>/^(三浦 )?澪($|[（の])/.test(who);
-  return {portrait,k:1,name:resident.first,full:resident.name,title:'ひなた湯を救え！',prepare,frame,draw,hold,release};
+  return {portrait,k:1,name:resident.first,full:resident.name,title:'ひなた湯を救え！',prepare,frame,draw,hold,release,inspect};
 })();

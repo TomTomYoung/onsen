@@ -7,10 +7,11 @@ const Akane = (() => {
   const $=s=>root.querySelector(s);
   const open=()=>!root.hidden;
   const eventName=new URLSearchParams(location.search).get('events');
-  const direct=eventName==='mio'?1:eventName==='akane'?2:null;
+  const direct=eventName==='mio'?1:eventName==='akane'?2:eventName==='proof'?'proof':null;
   const person=k=>k===1?MioTheatre:EpisodeBooks[k]||null;
   const isMio=()=>book===MioTheatre;
-  let proofOriginal=null;
+  let proofOriginal=null,proofReturn=null;
+  const proofButton=()=>typeof StoryProof==='undefined'?'':'<button data-cmd="manuscript">原稿照合</button> ';
   let previousMusic, viewMode=0, returnIndex=0;
   let modes, maps, fights;
   let watching=false, auto=false, continuous=false, speed=1, mode='', paused=false;
@@ -83,7 +84,7 @@ const Akane = (() => {
     Music.scene('town');
     mode='catalogue';
     root.innerHTML=`<section class="ak-list"><header><div><small>湯けむり団地　／　イベント確認</small>
-      <h2>人物を選ぶ　<small>全${residents.length}人</small></h2></div><div>${pageControls(residents.length,18)}<button data-cmd="exit">${StartMenu.open()?'タイトルへ':'団地へ'}</button></div></header>
+      <h2>人物を選ぶ　<small>全${residents.length}人</small></h2></div>${proofButton()}<div>${pageControls(residents.length,18)}<button data-cmd="exit">${StartMenu.open()?'タイトルへ':'団地へ'}</button></div></header>
       <div class="ak-grid ak-people">${residents.map((r,i)=>{
         const k=i+1, b=person(k);
         return `<button data-pick="${i}">${face(i,48)}<span><b>${pad(k)}　${r.name}</b><small>${b?.title||'今度はあたしを倒してくれ'}</small></span></button>`
@@ -122,10 +123,15 @@ const Akane = (() => {
     root.innerHTML=`<section class="ak-list"><header><div><small>イベント確認　／　${book?.full||'野中 茜'}</small>
       ${tabs()}</div><div>${viewMode?'':pageControls(chapters.length+1,24)}${fromCatalogue?'<button data-cmd="catalogue">人物一覧</button> ':''}<button data-cmd="exit">${StartMenu.open()?"タイトルへ":"団地へ"}</button></div></header>
       ${entries()}
-      <div class="ak-note">${isMio()&&!viewMode?'<button data-cmd="proof">電話の原稿照合</button> ':''}${note}　／　${modes.length>1?'Ｑ・Ｅ 切替　／　':''}本編のセーブに影響しません　／　Ｓ 戻る</div></section>`;
+      <div class="ak-note">${proofButton()}${isMio()&&!viewMode?'<button data-cmd="proof">電話の旧稿</button> ':''}${note}　／　${modes.length>1?'Ｑ・Ｅ 切替　／　':''}セーブなし　／　Ｓ 戻る</div></section>`;
     select(initial);
   }
   function theatre(k=2){
+    if(k==='proof'){
+      catalogue();
+      manuscript();
+      return;
+    }
     enter(true);
     fromCatalogue=false;
     choose(k);
@@ -162,9 +168,9 @@ const Akane = (() => {
     if(key!==token)return;
     root.innerHTML=`<canvas width="960" height="456"></canvas>
       <div class="ak-head"><span></span><div>
-      ${watching?'<button data-cmd="chain"></button><button data-cmd="start">最初へ</button>':''}
+      ${watching?(proofReturn?'':'<button data-cmd="chain"></button>')+'<button data-cmd="start">最初へ</button>':''}
       <button data-cmd="rate"></button><button data-cmd="auto"></button><button data-cmd="pause"></button>
-      <button data-cmd="back">${watching?'場面一覧':'中断'}</button></div></div>
+      <button data-cmd="back">${proofReturn?'照合に戻る':watching?'場面一覧':'中断'}</button></div></div>
       <div class="ak-dark" hidden>一時停止</div><section class="ak-foot" aria-live="polite"></section>`;
     ctx=$('canvas').getContext('2d');
     mode='story';
@@ -248,13 +254,13 @@ const Akane = (() => {
   }
   function finish(){
     cancelAnimationFrame(raf);
-    const next=nextChapter(),more=next>=0 && next<chapters.length;
+    const next=nextChapter(),more=!proofReturn&&next>=0 && next<chapters.length;
     if(watching){
       if(continuous&&more&&(!book||isMio()||next!==chapters.length-1))return start(fresh(next,run.flags));
       mode='done';
       $('.ak-foot').innerHTML=`<b>第${pad(run.ch+1)}場　${chapters[run.ch].title}　終</b>
         <div class="ak-actions">${more?'<button data-cmd="next" data-pick="0">次の場面</button>':''}
-        <button data-cmd="start" data-pick="1">もう一度</button><button data-cmd="back" data-pick="2">場面一覧</button></div>`;
+        <button data-cmd="start" data-pick="1">もう一度</button><button data-cmd="back" data-pick="2">${proofReturn?'照合に戻る':'場面一覧'}</button></div>`;
       select(0);return;
     }
     if(book){
@@ -338,15 +344,16 @@ const Akane = (() => {
       step={...step,stats:{...step.stats,life:run.flags.lastLife}};
     if(step.duel)return interactive(EventPlay.battles.find(p=>p.key===step.duel));
     const stage=chapters[run.ch].stage||'2.'+(run.ch+1);
-    if(!isMio())step=EpisodeStage.direct(stage,step);
+    if(!isMio()){
+      // Resolve word-anchored staging on the unedited line. A text edit must
+      // neither remove the original cue nor accidentally trigger a new one.
+      const raw=proofReturn&&proofOriginal[run.ch].steps[run.pos];
+      step=raw?.body!=null?{...EpisodeStage.direct(stage,raw),body:step.body,who:step.who,options:step.options}:
+        EpisodeStage.direct(stage,step);
+    }
     prev=run.frame;
-    const frame=run.frame=isMio()?book.frame(prev,step):book?EpisodeArt.frame(chapters[run.ch],prev,step):{
-      map:step.map||prev.map,place:step.place||prev.place,
-      cam:step.cam||(step.map?[480,260,1.02]:prev.cam),
-      music:step.music || prev.music || ([7,8,9,12,14,15,19,20].includes(run.ch+1)?'battle':
-          [10,11,13,16,17,18,21,23].includes(run.ch+1)?'quiet':'town'),
-      cast:AkaneArt.pose(step.map?{}:prev.cast,step.cast)
-    };
+    const frame=run.frame=isMio()?book.frame(prev,step):book?EpisodeArt.frame(chapters[run.ch],prev,step):
+      AkaneArt.frame(run.ch,prev,step);
     if(step.place)frame.place=step.place;
     Music.scene(frame.music);
     if(step.map||step.cut)prev=frame;
@@ -359,7 +366,7 @@ const Akane = (() => {
     if(book&&frame.place.length>17)$('.ak-head span').style.fontSize='15px';
     if(step.sound)BattleSound.effect(step.sound,step.sound==='engine'?.23:.32);
     const foot=$('.ak-foot');
-    foot.className='ak-foot';
+    foot.className=proofReturn?'ak-foot proof-replay':'ak-foot';
     foot.dataset.task=step.task||'';
     if(step.ms){
       foot.classList.add('ak-between');
@@ -483,10 +490,47 @@ const Akane = (() => {
     if(mode==='story')advance(i);
   }
   function back(){
+    if(proofReturn)return proofReturn();
     if(!watching&&mode==='story'&&step.task)checkpoint();
     if(!watching||mode==='catalogue')return close();
     if(mode==='list')return fromCatalogue?catalogue((book?.k||2)-1):close();
     list(viewMode?returnIndex:run.ch);
+  }
+  function openPhone(imported,name){
+    const shot=chapters[0].steps.find(t=>t.q?.map==='office'&&t.q.after==='meet');
+    if(!shot)return;
+    return PhoneProof.open(shot,steps=>{
+      proofOriginal=chapters;
+      chapters=[{title:'管理室・電話（原稿確認）',steps}];
+      auto=continuous=false;
+      start(fresh());
+    },imported,name);
+  }
+  function manuscript(){
+    if(!watching||!['catalogue','list'].includes(mode))return;
+    const catalogueOpen=mode==='catalogue',prior=index,priorMode=viewMode;
+    const k=catalogueOpen?index+1:(book?.k||2);
+    const ch=catalogueOpen||viewMode||index>=chapters.length?0:index;
+    StoryProof.open(k,ch,(personId,sceneIndex,scene,resume)=>{
+      choose(personId);
+      proofOriginal=chapters;
+      chapters=chapters.slice();
+      chapters[sceneIndex]=scene;
+      proofReturn=()=>{
+        proofReturn=null;
+        chapters=proofOriginal;proofOriginal=null;
+        auto=continuous=false;
+        if(catalogueOpen)catalogue(prior);
+        else {
+          choose(k);viewMode=priorMode;
+          if(isMio()&&viewMode===1)chapters=MioTheatre.prepare(true);
+          list(prior);
+        }
+        resume();
+      };
+      auto=continuous=false;
+      start(fresh(sceneIndex));
+    },(data,name)=>{choose(1);list();openPhone(data,name)});
   }
   function cmd(c){
     switch(c){
@@ -499,17 +543,10 @@ const Akane = (() => {
         grid.scrollTop=c==='up'?0:grid.scrollHeight;
         return;
       }
-      case 'proof':{
-        if(!watching||!isMio()||mode!=='list'||viewMode)return;
-        const shot=chapters[0].steps.find(t=>t.q?.map==='office'&&t.q.after==='meet');
-        if(!shot)return;
-        return PhoneProof.open(shot,steps=>{
-          proofOriginal=chapters;
-          chapters=[{title:'管理室・電話（原稿確認）',steps}];
-          auto=continuous=false;
-          start(fresh());
-        });
-      }
+      case 'manuscript':return manuscript();
+      case 'proof':
+        if(watching&&isMio()&&mode==='list'&&!viewMode)return openPhone();
+        return;
       case 'exit':return close();
       case 'catalogue':return catalogue((book?.k||2)-1);
       case 'back':return back();
@@ -542,7 +579,7 @@ const Akane = (() => {
     if(!paused&&b&&(e.movementX||e.movementY))select([...root.querySelectorAll('[data-pick]')].indexOf(b));
   });
   addEventListener('keydown',e=>{
-    if(document.querySelector("#phoneProof[open]"))return;
+    if(document.querySelector("#phoneProof[open],#storyProof[open]"))return;
     if(!open()||e.metaKey||e.ctrlKey||e.altKey)return;
     if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('#controls > button'))return;
     e.stopImmediatePropagation();e.preventDefault();
@@ -552,6 +589,7 @@ const Akane = (() => {
       if(k==='backspace')return back();
       return document.querySelector('.ak-play iframe')?.focus();
     }
+    if((mode==='list'||mode==='catalogue')&&k==='p')return manuscript();
     if(mode==='list'&&(k==='q'||k==='e')){
       let n=viewMode;
       do n=(n+(k==='e'?1:modes.length-1))%modes.length;while(!modes[n]);

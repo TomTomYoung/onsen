@@ -62,7 +62,7 @@ const PhoneProof=(()=>{
     if(data.choices.length)steps.push({body:'原稿の選択肢（選択後は確認終了）',options:data.choices.map(t=>[t,''])});
     return steps;
   }
-  function open(shot,replay){
+  function open(shot,replay,imported,name){
     const actual=game(shot),dlg=document.createElement('dialog');
     dlg.id='phoneProof';document.body.append(dlg);
     dlg.innerHTML='<div class="pr-row"><strong>澪からの電話　原稿とゲームの照合</strong><button id="prClose">戻る</button></div>'+
@@ -119,6 +119,7 @@ const PhoneProof=(()=>{
     };
     find('Close').onclick=()=>dlg.close();dlg.onclose=()=>dlg.remove();
     dlg.addEventListener('keydown',e=>e.stopPropagation());dlg.showModal();
+    if(imported)show(imported,name);
   }
   return {open,read,compare,steps};
 })();

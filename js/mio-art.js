@@ -1,6 +1,16 @@
 'use strict';
 // Same 960px stage as the field. Everything new here is rasterized locally on a 2px grid.
 const MioArt = (() => {
+  // The proof viewer samples the actual transforms on a detached canvas.
+  let sample;
+  function observe(render, record) {
+    const old = sample, context = c, state = seed;
+    sample = (id,x,y) => {
+      const pt=c.getTransform().transformPoint({x,y});
+      record(String(id),Math.round(pt.x),Math.round(pt.y));
+    };
+    try { render(); } finally { sample=old; c=context; seed=state; }
+  }
   let c,
     seed = 17;
   const ink = '#211d3a',
@@ -55,6 +65,7 @@ const MioArt = (() => {
     return canvases[key];
   }
   function person(n, x, y, d = 0, z = 2, frame = 0) {
+    sample?.(n,x,y);
     let id = typeof n === 'number' ? n : { dad: 2, girl: 0, boy: -1, parent: 5 }[n];
     const k = actorDensity();
     const chip = cache('p' + n + d + frame, 22*k, 28*k, () => {
@@ -115,6 +126,7 @@ const MioArt = (() => {
     c.restore();
   }
   function silver(x, y, z = 1) {
+    sample?.('史郎',x,y);
     BattleArt.shadow(c, x, y-1, z*10);
     BattleArt.draw(c, 'shiro', x, y, 24*z);
   }
@@ -123,6 +135,7 @@ const MioArt = (() => {
     BattleArt.draw(c, mode, x, y + Math.round(scale * (mode === 'savedHand' ? 15 : 25)), width);
   }
   function giant(x, y, z = 1, mode = 'normal', t = 0) {
+    sample?.('巨人',x,y);
     const bob = Math.round(Math.sin(t/320)*1.3*z);
     if (z > .3) BattleArt.shadow(c,x,y-2,39*z);
     BattleArt.draw(c,mode,x,y+bob,98*z);
@@ -164,6 +177,7 @@ const MioArt = (() => {
   }
   // Only the patrol craft has a red lens and a voice. The wreck is unpowered.
   function patrol(x,y,t,{speaking=false,bank=0,scale=1,thrust=0}={}) {
+    sample?.('警備機',x,y);
     oval(x,y+19,32*scale,6*scale,'#14152e50');
     local(x,y,scale,()=>{
       c.rotate(bank);
@@ -192,6 +206,7 @@ const MioArt = (() => {
     });
   }
   function disk(x,y) {
+    sample?.('輸送船',x,y);
     BattleArt.shadow(c,x,y+7,42);
     BattleArt.draw(c,'wreck',x,y+14,90);
   }
@@ -410,5 +425,5 @@ const MioArt = (() => {
       c = old;
     }
   }
-  return { draw, mount, follow, paint };
+  return { draw, mount, follow, paint, observe };
 })();
