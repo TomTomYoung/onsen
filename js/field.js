@@ -74,6 +74,7 @@ function arrive() {
 function moveArea(id, at) {
   const was = S.area;
   const arrival = at || crossing(was, id)?.[1] || threshold(id, 480, 450);
+  if (id !== was) globalThis.FieldSound?.action([id,was].includes(Bathhouse.menArea) ? 'cloth' : 'door');
   S.area = id;
   S.x = arrival.x;
   S.y = arrival.y;
@@ -174,6 +175,7 @@ function walk(ms) {
       budget -= d;
     }
     if (!motion.length) {
+      globalThis.FieldSound?.walk(dist(before, S), !!keys.Shift);
       arrive();
       return false;
     }
@@ -181,6 +183,7 @@ function walk(ms) {
   const moved = dist(before, S);
   if (moved > 0.1) {
     stepCount += moved;
+    globalThis.FieldSound?.walk(moved, !!keys.Shift);
     recordTrail(trail, S, look, before);
   }
   return moved > 0.1;
@@ -423,6 +426,7 @@ function worldScene() {
         'px)';
     },
     update(time, dt) {
+      globalThis.FieldSound?.tick();
       if (StatusMenu.open()) return;
       if (fight) return Battle.tick(dt);
       if (MioField.active()) return MioField.tick(time, dt);

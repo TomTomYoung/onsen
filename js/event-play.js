@@ -173,7 +173,9 @@ const EventPlay = (() => {
   }
   function launch(p,onReturn){
     close();
+    globalThis.FieldSound?.silence();
     Music.scene('quiet');
+    Music.silence?.();
     callback=onReturn;
     const url=new URL(location.href);
     url.searchParams.delete('events');

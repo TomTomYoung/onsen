@@ -148,5 +148,5 @@ const BattleSound = (() => {
     if (!cache.has(key)) cache.set(key, EnemySound.render(ctx, id, stage, heavy));
     play(cache.get(key), levels[stage], 1, null, voice ? 'battleVoice' : 'attackSound');
   }
-  return { swing, impact, effect, enemy, stop };
+  return { swing, impact, effect, enemy, stop, get context() { return ctx; } };
 })();

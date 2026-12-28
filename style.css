@@ -827,3 +827,31 @@ nav button {
 #toast button:hover {
   background: #366276;
 }
+
+/* Keep all five sound controls reachable in landscape and portrait. */
+#controls { max-width:100%; white-space:nowrap; }
+#controls > button { min-width:0; flex:none; }
+#controls > button[data-muted="true"] { color:#c1bcd5; }
+@media (max-width:1290px) {
+  #controls #tips { font-size:12px; gap:8px; }
+}
+@media (max-width:1100px) {
+  #tips > span:last-child { display:none; }
+}
+@media (min-width:826px) and (max-width:990px) {
+  #controls { gap:4px; }
+  #controls > button, #controls > button[aria-pressed] { padding-inline:5px; font-size:12px; min-width:0; }
+  #controls #tips { gap:5px; }
+}
+@media (min-width:826px) and (max-width:876px) {
+  #tips .map-tip, body:has(.expedition) #controls #tips:after { display:none; }
+}
+@media (max-width:540px) {
+  #controls { gap:3px; height:36px; width:100%; }
+  #controls > button, #controls > button[aria-pressed] {
+    min-width:0; font-size:clamp(11px,3.15vw,14px); padding:4px 3px;
+  }
+}
+@media (max-width:355px) {
+  #controls { flex-wrap:wrap; height:auto; padding:3px 0; }
+}

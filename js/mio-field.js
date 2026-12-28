@@ -333,6 +333,13 @@ const MioField = (() => {
     else Mio.enter(to);
   }
   function go(zone, x, y, dir = 2) {
+    const from = Q().map;
+    if (from !== zone) {
+      const pair = [zone, from];
+      if (pair.includes('bath') || pair.includes('women')) globalThis.FieldSound?.action('cloth');
+      else if (pair.some(z => ['office','hut','stage','hall','lodge','bandai'].includes(z)))
+        globalThis.FieldSound?.action('door');
+    }
     Object.assign(Q(), { map: zone, x, y, dir });
     tail = [];
     clearWalk();
@@ -598,6 +605,7 @@ const MioField = (() => {
       return Mountain.interact(q,n,{go,menu,battle,say,speak,notify});
     }
     if (n.kind === 'chest') {
+      globalThis.FieldSound?.action('chest');
       q.taken.push(id);
       S.drinks++;
       return say('持ち物', '回復用の牛乳を１本手に入れた。');
@@ -627,6 +635,7 @@ const MioField = (() => {
         return say('団地の案内板', '北は噴水広場。裏山へは、ひなた湯の東側の路地を通ってください。');
       case 'tap':
         if (q.map === 'hut') {
+          globalThis.FieldSound?.action('soak');
           q.hp = q.max;
           return stageIs('soak')
             ? speak(MioLines.soak(), 'give')
@@ -919,6 +928,7 @@ const MioField = (() => {
       }
       if (action === 'buy' && S.coins >= 50) {
         S.coins -= 50;
+        globalThis.FieldSound?.action('buy');
         S.drinks++;
         notify('牛乳を１本買った');
       }
@@ -1141,6 +1151,7 @@ const MioField = (() => {
     const walked = Math.hypot(q.x - ox, q.y - oy);
     if (walked > 0.01) {
       q.walked += walked;
+      globalThis.FieldSound?.walk(walked, !!pressed.Shift);
       lastStep = timer;
       recordTrail(tail, q, q.dir, {x:ox, y:oy}, Mountain.has(q.map)?340:182);
       if (q.step === 'rush') {

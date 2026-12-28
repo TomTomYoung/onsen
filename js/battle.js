@@ -353,6 +353,7 @@ const Battle = (() => {
         3300,
       );
     }
+    globalThis.FieldSound?.silence();
     view = BattleView.mount(d);
     if (d.result) return showResult(d);
     Music.combat();
@@ -659,6 +660,7 @@ const Battle = (() => {
     } else if (o.type === 'drain') {
       const q = S.mio.run;
       q.route = S.mio.route = o.id === 'west' ? 'call' : 'push';
+      globalThis.FieldSound?.action('plug');
       q.dry = true;
       q.step = 'dry';
       for (const a of f.props) if (a.type === 'drain') a.spent = true;

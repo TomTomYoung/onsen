@@ -14,3 +14,7 @@
 団地（town.mp3）、戦闘（battle.mp3）、勝利（victory.mp3）の３曲は本作用に生成し、ゲーム内の再生に合わせて長さと音量を調整しました。
 
 戦闘の掛け声は本作用に Sound で合成した男女の声から、通常攻撃と強打用に各３種類を切り出し、音量を調整しました。武器の振り音や命中音は Web Audio API で合成します。
+
+## フィールドの録音素材
+
+[TomTomYoung/AIMusic](https://github.com/TomTomYoung/AIMusic/tree/89ecd07680553c9b22cfd98939edd882df1bec33/assets) の録音素材41点を使用しました。元データ上の表示はCC0が38点、米国国立公園局のパブリックドメインが3点です。[録音者・公開元・ライセンス表示・変換前のWAVのハッシュ](audio/field/sources.json) と [編集原稿](audio/field/scenes.json) を同梱しています。音の使い方と変換条件は [フィールド音響](docs/field-sound.md) に記載しています。

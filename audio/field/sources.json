@@ -1,0 +1,334 @@
+{
+  "project": "https://github.com/TomTomYoung/AIMusic",
+  "commit": "89ecd07680553c9b22cfd98939edd882df1bec33",
+  "sources": {
+    "balcony-distant-intersection-loop": {
+      "name": "団地の遠い車音",
+      "path": "assets/citybeds/balcony-distant-intersection-loop.wav",
+      "author": "danner",
+      "url": "https://freesound.org/people/danner/sounds/427932/",
+      "license": "CC0-1.0",
+      "sha256": "3b2ac423352fa604fe23302143263467cc19b794f311bf802f96bc0ab2ea6d80"
+    },
+    "bryce-dawn-chorus": {
+      "name": "朝の鳥",
+      "path": "assets/parklands/bryce-dawn-chorus.wav",
+      "author": "National Park Service",
+      "url": "https://www.nps.gov/subjects/sound/sounds-dawnchorus_bryce.htm",
+      "license": "Public Domain (NPS Sound Gallery)",
+      "sha256": "06918791cbd5fdb8bb30f26121af1c6acd744059ef7d36d09340442375f6a036"
+    },
+    "wind-in-leaves": {
+      "name": "木々の風",
+      "path": "assets/ambience/wind-in-leaves.wav",
+      "author": "giddster",
+      "url": "https://freesound.org/people/giddster/sounds/336652/",
+      "license": "CC0-1.0",
+      "sha256": "ffc4e67563f305027f76f090a2d5fda25af519f5063a3ad53958309523100185"
+    },
+    "marsh-frogs-loop": {
+      "name": "夕暮れのカエル",
+      "path": "assets/ambience/marsh-frogs-loop.wav",
+      "author": "bmacphail",
+      "url": "https://freesound.org/people/bmacphail/sounds/569543/",
+      "license": "CC0-1.0",
+      "sha256": "870d8f294771c5e5633aac3fd2558dad38078cc9db45a1c494e365924cce7271"
+    },
+    "night-crickets-loop": {
+      "name": "夜の虫",
+      "path": "assets/ambience/night-crickets-loop.wav",
+      "author": "Defelozedd94",
+      "url": "https://freesound.org/people/Defelozedd94/sounds/522298/",
+      "license": "CC0-1.0",
+      "sha256": "a2b1062155796405333b9345347b0c4a3923a3da257a51935b4b5716f4009e96"
+    },
+    "brook-loop": {
+      "name": "噴水と湯口",
+      "path": "assets/ambience/brook-loop.wav",
+      "author": "Yoyodaman234",
+      "url": "https://freesound.org/people/Yoyodaman234/sounds/349074/",
+      "license": "CC0-1.0",
+      "sha256": "81ab0e48c78a0326efa8af7a114df8ff85d65e39ddb00dfd00bb62ce16c0928c"
+    },
+    "small-apartment-room-tone-loop": {
+      "name": "住戸の室内音",
+      "path": "assets/roomtones/small-apartment-room-tone-loop.wav",
+      "author": "artemditkovsky",
+      "url": "https://freesound.org/people/artemditkovsky/sounds/860933/",
+      "license": "CC0-1.0",
+      "sha256": "e5b03b8a2109bd19a07494b93c3c6d9063fa7024d5fe87fead8c8f8cef0cc863"
+    },
+    "basement-stairs-room-tone-loop": {
+      "name": "階段室の響き",
+      "path": "assets/roomtones/basement-stairs-room-tone-loop.wav",
+      "author": "ReiyaManor",
+      "url": "https://freesound.org/people/ReiyaManor/sounds/351792/",
+      "license": "CC0-1.0",
+      "sha256": "c0fa487a03283336604f058510172f3c5f0b54c0dcf0a11f3d01e090692c1606"
+    },
+    "pot-water-boil-loop": {
+      "name": "台所の鍋",
+      "path": "assets/kitchen/pot-water-boil-loop.wav",
+      "author": "Filmscore",
+      "url": "https://freesound.org/people/Filmscore/sounds/823087/",
+      "license": "CC0-1.0",
+      "sha256": "8715f12e25aad1ebf501baa7c2fc27b3154e9d26dbdae27991827ce02424d7ee"
+    },
+    "storm-drain-loop": {
+      "name": "排水路",
+      "path": "assets/ambience/storm-drain-loop.wav",
+      "author": "SJM62",
+      "url": "https://freesound.org/people/SJM62/sounds/83350/",
+      "license": "CC0-1.0",
+      "sha256": "0d552a34e3216f0833efba2efaabd7ebf695e9c8c86d89d4d7a2aed0c9f85977"
+    },
+    "river-rocks-loop": {
+      "name": "岩を越える川",
+      "path": "assets/ambience/river-rocks-loop.wav",
+      "author": "BonnyOrbit",
+      "url": "https://freesound.org/people/BonnyOrbit/sounds/442478/",
+      "license": "CC0-1.0",
+      "sha256": "63d6a3f5fbb08c246e1d2b30543f003b0400bcae90c316619a7eeb1a6e29a468"
+    },
+    "surfacewaters-muir-woods-stream-loop": {
+      "name": "大滝の水しぶき",
+      "path": "assets/surfacewaters/surfacewaters-muir-woods-stream-loop.wav",
+      "author": "National Park Service",
+      "url": "https://www.nps.gov/subjects/sound/sounds-stream.htm",
+      "license": "Public Domain (NPS Sound Gallery)",
+      "sha256": "bc579286093047c09b6ffde891fc288562f59b4963e43f1f4c45365409f69461"
+    },
+    "large-cave-hall-drips-loop": {
+      "name": "洞窟の水滴",
+      "path": "assets/roomtones/large-cave-hall-drips-loop.wav",
+      "author": "nomadas",
+      "url": "https://freesound.org/people/nomadas/sounds/609161/",
+      "license": "CC0-1.0",
+      "sha256": "b10ae6e73532882fe7baa4db3f909ce00e999c331e68494592fc312dd0118a33"
+    },
+    "heater-steady-loop": {
+      "name": "給湯機の運転音",
+      "path": "assets/equipment/heater-steady-loop.wav",
+      "author": "WavJunction.com",
+      "url": "https://freesound.org/people/WavJunction.com/sounds/553529/",
+      "license": "CC0-1.0",
+      "sha256": "80954380dcea23272a91261d0d43f0886faffb71c733874b306da6dde6f9aed1"
+    },
+    "heating-room-pipes-loop": {
+      "name": "配管の低い響き",
+      "path": "assets/equipment/heating-room-pipes-loop.wav",
+      "author": "RutgerMuller",
+      "url": "https://freesound.org/people/RutgerMuller/sounds/104086/",
+      "license": "CC0-1.0",
+      "sha256": "8d92c653fec627103e0f4777d7af55b9c01623afa274b1d0684da9b25d9e6a81"
+    },
+    "norris-fumarole-steam-loop": {
+      "name": "噴気孔の蒸気",
+      "path": "assets/thermal/norris-fumarole-steam-loop.wav",
+      "author": "NPS / Jennifer Jerrett",
+      "url": "https://www.nps.gov/yell/learn/photosmultimedia/sounds-fumaroles.htm",
+      "license": "Public Domain (NPS Yellowstone Sound Library)",
+      "sha256": "3a24bb2099eff04588ab3f541e779844f0dfb0f162615f182283ea6f01b27d7a"
+    },
+    "small-bubbles-fizz-loop": {
+      "name": "湯の泡",
+      "path": "assets/bubbles/small-bubbles-fizz-loop.wav",
+      "author": "GammaGool",
+      "url": "https://freesound.org/people/GammaGool/sounds/860785/",
+      "license": "CC0-1.0",
+      "sha256": "f90e601d42e9a343a9cc4a72094afcc84ff6f56dc0871ad01c5b5d4847256834"
+    },
+    "lift-cabin-moving-loop": {
+      "name": "ロープウェイの駆動音",
+      "path": "assets/lifts/lift-cabin-moving-loop.wav",
+      "author": "barkenov",
+      "url": "https://freesound.org/people/barkenov/sounds/383162/",
+      "license": "CC0-1.0",
+      "sha256": "8bcee1a7c7314649839e33d865dd41d708bb9b479caf810f033fda4ec2905485"
+    },
+    "step-stone-1": {
+      "name": "石床の一歩 1",
+      "path": "assets/footsteps/step-stone-1.wav",
+      "author": "Fission9",
+      "url": "https://freesound.org/people/Fission9/sounds/521590/",
+      "license": "CC0-1.0",
+      "sha256": "6fb67cd86e8de6b6ab713988cf9a9396187e0aa0d9593844e6d4663a17e4dc35"
+    },
+    "step-stone-2": {
+      "name": "石床の一歩 2",
+      "path": "assets/footsteps/step-stone-2.wav",
+      "author": "Fission9",
+      "url": "https://freesound.org/people/Fission9/sounds/521590/",
+      "license": "CC0-1.0",
+      "sha256": "6e15b6a96487854828193b728fa80edc363e3cb4245df0834dde5ac61c6254b3"
+    },
+    "step-wood-1": {
+      "name": "木板の一歩 1",
+      "path": "assets/footsteps/step-wood-1.wav",
+      "author": "Fission9",
+      "url": "https://freesound.org/people/Fission9/sounds/521589/",
+      "license": "CC0-1.0",
+      "sha256": "7186e682ae362314d6476945f5079c1c9028ff0566e7db58f2ff8e02fd0c38ee"
+    },
+    "step-wood-2": {
+      "name": "木板の一歩 2",
+      "path": "assets/footsteps/step-wood-2.wav",
+      "author": "Fission9",
+      "url": "https://freesound.org/people/Fission9/sounds/521589/",
+      "license": "CC0-1.0",
+      "sha256": "646135029b9a90ad209ab32f664449309ace2db2017f3d4ea63d1c6478d0626f"
+    },
+    "step-grass-1": {
+      "name": "草の一歩 1",
+      "path": "assets/footsteps/step-grass-1.wav",
+      "author": "Fission9",
+      "url": "https://freesound.org/people/Fission9/sounds/521587/",
+      "license": "CC0-1.0",
+      "sha256": "3634d8793241ead7c13b264edf38abb4aafe63de80e27fd210961bec35955db4"
+    },
+    "step-grass-2": {
+      "name": "草の一歩 2",
+      "path": "assets/footsteps/step-grass-2.wav",
+      "author": "Fission9",
+      "url": "https://freesound.org/people/Fission9/sounds/521587/",
+      "license": "CC0-1.0",
+      "sha256": "0eb385533d2ac74466af1a938c662ac6b715bc5c8278c060f3074e4de977b2bd"
+    },
+    "step-gravel-1": {
+      "name": "砂利の一歩 1",
+      "path": "assets/footsteps/step-gravel-1.wav",
+      "author": "Fission9",
+      "url": "https://freesound.org/people/Fission9/sounds/521588/",
+      "license": "CC0-1.0",
+      "sha256": "738560b5916ef7aab12acd6403077a9930e175681e866c12659f521984afdd11"
+    },
+    "step-gravel-2": {
+      "name": "砂利の一歩 2",
+      "path": "assets/footsteps/step-gravel-2.wav",
+      "author": "Fission9",
+      "url": "https://freesound.org/people/Fission9/sounds/521588/",
+      "license": "CC0-1.0",
+      "sha256": "6e9f01fcb56471f59ebc696eec08b0786c626753b245ea6ddc95c90d3efa624c"
+    },
+    "step-dirt-1": {
+      "name": "土の一歩 1",
+      "path": "assets/footsteps/step-dirt-1.wav",
+      "author": "simonjeffery13",
+      "url": "https://freesound.org/people/simonjeffery13/sounds/750794/",
+      "license": "CC0-1.0",
+      "sha256": "bc02c3075feed11d0413b31dcd27be51e5920d92a1d7858aa3e8092edc2a6f98"
+    },
+    "step-dirt-2": {
+      "name": "土の一歩 2",
+      "path": "assets/footsteps/step-dirt-2.wav",
+      "author": "simonjeffery13",
+      "url": "https://freesound.org/people/simonjeffery13/sounds/750794/",
+      "license": "CC0-1.0",
+      "sha256": "e4fa83b5db5f2e84af483835520344da0156a5e59dde8cf6b2c9dca3de341244"
+    },
+    "step-metal-1": {
+      "name": "金属板の一歩 1",
+      "path": "assets/footsteps/step-metal-1.wav",
+      "author": "Phil25",
+      "url": "https://freesound.org/people/Phil25/sounds/208101/",
+      "license": "CC0-1.0",
+      "sha256": "ac7128f3a57cb018a17cfe31d3b3e7b67d9e1e2c8d3c32228f944da8e1c03891"
+    },
+    "step-metal-2": {
+      "name": "金属板の一歩 2",
+      "path": "assets/footsteps/step-metal-2.wav",
+      "author": "Phil25",
+      "url": "https://freesound.org/people/Phil25/sounds/208101/",
+      "license": "CC0-1.0",
+      "sha256": "a6e09f6f05cfaf8d2153f580ebe8185150ca9a6b42c605dbbecbf63c189a98de"
+    },
+    "step-water-1": {
+      "name": "浅水の一歩 1",
+      "path": "assets/footsteps/step-water-1.wav",
+      "author": "ChristopherJngs",
+      "url": "https://freesound.org/people/ChristopherJngs/sounds/861369/",
+      "license": "CC0-1.0",
+      "sha256": "389cb85e467577bc3e2ad43ea7cb6fe4c659ba966bf3566f05dbffe960ac52a8"
+    },
+    "step-water-2": {
+      "name": "浅水の一歩 2",
+      "path": "assets/footsteps/step-water-2.wav",
+      "author": "ChristopherJngs",
+      "url": "https://freesound.org/people/ChristopherJngs/sounds/861369/",
+      "license": "CC0-1.0",
+      "sha256": "ce3b97bf54b1a7d1280794a06860b86dbf0db799e44d47a47743025ce67f4dbd"
+    },
+    "door-open-plain": {
+      "name": "扉を開く",
+      "path": "assets/gear/door-open-plain.wav",
+      "author": "laleksic",
+      "url": "https://opengameart.org/content/various-sound-effects",
+      "license": "CC0-1.0",
+      "sha256": "d6a691e2db326864d6f3bfc776a1e21593efc209a85790dd0e7f41f738a58222"
+    },
+    "cloth-short": {
+      "name": "布の擦れ",
+      "path": "assets/gear/cloth-short.wav",
+      "author": "Kenney",
+      "url": "https://opengameart.org/content/50-rpg-sound-effects",
+      "license": "CC0-1.0",
+      "sha256": "e20c0037baa00be90c181317057b87d3a7b8e535409f8247a52da557f4770efc"
+    },
+    "single-splash": {
+      "name": "水しぶき",
+      "path": "assets/props/single-splash.wav",
+      "author": "Zabuhailo",
+      "url": "https://freesound.org/people/Zabuhailo/sounds/143257/",
+      "license": "CC0-1.0",
+      "sha256": "b503477b6a3bc89e0d78ce6886a3e9666a11bcba3cef111f863dccf6fcff6f4f"
+    },
+    "coins-handle": {
+      "name": "小銭",
+      "path": "assets/gear/coins-handle.wav",
+      "author": "Kenney",
+      "url": "https://opengameart.org/content/50-rpg-sound-effects",
+      "license": "CC0-1.0",
+      "sha256": "9d14d714dc14e91495ffceb6a6996281f8e6db06e94b4d2e1b9084c00461c5fd"
+    },
+    "glass-clink": {
+      "name": "瓶の触れ合う音",
+      "path": "assets/gear/glass-clink.wav",
+      "author": "laleksic",
+      "url": "https://opengameart.org/content/various-sound-effects",
+      "license": "CC0-1.0",
+      "sha256": "d5ebb78bdc86460fd36614e61e152228eb28800868fbb0e31085dc1a1d1cc5ab"
+    },
+    "small-chain-over-stone-loop": {
+      "name": "石の上の鎖",
+      "path": "assets/mechanisms/small-chain-over-stone-loop.wav",
+      "author": "funkysandwich",
+      "url": "https://freesound.org/people/funkysandwich/sounds/871033/",
+      "license": "CC0-1.0",
+      "sha256": "7265885cb653c7ec13c95efb67eb568cc943b006f18b5824f8fce651ff47bd7c"
+    },
+    "water-short-bubble-gurgle": {
+      "name": "排水の泡",
+      "path": "assets/bubbles/water-short-bubble-gurgle.wav",
+      "author": "SecureSubset",
+      "url": "https://freesound.org/people/SecureSubset/sounds/796093/",
+      "license": "CC0-1.0",
+      "sha256": "1de425d09bf80df7ec5f386f1eeb89f662707052feba5d5d6b6d225900818d95"
+    },
+    "switch-on": {
+      "name": "電源スイッチ",
+      "path": "assets/gear/switch-on.wav",
+      "author": "laleksic",
+      "url": "https://opengameart.org/content/various-sound-effects",
+      "license": "CC0-1.0",
+      "sha256": "df7bc593a7f42a72a4a1449b42165b514fc62e9ef4677c74c380a31f56296044"
+    },
+    "wooden-chest-open": {
+      "name": "木箱のふた",
+      "path": "assets/props/wooden-chest-open.wav",
+      "author": "The_Frisbee_of_Peace",
+      "url": "https://freesound.org/people/The_Frisbee_of_Peace/sounds/573654/",
+      "license": "CC0-1.0",
+      "sha256": "d227e3fe51f9d7fe0ad353452f382778c8b7dc1eb5e5fcf13ecd419971bbc26d"
+    }
+  }
+}

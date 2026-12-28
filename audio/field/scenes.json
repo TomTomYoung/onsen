@@ -1,0 +1,639 @@
+{
+  "model": "aimusic-gear-scenes/1",
+  "sampleRate": 32000,
+  "extras": {
+    "balcony-distant-intersection-loop": [
+      "citybeds",
+      "団地の遠い車音"
+    ],
+    "bryce-dawn-chorus": [
+      "parklands",
+      "朝の鳥"
+    ],
+    "wind-in-leaves": [
+      "ambience",
+      "木々の風"
+    ],
+    "marsh-frogs-loop": [
+      "ambience",
+      "夕暮れのカエル"
+    ],
+    "night-crickets-loop": [
+      "ambience",
+      "夜の虫"
+    ],
+    "brook-loop": [
+      "ambience",
+      "噴水と湯口"
+    ],
+    "small-apartment-room-tone-loop": [
+      "roomtones",
+      "住戸の室内音"
+    ],
+    "basement-stairs-room-tone-loop": [
+      "roomtones",
+      "階段室の響き"
+    ],
+    "pot-water-boil-loop": [
+      "kitchen",
+      "台所の鍋"
+    ],
+    "storm-drain-loop": [
+      "ambience",
+      "排水路"
+    ],
+    "river-rocks-loop": [
+      "ambience",
+      "岩を越える川"
+    ],
+    "surfacewaters-muir-woods-stream-loop": [
+      "surfacewaters",
+      "大滝の水しぶき"
+    ],
+    "large-cave-hall-drips-loop": [
+      "roomtones",
+      "洞窟の水滴"
+    ],
+    "heater-steady-loop": [
+      "equipment",
+      "給湯機の運転音"
+    ],
+    "heating-room-pipes-loop": [
+      "equipment",
+      "配管の低い響き"
+    ],
+    "norris-fumarole-steam-loop": [
+      "thermal",
+      "噴気孔の蒸気"
+    ],
+    "small-bubbles-fizz-loop": [
+      "bubbles",
+      "湯の泡"
+    ],
+    "lift-cabin-moving-loop": [
+      "lifts",
+      "ロープウェイの駆動音"
+    ],
+    "step-stone-1": [
+      "footsteps",
+      "石床の一歩 1"
+    ],
+    "step-stone-2": [
+      "footsteps",
+      "石床の一歩 2"
+    ],
+    "step-wood-1": [
+      "footsteps",
+      "木板の一歩 1"
+    ],
+    "step-wood-2": [
+      "footsteps",
+      "木板の一歩 2"
+    ],
+    "step-grass-1": [
+      "footsteps",
+      "草の一歩 1"
+    ],
+    "step-grass-2": [
+      "footsteps",
+      "草の一歩 2"
+    ],
+    "step-gravel-1": [
+      "footsteps",
+      "砂利の一歩 1"
+    ],
+    "step-gravel-2": [
+      "footsteps",
+      "砂利の一歩 2"
+    ],
+    "step-dirt-1": [
+      "footsteps",
+      "土の一歩 1"
+    ],
+    "step-dirt-2": [
+      "footsteps",
+      "土の一歩 2"
+    ],
+    "step-metal-1": [
+      "footsteps",
+      "金属板の一歩 1"
+    ],
+    "step-metal-2": [
+      "footsteps",
+      "金属板の一歩 2"
+    ],
+    "step-water-1": [
+      "footsteps",
+      "浅水の一歩 1"
+    ],
+    "step-water-2": [
+      "footsteps",
+      "浅水の一歩 2"
+    ],
+    "single-splash": [
+      "props",
+      "水しぶき"
+    ],
+    "small-chain-over-stone-loop": [
+      "mechanisms",
+      "石の上の鎖"
+    ],
+    "water-short-bubble-gurgle": [
+      "bubbles",
+      "排水の泡"
+    ],
+    "wooden-chest-open": [
+      "props",
+      "木箱のふた"
+    ]
+  },
+  "scenes": [
+    {
+      "id": "town",
+      "name": "団地の遠い車音",
+      "detail": "広場を包む遠い通りの音。夜は音量を下げます。",
+      "layers": [
+        {
+          "source": "balcony-distant-intersection-loop",
+          "delayMs": 0,
+          "gain": 0.58
+        }
+      ]
+    },
+    {
+      "id": "morning",
+      "name": "朝の鳥",
+      "detail": "朝の団地と森。ゲームでは末尾を先頭へ重ねて繰り返します。",
+      "layers": [
+        {
+          "source": "bryce-dawn-chorus",
+          "delayMs": 0,
+          "gain": 0.41
+        }
+      ]
+    },
+    {
+      "id": "wind",
+      "name": "木々の風",
+      "detail": "日中の木立。森では広場より強く聞こえます。",
+      "layers": [
+        {
+          "source": "wind-in-leaves",
+          "delayMs": 0,
+          "gain": 0.32
+        }
+      ]
+    },
+    {
+      "id": "evening",
+      "name": "夕暮れのカエル",
+      "detail": "日暮れに屋外で鳴きます。",
+      "layers": [
+        {
+          "source": "marsh-frogs-loop",
+          "delayMs": 0,
+          "gain": 0.3
+        }
+      ]
+    },
+    {
+      "id": "night",
+      "name": "夜の虫",
+      "detail": "夜の団地と山道。",
+      "layers": [
+        {
+          "source": "night-crickets-loop",
+          "delayMs": 0,
+          "gain": 0.3
+        }
+      ]
+    },
+    {
+      "id": "fountain",
+      "name": "噴水と湯口",
+      "detail": "噴水と浴槽に使う細い流れ。音源に近づくほど大きくなります。",
+      "layers": [
+        {
+          "source": "brook-loop",
+          "delayMs": 0,
+          "gain": 0.89
+        }
+      ]
+    },
+    {
+      "id": "room",
+      "name": "住戸の室内音",
+      "detail": "住戸と管理室に敷く静かな部屋の音。",
+      "layers": [
+        {
+          "source": "small-apartment-room-tone-loop",
+          "delayMs": 0,
+          "gain": 0.69
+        }
+      ]
+    },
+    {
+      "id": "hall",
+      "name": "階段室の響き",
+      "detail": "集会室、廊下、浴場の響き。",
+      "layers": [
+        {
+          "source": "basement-stairs-room-tone-loop",
+          "delayMs": 0,
+          "gain": 0.59
+        }
+      ]
+    },
+    {
+      "id": "boil",
+      "name": "台所の鍋",
+      "detail": "住人がコンロに立って調理している間。",
+      "layers": [
+        {
+          "source": "pot-water-boil-loop",
+          "delayMs": 0,
+          "gain": 0.69
+        }
+      ]
+    },
+    {
+      "id": "drain",
+      "name": "排水路",
+      "detail": "渓谷の水路と送湯再開後の流れ。",
+      "layers": [
+        {
+          "source": "storm-drain-loop",
+          "delayMs": 0,
+          "gain": 0.4
+        }
+      ]
+    },
+    {
+      "id": "river",
+      "name": "岩を越える川",
+      "detail": "渓谷では川幅を含めて距離を計算します。",
+      "layers": [
+        {
+          "source": "river-rocks-loop",
+          "delayMs": 0,
+          "gain": 0.5
+        }
+      ]
+    },
+    {
+      "id": "falls",
+      "name": "大滝の水しぶき",
+      "detail": "急流の録音を滝の近くと滝裏で重ねます。",
+      "layers": [
+        {
+          "source": "surfacewaters-muir-woods-stream-loop",
+          "delayMs": 0,
+          "gain": 0.35
+        }
+      ]
+    },
+    {
+      "id": "cave",
+      "name": "洞窟の水滴",
+      "detail": "滝裏と地下の部屋。",
+      "layers": [
+        {
+          "source": "large-cave-hall-drips-loop",
+          "delayMs": 0,
+          "gain": 0.62
+        }
+      ]
+    },
+    {
+      "id": "boiler",
+      "name": "給湯機の運転音",
+      "detail": "営業再開後のひなた湯。",
+      "layers": [
+        {
+          "source": "heater-steady-loop",
+          "delayMs": 0,
+          "gain": 0.32
+        }
+      ]
+    },
+    {
+      "id": "pipe",
+      "name": "配管の低い響き",
+      "detail": "送湯管や洗濯機の周囲に使う機械音。",
+      "layers": [
+        {
+          "source": "heating-room-pipes-loop",
+          "delayMs": 0,
+          "gain": 0.35
+        }
+      ]
+    },
+    {
+      "id": "steam",
+      "name": "噴気孔の蒸気",
+      "detail": "地獄谷の白煙と間欠泉。",
+      "layers": [
+        {
+          "source": "norris-fumarole-steam-loop",
+          "delayMs": 0,
+          "gain": 0.49
+        }
+      ]
+    },
+    {
+      "id": "bubbles",
+      "name": "湯の泡",
+      "detail": "湯船と足湯の近く。",
+      "layers": [
+        {
+          "source": "small-bubbles-fizz-loop",
+          "delayMs": 0,
+          "gain": 0.96
+        }
+      ]
+    },
+    {
+      "id": "motor",
+      "name": "ロープウェイの駆動音",
+      "detail": "通電後の駅。昇降機の低い走行音を使用。",
+      "layers": [
+        {
+          "source": "lift-cabin-moving-loop",
+          "delayMs": 0,
+          "gain": 0.28
+        }
+      ]
+    },
+    {
+      "id": "step-stone",
+      "name": "足音 ・ 石床",
+      "detail": "歩行は２テイクを交互に使用。原稿は歩行時の間隔で２歩分です。ゲームの間隔は移動距離で決まります。",
+      "layers": [
+        {
+          "source": "step-stone-1",
+          "delayMs": 0,
+          "gain": 0.78,
+          "startMs": 60,
+          "durationMs": 260,
+          "fadeInMs": 5,
+          "fadeOutMs": 35
+        },
+        {
+          "source": "step-stone-2",
+          "delayMs": 365,
+          "gain": 0.78,
+          "startMs": 60,
+          "durationMs": 260,
+          "fadeInMs": 5,
+          "fadeOutMs": 35
+        }
+      ]
+    },
+    {
+      "id": "step-wood",
+      "name": "足音 ・ 木板",
+      "detail": "歩行は２テイクを交互に使用。原稿は歩行時の間隔で２歩分です。ゲームの間隔は移動距離で決まります。",
+      "layers": [
+        {
+          "source": "step-wood-1",
+          "delayMs": 0,
+          "gain": 0.67,
+          "startMs": 53,
+          "durationMs": 260,
+          "fadeInMs": 5,
+          "fadeOutMs": 35
+        },
+        {
+          "source": "step-wood-2",
+          "delayMs": 365,
+          "gain": 0.67,
+          "startMs": 60,
+          "durationMs": 260,
+          "fadeInMs": 5,
+          "fadeOutMs": 35
+        }
+      ]
+    },
+    {
+      "id": "step-grass",
+      "name": "足音 ・ 草",
+      "detail": "歩行は２テイクを交互に使用。原稿は歩行時の間隔で２歩分です。ゲームの間隔は移動距離で決まります。",
+      "layers": [
+        {
+          "source": "step-grass-1",
+          "delayMs": 0,
+          "gain": 0.71,
+          "startMs": 67,
+          "durationMs": 260,
+          "fadeInMs": 5,
+          "fadeOutMs": 35
+        },
+        {
+          "source": "step-grass-2",
+          "delayMs": 365,
+          "gain": 0.71,
+          "startMs": 62,
+          "durationMs": 260,
+          "fadeInMs": 5,
+          "fadeOutMs": 35
+        }
+      ]
+    },
+    {
+      "id": "step-gravel",
+      "name": "足音 ・ 砂利",
+      "detail": "歩行は２テイクを交互に使用。原稿は歩行時の間隔で２歩分です。ゲームの間隔は移動距離で決まります。",
+      "layers": [
+        {
+          "source": "step-gravel-1",
+          "delayMs": 0,
+          "gain": 0.66,
+          "startMs": 52,
+          "durationMs": 260,
+          "fadeInMs": 5,
+          "fadeOutMs": 35
+        },
+        {
+          "source": "step-gravel-2",
+          "delayMs": 365,
+          "gain": 0.66,
+          "startMs": 40,
+          "durationMs": 260,
+          "fadeInMs": 5,
+          "fadeOutMs": 35
+        }
+      ]
+    },
+    {
+      "id": "step-dirt",
+      "name": "足音 ・ 土",
+      "detail": "歩行は２テイクを交互に使用。原稿は歩行時の間隔で２歩分です。ゲームの間隔は移動距離で決まります。",
+      "layers": [
+        {
+          "source": "step-dirt-1",
+          "delayMs": 0,
+          "gain": 0.94,
+          "startMs": 98,
+          "durationMs": 260,
+          "fadeInMs": 5,
+          "fadeOutMs": 35
+        },
+        {
+          "source": "step-dirt-2",
+          "delayMs": 365,
+          "gain": 0.94,
+          "startMs": 90,
+          "durationMs": 260,
+          "fadeInMs": 5,
+          "fadeOutMs": 35
+        }
+      ]
+    },
+    {
+      "id": "step-metal",
+      "name": "足音 ・ 金属板",
+      "detail": "歩行は２テイクを交互に使用。原稿は歩行時の間隔で２歩分です。ゲームの間隔は移動距離で決まります。",
+      "layers": [
+        {
+          "source": "step-metal-1",
+          "delayMs": 0,
+          "gain": 1,
+          "startMs": 130,
+          "durationMs": 260,
+          "fadeInMs": 5,
+          "fadeOutMs": 35
+        },
+        {
+          "source": "step-metal-2",
+          "delayMs": 365,
+          "gain": 1,
+          "startMs": 130,
+          "durationMs": 260,
+          "fadeInMs": 5,
+          "fadeOutMs": 35
+        }
+      ]
+    },
+    {
+      "id": "step-water",
+      "name": "足音 ・ 浅水",
+      "detail": "歩行は２テイクを交互に使用。原稿は歩行時の間隔で２歩分です。ゲームの間隔は移動距離で決まります。",
+      "layers": [
+        {
+          "source": "step-water-1",
+          "delayMs": 0,
+          "gain": 0.7,
+          "startMs": 25,
+          "durationMs": 260,
+          "fadeInMs": 5,
+          "fadeOutMs": 35
+        },
+        {
+          "source": "step-water-2",
+          "delayMs": 365,
+          "gain": 0.7,
+          "durationMs": 260,
+          "fadeInMs": 5,
+          "fadeOutMs": 35
+        }
+      ]
+    },
+    {
+      "id": "door",
+      "name": "扉を開ける",
+      "detail": "管理室、集会室、住戸、源泉小屋の扉。",
+      "layers": [
+        {
+          "source": "door-open-plain",
+          "delayMs": 0,
+          "gain": 0.32
+        }
+      ]
+    },
+    {
+      "id": "cloth",
+      "name": "暖簾をくぐる",
+      "detail": "番台と浴室の間で布が擦れる音。",
+      "layers": [
+        {
+          "source": "cloth-short",
+          "delayMs": 0,
+          "gain": 0.35
+        }
+      ]
+    },
+    {
+      "id": "soak",
+      "name": "湯に入る",
+      "detail": "足湯、男湯と源泉小屋での入浴。",
+      "layers": [
+        {
+          "source": "single-splash",
+          "delayMs": 0,
+          "gain": 0.66
+        }
+      ]
+    },
+    {
+      "id": "buy",
+      "name": "牛乳を買う",
+      "detail": "支払いに続いて瓶が当たる音。",
+      "layers": [
+        {
+          "source": "coins-handle",
+          "delayMs": 0,
+          "gain": 0.35
+        },
+        {
+          "source": "glass-clink",
+          "delayMs": 250,
+          "gain": 0.29
+        }
+      ]
+    },
+    {
+      "id": "plug",
+      "name": "栓を抜く",
+      "detail": "鎖を引く音と排水の音を重ねます。",
+      "layers": [
+        {
+          "source": "small-chain-over-stone-loop",
+          "delayMs": 0,
+          "gain": 0.3,
+          "durationMs": 580,
+          "fadeInMs": 5,
+          "fadeOutMs": 35
+        },
+        {
+          "source": "water-short-bubble-gurgle",
+          "delayMs": 240,
+          "gain": 0.46
+        }
+      ]
+    },
+    {
+      "id": "power",
+      "name": "山頂駅を通電",
+      "detail": "電源を入れた瞬間だけ鳴らします。",
+      "layers": [
+        {
+          "source": "switch-on",
+          "delayMs": 0,
+          "gain": 0.44
+        }
+      ]
+    },
+    {
+      "id": "chest",
+      "name": "宝箱を開ける",
+      "detail": "未開封の宝箱のふたを開く音。",
+      "layers": [
+        {
+          "source": "wooden-chest-open",
+          "delayMs": 0,
+          "gain": 0.69
+        }
+      ]
+    }
+  ]
+}

@@ -645,6 +645,7 @@ function act(n) {
     S.mp = 6;
     save();
     const opts = [['戻る', closePanel]];
+    if (n.key !== 'tea') globalThis.FieldSound?.action('soak');
     if (n.key === 'spa') {
       const friends = Party.ids().filter(id => S.bonds[id]);
       opts.unshift(...friends.map(id => [(friends.length > 1 ? residents[id].first + 'と' : '') + '二人で過ごす', () => date(id)]));
@@ -667,6 +668,7 @@ function act(n) {
     const buy = () => {
       if (S.coins < 50) return;
       S.coins -= 50;
+      globalThis.FieldSound?.action('buy');
       S.drinks++;
       save();
       act(n);
