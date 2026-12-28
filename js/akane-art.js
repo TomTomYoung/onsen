@@ -4,11 +4,16 @@ const AkaneArt = (() => {
   const assets = {};
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let loading;
-  function load() {
-    return loading ||= Promise.all(Object.entries({
+  const sheets={
       G:'akBridge', A:'akA', B:'akB', C:'akC', D:'akD', pink:'akRose',
       old:'akKids', P:'akHero', F:'akF', extra:'castExtras', battle:'battleCast', station:'akStation'
-    }).map(async ([key,name])=>{
+    };
+  function resources(map,cast){
+    const bg=['ST','H'].includes(map)?'station':map[0];
+    return {background:sheets[bg],actors:[...new Set(Object.values(cast).map(a=>sheets[directory[a.k]?.[0]]).filter(Boolean))]};
+  }
+  function load() {
+    return loading ||= Promise.all(Object.entries(sheets).map(async ([key,name])=>{
       const image=new Image();
       if (art[name]) {assets[key]=art[name];return}
       image.src=asset(name);
@@ -227,5 +232,14 @@ function axle(x,y){for(let i=0;i<12;i++){g.save();g.translate(x,y);g.rotate(i*Ma
     c.drawImage(art.akD,...src,-w/2,-h,w,h);
     c.restore();
   }
-  return {load,pose,draw,battlePose};
+  function frame(ch,prev,step){
+    return {
+      map:step.map||prev.map,place:step.place||prev.place,
+      cam:step.cam||(step.map?[480,260,1.02]:prev.cam),
+      music:step.music || prev.music || ([7,8,9,12,14,15,19,20].includes(ch+1)?'battle':
+          [10,11,13,16,17,18,21,23].includes(ch+1)?'quiet':'town'),
+      cast:pose(step.map?{}:prev.cast,step.cast)
+    };
+  }
+  return {resources,frame,load,pose,draw,battlePose};
 })();

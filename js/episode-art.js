@@ -38,9 +38,12 @@ for(let i=0;i<31;i++){directory['w'+i]=['walkCast',[66,i*336+84,66,84]];director
 const suits=['yaku','suit','zom','big','cop','guy','sword','teen','gran','oldm','nurse','tech','school','lil','kid2','mourning','oni','kappa','teddy','god','thief','knight','vamp','wolf','dog','idol','robot','plant','skel','gh','demon','hag','wres','sumo','red','king','sam','monk','ninja','gor','doc','ins','chef','gov','star','swat','acto','mer'];
 for(let i=0;i<81;i++)locals['m'+i]=['g'+Math.floor(i/9),3,3,i%9];
 suits.forEach((name,i)=>directory[name]=['s'+Math.floor(i/16),[3+(i%4)*314,2+(Math.floor(i/4)%4)*314,308,309]]);
-function loadImage(key){
-  const id=({A:'akA',B:'akB',C:'akC',G:'akBridge',extra:'castExtras',old:'akKids',D:'akD'})[key]||
+function sheet(key){
+  return ({A:'akA',B:'akB',C:'akC',G:'akBridge',extra:'castExtras',old:'akKids',D:'akD'})[key]||
     (/^([sg][0-9]|exhibit)$/.test(key)?'episode-'+key:key);
+}
+function loadImage(key){
+  const id=sheet(key);
   if(assets[key])return;
   if(art[id]){assets[key]=art[id];return}
   if(!cache.has(key)){
@@ -159,10 +162,14 @@ case 'mirror':round(x-70,y-172,140,172,4,'#8ebacc','#7e5129',8);path([[x-56,y-57
  default:throw Error('actor? '+key)
  }
 }
+function spriteId(key,k){
+  const aliases={H:'w0',F:'w'+k,P:'b0',B:'b'+k,D:'dad',W:'mother',K:'mugi',J:'boy',S:'e18',G:'e0',U:'e19',T:'e4',X:'e6',L:'e5',R:'e8',Y:'e7',A:'e17'};
+  return aliases[key]||key;
+}
 function setPiece(s,d){
  if(!s)return;let [t,...extra]=s.split('~');let [m,sx,sy,sh,sz]=t.split(','),x=+sx,y=+sy,h=+sh||98,z=+sz||0;
  if(m==='tag'||m==='panel'||m==='note'||m==='card'){let str=extra.join(' ').replace(/_/g,' ');if(m==='tag')label(str,x,y,'#ffdf92',Math.min(20,+sh||17));else if(m==='card')box(x,y,h,+sz||52,str);else notice(x,y,str,m==='note');return}
- let key=m.replace(/[-*!^?+]/g,'');let aliases={H:'w0',F:'w'+d.k,P:'b0',B:'b'+d.k,D:'dad',W:'mother',K:'mugi',J:'boy',S:'e18',G:'e0',U:'e19',T:'e4',X:'e6',L:'e5',R:'e8',Y:'e7',A:'e17'};key=aliases[key]||key;
+ let key=m.replace(/[-*!^?+]/g,'');key=spriteId(key,d.k);
  if(directory[key]){let flip=m.includes('-');let down=m.includes('^');let orig=directory[key];if(m.includes('+')&&key.startsWith('w')){directory[key]=['walkCast',[0,parseInt(key.slice(1))*336+168,66,84]]}
  g.save();if(m.includes('?'))g.globalAlpha*=.45;
  if(down){ell(x,y,Math.floor(h*.5),9,'#16132970');sprite(key,x+h/2,y,h,flip,false,-Math.PI/2)}
@@ -318,5 +325,12 @@ function draw(ctx,book,shot,current,prev,step,p,time,stats){
   if(step.cut&&p<1){g.save();g.globalAlpha=1-eased;rect(0,0,960,456,'#12162b');g.restore()}
   if(step.flash&&p<1&&!reduced.matches){g.save();g.globalAlpha=Math.sin(p*Math.PI)*.59;rect(0,0,960,456,'#ffeedb');g.restore()}
 }
-return {load,frame,draw};
+function resources(map,cast,k){
+  const key=map.split('.')[0];
+  const names=Object.values(cast).map(a=>{
+    return directory[spriteId(a.k,k)]?.[0]||({screen:'A',reel:'exhibit',ministage:'g5'})[a.k];
+  });
+  return {background:sheet(locals[key]?.[0]||key[0]),actors:[...new Set(names.filter(Boolean).map(sheet))]};
+}
+return {load,frame,draw,resources};
 })();

@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),root=path.join(__dirname,'
 async function prepare(p){
   const source=fs.readFileSync(path.join(root,'index.html'),'utf8');
   const scripts=[...source.matchAll(/<script src="(js\/[^"?]+).*?"/g)].map(m=>m[1])
-    .filter(n=>/^js\/(office|mio|mio-lines|mio-theatre|akane|phone-proof|episode-director)\.js$/.test(n));
+    .filter(n=>/^js\/(office|mio|mio-lines|mio-scenes|mio-spring-stage|mio-theatre|akane|phone-proof|episode-director)\.js$/.test(n));
   const page=source.split('<script')[0].replace(/<link.*?>/g,'');
   await p.setContent(page);
   for(const name of ['style.css','akane.css'])await p.addStyleTag({path:path.join(root,name)});

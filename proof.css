@@ -1,0 +1,74 @@
+#storyProof {
+  width:min(1100px,97vw);max-width:97vw;max-height:96dvh;margin:auto;overflow:auto;
+  overscroll-behavior:contain;touch-action:pan-y;background:#151d32;color:#f5f1e5;
+  border:1px solid #7384a4;border-radius:14px;padding:16px 22px;
+  font:15px/1.5 system-ui,sans-serif;letter-spacing:normal;user-select:text;overflow-wrap:anywhere;
+}
+#storyProof::backdrop {background:#070d1ce8}
+#storyProof :is(button,select) {font:inherit;line-height:1.35;border:1px solid #637695;border-radius:7px;
+  padding:7px 11px;background:#253552;color:#f5f1e5;cursor:pointer;max-width:100%;min-width:0;min-height:37px}
+#storyProof button.sp-main {background:#ffda8c;color:#231b19;border-color:#ffda8c;font-weight:600}
+#storyProof :is(button,select):disabled {opacity:.55;cursor:default}
+#storyProof button:not(:disabled):hover {border-color:#fff;filter:brightness(1.13)}
+#storyProof :focus-visible {outline:3px solid #75e2d4;outline-offset:2px}
+#storyProof :is(.sp-head,.sp-tools,.sp-row,.sp-actions,.sp-summary) {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#storyProof :is(.sp-head,.sp-summary) {justify-content:space-between}
+#spTitle {font-size:23px;letter-spacing:2px}
+#storyProof :is(#spTotal,#spCount,#spId,.sp-label) {color:#8de7db}
+#storyProof :is(.sp-tools,.sp-row,.sp-actions,.sp-select) {margin:10px 0}
+#storyProof .sp-help {font-size:14px;color:#c7cfe2}
+#storyProof .sp-summary {border-top:1px solid #39445f;padding-top:10px;margin-top:12px;color:#ffdb95}
+#storyProof .sp-select {display:grid;gap:8px;grid-template-columns:minmax(110px,1fr) 130px minmax(160px,3fr) auto}
+#storyProof h2 {font-size:18px;color:#ffda98;font-weight:600;margin:0}
+#spWarnings {color:#edccad;font-size:14px}
+#spError {color:#ffc0bf}
+#spCount {margin-left:auto;font-size:14px}
+#storyProof label {display:flex;align-items:center;gap:6px;cursor:pointer}
+#storyProof input[type=checkbox] {width:19px;height:19px;accent-color:#96ecdf}
+#spTable {max-height:clamp(180px,37dvh,500px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+  border:1px solid #475675;border-radius:6px;background:#0e1526}
+#storyProof .sp-line {display:grid;grid-template-columns:145px 1fr 1fr 124px;white-space:pre-wrap;border-bottom:1px solid #34425c}
+#storyProof .sp-line>div {padding:7px 9px;min-width:0}
+#storyProof .sp-line>div+div {border-left:1px solid #34425c}
+#storyProof .sp-label {position:sticky;top:0;background:#263658;font-weight:600}
+#storyProof .sp-tag,#storyProof .sp-line>div:last-child {font-size:13px;color:#c9d4ef}
+#storyProof .sp-adopt {background:#173849}
+#storyProof .sp-skip {background:#472c3c}
+#storyProof .sp-adopt>div:last-child {color:#8cebd8}
+#storyProof .sp-skip>div:last-child {color:#ffd094}
+#storyProof summary {cursor:pointer}
+#storyProof .sp-actions {justify-content:center}
+#spReview {margin-right:10px}
+#akane button[data-cmd=manuscript] {background:#264e61;border-color:#83d8d4;color:#fff5d8}
+#akane .ak-note:has([data-cmd=manuscript]) {margin-top:7px}
+@media(max-width:720px){
+  #storyProof {padding:11px;font-size:14px}
+  #storyProof :is(button,select) {padding:6px 9px}
+  #storyProof .sp-select {grid-template-columns:1fr auto}
+  #storyProof .sp-line {grid-template-columns:minmax(0,1fr) auto}
+  #storyProof .sp-line>div:nth-child(2),#storyProof .sp-line>div:nth-child(3) {grid-column:1/-1;border-left:0;padding-top:2px}
+  #storyProof .sp-line>div:last-child {grid-area:1/2;border-left:0}
+  #storyProof .sp-tag {white-space:normal}
+  #storyProof .sp-line>div:nth-child(2)::before {content:'ゲーム　';color:#9de0e2}
+  #storyProof .sp-line>div:nth-child(3)::before {content:'原稿　';color:#ffdc9b}
+  #storyProof .sp-label {display:none}
+  #storyProof .sp-actions {justify-content:flex-start}
+  #spTable {max-height:26dvh}
+  #spTitle {font-size:18px}
+  #spTotal {font-size:12px}
+  #spCount {margin:0}
+  #storyProof :is(.sp-help,.sp-summary,#spWarnings) {font-size:13px}
+  #storyProof :is(.sp-tools,.sp-row,.sp-actions,.sp-select) {margin:7px 0;gap:6px}
+  #storyProof .sp-summary {padding-top:6px;margin-top:6px}
+  #storyProof .sp-actions {padding-bottom:5px}
+  #spReview {margin:0}
+}
+
+#akane .ak-list header>[data-cmd=manuscript] {margin-right:auto;margin-left:24px}
+
+/* Keep reviewed text readable even when it exceeds the usual script lengths. */
+#akane .proof-replay .ak-line>span {max-height:120px;overflow:auto;overflow-wrap:anywhere;touch-action:pan-y}
+#akane .proof-replay .ak-text {white-space:pre-line}
+#akane .proof-replay:has(.ak-actions) {overflow:auto;touch-action:pan-y;overflow-wrap:anywhere}
+#akane .proof-replay .ak-actions {flex-wrap:wrap}
+#akane .proof-replay .ak-actions button {overflow-wrap:anywhere;max-width:100%}
