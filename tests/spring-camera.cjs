@@ -64,7 +64,7 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
     await press();
     await shot('澪','見て……！',570,374);
     await press();
-    await shot('澪','あのＵＦＯが水路を塞いでしまってる……。あれじゃあ、ひなた湯にお湯が届かないわ。',1054,448);
+    await shot('澪','あのＵＦＯが水路を塞いでしまってる……。あれじゃあ、ひなた湯にお湯が届かないわ。',1054,516);
     assert(await p.evaluate(()=>shots.some(([x])=>x>600 && x<1020)));
     await press();
     await shot('悠介','えっ、ＵＦＯ！？　……ちょ、ちょっと待ってください！　あのでっかいの、今、こっち見ましたよ！？',570,374);
@@ -100,7 +100,7 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
     await p.emulateMedia({reducedMotion:'reduce'});
     await p.setViewportSize({width:800,height:450});
     for(let i=0;i<3;i++) await p.click('#q-msg');
-    await shot('澪','あのＵＦＯが水路を塞いでしまってる……。あれじゃあ、ひなた湯にお湯が届かないわ。',1054,448);
+    await shot('澪','あのＵＦＯが水路を塞いでしまってる……。あれじゃあ、ひなた湯にお湯が届かないわ。',1054,516);
     for(let i=0;i<5;i++)await p.click('#q-msg');
     await p.click('#q-act');
     assert.equal(await p.evaluate(()=>S.mio.run.after),'fight');

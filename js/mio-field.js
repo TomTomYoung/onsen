@@ -166,7 +166,7 @@ const MioField = (() => {
     // Older saves store the dialogue itself. Preserve the cursor when restoring
     // a scene recorded before the guard's flight and speaking cues were added.
     if(q.map==='spring' && q.talk.length){
-      if(q.after==='fight' && !q.talk[0][2] && q.talk.length<=MioLines.giant().length)
+      if(q.after==='fight' && q.talk.length<=MioLines.giant().length)
         q.talk=MioLines.giant().slice(-q.talk.length);
       else if(q.step==='cover' && q.talk.some(l=>l[0]==='黒い円盤からの声'))
         q.talk=(q.after==='saveLife'?MioLines.wound():MioLines.fall()).slice(-q.talk.length);
@@ -780,7 +780,7 @@ const MioField = (() => {
     }
   }
   function reveal() {
-    // Stage both witnesses in the searchlight, including approaches from the far bank.
+    // Start both actors on the south bank, including approaches from the far bank.
     Object.assign(Q(),{step:'lure',x:536,y:660,dir:2});
     speak(MioLines.giant(), 'fight');
   }
@@ -1303,7 +1303,7 @@ const MioField = (() => {
     if (lastLine !== voice) {
       // A quick first press must not snap the approaching patrol to its destination.
       const focus=q.talk[0]?.[2];
-      arrivalOffset=focus==='watch'?(previousCue==='arrival'?timer-lineStart:RpgPaint.arrivalMs):0;
+      arrivalOffset=focus==='watch'?(previousCue==='arrival'?Math.max(SpringStage.hiddenMs,timer-lineStart):RpgPaint.arrivalMs):0;
       lineStart=timer;
       previousCue=focus;
       lastLine = voice;
