@@ -33,25 +33,25 @@ const EpisodeDirector=(()=>{
     '27.5':'F','28.3':'stroller','28.10':'F','29.1':'ret','29.11':'ret','30.13':'sleeve','30.14':'ink','30.29':'ink'
   };
   const acting={
-    '3.3':[['H',298,349]],'3.4':[['plate',513,341]],'3.5':[['door',509,172],['yaku',610,387],['guy',470,392]],
-    '3.8':[['van',824,235]],'3.9':[['door',490,136]],'3.13':[['door',498,374],['H',790,389]],
-    '3.18':[['yaku',562,371,'yaku',127]],'3.21':[['door',484,171],['yaku',315,330],['mourning',433,387]],
+    '3.3':[['H',298,349]],'3.4':[['plate',513,341]],'3.5':[['door',509,172],['yaku',640,389],['guy',497,390]],
+    '3.8':[['van',824,235]],'3.9':[['door',490,136]],'3.13':[['H',790,389],['door',498,374]],
+    '3.18':[['yaku',562,371,'yaku',127]],'3.21':[['door',484,171],['yaku',238,279],['mourning',535,385]],
     '3.24':[['mourning',542,364]],'3.25':[['mourning',470,303]],
     '4.13':[['H',630,325,'H?']], '4.16':[['F',704,361],['H',390,361]],'4.18':[['cop',635,324]],
     '4.21':[['F',315,395,'F'],['F_2',664,390]],'4.26':[['H',381,373,'H?']],
-    '5.1':[['gh',557,249,'gh']], '5.3':[['K',540,306]],'5.6':[['oni',710,287]],
-    '5.7':[['K',309,380],['K_2',406,360]],'5.8':[['oni',620,241,'oni?',64]],
-    '6.4':[['bike',688,356],['F',676,316],['H',578,329]],'6.7':[['teen',590,273]],
-    '7.2':[['guy',703,290]],'8.6':[['K',479,359],['F',386,387]],'8.8':[['guy',165,294],['H',292,329]],
-    '8.11':[['lil',610,398]],'9.7':[['teddy',680,316]],'10.6':[['gran',589,357],['H',492,355],['F',145,158]],
-    '11.2':[['F',385,354]],'11.5':[['van',125,310]],'11.7':[['door',510,196]],
+    '5.3':[['K',574,278]],'5.6':[['oni',710,287]],
+    '5.7':[['K',424,381],['K_2',507,367]],'5.8':[['oni',620,241,'oni?',64]],
+    '6.4':[['bike',688,356],['F',754,304],['H',652,290]],'6.7':[['teen',590,273]],
+    '7.2':[['guy',703,290]],'8.6':[['F',424,390],['K',525,352]],'8.8':[['guy',165,294],['H',292,329]],
+    '8.11':[['lil',496,398]],'9.7':[['teddy',609,351],['robot',1080,362]],'10.6':[['H',516,355],['gran',631,357],['F',145,158]],
+    '11.2':[['F',385,354]],'11.5':[['van',-179,310]],'11.7':[['door',510,196]],
     '12.6':[['o21',630,353]],'13.3':[['spark',null]],'14.1':[['W',748,254],['W_2',590,331]],
     '15.3':[['H',647,293,'H?'],['F',520,341]],'15.4':[['H',555,371,'gov',112]],
     '17.14':[['gem',469,286]],'20.6':[['robot',280,365]],
-    '16.7':[['H',626,357],['F',547,336],['guy',487,353]],'17.7':[['H',605,328,'H?']],
+    '16.7':[['H',626,357],['F',539,345],['guy',453,365]],'17.7':[['H',605,328,'H?']],
     '18.3':[['sign',null]],'18.6':[['H',561,383]],'19.6':[['gh_3',500,298,'gh?']],
     '20.8':[['F',623,359]],'20.9':[['q20',668,364,'q20^']], '21.10':[['H',558,379]],
-    '22.8':[['H',460,397]],'23.6':[['oldm',224,301]],'24.8':[['H',123,428]],
+    '22.8':[['H',460,397]],'23.6':[['oldm',562,391],['F',456,424],['H',268,424]],'24.8':[['H',123,428]],
     '25.9':[['camera',610,324]],'26.5':[['H',519,308]],'26.6':[['gor',720,403,'gor^']],
     '27.5':[['F',396,372,'F']], '28.9':[['F',522,210]],'28.10':[['F',262,267],['H',400,228]],
     '28.11':[['H',713,291]],'28.14':[['H',575,300]],'30.13':[['sleeve',344,350]],'30.15':[['teen',631,398,'teen^']],
@@ -67,7 +67,7 @@ const EpisodeDirector=(()=>{
     let music=date||/過去|昔|朝日|夜明け|回想|翌日|霊|病室|告白|母と娘|夕|取調|庭|写真|自宅|再会|明け方|葬|空席/.test(shot.loc+shot.map)||i>=book.shots.length-3?'quiet':'town';
     const pan=(focus,ms=460,extra={})=>add({focus,ms,...extra});
     const opening={};
-    if(['30.14','30.28','30.29'].includes(id))opening.hideInk=true;
+    if(['30.3','30.14','30.28','30.29'].includes(id))opening.hideInk=true;
     if(id==='29.14')opening.shutter=true;
     if(['10.1','10.7','10.8'].includes(id))opening.eggs=7;
     if(id==='3.18')opening.move=[['yaku',null]];
@@ -78,7 +78,7 @@ const EpisodeDirector=(()=>{
       if(!body)return;
       const focus=who===book.name?'partner':who==='悠介'?'lead':voices[who];
       if(focus && (focus==='lead'||focus==='partner'||exists(focus)) && before!==focus){
-        pan(focus,280,{zoom:1.29});
+        pan(focus,280,{talk:true});
         before=focus;
       }
       body=body.replace(/\s+/g,' ').trim();
@@ -89,7 +89,7 @@ const EpisodeDirector=(()=>{
           for(let j=47;j>=22;j--)if('、。！？… 」'.includes(body[j])){n=j+1;break}
           if('」』。、？！'.includes(body[n]))n++;
         }
-        add({who,body:body.slice(0,n),focus:focus||before||'wide',zoom:1.29});
+        add({who,body:body.slice(0,n),talk:!!who,focus:focus||'wide'});
         body=body.slice(n);
       }
     }
@@ -129,7 +129,7 @@ const EpisodeDirector=(()=>{
       if(date){
         const [love,yes,no]=date;
         choice('どう答える？',[[love,'love','love'],['友人として過ごす','friends','friends']]);
-        add({label:'love'});pan('partner',660,{zoom:1.52,light:true,sound:'bell'});
+        add({label:'love'});pan('partner',660,{zoom:1.52,sound:'bell'});
         say('',yes);add({to:'end'},{label:'friends'});pan('wide');say('',no);add({label:'end'});return;
       }
       if(shot.game){
@@ -188,7 +188,7 @@ const EpisodeDirector=(()=>{
         return;
       }
       const focus=obj==='object'&&!shot.actors.match(/[!*]|o\d|tag|panel|photo|note|card|ret|door|mirror|path|p\d|camera/)?'wide':obj;
-      if(shot.cue||shot.puzzle||acting[id])pan(id==='4.15'?'wide':focus,510,{light:true,zoom:1.36});
+      if(shot.cue||shot.puzzle||acting[id])pan(id==='4.15'?'wide':focus,510,{zoom:1.36});
       if(shot.puzzle)puzzle(shot.puzzle);
       else if(shot.cue){
         const [verb,goal]=shot.cue;
@@ -235,7 +235,7 @@ const EpisodeDirector=(()=>{
       choice(body,options);
     }
     add({ms:540,focus:'wide',out:true,caption:'　'});
-    return {...shot,steps};
+    return {...shot,stage:id,steps};
   }
   const cache=new Map();
   function prepare(book){

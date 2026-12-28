@@ -335,6 +335,8 @@ const Akane = (() => {
     if(step.stats&&!step.task&&step.takeDown!==undefined&&run.flags.lastLife!=null)
       step={...step,stats:{...step.stats,life:run.flags.lastLife}};
     if(step.duel)return interactive(EventPlay.battles.find(p=>p.key===step.duel));
+    const stage=chapters[run.ch].stage||'2.'+(run.ch+1);
+    if(!isMio())step=EpisodeStage.direct(stage,step);
     prev=run.frame;
     const frame=run.frame=isMio()?book.frame(prev,step):book?EpisodeArt.frame(chapters[run.ch],prev,step):{
       map:step.map||prev.map,place:step.place||prev.place,
@@ -346,6 +348,10 @@ const Akane = (() => {
     if(step.place)frame.place=step.place;
     Music.scene(frame.music);
     if(step.map||step.cut)prev=frame;
+    if(!isMio()){
+      const motion=EpisodeStage.plan(stage,step,prev,frame,matchMedia('(prefers-reduced-motion: reduce)').matches);
+      step={...step,motion,ms:step.ms?motion.duration:step.ms};
+    }
     clock=0;seconds=0;index=0;
     $('.ak-head span').textContent=pad(run.ch+1)+'　'+frame.place;
     if(book&&frame.place.length>17)$('.ak-head span').style.fontSize='15px';
@@ -420,11 +426,11 @@ const Akane = (() => {
   function draw(){
     if(isMio())return book.draw(ctx,run.frame.scene,step,clock);
     if(book){
-      const duration=step.ms||(step.attack?510:step.move?350:0);
+      const duration=step.motion.duration;
       EpisodeArt.draw(ctx,book,chapters[run.ch],run.frame,prev,step,duration?Math.min(1,clock/duration):1,performance.now(),step.stats);
       EpisodeGames.draw(ctx,step);return;
     }
-    AkaneArt.draw(ctx,run.frame,prev,step,step.ms?Math.min(1,clock/step.ms):1,performance.now(),seconds);
+    AkaneArt.draw(ctx,run.frame,prev,step,step.motion.duration?Math.min(1,clock/step.motion.duration):1,performance.now(),seconds);
   }
   let lastTime=0;
   function tick(t){
@@ -444,7 +450,10 @@ const Akane = (() => {
     else draw();
     if(step.ms){
       if(clock>=step.ms)advance();
-    }else if(autoplay&&clock>(step.film?6700:step.options?1850:Math.max(isMio()?MioTheatre.hold(step):1900,950+step.body.length*100)))advance(step.solution??0);
+    }else if(autoplay){
+      const hold=step.film?6700:step.options?1850:Math.max(isMio()?MioTheatre.hold(step):1900,950+step.body.length*100);
+      if(clock>Math.max(hold,(step.motion?.duration||0)+480))advance(step.solution??0);
+    }
   }
   function pick(i){
     if(mode==='catalogue'){choose(i+1);return list()}

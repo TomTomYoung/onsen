@@ -166,7 +166,8 @@ const EpisodeGames=(()=>{
           if(!gates&&count(t.mask)===2){f.guests=2;done()}
         })});
         if(gates)v.move=[['knight',m&1?142:386,412],['knight_2',m&4?880:762,397]];
-        else v.move=[['guy',m&1?135:480,354],['W',m&2?184:574,384]];
+        // Whichever chair the player pulled first, its occupant goes first.
+        else if(m)v.move=m&1?[['guy',474,659]]:[['W',587,659]];
         if(all)opt('元「退け」',()=>{f.gates=m;done()});
         break;
       }

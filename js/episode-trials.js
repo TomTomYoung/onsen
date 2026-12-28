@@ -513,7 +513,9 @@ const EpisodeTrials=(()=>{
       case 'escort':{
         const count=p+1;
         msg(p===2?'三人が廊下にそろった。':'朔が遅れている。赤い灯りが襖の前で光った。','廊下 '+count+' / 3');
-        pose('H',155,348,'H');pose('F',p>=1?236:525,357,'F');pose('guy',p>=2?318:753,380,'guy',98);
+        pose('H',762,347,'H',72);
+        pose('F',p>=1?675:539,345,'F',68);
+        pose('guy',p>=2?581:453,365,'guy',72);
         if(p<2){move(p?'朔を待つ':'静香を待つ');hint('リモコンを押す','まだ中に人がいる')}
         else act('三人で確認する',()=>{f.escaped=3;done()});
         break;
@@ -559,7 +561,7 @@ const EpisodeTrials=(()=>{
       }
       case 'minister':{
         life('蘭');
-        if(p<2)pose('gov',-300,340);
+        // The minister stays behind the locked door until the reply.
         pose('guard',650,372,p<2?'swat':'swat^',114);
         pose('F',p===0?206:396,390,p<2?'B':'F',112);
         if(p===0){
@@ -569,7 +571,6 @@ const EpisodeTrials=(()=>{
           msg('メイク室の前に見張りがいる。','蘭','保護 40 / 43');
           fight('guard','見張り',()=>next(2),{max:50,guard:'盾で受ける',strike:'体当たり'});
         }else{
-          pose('gov',584,336,'gov',102);
           msg('鍵がかかっている。中に大臣がいるはずだ。','蘭','最上階・メイク室');
           act('戸越しに呼ぶ',()=>{f.rescuedMinister=true;done()});
         }break;
