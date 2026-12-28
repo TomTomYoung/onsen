@@ -115,6 +115,13 @@
   pointer-events: none;
   border-radius: 4px;
 }
+/* Keep the post and Mio's face clear while the player selects a diversion. */
+.cb-message.cb-spring {
+  left: 12px;
+  transform: none;
+  max-width: 575px;
+  white-space: normal;
+}
 .cb-message:empty {
   display: none;
 }

@@ -215,7 +215,7 @@ const MioArt = (() => {
       }
     });
   }
-  function showPhotos(v, t) {
+  function showPhotos(v, id, move) {
     room();
     rect(0, 0, 480, 208, '#181532a1');
     if (v === 'news') {
@@ -223,9 +223,12 @@ const MioArt = (() => {
       rect(113, 34, 254, 139, '#1c587c');
       rect(113, 34, 254, 22, '#b33249');
       text('市内ニュース　｜　男児が行方不明', 240, 50, 11, 'white');
-      person('boy', 166, 147, 0, 2.6);
-      shoe(286, 111, 2.8);
-      text('青い上履きにサメの絵', 288, 165, 10);
+      const slide=id==='shoes'?move(0,480):0;
+      person('boy',240-74*slide,147,0,2.6);
+      if(slide===1){
+        shoe(286,111,2.8);
+        text('青い上履きにサメの絵',288,165,10);
+      }
       return;
     }
     if (v === 'tickets') {
@@ -257,26 +260,30 @@ const MioArt = (() => {
           rect(-86, 11, 170, 3, '#fff3c8');
         }
         person('girl', -26, 37, 0, 1.6);
-        person(0, 21, 37, v === 'zip' && i ? 2 : 0, 2.1);
+        const rise=i&&id==='video'?move(560,470):1;
+        person(0,21,37+7*(1-rise),i&&(v==='zip'||id==='video'&&rise>.8)?2:0,2.1);
+        if(id==='matchedRace' && !i)for(const x of [-26,21])
+          for(const dx of [-5,5])rect(x+dx-2,25,4,3,'#a34928');
         if (v === 'zip' && i) {
-          marker(21, -24, t);
-          rect(20, 7, 3, 7, '#dbfaff');
+          // Freeze on the back of the neck. No arrow over the blackboard.
+          rect(19,4,5,9,ink);rect(20,4,3,8,'#dbfaff');rect(19,4,5,3,'white');
         }
         text(i ? '授業参観　午後１時' : '運動会　９時２０分', 0, 64, 11);
         if ((v === 'race' || v === 'school') && !chosen) rect(-93, -68, 188, 142, '#17142869');
       });
     }
   }
-  function stage(v, t) {
+  function stage(v, t, move) {
     c.drawImage(art.stageMap, 0, 0, 1248, 541, 0, 0, 480, 208);
     FieldArt.plate(c, 240, 19, 'ひなた団地　手話劇 発表会', '#742731', 11, 192);
     if (['camera', 'album', 'seats'].includes(v)) {
       person('girl', 240, 92, 0, 1.6);
       person(0, 193, 165, 2, 1.9);
-      if (v !== 'seats') person('dad', 287, 165, 2, 1.9);
-      else silver(287, 157);
+      const sit=v==='seats'?0:v==='camera'?move(200,710):1;
+      if(sit<.5)silver(287,145,1.2*(1-2*sit));
+      if(sit>.5)person('dad',287,165,2,1.9*(2*sit-1));
       c.drawImage(art.stageMap, 443, 380, 360, 70, 170, 146, 139, 27);
-      if (v === 'camera')
+      if (v === 'camera'&&sit===1)
         for (let x of [125, 354])
           for (let y of [70, 190]) {
             rect(x, y, 2, 16 * (y < 120 ? 1 : -1), '#fff');
@@ -292,7 +299,8 @@ const MioArt = (() => {
       }
     }
   }
-  function draw(canvas, v, t) {
+  function draw(canvas, v, t, id) {
+    const move=(a,d)=>MioScenes.beat(t,a,d);
     c = canvas.getContext('2d');
     c.imageSmoothingEnabled = false;
     c.setTransform(2, 0, 0, 2, 0, canvas.height - 416);
@@ -302,22 +310,41 @@ const MioArt = (() => {
       // Apply the same camera zoom to the furniture.
       c.drawImage(Office.build(), 106, 118, 748, 324, 0, 0, 480, 208);
       if (['night', 'shift', 'visit', 'tea'].includes(v)) rect(0, 0, 480, 208, '#32326572');
-      person(-1, 188, 175, 1);
-      if (['big', 'knock'].includes(v)) giant(296, 177, 0.94, 'pal', t);
-      if (v === 'knock' || ['night', 'office', 'earth', 'chalk'].includes(v)) silver(239, 159, 1.22);
-      if (v === 'earth' || v === 'chalk') {
+      person(-1, 174, 175, 1);
+      if (['big','knock'].includes(v))local(326,177,1,()=>{c.scale(-1,1);giant(0,0,.94,'pal',0)});
+      if(v==='knock'||['night','office','earth','chalk'].includes(v)||id==='grown'){
+        const out=v==='knock'?move(180,690):1;
+        const home=['grown','dust','chalk'].includes(id)?move(40,870):1;
+        const away=id==='next'?move(1340,750):0;
+        const merge=id==='grown'?move(1140,650):0;
+        const f=out-merge;
+        const x=174+63*f,y=157-18*(1-f)+102*(1-home+away);
+        if(f>0)silver(x,y,1.22*f);
+        if(v==='earth'||v==='chalk')for(let j=0;j<12;j++)
+          rect(x-6+random()*13,y-38+random()*6,2,2,v==='earth'?'#a34827':'#ffffff');
+      }
+      if ((v === 'earth' || v === 'chalk') && move(1100,200)===1) {
         rect(32, 44, 123, 51, ink);
         rect(34, 46, 119, 47, '#354668');
         text('史郎の外出メモ', 93, 63, 11, '#ffdf91');
         text(v === 'earth' ? '9:20 − 9:40' : '13:00 − 13:30', 93, 83, 12, 'white');
       }
-      if (v === 'earth' || v === 'chalk')
-        for (let j = 0; j < 12; j++)
-          rect(232 + random() * 13, 121 + random() * 6, 2, 2, v === 'earth' ? '#a34827' : '#ffffff');
-      if (v === 'shift') person('dad', 288, 175, 3);
-      if (['visit', 'tea', 'dawn'].includes(v)) person(0, 288, 175, 3);
-    } else if (['news', 'photos', 'school', 'race', 'zip', 'tickets'].includes(v)) showPhotos(v, t);
-    else if (['seats', 'camera', 'album'].includes(v)) stage(v, t);
+      const walker=(who,x,y,d,u)=>person(who,x,y,d,2,u>0&&u<1?Math.floor(t/110)%4:0);
+      if(v==='shift'){
+        const come=id==='shift'?move(0,850):1;
+        walker('dad',285,254-79*come,come===1?3:2,come);
+      }
+      if(['visit','tea','dawn'].includes(v)){
+        const exit=id==='visit'?move(0,720):1;
+        if(exit<1)walker('dad',285,175+84*exit,0,exit);
+        const enter=id==='visit'?move(1030,830):1;
+        const near=id==='stay'?move(180,620):v==='dawn'?1:0;
+        const tea=v==='tea'?move(350,740):0;
+        walker(0,285-56*near+41*tea,255-80*enter-28*tea,tea?1:enter===1?3:2,
+          enter<1?enter:tea||near);
+      }
+    } else if (['news', 'photos', 'school', 'race', 'zip', 'tickets'].includes(v)) showPhotos(v,id,move);
+    else if (['seats', 'camera', 'album'].includes(v)) stage(v,t,move);
     if (v === 'dawn' && t < 750) {
       c.globalAlpha = 1 - Math.max(0, t - 230) / 520;
       rect(0, 0, 480, 208, '#0b0a1c');

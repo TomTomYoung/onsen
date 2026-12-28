@@ -556,8 +556,8 @@ const MioField = (() => {
       if (first || stageIs('rush', 'dry'))
         add(
           'giant',
-          first ? 570 : stageIs('dry') ? 912 : 785,
-          first ? 475 : stageIs('dry') ? 520 : 565,
+          first ? 570 : stageIs('dry') ? SpringStage.dryGiant.x : 785,
+          first ? 475 : stageIs('dry') ? SpringStage.dryGiant.y : 565,
           s === 'pool' ? '巨人に話しかける' : '巨人を止める',
           'giant',
           stageIs('pool', 'dry'),
@@ -587,7 +587,7 @@ const MioField = (() => {
       if (stageIs('seat')) add('exit', 122, 514, '客席へ', 'exit', true);
       else {
         add('suzu', 299, 336, '鈴に話す', 'npc', stageIs('rope'), 76, 'girl');
-        add('mom', 430, 279, '澪に話す', 'npc', false, 72, 0);
+        add('mom', stageIs('rope','split')?784:430, stageIs('rope','split')?496:279, '澪に話す', 'npc', false, 72, 0);
         if (stageIs('kid')) add('shield', 486, 507, '鈴をかばう', 'target', true, 64);
         if (!stageIs('duel')) {
           add(
@@ -759,12 +759,16 @@ const MioField = (() => {
         if (s === 'kid') return say('＠', '先に鈴ちゃんを守らないと。');
         if (s === 'shoes')
           return speak(MioLines.shoes(), 'talk');
-        if (s === 'talk')
+        if (s === 'talk'){
+          q.held=false;
           return speak(MioLines.callBoy(), 'rope');
+        }
         return say('＠', '中の子に当たる。殴れない。');
       case 'back':
-        if (s === 'talk')
+        if (s === 'talk'){
+          q.held=true;
           return speak(MioLines.holdBack(), 'rope');
+        }
         q.step = 'duel';
         return speak(MioLines.split(), 'rescue');
       case 'suzu':
@@ -1053,6 +1057,10 @@ const MioField = (() => {
     const ranked = objects()
       .map((o) => {
         if (onStairs(dest, o)) return [o, 0];
+        // Route to the clear centre aisle even when the player clicks on
+        // the seated sprite, its arrow, or its name over the backrest.
+        if(o.id==='double' && (inBox(dest.x,dest.y,[464,304,79,120]) ||
+          inBox(dest.x,dest.y,[350,286,103,52])))return [o,0];
         if(o.kind==='site'||o.link===5){
           const a=MountainArt.landmark(o);
           if(Math.abs(dest.x-a.x)<a.w*.48 && dest.y>a.y-a.h && dest.y<a.y+7)return [o,15];
@@ -1220,7 +1228,7 @@ const MioField = (() => {
     ]);
     if (stamp === layout) return;
     layout = stamp;
-    el('quest').classList.toggle('spring-shot', !!pan || q.after === 'springIntro' || SpringStage.active(q));
+    el('quest').classList.toggle('spring-shot', !!pan || q.after === 'springIntro' || SpringStage.active(q) || !!MioScenes.scene(q));
     el('quest').classList.toggle('panning', !!pan);
     elQ('drill').hidden = !stageIs('ring', 'meet') || (!!line && q.after !== 'ring') || open;
     elQ('region').textContent = stageIs('ring') ? '勤務初日　２号棟１階・管理室' : here()[2];
@@ -1329,13 +1337,13 @@ const MioField = (() => {
       y: clamp(Math.round(q.y - focus), 0, height - 536),
     };
     if (q.map === 'spring' && (q.after === 'springIntro' || pan)) camera = springCamera(q, camera);
-    if(q.map==='hut' && q.talk.length && q.step==='give') camera={x:240,y:0};
+    if(MioScenes.scene(q))camera=MioScenes.camera(q);
     if(SpringStage.active(q))camera=SpringStage.camera(q,timer-lineStart);
     else if (q.talk.length && q.map === 'spring') {
       if (q.step === 'dry') camera = { x: 384, y: 192 };
       if (q.step === 'cover' || q.step === 'cabin') camera = {x:384,y:RpgPaint.braced(q)?188:233};
     }
-    const tag = q.map + (Mountain.has(q.map)?Mountain.phase():'') + q.dry + (stageIs('pool', 'lure', 'rush', 'dry') || RpgPaint.braced(q)) + stageIs('pool', 'lure', 'rush');
+    const tag = q.map + (q.map==='stage'?q.step+(q.found||''):'') + (Mountain.has(q.map)?Mountain.phase():'') + q.dry + (stageIs('pool', 'lure', 'rush', 'dry') || RpgPaint.braced(q)) + stageIs('pool', 'lure', 'rush');
     if (!bg || painted !== tag) {
       bg = RpgPaint.build(q, here(), seats);
       painted = tag;

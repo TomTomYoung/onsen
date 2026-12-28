@@ -122,6 +122,7 @@ const BattleView = (() => {
       text(button('m'), '仲間　' + (auto ? 'オート' : 'ゲージ順') + ' M');
       button('r').hidden = !canFlee && !f.practice;
       button('r').disabled = !!f.leaving;
+      $('.cb-message').classList.toggle('cb-spring',wet);
       text(
         $('.cb-message'),
         now < f.until
@@ -301,25 +302,18 @@ const BattleView = (() => {
       const p = h.path.at(-1);
       ellipse(p.x, p.y, 8, 5, '#fff39b44', ink);
     }
-    MioArt.paint(c, ({ person, disk, giant, patrol, local, oval, rect, fist, silver, line }) => {
+    MioArt.paint(c, ({ person, disk, giant, local, oval, rect, fist, silver, line }) => {
       if (f.id === 'giant') {
         const berth=SpringStage.battle;
         if(!wet)local(berth.x,berth.y,1.5,()=>disk(0,-6));
-        // The black craft remains directly over the stranded transporter.
-        const x=berth.x,y=berth.hoverY+1.5*Math.sin(now/290);
-        if(!f.result){
-          const a=f.aim,foe=f.enemy;
-          const k=a?.smash?clamp((2650-(f.period-f.cast))/880,0,1):1;
-          const gx=407+(foe.x-407)*k,gy=210+(foe.y-210)*k;
-          line(x,y-11,gx,gy-88,6,'#ff33502e');
-          line(x,y-11,gx,gy-88,2,'#ff486aab');
-        }
         const p=SpringStage.toStake(now);
         const mx=(2*p.x-f.cam.x)*f.cam.sx,my=(2*p.y-f.cam.y)*f.cam.sy;
         if(now<1740 && wet) person(0,mx,my,p.dir,2.2,p.frame);
-        else BattleArt.actor(c,0,646,101,true,0,false,0,73);
-        patrol(x,y,now,{scale:1.06});
-        block(x,y-43,49,y+9);
+        else {
+          const pull=f.aim?.smash?Math.max(0,2650-(f.period-f.cast)):500;
+          const lean=1-MioScenes.beat(pull,0,330);
+          BattleArt.actor(c,0,646-19*lean,101+4*lean,true,0,false,0,73);
+        }
       }
       if (f.id === 'invader') {
         person('boy', 61, 210, 3, 1.9);
@@ -418,7 +412,7 @@ const BattleView = (() => {
             MountainArt.foe(c,i,x,y,now,1.1,moving?progress:0,a?.enemy===u.slot ? .65 : 0,x<f.units[0].x);
           }else if (f.id === 'giant') {
             if (a?.smash) {
-              const k = clamp((2650 - (f.period - f.cast)) / 880, 0, 1);
+              const k = MioScenes.beat(2650-(f.period-f.cast),350,740);
               x = Math.round(407 + (x - 407) * k);
               y = Math.round(210 + (y - 210) * k);
               giant(x, y, 1.67, 'control', now);
