@@ -110,6 +110,7 @@ const url = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'.
     assert.match(reports[22],/今晩/);
     // One visible speaker. The grounded transporter is only a battle interaction.
     assert.match(reports[6],/わしの輸送船/);
+    assert.match(reports[6],/そこの岩陰にいる男と女/);
     assert.match(alt[0],/輸送船の方へ/);
     assert.doesNotMatch([reports[6],reports[8],reports[9]].join(' '),/こちら本隊|警備機、|円盤からの声|離脱しろ/);
     const flight=await p.evaluate(()=>{
@@ -120,26 +121,31 @@ const url = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'.
       const cam=SpringStage.camera(state('question'),0);
       const above=(2*(SpringStage.hover.y-39)-cam.y)*cam.zoom;
       return {
-        before:at('care',5000),entry:[0,450,1200,2000].map(t=>at('arrival',t)),
+        before:at('care',5000),entry:[0,1250,2030,2220,2800,3500].map(t=>at('arrival',t)),
         speakers:shots.filter(s=>s.who==='黒い警備機').map(s=>s.focus),
         hover:at('question',0),wreck:SpringStage.wreck,above,
         still:at('flow',900),dive:at('flow',1600),target:at('target',0),
         aim:at('flow',2200),exit:at('repel',1800).x,after:at('landIn',0),
-        waiting:actors('arrival',2000),cover:actors('watch',1200),caught:actors('found',440),
+        waiting:actors('arrival',100),running:actors('arrival',1280),cover:actors('arrival',2060),
+        held:actors('search',2200),caught:actors('found',330),
         start:actors('shield',0),block:actors('shield',840),
         fallen:actors('hit',800),kneel:actors('worry',720),
       };
     });
     assert.deepEqual(flight.speakers,['question','found','charge','target','repel']);
     assert.equal(flight.before,null);
-    assert(flight.entry[0].x>672 && flight.entry[1].x>672 && flight.entry[2].x<672);
-    assert.equal(flight.entry[3].x,flight.hover.x);
-    assert.equal(flight.entry[3].y,flight.hover.y);
+    assert.deepEqual(flight.entry.slice(0,3),[null,null,null]);
+    assert(flight.entry[3].x>672 && flight.entry[4].x<672);
+    assert.equal(flight.entry[5].x,flight.hover.x);
+    assert.equal(flight.entry[5].y,flight.hover.y);
     assert.equal(flight.wreck.x,flight.hover.x);
-    assert(flight.wreck.y-flight.hover.y>52 && flight.above>54);
+    assert(flight.wreck.y-flight.hover.y>90 && flight.above>54);
     for(const who of ['hero','mio']){
       assert(flight.cover[who].x < flight.waiting[who].x-65);
-      assert(flight.cover[who].duck && !flight.caught[who].duck);
+      assert(flight.waiting[who].x>flight.running[who].x && flight.running[who].x>flight.cover[who].x);
+      assert.equal(flight.cover[who].duck,1);
+      assert.equal(flight.held[who].duck,1);
+      assert(flight.caught[who].duck<1);
     }
     assert.equal(flight.still.y,flight.hover.y);
     assert(flight.still.y<flight.dive.y && flight.dive.y<flight.target.y);
@@ -151,10 +157,12 @@ const url = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'.
     assert(flight.exit>672+43);
     assert.equal(flight.after,null);
     await p.emulateMedia({reducedMotion:'reduce'});
-    assert.equal(await p.evaluate(()=>{
-      const s=MioTheatre.prepare()[6].steps.find(s=>s.focus==='arrival');
-      return RpgPaint.patrolPose(s.q,0).x;
-    }),flight.hover.x);
+    assert.deepEqual(await p.evaluate(()=>{
+      const steps=MioTheatre.prepare()[6].steps;
+      const q=k=>steps.find(s=>s.focus===k).q;
+      return [RpgPaint.patrolPose(q('arrival'),0),SpringStage.actors(q('arrival'),0).mio.duck,
+        RpgPaint.patrolPose(q('watch'),0).x];
+    }),[null,1,flight.hover.x]);
     await p.emulateMedia({reducedMotion:'no-preference'});
     // Start continuous playback via touch. Use the real advance key to
     // fast-forward ordinary lines. Take the correct answer at both prompts.

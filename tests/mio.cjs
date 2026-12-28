@@ -389,7 +389,7 @@ async function run(browser, alt) {
     assert.equal(await p.evaluate(()=>level()),2);
     const mark = alt ? 'disk' : 'west';
     const x = alt ? 752 : 139,
-      y = alt ? 206 : 181;
+      y = alt ? 240 : 181;
     const r = await p.locator('#combat canvas').boundingBox();
     await p.mouse.click(r.x + (x * r.width) / 960, r.y + (y * r.height) / 414);
     await check((mark) => fight.props.some((o) => o.id === mark && dist(fight.units[0], o) <= o.range), mark);

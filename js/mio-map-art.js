@@ -100,9 +100,9 @@ const RpgPaint = (() => {
       if (q.dry || q.step === 'dry' || q.step === 'rush') c.drawImage(art.dryPool, 230, 219);
       FieldArt.plate(c,222,111,'源泉小屋','#743c24',16,96);
       if (['pool','lure','rush','dry'].includes(q.step) || braced(q)) {
-        // The dry bed starts directly under the wedged saucer.
-        // Upstream water reaches the hull. The channel below it stays dry.
-        c.drawImage(art.springMap,1001,216,106,76,1001,399,106,76);
+        // Extend the wet channel to the hull just upstream of the bridge.
+        const h=2*SpringStage.wreck.y-476;
+        c.drawImage(art.springMap,1001,209,106,h,1001,476,106,h);
       } else {
         // The sluice opens only after the giant has carried away the saucer. Preserve the footbridge.
         for (const [top,height] of [[476,101],[729,215]]) {

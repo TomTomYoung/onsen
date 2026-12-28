@@ -181,7 +181,7 @@ const MioTheatre = (() => {
   function draw(ctx,scene,step,time) {
     if(scene!==current){
       arrivalOffset=scene.focus==='watch' ?
-        (current?.focus==='arrival'?arrivalAge:RpgPaint.arrivalMs) : 0;
+        (current?.focus==='arrival'?Math.max(SpringStage.hiddenMs,arrivalAge):RpgPaint.arrivalMs) : 0;
       current=scene;
       scenery=scene.q?MioField.scenery(scene.q):null;
     }

@@ -1,11 +1,12 @@
 'use strict';
-// The playable field and event viewer share these positions, light cues and cuts.
+// The playable field and event viewer share these positions, timing and cuts.
 // Coordinates here are on the 672 x 472 actor grid (two map pixels per unit).
 const SpringStage = (() => {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const wreck={x:527,y:236}, hover={x:wreck.x,y:175}, aim={x:535,y:297};
-  const battle={x:752,y:206,hoverY:77};
-  const arrivalMs=1920;
+  const wreck={x:527,y:270}, hover={x:wreck.x,y:175}, aim={x:535,y:297};
+  const battle={x:752,y:240,hoverY:77};
+  // Let both actors disappear behind the rocks before the patrol enters.
+  const hiddenMs=1960, entryMs=hiddenMs+260, arrivalMs=entryMs+1230;
   const cue=q=>q.talk[0]?.[2];
   const ease=t=>{const u=clamp(t,0,1);return u*u*(3-2*u);};
   const mix=(a,b,t)=>a+(b-a)*t;
@@ -20,8 +21,8 @@ const SpringStage = (() => {
     const key=cue(q);
     if(q.step==='lure' && q.after==='fight'){
       if(['arrival','watch'].includes(key)){
-        // Look up first. Enter the frame late, undershoot, bank and brake.
-        const u=progress(age,520,1100), brake=progress(age,1460,460);
+        if(reduced.matches ? key==='arrival' : age<entryMs)return null;
+        const u=progress(age,entryMs,940), brake=progress(age,entryMs+805,425);
         return {x:mix(712,hover.x-9,u)+9*brake,y:hover.y-3*(1-u)+5*(u-brake),
           bank:-.14*Math.sin(Math.PI*u)+.14*(u-brake),scale:.65+.35*u,
           thrust:Math.sin(Math.PI*u)};
@@ -44,12 +45,11 @@ const SpringStage = (() => {
     }
     return key==='landIn'||key==='land'?null:aim;
   }
-  // Hold a two-shot or a triangle. The camera moves on a change of subject,
-  // never in pursuit of the moving beam, and never crosses the line of attack.
+  // Hold the left bank and both craft in one wide shot.
   function camera(q,age){
     if(!active(q))return null;
     const key=cue(q);
-    const pair=[300,235,.92], wide=[362,234,.90], bridge=[444,235,.885];
+    const pair=[300,235,.92], wide=[338,234,.90], bridge=[444,235,.885];
     const rescue=[431,282,1.34], bedside=[431,305,1.85];
     const cut=(a,b,start,duration)=>a.map((v,i)=>mix(v,b[i],progress(age,start,duration)));
     let view;
@@ -87,20 +87,29 @@ const SpringStage = (() => {
         Object.assign(mio,{y:330-17*u,frame:walk(u),dir:move(1650,280)<.5?2:3});
         if(move(1640,260)>.5)hero.dir=1;
       }
-      if(key==='arrival'){
-        mio.y=313;
-        hero.dir=move(470,260)<.5?2:1;
-        mio.dir=move(500,300)<.5?2:1;
-      }
-      if(['watch','question','search','found','refuse','charge','control'].includes(key)){
-        // Hide by the lantern, the two crossing the paving in succession.
-        const a=key==='watch'?move(90,770):1, b=key==='watch'?move(300,830):1;
-        const alarm=key==='found'?move(0,310):['refuse','charge','control'].includes(key)?1:0;
-        const run=key==='control'?move(660,1040):0;
-        Object.assign(hero,{x:268-105*a-5*alarm+110*run,y:330-20*a+18*alarm+10*Math.sin(run*Math.PI)+2*run,
-          dir:a<1?3:run===1?2:1,frame:walk(a)||walk(run),duck:a*(1-alarm)});
-        Object.assign(mio,{x:304-108*b+15*alarm+109*run,y:313-5*b+18*alarm-5*run,
-          dir:b<1?3:1,frame:walk(b)||walk(run),duck:b*(1-alarm)});
+      if(['arrival','watch','question','search','found','refuse','charge','control'].includes(key)){
+        // Approach along the paving, round the lantern, then crouch behind
+        // the flowering rocks. They stay put through the giant's refusal.
+        const shelter=(p,delay,x0,y0,x1,y1,x2,y2)=>{
+          const enter=key==='arrival'?move(delay,1140):1;
+          const run=key==='control'?move(470+(delay-620),1220):0;
+          const u=enter-run;
+          const bend=Math.min(1,u/.68), turn=Math.max(0,(u-.68)/.32);
+          p.x=mix(mix(x0,x1,bend),x2,turn);
+          p.y=mix(mix(y0,y1,bend),y2,turn);
+          p.frame=walk(u);
+          p.dir=run>0?(u>.68?0:1):u===0?p.dir:u<.68?3:u<.96?2:1;
+          p.duck=ease((u-.90)/.10);
+          if(key==='found')p.duck*=1-.46*(move(80,180)-move(450,235));
+        };
+        hero.dir=1;mio.dir=3;
+        shelter(hero,620,268,330,113,293,120,243);
+        shelter(mio,820,304,313,145,292,148,255);
+        if(key==='control'){
+          const finish=move(1500,390);
+          mio.x+=16*finish;mio.y+=8*finish;
+          if(finish===1)hero.dir=2;
+        }
       }
       return {hero,mio};
     }
@@ -129,14 +138,16 @@ const SpringStage = (() => {
     }
     return {hero,mio};
   }
-  // Use darkness rather than markers: the focus passes from the speaker
-  // to the addressed actor. Keep both ends of the search beam legible.
-  function focus(c,x,y,radius,strength){
-    const shade=c.createRadialGradient(x,y,radius*.32,x,y,radius);
-    shade.addColorStop(0,'rgba(8,11,36,0)');
-    shade.addColorStop(.58,'rgba(8,11,36,'+(strength*.55)+')');
-    shade.addColorStop(1,'rgba(8,11,36,'+strength+')');
-    c.fillStyle=shade;c.fillRect(0,0,672,472);
+  // Repaint only the near edge of the original spring map in front of the
+  // actors. Their heads remain visible to the player behind the stone lip.
+  function bank(c){
+    c.save();
+    c.beginPath();c.moveTo(108,242);c.lineTo(115,228);c.lineTo(124,222);
+    c.lineTo(134,220);c.lineTo(140,229);c.lineTo(156,232);c.lineTo(169,240);
+    c.lineTo(169,258);c.lineTo(149,268);c.lineTo(135,260);c.lineTo(115,251);
+    c.closePath();c.clip();
+    c.drawImage(art.springMap,210,436,132,104,105,218,66,52);
+    c.restore();
   }
   function draw(c,q,t,ms,paint,ripples,flightAge){
     const {rect:r,oval:o,line,person,silver,giant,disk,patrol,local}=paint;
@@ -146,7 +157,6 @@ const SpringStage = (() => {
     const ship=patrolPose(q,flightAge);
     const still=reduced.matches, bob=still?0:Math.sin(t/330);
     const dx=ship?.x,dy=ship?.y+bob, eyeY=dy-11;
-    let focusPoint=[284,296,169,.23];
     const actor=(id,p)=>{
       local(p.x,p.y,1,()=>{
         if(p.fall){
@@ -174,7 +184,7 @@ const SpringStage = (() => {
       giant(gx,gy,1.32,control?'control':'normal',still?0:t);
       // A single eye gives the first cue, before any aircraft is visible.
       if(!control){
-        const look=key==='arrival'?move(85,250):['phone','care','request'].includes(key)?0:1;
+        const look=key==='arrival'?move(hiddenMs,260):['phone','care','request'].includes(key)?0:1;
         const glance=key==='search'?move(30,220)-move(390,260):0;
         const ex=gx+17,ey=gy-97+(still?0:Math.round(Math.sin(t/320)*1.716));
         const px=ex+5*look-1-8*glance,py=ey+3-5*look+5*glance;
@@ -184,39 +194,12 @@ const SpringStage = (() => {
       }
       c.restore();
       o(285,231,51,7,'#249e9eb0');ripples(c,285,235,t);
-      if(key==='care'){
-        const u=move(90,650);
-        focusPoint=[mix(257,294,u),mix(184,305,u),155,.31];
-      }
-      if(key==='request')focusPoint=[mix(304,527,move(280,780)),mix(309,220,move(280,780)),155,.34];
-      if(key==='injury'||key==='refuse')focusPoint=[287,183,160,.34];
-      if(key==='arrival'){
-        const gaze=move(280,980);
-        focusPoint=[mix(285,dx,gaze),mix(161,dy,gaze),144,.4];
-      }
-      if(key==='watch')focusPoint=[hero.x+18,hero.y-20,127,.38];
-      if(key==='question'||key==='charge')focusPoint=[dx,dy,144,.43];
-      if(key==='search'||key==='found'){
-        const u=key==='found'?1:move(1110,1080);
-        const tx=mix(392,(hero.x+mio.x)/2,u),ty=mix(292,(hero.y+mio.y)/2-7,u)+12*Math.sin(Math.PI*u);
-        const start=key==='found'?1:move(930,180);
-        focusPoint=[mix(285,tx,start),mix(179,ty,start),138,.36+.19*start];
-        if(start>0){
-          c.save();c.globalAlpha=start;
-          const g=c.createLinearGradient(dx,eyeY,tx,ty);
-          g.addColorStop(0,'#fffac9c4');g.addColorStop(.75,'#ffed9e49');g.addColorStop(1,'#fffac824');
-          c.fillStyle=g;c.beginPath();c.moveTo(dx,eyeY);c.lineTo(tx-43,ty-10);c.lineTo(tx+43,ty+10);c.fill();
-          c.beginPath();c.ellipse(tx,ty,47,17,.10,0,Math.PI*2);
-          c.fillStyle='#ffef9961';c.fill();c.strokeStyle='#fff0b0';c.lineWidth=1.4;c.stroke();c.restore();
-        }
-      }
       if(key==='charge'||key==='control'){
         const power=key==='charge'?move(1250,730):1-move(0,250);
         o(dx,eyeY,7+12*power,6+12*power,'#ff224955');o(dx,eyeY,3+4*power,3+4*power,'#ffdb72');
         if(key==='control'){
           const u=move(0,230), x=mix(dx,gx+16,u),y=mix(eyeY,gy-97,u);
           line(dx,eyeY,x,y,11,'#f8114269');line(dx,eyeY,x,y,5,'#ff1d40');line(dx,eyeY,x,y,1.5,'#fff8c8');
-          focusPoint=[x,y,167,.38];
           if(!still&&ms>215&&ms<570)BattleArt.impact(c,x,y,(ms-215)/355,true,false);
         }
       }
@@ -233,7 +216,6 @@ const SpringStage = (() => {
           c.save();c.beginPath();c.rect(gx-62,gy-48,25,32);c.rect(gx+37,gy-48,25,32);
           c.clip();giant(gx,gy,1.32,'pal',t);c.restore();
         }
-        focusPoint=lifting?[x,y,154,.34]:[400,208,183,.32];
       }else{
         disk(607,210);
         const u=key==='flow'?move(20,750):1;
@@ -243,17 +225,6 @@ const SpringStage = (() => {
           if(u>.5)c.scale(-1,1);
           giant(0,0,1.32,'pal',t);
         });
-        if(key==='flow'){
-          const follow=move(980,330);
-          focusPoint=[mix(384,dx,follow),mix(310,dy,follow),163,.38];
-        }else if(key==='target'||key==='warn'||key==='shield'){
-          const u=key==='target'?move(640,880):1;
-          focusPoint=[mix(dx,384,u),mix(eyeY,306,u),151,.45];
-          if(key==='warn'){
-            const head=move(0,120)-move(335,320);
-            focusPoint=[384+80*head,306-150*head,162,.38];
-          }
-        }else focusPoint=[421,315,95,.51];
       }
     }
     if(ship){
@@ -281,10 +252,8 @@ const SpringStage = (() => {
       const sx=mix(mix(255,388,arrive)+31*land,430,fuse);
       const sy=mix(mix(143,240,arrive)+57*land,334,fuse);
       if(fuse<1)silver(sx,sy,1.18*(1-fuse));
-      if(key==='aim')focusPoint=[mix(aim.x,sx,arrive),mix(aim.y,sy,arrive),137,.38];
       if(key==='repel'){
         const u=move(0,260),bx=mix(388,aim.x,u),by=mix(218,aim.y-11,u);
-        focusPoint=[dx,dy,168,.35];
         if(!still&&ms<280){line(bx-35,by-16,bx,by,7,'#39dffe');line(bx-27,by-12,bx,by,3,'#efffff');}
         if(!still&&ms>245&&ms<680)BattleArt.impact(c,dx,dy-8,(ms-245)/435,true,false);
         if(!still&&ms>270)for(let i=0;i<11;i++){
@@ -292,14 +261,12 @@ const SpringStage = (() => {
           r(dx-12-f*(21+i*3),dy-12+f*(i*6-25),3,2,i%2?'#ff701d':'#ffe48a');
         }
       }
-      if(key==='landIn')focusPoint=[sx,sy-8,100,.47];
     }
-    // The sight must end at the nearest person as soon as he blocks it.
+    // Draw the lantern over the actors as they pass behind it on the way to cover.
     actor(0,mio);actor(-1,hero);
-    if(approach && (hero.duck||mio.duck)){
-      // Pass behind the stone lantern, then spring back into view.
-      c.drawImage(art.springMap,343,548,46,82,171.5,274,23,41);
-    }
+    if(approach && [hero,mio].some(p=>p.y<314 && Math.abs(p.x-184)<30))
+      c.drawImage(art.springMap,340,522,56,112,170,261,28,56);
+    if(approach && (hero.y<275||mio.y<275))bank(c);
     if(key==='hit' && ms<520 && !still){
       const u=move(0,135),x=mix(aim.x,434,u),y=mix(aim.y-11,306,u);
       if(ms<310){
@@ -313,7 +280,6 @@ const SpringStage = (() => {
       o(429,320,7+17*a-17*b,7+17*a-17*b,'#67fafa67');
       o(429,320,2+6*a-6*b,2+6*a-6*b,'#f1fffd');
     }
-    focus(c,...focusPoint);
   }
-  return {wreck,hover,aim,battle,arrivalMs,toStake,active,actors,camera,patrolPose,draw};
+  return {wreck,hover,aim,battle,hiddenMs,arrivalMs,toStake,active,actors,camera,patrolPose,draw};
 })();
