@@ -90,12 +90,23 @@ article{min-width:0;align-self:start}
 #cost{color:var(--mint);margin-left:auto;white-space:nowrap;font-size:13px}
 .family-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;border-top:1px solid #39495d;padding-top:8px;font-size:13px}
 #family{color:var(--mint)}
-#stock{color:#b7cbda}
-#compare{margin-left:auto;color:var(--mint);border-color:#598a89;font-size:13px;padding:4px 11px}
+#attribute{color:var(--gold)}
+.family-bar,.trial-options{color:#b7cbda}
+.family-bar strong{font-size:14px;margin-left:3px}
+.family-bar select,.trial-options select{padding:4px 7px;color:var(--ink);font-size:13px;min-height:31px}
+.trial-options{display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px;font-size:13px;margin-top:7px}
+#partner,#order{margin-left:auto}
+#damage{color:#ffe4a9;font-weight:600}
+#damage:before{content:'標的に '}
+#damage:after{content:' ダメージ'}
+#compare{color:var(--mint);border-color:#598a89;font-size:13px;padding:4px 11px}
 #compare[aria-pressed=true]{color:var(--base);background:var(--mint)}
 #weapons button.related{border-color:#65ccbc;border-style:dashed;color:#b1ffeb}
-#weapons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:9px}
+#weapons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:9px}
 #weapons button{padding:3px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px}
+#weapons button span{text-align:left;line-height:1.3}
+#weapons button small{display:block;color:var(--muted);font-weight:400}
+#weapons button.on small{color:#a4e6dc}
 #weapons canvas{width:29px;height:29px;image-rendering:pixelated}
 footer{margin-top:18px;padding:11px 0;border-top:1px solid var(--edge);display:flex;align-items:center;gap:10px;color:#91a4ba;font-size:12px;justify-content:space-between}
 footer button{font-size:13px;padding:4px;border-color:transparent;background:none;color:#b0c8e0}
@@ -124,7 +135,14 @@ footer button{font-size:13px;padding:4px;border-color:transparent;background:non
   .moves{margin-top:10px}#moves{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}#moves button{font-size:13px;letter-spacing:0;padding:4px 0;min-height:37px}
   #moves button.long{grid-column:span 2}
   #details{flex-wrap:wrap;gap:3px;padding:8px 0 4px;font-size:13px}#cost{margin:0;font-size:12px;width:100%}#weapons{grid-template-columns:repeat(3,1fr)}
-  .family-bar{font-size:12px;gap:6px}#compare{font-size:12px;padding-inline:5px}
+  .family-bar,.trial-options{font-size:12px;gap:6px}
+  .family-bar select,.trial-options select{font-size:12px;padding-inline:3px}
+  .family-bar strong{font-size:13px}.family-bar>span:nth-child(2){flex:1 1 55%}
+  #partner{margin-left:0}#compare{margin-left:auto}
+  #weapons canvas{width:23px;height:23px}
+  #damage:before{content:''}#damage:after{content:' ダメージ'}
+  #weapons button span{font-size:11px}#weapons button small{font-size:10px}
+  #compare{font-size:12px;padding-inline:5px}
   #weapons button{font-size:12px}footer{flex-wrap:wrap;gap:2px;margin-top:12px;font-size:11px}footer button{font-size:12px;padding-left:0}
 }
 @media(max-width:370px){#rewind{display:none}#groups small{display:none}#expand{padding:0 5px}.find{gap:3px}nav a{font-size:10px}#name{font-size:16px}}

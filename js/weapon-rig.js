@@ -37,6 +37,52 @@ const WeaponRig=(()=>{
   // distance from the grip, D from the tip and V across the shaft.
   const ink='#170f25';
   const skins={
+    // Blade and guard share the wood sword's palm-to-tip line. Keep the
+    // spine shallow so the cutting edge still crosses the registered hit.
+    katana(s,d,v){
+      if(s<0||d<0)return;
+      const k=Math.abs(v);
+      if(s<=4){
+        if(k>6.7)return;
+        if(k>5.3||s<.9||s>3.2)return ink;
+        return k<2.6?'#f6c55e':v<0?'#df923b':'#8a4938';
+      }
+      const curve=1.2*Math.sin(Math.PI*s/(s+d));
+      const edge=v-curve;
+      const width=Math.min(3.4,1.2+d*.56);
+      if(Math.abs(edge)>width)return;
+      if(Math.abs(edge)>width-1.15||d<.85)return ink;
+      if(s<6)return '#ffd485';
+      if(edge>1||d<3)return '#f2ffff';
+      if(edge<-.8)return '#46618c';
+      return d>6&&d<9?'#d4f6ff':'#8ccdeb';
+    },
+    shinai(s,d,v){
+      if(s<0||d<0)return;
+      const k=Math.abs(v);
+      if(s<3&&k<6.2)return s<1||k>5?ink:'#9d5432';
+      if(k>3.55)return;
+      if(k>2.4||d<1)return ink;
+      if(d<4||Math.abs(d-(s+d)*.32)<1.3)return v<0?'#fffdec':'#839498';
+      return v<-1?'#ffdb86':v<-.2?'#916035':v<1.3?'#edac52':'#a86131';
+    },
+    nailBat(s,d,v){
+      if(s<0||d<0)return;
+      const k=Math.abs(v),length=s+d;
+      const radius=Math.min(5.6,3+s*.14,d+3.1);
+      if(k>radius){
+        if(length<16||s<7||k>10)return;
+        const nail=Math.abs(d-(v<0?4:7))%8;
+        const width=Math.min(nail,8-nail);
+        if(width>1.55||d<2)return;
+        return width>.66||k>9?ink:k<7?'#6596c8':'#daffff';
+      }
+      if(s<1||d<1||k>radius-1.1)return ink;
+      if(s<6)return v<0?'#8f668d':'#472a4f';
+      if(s<8)return '#efce81';
+      if(d<2.6)return '#ffb960';
+      return v<-2.2?'#ee905c':v<0?'#bc573d':v<1.5?'#963b2c':'#612837';
+    },
     stick(s,d,v){
       const k=Math.abs(v);
       if(s<0||d<0)return;

@@ -86,7 +86,7 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../mo
     await p.click('[data-weapon="fire"]');
     await p.click('#hit');
     assert.equal(await p.evaluate(()=>location.hash),'#02/act/fire');
-    assert.equal(await p.locator('[data-weapon]').count(),12);
+    assert.equal(await p.locator('[data-weapon]').count(),15);
     assert.equal(await p.evaluate(()=>window.sounds),0);
     await p.selectOption('#speed','1.5');
     await p.click('#sound');await p.click('#loop');await p.click('#rewind');
@@ -115,7 +115,7 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../mo
       const counts={ally:0,enemy:0,weapons:0};
       const draw=ctx.drawImage,held=WeaponArt.held;
       let layers=[],equipment=[],variant;
-      const variantsByActor={'00':{stick:32,hammer:33},'01':{stick:35,pipe:36}};
+      const variantsByActor={'00':{stick:32,shinai:32,katana:32,hammer:33},'01':{stick:35,katana:35,shinai:35,pipe:36,nailBat:36}};
       ctx.drawImage=function(image,...args){
         if(image===variant)layers.push('variant');
         if (image===art.battleCast) layers.push('original');
@@ -202,7 +202,7 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../mo
       WeaponArt.held=held;
       return counts;
     });
-    assert.deepEqual(counts,{ally:387,enemy:75,weapons:352});
+    assert.deepEqual(counts,{ally:387,enemy:75,weapons:448});
     assert.deepEqual(await p.evaluate(()=>Object.entries(localStorage)),[['test','unchanged']]);
     if(await p.evaluate(()=>!!window.ON_ART)){
       assert.deepEqual(requests.filter(u=>!u.startsWith(url)&&!u.startsWith('data:')),[]);

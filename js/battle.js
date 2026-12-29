@@ -779,7 +779,7 @@ const Battle = (() => {
     } else if (id === 'act') {
       hit = u.charged ? base*2 : base;
       u.charged = false;
-      u.mp += Weapons.get(u).id==='bat'?2:1;
+      u.mp += WeaponRules.of(Weapons.get(u).id).gain;
     } else if (id === 'skill') {
       const skill = u.role === 'friend' ? residents[u.id].skill : null;
       if(u.role==='guest') hit=base+10;
@@ -807,7 +807,7 @@ const Battle = (() => {
         const equipped=Weapons.get(u).id;
         // Snapshot the appearance separately from normal-attack effects.
         // Ranged gear is put away for close techniques.
-        f.action.hand=equipped==='fire'||equipped==='sling'?null:equipped;
+        f.action.hand=WeaponRules.of(equipped).flight?null:equipped;
         AttackArt.attach(f.action,u,f,f.action.hand,id==='quick'?1000:2000);
         if (f.action.quick && f.action.pose==null) f.action.contact=Math.round(f.action.contact*.65);
       }
@@ -824,10 +824,8 @@ const Battle = (() => {
           const move=AttackArt.details(u,a.weapon).move;
           say(u.name+'　'+move,1400);
         }
-        if (a.weapon === 'fire' || a.weapon === 'sling') {
-          a.projectile = true;
-          a.contact = a.weapon==='fire' ? 440 : 260;
-        }
+        const {flight}=WeaponRules.of(a.weapon);
+        if(flight)Object.assign(a,{projectile:true,contact:flight});
       }
     }
     if (!f.units[0].hp) return end('lost');
@@ -905,14 +903,17 @@ const Battle = (() => {
         if (!a.heavy) target.evasion = 0;
         f.turn++;
       } else {
+        // The two transformations use a weapon ID as an audiovisual cue.
+        // Only a normal attack inherits its weapon's combat data.
+        const rule=a.claw||a.beam?null:WeaponRules.of(a.weapon);
         f.fx.push({impact:true,x:a.impactX??a.targetX,y:a.impactY??(a.targetY-38),
           born:f.time,heavy:a.heavy,enemy:false,sign:a.sign,quick:a.quick,pierce:a.pierce,
-          cut:WeaponMotion.of(a.weapon||a.hand)?.id==='cut'});
+          hand:a.weapon||a.hand});
         const source = f.units[a.slot], all = enemies(), target = all.find(t=>t.slot===a.victim);
-        const radius = ({fire:155, broom:100, paddle:125})[a.weapon];
+        const radius=rule?.radius;
         if (target) {
           BattleSound.impact(a);
-          damage(a.amount, source, target, a.pierce||a.weapon==='wrench');
+          damage(WeaponRules.amount(a.amount,rule,target),source,target,a.pierce||a.claw||rule?.ignoreArmor);
         }
         if (target && a.claw && f.aim?.enemy===target.slot && !f.aim.smash && !f.ridge) {
           f.aim=null;
@@ -932,10 +933,10 @@ const Battle = (() => {
             }
           }
         } else if (target && radius) {
-          f.fx.push({burst:true, fire:a.weapon==='fire', x:target.x,y:target.y,r:radius,born:f.time});
-          const splash=a.splashBase??a.amount;
+          f.fx.push({burst:true, weapon:a.weapon, x:target.x,y:target.y,r:radius,born:f.time});
+          const splash=Math.ceil((a.splashBase??a.amount)*rule.splash);
           for (const other of all) if (other!==target && dist(other,target)<=radius)
-            damage(a.weapon==='fire'?splash:Math.ceil(splash/2), source, other);
+            damage(WeaponRules.amount(splash,rule,other),source,other,rule.ignoreArmor);
         }
       }
     }

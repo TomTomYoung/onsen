@@ -45,6 +45,24 @@ const WeaponArt = (() => {
       for (let j of [12,15,18]) rect(j,23-j,2,1,'#53628a');
       pole(2,11,'#d47927','#ffdc57',4);pole(4,10,'#35374a','#525573');
       rect(8,13,3,3,'#f06344');rect(8,13,2,1,ivory);
+    } else if (id==='katana') {
+      pole(2,8,'#351843','#b33151',3);
+      for(const i of [3,5,7])rect(i,23-i,1,1,ivory);
+      stroke(6,11,12,17,2,'#74331f');stroke(6,11,12,17,1,honey);
+      stroke(9,12,18,4,3,'#4f7da4');stroke(9,12,18,4,1,'#c2eeff');
+      stroke(11,14,20,5,1,'#f2ffff');stroke(19,5,21,1,1,light);
+      rect(9,13,2,2,honey);
+    } else if (id==='shinai') {
+      pole(2,19,'#92613b','#fcd678',3);pole(2,7,'#628392','#cdecdb',3);
+      for(const i of [13,18])stroke(i,21-i,i+2,23-i,2,'#e7eee1');
+      stroke(6,12,11,17,2,'#583029');stroke(6,12,11,17,1,'#cc7e39');
+    } else if(id==='nailBat'){
+      pole(2,18,'#843f35','#ef9158',3);pole(11,18,'#713645','#ce6f45',4);
+      pole(3,6,'#4f3259','#977897',3);
+      for(const i of [12,16,19]){
+        stroke(i-3,19-i,i+4,26-i,1,metal);
+        rect(i-3,19-i,2,2,light);rect(i+3,25-i,2,2,light);
+      }
     } else if (id==='hammer') {
       pole(3,15,wood,honey,3);pole(3,7,'#982e3d','#f25349');
       stroke(11,2,19,10,4,'#4e5373');stroke(11,2,19,10,2,light);
@@ -100,7 +118,7 @@ const WeaponArt = (() => {
   }
   const size=id=>id==='knife'?1.35:id==='fire'?1.55:id==='sling'?1.65:2;
   // Contact point on the blade, striking face or tip, in sprite pixels.
-  const tips={knife:[21,3],hammer:[18,9],wrench:[18,6],broom:[17,5],
+  const tips={katana:[20,4],shinai:[19,5],nailBat:[20,5],knife:[21,3],hammer:[18,9],wrench:[18,6],broom:[17,5],
     paddle:[16,6],sword:[19,5],bat:[20,4],pipe:[20,4],stick:[20,4]};
   function alignment(id) {
     const [x,y]=tips[id]||[6,18],[tx,ty]=tips[WeaponMotion.of(id)?.base]||[6,18];

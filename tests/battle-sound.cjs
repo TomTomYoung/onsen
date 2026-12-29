@@ -104,6 +104,6 @@ const game=pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'..
       })));
     }
     assert.deepEqual(errors,[]);
-    console.log('12 equipment choices, independent sound and voice toggles, persistence and layout OK');
+    console.log('15 equipment choices, independent sound and voice toggles, persistence and layout OK');
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1;});

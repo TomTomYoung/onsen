@@ -137,6 +137,7 @@ const BattleSound = (() => {
   const timbres = {
     bare:['hit',1], stick:['wood',1.15], sword:['wood',.92], paddle:['wood',.72],
     pipe:['metal',.92], bat:['metal',1.35], wrench:['metal',.73], hammer:['heavy',.9],
+    shinai:['wood',1.33],katana:['slash',.79],nailBat:['heavy',1.15],
     knife:['slash',1], broom:['sweep',1.24], sling:['hit',1.6], fire:['fire',1],
   };
   const strikes = {

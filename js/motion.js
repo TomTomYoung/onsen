@@ -13,7 +13,12 @@ const MotionGallery=(()=>{
   const compact=matchMedia('(max-width:850px)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let current,clip,route,choices=[],tab='ally',weapon='bare',playing=false,loop=true,sound=false,time=0,last=0,background=0;
   const textures=[],styleNames=['ひなた湯','露天風呂','方眼'];
-  let artMode=false,compare=false,drawings=[],mate;
+  let artMode=false,compare=false,drawings=[],mate,otherDamage;
+  const trialRules=new Map([['',null]]);
+  const primaryDamage=q=>{
+    const main=EnemyGroup.lead(q.f);
+    return main.max-main.hp;
+  };
   const asset=name=>window.ON_ART?.[name]||'assets/'+name+'.webp';
   function makeBackground(k){
     const tile=document.createElement('canvas');tile.width=1080;tile.height=462;
@@ -101,15 +106,35 @@ const MotionGallery=(()=>{
     const at=choices.indexOf(current);
     openRoster(false);pick(choices[at<0?0:(at+n+choices.length)%choices.length]);
   }
+  function orderWeapons(){
+    const buttons=Array.from($('weapons').children);
+    const groups=$('order').value==='attribute'?Object.keys(WeaponRules.attributes):WeaponMotion.families;
+    const group=id=>$('order').value==='attribute'?WeaponRules.of(id).attribute:WeaponMotion.of(id);
+    const rank=b=>groups.indexOf(group(b.dataset.weapon))*Weapons.list.length+Number(b.dataset.index);
+    $('weapons').append(...buttons.sort((a,b)=>rank(a)-rank(b)));
+  }
   function weaponMenu(){
+    for(const [id,label] of Object.entries(WeaponRules.attributes)){
+      if(id==='neutral')continue;
+      for(const [key,name,rate] of [['weak','弱点',150],['resist','耐性',50]]){
+        const value=key+'='+id;
+        trialRules.set(value,{[id]:rate});
+        $('affinity').add(new Option(label+name+' ×'+rate/100,value));
+      }
+    }
     const holder=$('weapons');
     for(const id of WeaponMotion.families.flatMap(f=>f.members)){
       const w=Weapons.byId[id];
       const b=document.createElement('button'),c=document.createElement('canvas');
-      b.dataset.weapon=w.id;b.title=WeaponMotion.of(w.id).name+'　'+w.desc;c.width=c.height=48;WeaponArt.icon(c,w.id);
-      b.append(c,document.createTextNode(w.name));
+      b.dataset.index=holder.children.length;
+      b.dataset.weapon=w.id;b.title=WeaponMotion.of(w.id).name+'　'+w.desc;
+      c.width=c.height=48;WeaponArt.icon(c,w.id);
+      const title=document.createElement('span'),type=document.createElement('small');
+      title.textContent=w.name;type.textContent=WeaponRules.label(w.id);
+      title.append(type);b.append(c,title);
       b.onclick=()=>{
         const keep=clip.move.key==='act'&&WeaponMotion.same(weapon,w.id);
+        if(keep&&w.id===mate)mate=weapon;
         weapon=w.id;pick(current,'act',keep);
       };
       holder.append(b);
@@ -125,7 +150,7 @@ const MotionGallery=(()=>{
     const key=preferred||match?.key||clip?.move.key;
     const pickMove=moves.find(v=>v.key===key)||moves.find(v=>v.key==='skill');
     current=a;
-    clip=record(a,pickMove.key,weapon);
+    clip=record(a,pickMove.key,weapon,trialRules.get($('affinity').value));
     const {move,impact}=clip;
     $('name').textContent=a.name;
     $('name').classList.toggle('long',a.name.length>=7);
@@ -136,13 +161,16 @@ const MotionGallery=(()=>{
     const artMove=normal&&AttackArt.details(a,weapon);
     const family=WeaponMotion.of(weapon);
     const others=family.members.filter(id=>id!==weapon);
-    mate=normal&&others[0];
+    mate=normal&&(others.includes(mate)?mate:others[0]);
+    $('attribute').textContent=WeaponRules.label(weapon);
+    $('partner').hidden=!mate;
+    $('stock').replaceChildren(...others.map(id=>new Option(Weapons.byId[id].name,id)));
+    if(mate)$('stock').value=mate;
     $('family').textContent=family.name;
-    $('stock').textContent=others.length?'同系統　'+others.map(id=>Weapons.byId[id].name).join('・'):'';
     $('compare').hidden=!mate;
     $('description').textContent=artMove?artMove.move+'　全身25コマ　踏み込み開始から'+(artMove.contact/60).toFixed(2)+'秒で命中':
       normal?Weapons.byId[weapon].name+'　'+Weapons.byId[weapon].desc:move.desc;
-    const cost=move.cost?'気合 −'+move.cost:move.key==='guard'?'気合 ＋2':move.command==='act'?'気合 ＋'+(weapon==='bat'?2:1):'';
+    const cost=move.cost?'気合 −'+move.cost:move.key==='guard'?'気合 ＋2':move.command==='act'?'気合 ＋'+WeaponRules.of(weapon).gain:'';
     $('cost').textContent=[move.range?'射程 '+move.range:'',cost].filter(Boolean).join('　');
     $('cost').hidden=!$('cost').textContent;
     $('moves').replaceChildren();
@@ -188,11 +216,29 @@ const MotionGallery=(()=>{
     $('drawings').title=on?'相手とエフェクトを表示する':'全身原画を一枚ずつ確認する';
     $('bg').hidden=on;
     const {a,move}=clip;
-    route='#'+a.code+'/'+move.key+(!clip.hostile&&move.key==='act'?'/'+weapon:'')+(compare?'/compare':on?'/art':'');
+    const normal=!clip.hostile&&move.key==='act';
+    route='#'+a.code+'/'+move.key+(normal?'/'+weapon:'')+(compare?'/compare':on?'/art':'');
+    if(normal){
+      const trial=$('affinity').value,params=new URLSearchParams(trial);
+      const damage=primaryDamage(clip);
+      if(compare){
+        // Only the damage readout needs the other weapon's combat result.
+        // Both figures share the exact same drawing index and pose clock.
+        otherDamage=primaryDamage(record(a,'act',mate,trialRules.get(trial)));
+        if($('stock').selectedIndex>0)params.set('vs',mate);
+      }
+      $('damage').textContent=compare?damage+' ／ '+otherDamage:damage;
+      if(params.size)route+='?'+params;
+    }
     try{history.replaceState(null,'',route)}catch{}
   }
   function loadRoute(){
-    const [code,key,w,view]=location.hash.slice(1).split('/');
+    const [path,query]=location.hash.slice(1).split('?');
+    const [code,key,w,view]=path.split('/');
+    const params=new URLSearchParams(query);
+    mate=params.get('vs');
+    const type=params.has('weak')?'weak':'resist',trial=type+'='+params.get(type);
+    $('affinity').value=trialRules.has(trial)?trial:'';
     compare=view==='compare';
     artMode=compare||view==='art';
     const a=cast.find(v=>v.code===code)||allies[1];tab=a.group;
@@ -255,7 +301,8 @@ const MotionGallery=(()=>{
             ctx.restore();
           }
           ctx.fillStyle=n?'#f8dfab':'#a5ffec';
-          ctx.fillText(Weapons.byId[item].name,x,431);
+          const value=n?otherDamage:primaryDamage(clip);
+          ctx.fillText(Weapons.byId[item].name+'　'+WeaponRules.label(item)+'　'+value,x,431);
         }
         ctx.restore();
       }else{
@@ -329,6 +376,9 @@ const MotionGallery=(()=>{
     document.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>switchGroup(b.dataset.group));
     $('previous').onclick=()=>cycle(-1);$('next').onclick=()=>cycle(1);
     $('seek').oninput=e=>seek(Number(e.target.value));
+    $('stock').onchange=()=>{mate=$('stock').value;setView(true,true);paint()};
+    $('affinity').onchange=()=>pick(current,'act',true);
+    $('order').onchange=orderWeapons;
     $('compare').onclick=()=>{setView(!compare||drawings.length>0,!compare);paint()};
     $('drawings').onclick=()=>{setView(!artMode);paint()};
     $('bg').onclick=()=>{
