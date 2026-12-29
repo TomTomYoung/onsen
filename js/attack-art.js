@@ -3,9 +3,13 @@
 // saved with an action. Drawing never moves an actor's logical position.
 const AttackArt = (() => {
   const scale=84/96;
+  const equipped=new Map();
+  AttackData.forEach((clip,i)=>{
+    if(clip.sheet)equipped.set(clip.actorId+'/'+clip.weapon,i);
+  });
   function lookup(u, weapon) {
     if (u.role==='hero') return ({bare:31,sword:32,wrench:33})[weapon];
-    if (weapon!=='bare') return;
+    if (weapon!=='bare') return equipped.get(u.id+'/'+weapon);
     if (u.role==='giant') return 30;
     if (u.role==='friend'||u.role==='guest') return u.id;
   }
@@ -43,9 +47,14 @@ const AttackArt = (() => {
     const progress=clamp(dx/run,0,1);
     return {tick,frame,progress,shift:(dx-progress*run)*scale*a.sign,lift:dy*scale};
   }
+  function cell(c,id,frame,x,y,width,height) {
+    const sheet=AttackData[id].sheet;
+    const index=sheet?0:id;
+    const sx=index%5*640+frame%5*128;
+    const sy=Math.floor(index/5)*560+Math.floor(frame/5)*112;
+    c.drawImage(art[sheet||'partyAttacks'],sx,sy,128,112,x,y,width,height);
+  }
   function draw(c,a,pose,x,y) {
-    const sx=a.pose%5*640+pose.frame%5*128;
-    const sy=Math.floor(a.pose/5)*560+Math.floor(pose.frame/5)*112;
     BattleArt.shadow(c,x,y-1,a.pose===30?34:25);
     c.save();
     c.imageSmoothingEnabled=false;
@@ -57,7 +66,7 @@ const AttackArt = (() => {
         c.fillRect(-57+j*5,-45+9*j,18+8*(j%2),2);
       }
     }
-    c.drawImage(art.partyAttacks,sx,sy,128,112,-53,-91,112,98);
+    cell(c,a.pose,pose.frame,-53,-91,112,98);
     c.restore();
   }
   // Keep the hand/weapon visible at first contact, even when paused.
@@ -66,6 +75,11 @@ const AttackArt = (() => {
     if (t>=1) return;
     c.translate(Math.round(e.x),Math.round(e.y));
     c.scale(e.sign,1);
+    if(e.cut){
+      // Spark just beyond the blade. The short edge must still read at contact.
+      c.translate(4,0);
+      c.scale(.52,.52);
+    }
     const rim=e.pierce?'#327bec':e.quick?'#1189aa':'#c54711';
     const color=e.pierce?'#98dfff':e.quick?'#79fff0':'#ffbf32';
     c.globalAlpha*=1-t*t;
@@ -90,5 +104,5 @@ const AttackArt = (() => {
       c.fillStyle='#fffde5'; c.fillRect(x,y,2,2);
     }
   }
-  return {lookup,attach,sample,draw,impact};
+  return {lookup,attach,sample,draw,cell,impact};
 })();

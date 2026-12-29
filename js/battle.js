@@ -906,7 +906,8 @@ const Battle = (() => {
         f.turn++;
       } else {
         f.fx.push({impact:true,x:a.impactX??a.targetX,y:a.impactY??(a.targetY-38),
-          born:f.time,heavy:a.heavy,enemy:false,sign:a.sign,quick:a.quick,pierce:a.pierce});
+          born:f.time,heavy:a.heavy,enemy:false,sign:a.sign,quick:a.quick,pierce:a.pierce,
+          cut:AttackData[a.pose]?.weapon==='knife'});
         const source = f.units[a.slot], all = enemies(), target = all.find(t=>t.slot===a.victim);
         const radius = ({fire:155, broom:100, paddle:125})[a.weapon];
         if (target) {
