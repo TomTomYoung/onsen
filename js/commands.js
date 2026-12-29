@@ -8,6 +8,12 @@ const Commands = (() => {
     ['act', 'guard', 'throw', 'item'],
     ['act', 'dodge', 'skill', 'sweep'],
   ];
+  const extra = {
+    quick: {name:'速攻',target:'enemy',range:190,cost:1,desc:'通常の75％の威力で攻撃。次のゲージが半分たまる。'},
+    pierce: {name:'貫き打ち',target:'enemy',range:190,cost:2,desc:'甲羅や装甲の軽減を無視。通常の125％の威力で攻撃。'},
+    charge: {name:'力ため',target:'self',desc:'次の「たたかう」で狙った敵への威力が２倍。重ねがけ不可。'},
+    recover: {name:'深呼吸',target:'self',cost:2,desc:'気合を使って自分のHPを18回復。牛乳を温存できる。'},
+  };
   const count = presets.length;
   const validIndex = i => Number.isInteger(i) && i >= 0 && i < count;
   const bank = u => validIndex(S.activeSlots?.[u.id]) ? S.activeSlots[u.id] : 0;
@@ -15,8 +21,9 @@ const Commands = (() => {
   const cleanName = value => Array.from(String(value ?? '').replace(/[^\p{L}\p{N}々ー]/gu, '')).slice(0,4).join('');
   function catalog(u, fused = S.mio.fused) {
     const weapon = Weapons.get(u);
+    const strike = AttackData[AttackArt.lookup(u,weapon.id)]?.move || weapon.name;
     const list = {
-      act: {name:'たたかう', target:'either', range:weapon.range, desc:weapon.name+'で攻撃。気合＋'+(weapon.id==='bat'?2:1)+'。仕掛けは半径240で操作。'},
+      act: {name:'たたかう', target:'either', range:weapon.range, strike, desc:strike+'で攻撃。気合＋'+(weapon.id==='bat'?2:1)+'。仕掛けは半径240で操作。'},
       guard: {name:'防御', target:'self', desc:'次の攻撃を軽減。大技なら反撃。気合＋2。'},
       skill: {name:u.role === 'hero' && fused ? '全力パンチ' : '強打',
         target:'enemy', range:190, cost:3, desc:'敵１体に強力な一撃。'},
@@ -41,7 +48,7 @@ const Commands = (() => {
     // Retain the giant's original F binding and all saved skill indices.
     list[u.role==='giant'?'item':'cover']={name:'かばう',target:'self',cover:true,
       desc:'敵と味方の間で通常攻撃を一度弾く。構えたまま移動可。Ｘで解除。'};
-    return list;
+    return {...list,...extra};
   }
   function power(u, weapon = Weapons.get(u)) {
     const growth = level(u.id)-1;
@@ -51,7 +58,7 @@ const Commands = (() => {
   }
   function valid(list, actorId) {
     return Array.isArray(list) && list.length === keys.length && new Set(list).size === keys.length &&
-      list.every(id => presets.some(p => p.includes(id)) || (id==='cover'&&actorId!=='-2') ||
+      list.every(id => (typeof id==='string' && Object.hasOwn(extra,id)) || presets.some(p => p.includes(id)) || (id==='cover'&&actorId!=='-2') ||
         (actorId === '-1' && S.akane?.done && ['claw','cannon','tsubame'].includes(id)));
   }
   function migrate() {

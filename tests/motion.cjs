@@ -31,6 +31,14 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../mo
     assert.equal(await p.evaluate(()=>MotionGallery.current.impact.label),'弾く');
     await p.click('#back');assert.equal(await pos(),impact-10);
     await p.keyboard.press('ArrowRight');assert.equal(await pos(),impact);
+    await p.fill('#search','大レンチ');await p.press('#search','Enter');
+    assert.equal(await p.evaluate(()=>location.hash),'#00/act/wrench');
+    await p.fill('#search','手ぬぐい打ち');await p.press('#search','Enter');
+    assert.equal(await p.evaluate(()=>location.hash),'#01/act/bare');
+    assert.equal(await p.textContent('#motion'),'たたかう');
+    await p.click('#hit');
+    assert.match(await p.textContent('#phase'),/命中.*14\/25/);
+    await p.click('[data-action="cover"]');
     await p.fill('#search','茜');await p.press('#search','Enter');
     assert.equal(await p.textContent('#name'),'野中 茜');
     assert.equal(await p.textContent('#motion'),'かばう');
@@ -101,6 +109,14 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../mo
               check(hit.action.weapon===w&&f.hp<f.max,'weapon impact');
               check(frames[impact.time/10-1].hp===f.max&&hit.hp===f.hp,'hit count');
             }
+            if(key==='act' && a.group==='ally' && (w==='bare'||a.role==='hero'&&['wrench','sword'].includes(w))) {
+              const poses=frames.filter(f=>f.action).map(f=>AttackArt.sample(f.action)?.frame);
+              check(!poses.includes(undefined)&&new Set(poses).size===25,'full body poses');
+              check(!frames.at(-1).action,'incomplete return');
+            }
+            if(key==='recover')check(clip.u.hp===62 && clip.u.mp===4,'heal');
+            if(key==='charge')check(clip.u.charged,'charge');
+            if(key==='quick'||key==='pierce')check(f.hp<f.max && hit.action.struck && hit.hp===f.hp,'single hit');
             const before=JSON.stringify(hit);
             for(const s of [frames[0],frames[impact.time/10-1],hit,frames.at(-1),hit])BattleView.drawMotion(ctx,s,solo);
             check(before===JSON.stringify(hit),'drawing changed snapshot');
@@ -110,7 +126,7 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../mo
       WeaponArt.missile=missile;
       return counts;
     });
-    assert.deepEqual(counts,{ally:259,enemy:75,weapons:352});
+    assert.deepEqual(counts,{ally:387,enemy:75,weapons:352});
     assert.deepEqual(await p.evaluate(()=>Object.entries(localStorage)),[['test','unchanged']]);
     if(await p.evaluate(()=>!!window.ON_ART)){
       assert.deepEqual(requests.filter(u=>!u.startsWith(url)&&!u.startsWith('data:')),[]);

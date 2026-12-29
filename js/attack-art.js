@@ -1,0 +1,85 @@
+'use strict';
+// Full-body frames. Only the clip index and resolution of the approach are
+// saved with an action. Drawing never moves an actor's logical position.
+const AttackArt = (() => {
+  const scale=84/96;
+  function lookup(u, weapon) {
+    if (u.role==='hero') return ({bare:31,sword:32,wrench:33})[weapon];
+    if (weapon!=='bare') return;
+    if (u.role==='giant') return 30;
+    if (u.role==='friend'||u.role==='guest') return u.id;
+  }
+  function attach(a,u,f,weapon,ms=2000) {
+    const pose=lookup(u,weapon), clip=AttackData[pose];
+    if (!clip) return;
+    const at=t=>Math.round(ms*t/120);
+    const contact=at(clip.contact), release=at(clip.contact+clip.weight);
+    const gap=f.id==='giant'?55:f.index===3&&a.victim===-1?47:f.id==='slime'?35:26;
+    const reach=clip.reach*scale, distance=gap+reach;
+    let sign=a.targetX<u.x?-1:1;
+    // Even on a vertical approach, leave room on the chosen side of the foe.
+    if (a.targetX-sign*distance<54 || a.targetX-sign*distance>906) sign=-sign;
+    const x=a.targetX-sign*distance, y=a.targetY+clamp(u.y-a.targetY,-4,4);
+    Object.assign(a,{pose,sign,contact,hold:release-contact,back:ms-release,
+      dx:x-u.x,dy:y-u.y,impactX:x+sign*reach,impactY:y-scale*clip.height});
+  }
+  function sample(a) {
+    const clip=AttackData[a?.pose];
+    if (!clip) return null;
+    // The threshold for each drawing is rounded exactly like the hit time.
+    const duration=a.contact+a.hold+a.back;
+    const tick=Math.min(119,Math.ceil((Math.floor(a.elapsed)+.5)*120/duration)-1);
+    const frame=clip.starts.findLastIndex(n=>n<=tick);
+    const [dx,dy]=clip.offset[tick], run=clip.offset[clip.contact][0];
+    const progress=clamp(dx/run,0,1);
+    return {tick,frame,progress,shift:(dx-progress*run)*scale*a.sign,lift:dy*scale};
+  }
+  function draw(c,a,pose,x,y) {
+    const sx=a.pose%5*640+pose.frame%5*128;
+    const sy=Math.floor(a.pose/5)*560+Math.floor(pose.frame/5)*112;
+    BattleArt.shadow(c,x,y-1,a.pose===30?34:25);
+    c.save();
+    c.imageSmoothingEnabled=false;
+    c.translate(Math.round(x),Math.round(y+pose.lift));
+    c.scale(a.sign,1);
+    if (a.quick && pose.progress>.15 && !a.struck) {
+      for (let j=0;j<3;j++) {
+        c.fillStyle=j===1?'#e2ffff':'#60e2ed';
+        c.fillRect(-57+j*5,-45+9*j,18+8*(j%2),2);
+      }
+    }
+    c.drawImage(art.partyAttacks,sx,sy,128,112,-53,-91,112,98);
+    c.restore();
+  }
+  // Keep the hand/weapon visible at first contact, even when paused.
+  function impact(c,e,age) {
+    const t=age/(e.quick?170:265);
+    if (t>=1) return;
+    c.translate(Math.round(e.x),Math.round(e.y));
+    c.scale(e.sign,1);
+    const rim=e.pierce?'#327bec':e.quick?'#1189aa':'#c54711';
+    const color=e.pierce?'#98dfff':e.quick?'#79fff0':'#ffbf32';
+    c.globalAlpha*=1-t*t;
+    if (t<.46) {
+      const k=(1-t/.46);
+      c.save(); c.scale(k,k);
+      for (let j=0;j<8;j++) {
+        const len=j===0&&e.pierce?48:j%2?11:19;
+        c.fillStyle=rim;
+        c.beginPath(); c.moveTo(0,-4); c.lineTo(len+3,0); c.lineTo(0,4); c.fill();
+        c.fillStyle=color;
+        c.beginPath(); c.moveTo(0,-3); c.lineTo(len,0); c.lineTo(0,3); c.fill();
+        c.rotate(Math.PI/4);
+      }
+      c.fillStyle='#ffffdf'; c.fillRect(-3,-10,6,20);c.fillRect(-9,-3,18,6);
+      c.restore();
+    }
+    for (let j=0;j<10;j++) {
+      const angle=.25+j*.628, d=7+(20+(j%3)*11)*t;
+      const x=Math.round(Math.cos(angle)*d+t*8),y=Math.round(Math.sin(angle)*d+14*t*t);
+      c.fillStyle=color; c.fillRect(x-1,y-1,4,4);
+      c.fillStyle='#fffde5'; c.fillRect(x,y,2,2);
+    }
+  }
+  return {lookup,attach,sample,draw,impact};
+})();

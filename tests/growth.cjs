@@ -149,7 +149,8 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
       fight.hp=1;
       Object.assign(fight.units[0],{target:'enemy',fill:1,ready:0});
       Battle.input('a');
-      for(let i=0;i<10 && fight;i++)Battle.tick(100);
+      const a=fight.action;
+      for(let ms=a.contact+a.hold+a.back;ms>0;ms-=100)Battle.tick(Math.min(100,ms));
     });
     assert.equal(await p.locator('.growth .up').count(),4);
     assert.deepEqual(await state(),[80,before[1],{'-1':1839,0:1815,1:1835,2:1815}]);

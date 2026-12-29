@@ -51,6 +51,7 @@ const MotionGallery=(()=>{
     return tile;
   }
   const norm=s=>s.normalize('NFKC').toLowerCase().replace(/\s/g,'');
+  const strikes=a=>a.group!=='ally'?[]:a.role==='hero'?AttackData.slice(31):[AttackData[AttackArt.lookup(a,'bare')]];
   const faces=new Map(),tokens=new Map();
   function roster(){
     document.querySelectorAll('[data-group]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.group===tab));
@@ -110,9 +111,11 @@ const MotionGallery=(()=>{
   }
   function pick(a,preferred){
     BattleSound.stop();
-    const moves=actions(a,weapon);
     const query=norm($('search').value);
-    const match=query&&moves.find(v=>norm(v.name).includes(query));
+    const strike=!preferred&&query&&strikes(a).find(v=>norm(v.move).includes(query));
+    if(strike)weapon=a.role==='hero'?strike.id:'bare';
+    const moves=actions(a,weapon);
+    const match=query&&moves.find(v=>norm(v.name).includes(query)||(v.key==='act'&&strike));
     const key=preferred||match?.key||clip?.move.key;
     const pickMove=moves.find(v=>v.key===key)||moves.find(v=>v.key==='skill');
     current=a;
@@ -123,7 +126,10 @@ const MotionGallery=(()=>{
     $('code').textContent=a.code.toUpperCase();
     $('role').textContent=a.group==='enemy'?(a.species!=null?'裏山':'団地・物語'):a.role==='hero'?'用務員':a.role==='giant'?'仲間':'固有技　'+skills[a.skill][0];
     $('motion').textContent=move.name;
-    $('description').textContent=move.key==='act'&&a.group==='ally'?Weapons.byId[weapon].name+'　'+Weapons.byId[weapon].desc:move.desc;
+    const normal=move.key==='act'&&a.group==='ally';
+    const artMove=normal&&AttackData[AttackArt.lookup(a,weapon)];
+    $('description').textContent=artMove?artMove.move+'　全身25コマ　踏み込み開始から'+(artMove.contact/60).toFixed(2)+'秒で命中':
+      normal?Weapons.byId[weapon].name+'　'+Weapons.byId[weapon].desc:move.desc;
     const cost=move.cost?'気合 −'+move.cost:move.key==='guard'?'気合 ＋2':move.command==='act'?'気合 ＋'+(weapon==='bat'?2:1):'';
     $('cost').textContent=[move.range?'射程 '+move.range:'',cost].filter(Boolean).join('　');
     $('cost').hidden=!$('cost').textContent;
@@ -160,6 +166,8 @@ const MotionGallery=(()=>{
   function phase(f){
     const a=f.action;
     if(a){
+      const pose=AttackArt.sample(a);
+      if(pose)return (a.elapsed>=a.contact+a.hold?'戻り':a.struck?'命中':'踏み込み')+'　'+(pose.frame+1)+'/25';
       if(a.elapsed>a.contact+a.hold)return '戻り';
       if(a.struck)return a.counter?'反撃命中':clip.impact.label;
       return a.counter?'反撃':a.projectile||a.special?'飛翔':'踏み込み';
@@ -275,13 +283,13 @@ const MotionGallery=(()=>{
   }
   async function start(){
     try{
-      await Promise.all(['akD','battleCast','baths','battleFoes','ridgeFoes','dryPool'].map(async name=>{
+      await Promise.all(['akD','battleCast','partyAttacks','baths','battleFoes','ridgeFoes','dryPool'].map(async name=>{
         const img=new Image();img.src=asset(name);await img.decode();art[name]=img;
       }));
       if(document.hidden)await new Promise(resolve=>document.addEventListener('visibilitychange',resolve,{once:true}));
       for(const a of cast){
         faces.set(a,portrait(a));
-        tokens.set(a,norm([a.name,a.code,...actions(a).map(m=>m.name)].join(' ')));
+        tokens.set(a,norm([a.name,a.code,...strikes(a).map(v=>v.move),...actions(a).map(m=>m.name)].join(' ')));
       }
       wire();weaponMenu();loadRoute();$('loading').hidden=true;
       requestAnimationFrame(tick);
