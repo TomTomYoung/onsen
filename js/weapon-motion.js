@@ -2,18 +2,13 @@
 // The first member is the equipment in the source drawings. A family owns
 // the grip, swing and contact phase. Stats and hit effects stay on the item.
 const WeaponMotion=(()=>{
-  const families=[
-    ['personal','固有攻撃',['bare']],
-    ['overhead','両手振り下ろし',['sword','stick','shinai','katana']],
-    ['level','両手横振り',['bat','pipe','nailBat']],
-    ['heavy','工具の叩きつけ',['wrench','hammer']],
-    ['sweep','長柄の払い',['broom','paddle']],
-    ['cut','片手斬り',['knife']],
-    ['shot','引き撃ち',['sling']],
-    ['throw','片手投げ',['fire']]
-  ].map(([id,name,members])=>({id,name,members,base:members[0]}));
+  const personal={id:'personal',name:'固有攻撃',base:'bare',members:['bare']};
+  const all=[personal,...WeaponCatalog.families];
+  // Preserve the ordinary shop, expose the additional members only in rehearsals.
+  const families=all.map(f=>({...f,members:f.members.filter(id=>!WeaponCatalog.trial(id))}))
+    .filter(f=>f.members.length);
   const byWeapon=new Map();
-  for(const family of families)for(const id of family.members){
+  for(const family of all)for(const id of family.members){
     if(byWeapon.has(id))throw Error('Duplicate weapon motion: '+id);
     byWeapon.set(id,family);
   }
@@ -32,5 +27,5 @@ const WeaponMotion=(()=>{
       default:return -.86+1.63*t;
     }
   }
-  return {families,of,same,angle};
+  return {families,all,of,same,angle};
 })();

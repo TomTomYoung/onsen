@@ -228,6 +228,8 @@ function worldScene() {
       el('boot').hidden = true;
       listen();
       if (EventPlay.current) return EventPlay.boot();
+      const demo=WeaponCatalog.request();
+      if(demo)return Battle.practice(demo);
       Mio.resume();
       StartMenu.show(continued ? 'title' : 'first');
       if (Akane.direct) Akane.theatre(Akane.direct);

@@ -129,7 +129,15 @@ const Weapons = (() => {
     if(!WeaponRules.of(id)||!WeaponMotion.of(id))throw Error('Unclassified weapon: '+id);
     return {id,name,price,atk,range,delay,desc};
   });
-  const byId = Object.fromEntries(list.map(w=>[w.id,w]));
+  const trials=WeaponCatalog.trials.map(({id,name})=>{
+    const f=WeaponMotion.of(id), stats=WeaponCatalog.profile(id);
+    return {id,name,trial:true,actorId:WeaponCatalog.actorId(f.actor),price:null,
+      atk:stats.atk,range:stats.range,delay:0,desc:f.cue};
+  });
+  const all=list.concat(trials);
+  const byId=Object.fromEntries(all.map(w=>[w.id,w]));
+  if(Object.keys(byId).length!==all.length)throw Error('Duplicate equipment ID');
+  const available=u=>fight?.practice?list.concat(trials.filter(w=>w.actorId===u.id)):list;
   const fresh = () => ({owned:['bare','stick'], equipped:{'-1':'stick'}});
   function restore() {
     const gear = S.gear;
@@ -145,7 +153,7 @@ const Weapons = (() => {
   const interval = (base,w) => Math.round(base * (100+w.delay)/100);
   const baseTime = (id,story) => id===-2 ? 3220 : id===-1 ? (story?2070:2100) : (story?3180:2820);
   function equip(u,w) {
-    if (!w || byId[w.id]!==w || (fight && !fight.practice) || Mio.replaying()) return false;
+    if (!w || byId[w.id]!==w || (w.trial && (!fight?.practice || w.actorId!==u.id)) || (fight && !fight.practice) || Mio.replaying()) return false;
     if (fight?.practice) {
       u.trialWeapon = w.id;
       u.queue = null;
@@ -161,5 +169,5 @@ const Weapons = (() => {
     u.ms = interval(baseTime(u.id, fight ? fight.story : !!S.mio.run),w);
     return true;
   }
-  return {list,byId,fresh,restore,owns,get,equip,interval,baseTime};
+  return {list,all,available,byId,fresh,restore,owns,get,equip,interval,baseTime};
 })();

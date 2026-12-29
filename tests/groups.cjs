@@ -88,13 +88,20 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
     const m=await p.evaluate(()=>window.measure);
     assert.deepEqual([m.clicks,m.keys,m.wheels],[['e','a'],0,0]);
     console.log('1280x800, center to target switch and attack',m.clicks,Math.round(m.px),'CSS px');
-    await advance(12);
+    const reachContact=()=>p.evaluate(()=>{
+      for(let i=0;i<30&&!fight.action?.struck;i++)Battle.tick(100);
+      if(!fight.action?.struck)throw Error('Attack did not reach its target');
+    });
+    await reachContact();
     const h=await hp();
     assert.deepEqual(h,[['enemy',24],['extra',target==='extra'?2:14],['extra2',target==='extra2'?2:14]]);
     await p.evaluate(()=>save());
     await reload();
     assert.deepEqual(await hp(),h);
     assert.equal(await p.evaluate(()=>fight.units[0].target),target);
+    // Finish the resumed release and recovery before starting another action.
+    await p.evaluate(()=>{for(let i=0;i<12&&fight.action;i++)Battle.tick(100)});
+    assert.deepEqual(await hp(),h);
     await p.evaluate(()=>{
       fight.turn=3;fight.aim=null;fight.cast=fight.period-10;Battle.tick(20);
     });
@@ -111,12 +118,12 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
     assert.deepEqual(await p.evaluate(()=>Battle.enemies().map(t=>t.name)),['凶暴カラス B','凶暴カラス C']);
     assert.equal(await p.evaluate(()=>fight.hp),28);
     await start('fire');
-    await p.keyboard.press('a');await advance(12);
+    await p.keyboard.press('a');await reachContact();
     assert.deepEqual(await hp(),[['enemy',9]]);
     assert.deepEqual(await p.evaluate(()=>[fight.units[0].dealt,Growth.reward(fight)]),[43,51]);
     await p.keyboard.press('a');
-    // Let the ally finish her full return before the queued bottle lands.
-    await p.evaluate(()=>{for(let i=0;i<70 && !fight.result;i++)Battle.tick(100)});
+    // Both throws and the companion’s strike take two seconds each, plus gauge time.
+    await p.evaluate(()=>{for(let i=0;i<110 && !fight.result;i++)Battle.tick(100)});
     assert.equal(await p.evaluate(()=>fight.result),'won');
     assert.match(await p.innerText('#combat .growth'),/EXP ＋51/);
     await p.keyboard.press('a');

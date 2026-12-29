@@ -8,7 +8,7 @@ let S = newState(),
   cols = 1,
   storageOK = true;
 function save() {
-  if (EventPlay.current || Mio.replaying() || (typeof Akane !== "undefined" && Akane.watching())) return;
+  if (WeaponCatalog.request() || EventPlay.current || Mio.replaying() || (typeof Akane !== "undefined" && Akane.watching())) return;
   try {
     localStorage.setItem(saveKey, JSON.stringify(S));
     storageOK = true;

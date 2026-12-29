@@ -428,6 +428,11 @@ const BattleView = (() => {
         if (u.enemy) {
           if (isTarget(u)) ellipse(x,y,u.slot===-1 && f.index===3?97:45,16,'#ffc13558','#ffe887',4);
           if (now < f.flinch && f.struck === u.slot) x += Math.sin(now / 14) * 7;
+          if(act && act.victim===u.slot && act.struck){
+            const t=(act.elapsed-act.contact)/440;
+            if(t<1&&['shovel','crowbar','jack'].includes(act.weapon))
+              y-=Math.round((act.weapon==='jack'?18:33)*Math.sin(Math.PI*t));
+          }
           if(f.ridge){
             const i=u.species;
             MountainArt.foe(c,i,x,y,now,1.1,moving?progress:0,a?.enemy===u.slot ? .65 : 0,x<f.units[0].x);
@@ -540,6 +545,7 @@ const BattleView = (() => {
         c.globalAlpha = 1;
       }
       if(lane?.stop)ellipse(lane.stop.x,lane.stop.y-38,6,6,'#fcffff','#0ca8b7',3);
+      if(pose && act.weapon)MotionEffects.draw(c,act,f);
       if (act?.beam && Math.abs(act.elapsed-act.contact)<105) {
         const hero=f.units[act.slot],dx=act.targetX-hero.x,dy=act.targetY-hero.y;
         const scale=560/(Math.hypot(dx,dy)||1);

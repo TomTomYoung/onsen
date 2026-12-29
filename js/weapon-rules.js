@@ -12,6 +12,10 @@ const WeaponRules=(()=>{
     ['broom','blunt',{radius:100,splash:.5}],['paddle','blunt',{radius:125,splash:.5}],
     ['sling','shot',{flight:260}],['fire','fire',{flight:440,radius:155,splash:1}]
   ];
+  for(const {id,attribute} of WeaponCatalog.trials){
+    const {flight,radius,splash}=WeaponCatalog.profile(id);
+    entries.push([id,attribute,{flight,radius,splash,gain:WeaponCatalog.support.has(id)?0:1}]);
+  }
   const byWeapon=new Map();
   for(const [weapon,attribute,options] of entries){
     if(!attributes[attribute]||byWeapon.has(weapon))throw Error('Invalid combat data: '+weapon);

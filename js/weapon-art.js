@@ -19,7 +19,79 @@ const WeaponArt = (() => {
       stroke(a,22-a,b,22-b,w,dark);
       stroke(a,22-a,b,22-b,1,bright);
     }
-    if (id==='bare'){
+    if (WeaponCatalog.trial(id)){
+      const family=WeaponMotion.of(id).id;
+      const pink='#ed78a6',cyan='#68ede1',blue='#3b65b3',violet='#8050c3',black='#32304e';
+      const tone={echoBat:cyan,giantWrench:honey,gravityHammer:violet,warpSlipper:cyan,springJet:honey,rayGun:cyan,
+        rocket:red,antiGlove:violet,telescope:cyan,truck:light,vending:red,powerTool:red,voidBasin:violet,
+        caneBlade:honey,towel:pink,chair:light,slipper:pink,bucket:honey,washer:blue}[id]||metal;
+      const circle=(x,y,r,col)=>{for(let j=-r;j<=r;j++){
+        const dx=Math.round(Math.sqrt(r*r-j*j));rect(x-dx,y+j,2*dx+1,1,col)
+      }};
+      if(['spinThrow','heave','slam','cart','gravity','direct'].includes(family)){
+        if(family==='spinThrow'){
+          rect(4,10,16,7,tone);rect(6,17,12,2,tone);rect(3,8,18,3,ivory);
+          rect(5,7,14,3,id==='voidBasin'?black:cyan);
+          rect(5,11,2,5,light);rect(7,15,12,1,wood);
+          if(id==='bucket')for(let i=7;i<19;i+=4)rect(i,11,1,6,wood);
+        }else if(id==='truck'||id==='cart'){
+          rect(2,13,20,4,tone);rect(2,6,3,9,light);
+          if(id==='truck'){rect(14,6,7,8,ivory);rect(15,7,5,4,blue);rect(4,10,9,4,'#74badd')}
+          else rect(1,4,7,2,red);
+          for(const x of [5,18])circle(x,18,3,black),circle(x,18,1,ivory);
+        }else if(family==='slam'){
+          rect(4,10,16,5,id==='chair'?red:cyan);
+          if(id==='chair'){rect(4,3,3,8,light);rect(4,3,14,4,metal)}
+          for(const x of [5,16])rect(x,15,3,6,light);
+        }else{
+          rect(4,4,16,16,tone);rect(4,4,16,2,light);rect(6,7,12,6,black);
+          for(const x of [7,11,15])rect(x,8,2,4,cyan);
+          rect(7,16,8,2,ivory);
+          if(id==='robot'){rect(11,1,2,4,red);rect(2,11,2,6,honey);rect(20,11,2,6,honey)}
+          if(id==='graviton'){circle(12,12,7,violet);circle(12,12,4,cyan);circle(13,10,2,ivory)}
+        }
+      }else if(['sidearm','jet','drill','extinguish'].includes(family)){
+        rect(3,7,13,7,tone);rect(5,13,4,7,black);rect(3,6,12,2,light);rect(15,8,7,4,metal);
+        rect(16,8,6,1,ivory);rect(5,9,5,2,honey);
+        if(family==='jet'||id==='extinguisher'){rect(2,4,6,15,id==='extinguisher'?red:cyan);rect(3,6,1,11,ivory)}
+        if(family==='drill')for(let i=15;i<=21;i+=3)stroke(i,8,i-2,11,1,black);
+      }else if(['punch','slap','belt','flick'].includes(family)){
+        if(family==='punch'){rect(3,10,15,10,tone);for(let i=0;i<4;i++){rect(4+i*4,4,3,11,tone);rect(4+i*4,5,2,2,ivory)}rect(2,13,7,3,honey);rect(4,18,13,2,black)}
+        if(family==='slap'){circle(12,8,6,tone);rect(7,8,10,12,tone);rect(7,11,10,6,black);rect(7,10,10,3,ivory)}
+        if(family==='belt'){rect(2,9,20,6,black);circle(12,12,6,honey);circle(12,12,4,red);rect(10,9,3,3,ivory)}
+        if(family==='flick'){rect(6,3,13,18,id==='card'?ivory:light);circle(12,12,4,id==='card'?red:blue);rect(8,5,2,2,red);rect(15,17,2,2,red)}
+      }else if(['whip','orbit','pray','cuff'].includes(family)){
+        const color=id==='beads'?violet:id==='towel'?pink:id==='hose'?cyan:metal;
+        for(let j=0;j<14;j++){let t=j*Math.PI/7;const x=Math.round(12+8*Math.cos(t)),y=Math.round(12+7*Math.sin(t));
+          circle(x,y,2,color);rect(x-1,y-1,2,1,ivory)}
+        if(id==='cuffs'){circle(7,8,4,metal);circle(16,16,4,metal);circle(7,8,2,black);circle(16,16,2,black)}
+      }else if(id==='hat'){
+        rect(5,4,14,14,black);rect(2,17,20,3,black);rect(5,13,14,3,red);rect(7,6,2,6,metal);
+      }else if(id==='jack'){
+        rect(3,16,17,4,red);stroke(6,15,16,10,3,red);stroke(6,16,3,4,2,light);rect(13,8,7,3,metal);
+      }else{
+        pole(2,19,id==='pole'?metal:wood,id==='rod'||id==='telescope'?tone:honey,3);
+        if(['dos','caneBlade','rod','telescope','baton','echoBat','cane','pole'].includes(id)){
+          pole(7,19,tone,ivory,id==='pole'?5:3);pole(2,7,black,red,3);
+          if(id==='cane')circle(19,4,3,honey);
+          if(id==='echoBat')rect(4,3,6,2,cyan);
+        }else if(['brush','fork','pickaxe','shovel','gravityHammer','giantWrench','mower','crowbar'].includes(id)){
+          stroke(10,2,19,11,3,tone);stroke(10,2,19,11,1,ivory);
+          if(id==='fork'||id==='giantWrench'){stroke(10,4,13,1,2,light);stroke(18,12,21,8,2,light)}
+          if(id==='shovel'||id==='gravityHammer')stroke(9,4,15,10,6,tone);
+          if(id==='brush')for(let j=0;j<9;j++)stroke(11+j,3+j,14+j,j,1,cyan);
+        }else if(id==='plunger'||id==='umbrella'||id==='portal'){
+          circle(15,8,6,id==='portal'?violet:id==='umbrella'?blue:red);stroke(10,1,21,12,2,light);
+        }else if(id==='arrow'){
+          stroke(2,3,20,21,1,ivory);stroke(2,3,15,6,2,wood);stroke(15,6,20,21,2,wood);
+        }else{
+          circle(15,8,6,id==='fan'||id==='racket'?red:id==='gohei'?ivory:honey);
+          rect(12,4,5,2,ivory);
+          if(id==='beater')circle(15,8,4,black);
+          if(id==='palmPole')for(let i=0;i<4;i++)rect(11+i*3,1,2,6,honey);
+        }
+      }
+    }else if (id==='bare'){
       rect(5,9,14,8,'#b96251');rect(7,13,10,7,'#f5a768');
       for (let i=0;i<4;i++){
         const y=[7,5,4,6][i];rect(5+3*i,y,3,7,'#b96251');
@@ -175,5 +247,5 @@ const WeaponArt = (() => {
     }
     c.restore();
   }
-  return {icon,held,missile,flame,tip};
+  return {sprite,icon,held,missile,flame,tip};
 })();

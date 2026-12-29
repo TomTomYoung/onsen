@@ -69,7 +69,8 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
     await key('a');
     const shot=await p.evaluate(()=>{
       const u=fight.units[0], x=u.x;
-      for(let i=0;i<12;i++) Battle.tick(100);
+      // This order starts with a partially filled gauge.
+      for(let i=0;i<28&&!fight.action?.struck;i++) Battle.tick(100);
       return [fight.hp,fight.escorts[0].hp,u.dealt,u.x-x,Weapons.get(u).id];
     });
     assert.deepEqual(shot,[266,23,34,0,'fire']);
@@ -86,7 +87,7 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
         Object.assign(u,{fill:1,ready:0,target:'enemy',mp:0,x:360,y:238});
         fight.escorts[0].x=550;fight.escorts[0].y=238;
         Battle.input('a');
-        for(let i=0;i<11;i++)Battle.tick(100);
+        for(let i=0;i<20&&!fight.action?.struck;i++)Battle.tick(100);
         results[w.id]=[u.dealt,40-fight.escorts[0].hp,u.mp];
         Battle.input('r');
       }

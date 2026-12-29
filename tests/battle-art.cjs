@@ -24,7 +24,10 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
       const ctx = document.createElement('canvas').getContext('2d');
       window.cells = [];
       const proto = CanvasRenderingContext2D.prototype, original = proto.drawImage;
+      // The hero now idles on the first equipped drawing, not the empty-hand atlas.
+      const stick=WeaponRig.compose(32,'stick');
       proto.drawImage = function (img,...args) {
+        if(img===stick)cells.push('u0');
         if (img===art.battleFoes || img===art.battleCast || img===art.battleReady) {
           const foe = img===art.battleFoes, [x,y,w,h] = args;
           if (!(x>=0 && y>=0 && x+w<=img.width && y+h<=img.height))

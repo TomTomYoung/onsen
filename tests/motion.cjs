@@ -86,7 +86,7 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../mo
     await p.click('[data-weapon="fire"]');
     await p.click('#hit');
     assert.equal(await p.evaluate(()=>location.hash),'#02/act/fire');
-    assert.equal(await p.locator('[data-weapon]').count(),15);
+    assert.equal(await p.locator('[data-weapon]').count(),73);
     assert.equal(await p.evaluate(()=>window.sounds),0);
     await p.selectOption('#speed','1.5');
     await p.click('#sound');await p.click('#loop');await p.click('#rewind');
@@ -120,6 +120,8 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../mo
         if(image===variant)layers.push('variant');
         if (image===art.battleCast) layers.push('original');
         if (image===art.battleReady) layers.push('empty');
+        if (MotionClips.list.some(k=>image===art[k.sheet]))layers.push('body');
+        if (MotionClips.list.some(k=>k.variants&&Object.values(k.variants).some(v=>image===art[v])))layers.push('prop');
         if (image===art.partyAttacks) layers.push('full');
         for(const {sheet} of WeaponAttacks)if(image===art[sheet])layers.push(sheet);
         return draw.call(this,image,...args);
@@ -164,8 +166,9 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../mo
             const sheet=a.code==='01'&&({knife:'mioKnife',sword:'mioSword',bat:'mioBat'})[w];
             const alt=variantsByActor[a.code]?.[w];
             variant=alt&&WeaponRig.compose(alt,w);
+            const study=AttackData[AttackArt.lookup(a,w)]?.study;
             const heroSheet=a.role==='hero'&&['wrench','sword'].includes(w);
-            if(key==='act' && a.group==='ally' && (alt||sheet||w==='bare'||heroSheet)) {
+            if(key==='act' && a.group==='ally' && (study||alt||sheet||w==='bare'||heroSheet)) {
               const poses=frames.filter(f=>f.action).map(f=>AttackArt.sample(f.action)?.frame);
               check(!poses.includes(undefined)&&new Set(poses).size===25,'full body poses');
               check(!frames.at(-1).action,'incomplete return');
@@ -179,7 +182,10 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../mo
               BattleView.drawMotion(ctx,s,solo);
               if(key!=='act'||a.group!=='ally'||w==='bare')continue;
               check(!layers.includes('original'),'personal prop behind equipment');
-              if(alt){
+              if(study){
+                const expected=AttackData[AttackArt.lookup(a,w)].variants?'body,prop':'body';
+                check(layers.join()===expected&&!equipment.length,'missing full pose or double weapon');
+              }else if(alt){
                 check(layers.join()==='variant'&&!equipment.length,'missing or duplicate alternate');
               }else if(sheet){
                 check(layers.join()===sheet&&!equipment.length,'wrong hand or duplicate blade');
