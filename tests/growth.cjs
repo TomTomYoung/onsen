@@ -31,17 +31,24 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
     });
     await p.click('#q-status');
     await click('[data-tab="2"]');
-    assert.equal(await p.locator('[data-weapon]').count(),12);
+    assert.equal(await p.locator('[data-weapon]').count(),15);
+    assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.gear-grid button')].every(b=>b.scrollWidth<=b.clientWidth)));
     assert.match(await p.innerText('.st-exp'),/次まで 300/);
     await click('[data-weapon=sword]');
     assert.equal(await p.textContent('.gear-note b'),'両手振り下ろし');
-    assert.equal(await p.getAttribute('.gear-grid .related','data-weapon'),'stick');
+    assert.equal(await p.textContent('.gear-note strong'),'打撃');
+    assert.deepEqual(await p.locator('.gear-grid .related').evaluateAll(bs=>bs.map(b=>b.dataset.weapon)),['stick','shinai','katana']);
     assert.match(await p.innerText('.compare'),/12\s*→\s*16/);
     await click('[data-equip]');
     assert.equal(await p.innerText('.st-equipped'),'木刀');
     const m=await p.evaluate(()=>window.measure);
     assert.deepEqual([m.clicks,m.keys],[4,0]);
     console.log('Buy and equip sword, 1280x800:',m.clicks,'clicks,',m.keys,'keys,',Math.round(m.px),'CSS px');
+    await click('[data-weapon=katana]');
+    assert.equal(await p.textContent('.gear-note strong'),'斬撃');
+    assert.equal(await p.textContent('.gear-note b'),'両手振り下ろし');
+    await key('ArrowUp');
+    assert.equal(await p.getAttribute('.gear-grid .on','data-weapon'),'fire');
     await click('[data-weapon=fire]');
     assert.equal(await p.isDisabled('[data-equip]'),true);
     await key('a');
@@ -88,7 +95,7 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
     assert.deepEqual(hits,{
       bare:[12,0,1],stick:[14,0,1],knife:[15,0,1],sword:[18,0,1],pipe:[20,0,1],
       sling:[14,0,1],broom:[24,8,1],bat:[21,0,2],fire:[34,17,1],hammer:[26,0,1],
-      wrench:[22,0,1],paddle:[36,12,1]
+      wrench:[22,0,1],paddle:[36,12,1],shinai:[16,0,1],katana:[23,0,1],nailBat:[24,0,1]
     });
     assert.deepEqual(await state(),[20,{'-1':'sword'},{}]);
     // Enemy reach and the 240-pixel interaction radius must be independent.

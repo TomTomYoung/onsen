@@ -4,8 +4,8 @@
 const WeaponMotion=(()=>{
   const families=[
     ['personal','固有攻撃',['bare']],
-    ['overhead','両手振り下ろし',['sword','stick']],
-    ['level','両手横振り',['bat','pipe']],
+    ['overhead','両手振り下ろし',['sword','stick','shinai','katana']],
+    ['level','両手横振り',['bat','pipe','nailBat']],
     ['heavy','工具の叩きつけ',['wrench','hammer']],
     ['sweep','長柄の払い',['broom','paddle']],
     ['cut','片手斬り',['knife']],

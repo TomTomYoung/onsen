@@ -249,11 +249,11 @@ const StatusMenu = (() => {
       <div class="gear-head"><b>${trial?'試し装備':'武器一覧'}</b>
         <span>${trial?'模擬戦の間だけ全武器を試せます':'購入した武器は全員で使えます'}</span><strong>${S.coins} 円</strong></div>
       <div class="gear-grid">${Weapons.list.map((v,i)=>
-        `<button data-weapon="${v.id}" title="${WeaponMotion.of(v.id).name}" aria-pressed="${i===weaponIndex}" class="${v!==w&&WeaponMotion.same(v.id,w.id)?'related ':''}${i===weaponIndex?'on ':''}${old===v?'wearing':''}">
+        `<button data-weapon="${v.id}" title="属性　${WeaponRules.label(v.id)}／動作　${WeaponMotion.of(v.id).name}" aria-pressed="${i===weaponIndex}" class="${v!==w&&WeaponMotion.same(v.id,w.id)?'related ':''}${i===weaponIndex?'on ':''}${old===v?'wearing':''}">
         <canvas width="46" height="46"></canvas><span>${v.name}<small>${v===old?'◆ 装備中':trial?'試用可':Weapons.owns(v)?'所持':v.price+' 円'}</small></span></button>`).join('')}</div>
       <div class="gear-detail">
         <div class="compare">${compare('攻撃',Commands.power(u),Commands.power(u,w))}${compare('射程',old.range,w.range)}${compare('間隔 (秒)',speed(old),speed(w),true)}</div>
-        <div class="gear-note"><b>${WeaponMotion.of(w.id).name}</b>　${w.desc}</div>
+        <div class="gear-note"><span>属性 <strong>${WeaponRules.label(w.id)}</strong>　動作 <b>${WeaponMotion.of(w.id).name}</b></span>　${w.desc}</div>
         <div class="gear-action"><b>${u.name}　${old.name}${w===old?'':' → '+w.name}</b>
         <button data-equip ${disabled?'disabled':''}>${action}${disabled?'':'　A'}</button></div>
       </div></div>`;
@@ -356,7 +356,9 @@ const StatusMenu = (() => {
     }
     if (tab===2) {
       if (['a','z','Enter'].includes(k)) return equipWeapon();
-      const delta={ArrowUp:-4,ArrowDown:4,ArrowLeft:-1,ArrowRight:1}[k];
+      const columns=panel.querySelector('.gear-grid');
+      const width=getComputedStyle(columns).gridTemplateColumns.split(' ').length;
+      const delta={ArrowUp:-width,ArrowDown:width,ArrowLeft:-1,ArrowRight:1}[k];
       if (delta) {
         const n=Weapons.list.length;
         weaponIndex=(weaponIndex+delta+n)%n;

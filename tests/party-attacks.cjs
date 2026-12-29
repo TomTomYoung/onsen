@@ -120,14 +120,30 @@ const path=require('node:path');
       Object.assign(fight.escorts[0],{x:555,y:240});
       Battle.input('s');ready(u);Battle.input('a');advance(1000);
       ok(u.dealt===34+17,'charged fire damage '+u.dealt);
+      // Each enemy applies its own affinity. The charged multiplier
+      // remains exclusive to the first target, even across a save.
+      u=reset();bind(1,'charge');u.trialWeapon='fire';
+      fight.enemy.affinity={fire:150};
+      Object.assign(fight.escorts[0],{x:555,y:240,affinity:{fire:50}});
+      Battle.input('s');ready(u);Battle.input('a');advance(fight.action.contact-1);
+      ok(u.dealt===0,'early elemental hit');
+      fight.action=JSON.parse(JSON.stringify(fight.action));u.trialWeapon='katana';
+      advance(1);
+      ok(u.dealt===51+9&&fight.escorts[0].hp===31,'per-target fire damage '+u.dealt);
+      advance(600);ok(u.dealt===60,'repeat damage');
+      u=reset();u.trialWeapon='nailBat';
+      Object.assign(fight,{ridge:true,species:20,escorts:[],props:[]});
+      fight.enemy.affinity={puncture:150};
+      Battle.input('a');advance(2000);
+      ok(u.dealt===20,'puncture should still respect armor '+u.dealt);
       // When Mio is equipped, close techniques must not switch to the
       // personal towel sheet. Throwing a bottle must leave the fist empty.
-      for (const id of ['knife','sword','stick','bat','pipe','fire','sling']) for (const skill of ['quick','pierce']) {
+      for (const id of ['knife','sword','stick','shinai','katana','bat','pipe','nailBat','fire','sling']) for (const skill of ['quick','pierce']) {
         reset();u=fight.units[1];
         Object.assign(u,{x:605,y:253,mp:6,target:'enemy',trialWeapon:id});
         ready(u);bind(0,skill);Battle.input('2');Battle.input('a');
         const a=fight.action;
-        const expected={knife:34,sword:35,stick:35,bat:36,pipe:36}[id];
+        const expected={knife:34,sword:35,stick:35,shinai:35,katana:35,bat:36,pipe:36,nailBat:36}[id];
         ok(a?.slot===1&&a.pose===expected&&!a.weapon&&!a.projectile,'personal weapon returned '+skill);
         ok(a.hand===(['sling','fire'].includes(id)?null:id),'wrong close weapon '+id);
         advance(a.contact);

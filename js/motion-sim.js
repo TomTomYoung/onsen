@@ -51,14 +51,15 @@ const MotionSim=(()=>{
     return {role:a.role,name:a.first,id:a.id,slot,x,y,trialWeapon:weapon,hp:100,max:100,mp:6,ms:10000,
       fill:0,ready:null,path:[],queue:null,walk:0,step:0,blink:0,taken:0,hits:0,dealt:0,actions:0,dir:1};
   }
-  function scene(a,move,weapon){
+  function scene(a,move,weapon,affinity){
     S.coins=100;
     const k=move.key,hostile=a.group==='enemy',foe=hostile?a:enemies[0];
     const cover=k==='cover',special=k==='skill',swallow=foe.species===10;
     const reactive=(special&&a.species===16)||k==='rage';
     const aid=!hostile&&special&&a.role==='friend'&&a.skill!==1;
     const solo=aid||k==='item'||k==='recover'||k==='charge',support=cover||aid||swallow;
-    const wide=cover||k==='cannon'||k==='throw'||(k==='act'&&['fire','sling'].includes(weapon));
+    const rule=k==='act'&&!hostile?WeaponRules.of(weapon):null;
+    const wide=cover||k==='cannon'||k==='throw'||!!rule?.flight;
     // Frame comparisons start at a distance reachable by the shortest item.
     // The game's actual equipment range still belongs to each weapon.
     const range=k==='act'&&!hostile?
@@ -94,13 +95,16 @@ const MotionSim=(()=>{
       extra('punk','子分',at-148,y+4);
     }else if(k==='cannon'){
       f.enemy.x-=90;extra('punk','子分',f.enemy.x+162,y);
-    }else if(k==='act'&&['broom','paddle','fire'].includes(weapon)){
+    }else if(rule?.radius){
       extra('punk','子分',f.enemy.x+67,y-58);
     }else if(f.ridge&&[0,13].includes(foe.species)&&!special){
       extra('ridge','仲間',f.enemy.x+82,y-54,foe.species);
     }else if(f.ridge&&foe.species===19&&special){
       extra('ridge','警備機',f.enemy.x-125,y,18,37,70);
     }else if(foe.species===14&&special)f.hp-=42;
+    if(rule&&affinity){
+      for(const enemy of [f.enemy,...f.escorts])enemy.affinity={...affinity};
+    }
     const target=cover?units.find(v=>v!==u):swallow?units[1]:u;
     const defend=['guard','dodge','cover'].includes(k);
     const incoming=(hostile&&!reactive)||defend;
@@ -122,11 +126,11 @@ const MotionSim=(()=>{
   }
   // Run the real input, targeting, lunge, damage and counter code once.
   // Seeking only reads captured frames. It never pays costs or repeats a hit.
-  function record(a,key,weapon='bare'){
+  function record(a,key,weapon='bare',affinity=null){
     if(key!=='act'||a.group==='enemy')weapon='bare';
     const move=actions(a,weapon).find(c=>c.key===key);
     if(!move)throw Error('Unknown motion '+a.code+'/'+key);
-    const state=scene(a,move,weapon), {f,u,hostile,incoming,until}=state;
+    const state=scene(a,move,weapon,affinity), {f,u,hostile,incoming,until}=state;
     const saved=fight,frames=[],events=[],marks=[],originals={};
     const windup=key==='cover'?170:370;
     let duration=incoming?until+1490:1820;

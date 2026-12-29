@@ -110,7 +110,7 @@ const Weapons = (() => {
   // Attack radius applies to enemies only. Interacting with a lever always
   // requires getting within the original 240 units.
   const list = [
-    ['bare','素手',0,0,190,0,'装備を外す。近くの敵を拳で攻撃。'],
+    ['bare','素手',0,0,190,0,'装備を外し、本人の得意な攻撃に戻す。'],
     ['stick','木の棒',0,2,240,0,'最初の装備。扱いやすく、標準的な間合い。'],
     ['knife','カッター',60,3,150,-21,'敵に近づいて素早く斬る。行動間隔が短い。'],
     ['sword','木刀',100,6,245,0,'踏み込んで振り下ろす。手数と威力の両立。'],
@@ -122,7 +122,13 @@ const Weapons = (() => {
     ['hammer','ハンマー',260,14,175,23,'大きく振りかぶる。近距離で強力な一撃。'],
     ['wrench','大レンチ',320,10,195,4,'力を込めて打つ。甲羅や装甲の軽減を無視。'],
     ['paddle','湯かき棒',450,12,315,8,'長い柄で払う。標的の周囲125にも半分のダメージ。'],
-  ].map(([id,name,price,atk,range,delay,desc])=>({id,name,price,atk,range,delay,desc}));
+    ['shinai','竹刀',80,4,245,-12,'木刀と同じ間合いで、次の行動が早く回る。'],
+    ['katana','日本刀',360,11,245,0,'木刀と同じ構えから刃を振り下ろす。'],
+    ['nailBat','釘バット',300,12,235,13,'横に振り抜き、突き出た釘を打ち込む。'],
+  ].map(([id,name,price,atk,range,delay,desc])=>{
+    if(!WeaponRules.of(id)||!WeaponMotion.of(id))throw Error('Unclassified weapon: '+id);
+    return {id,name,price,atk,range,delay,desc};
+  });
   const byId = Object.fromEntries(list.map(w=>[w.id,w]));
   const fresh = () => ({owned:['bare','stick'], equipped:{'-1':'stick'}});
   function restore() {

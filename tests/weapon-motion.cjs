@@ -80,7 +80,7 @@ const assert=require('node:assert/strict');
       }
       return [pairs,full,cells];
     });
-    assert.deepEqual(result,[128,4,100]);
+    assert.deepEqual(result,[224,9,225]);
     assert.equal(await p.textContent('#phase'),'命中　13/25');
     await p.click('#back');
     const snapshot=()=>p.evaluate(()=>[MotionGallery.position,MotionGallery.playing,document.querySelector('#phase').textContent]);
@@ -100,6 +100,6 @@ const assert=require('node:assert/strict');
     await p.click('[data-weapon=knife]');assert.equal(await p.isVisible('#compare'),false);
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     assert.deepEqual(errors,[]);
-    console.log('128 family pairs, both facings, 100 shared drawings, stats and frame-locked switching OK');
+    console.log('224 family pairs, both facings, 225 shared drawings, stats and frame-locked switching OK');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

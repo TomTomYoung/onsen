@@ -571,7 +571,7 @@ const BattleView = (() => {
         AttackArt.impact(c,e,age);
       } else if (e.impact) {
         BattleArt.impact(c,e.x,e.y,Math.min(1,age/(e.heavy?340:235)),e.heavy,e.enemy);
-      } else if (e.fire) {
+      } else if (e.fire || (e.burst && e.weapon==='fire')) {
         WeaponArt.flame(c,e,age);
       } else if (e.burst) {
         c.globalAlpha = Math.max(0, 1 - age / 460);

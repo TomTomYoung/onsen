@@ -39,7 +39,7 @@ const AttackArt = (() => {
   function attach(a,u,f,weapon,ms=2000) {
     const pose=lookup(u,weapon), clip=AttackData[pose];
     if (!clip) {
-      if (weapon!=='fire' && weapon!=='sling') {
+      if (!WeaponRules.of(weapon)?.flight) {
         const [reach,height]=BattleArt.contact(u,weapon);
         approach(a,u,f,reach,height);
       }
@@ -94,7 +94,7 @@ const AttackArt = (() => {
     if (t>=1) return;
     c.translate(Math.round(e.x),Math.round(e.y));
     c.scale(e.sign,1);
-    if(e.cut){
+    if(e.cut||WeaponMotion.of(e.hand)?.id==='cut'){
       // Spark just beyond the blade. The short edge must still read at contact.
       c.translate(4,0);
       c.scale(.52,.52);

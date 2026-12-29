@@ -202,13 +202,14 @@ body:has(#restart:not([hidden])) #tips {display:none}
 .gear-head {height:26px}
 .gear-head b,.gear-head strong {font-size:18px;color:var(--gold)}
 .gear-head span {color:var(--pale);font-size:15px}
-.gear-grid {display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-#status [data-weapon] {padding:2px 5px;height:62px;display:flex;align-items:center;text-align:left;
-  gap:5px;font-size:16px;line-height:22px;white-space:nowrap}
+.gear-grid {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#status [data-weapon] {padding:2px 3px;height:62px;display:flex;align-items:center;text-align:left;
+  gap:3px;font-size:15px;line-height:22px;white-space:nowrap}
+#status [data-weapon=bat] {font-size:14px}
 .gear-grid small {display:block;color:#f9d898;font-size:14px}
 .gear-grid .wearing small {color:#8affe1}
 #status [data-weapon].wearing:not(.on) {background:#19434e;border-color:#78c8b9}
-.gear-grid canvas {width:43px;height:43px;image-rendering:pixelated}
+.gear-grid canvas {width:32px;height:32px;image-rendering:pixelated}
 .gear-detail {flex:1;display:grid;align-content:space-between;gap:3px;font-size:16px;background:#111932;
   border-radius:5px;padding:10px 13px;line-height:1.35}
 .compare {color:#d4dafa;font-size:15px}
@@ -216,8 +217,10 @@ body:has(#restart:not([hidden])) #tips {display:none}
 .compare .better,.growth .up {color:#83f6ce}
 .compare .worse {color:#ffa495}
 .gear-note {color:#fff3d4}
-.gear-note b {color:#8affe1;font-weight:normal}
-.gear-grid button.related {border-style:dashed;border-color:#7bd9ca}
+.gear-note span {font-size:14px;color:var(--pale);white-space:nowrap}
+.gear-note strong {font-size:16px;color:var(--gold);font-weight:normal}
+.gear-note b {font-size:16px;color:#8affe1;font-weight:normal}
+#status .gear-grid button.related {border-style:dashed;border-color:#7bd9ca}
 .gear-action b {color:var(--gold);font-weight:400}
 #status [data-equip] {color:#fff2b8;background:#66412e;border-color:#f8cf7a;min-width:168px;height:36px}
 #status [data-equip]:disabled {color:#c8cee4;background:#282f48;border-color:#535e83;opacity:1}
