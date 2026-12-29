@@ -62,19 +62,25 @@ const url=pathToFileURL(require.resolve('../index.html')).href;
     assert.match(phone,/管理室です[\s\S]*麦の母[\s\S]*何人いるの[\s\S]*すぐ行きます/);
     await travel('door',1);
     await ready('02');
-    const door=await play('金魚すくい');
+    const door=await play('「金魚すくい」の封筒');
     assert.match(door,/お釣り[\s\S]*用務員さーん[\s\S]*はい[\s\S]*はい[\s\S]*一〇一[\s\S]*詐欺師[\s\S]*みぞおちに反撃[\s\S]*勘弁[\s\S]*何言ってんだ[\s\S]*二度と来るな[\s\S]*射的/);
+    assert.match(door,/また来たのか？　さっき払ったじゃないか.*ちがいます！　今度は返しに来たんです！.*金魚すくいのやつはもう払った/s);
     const money=await p.evaluate(()=>{
       const coins=S.coins;
       document.querySelector('#akane [data-cmd="back"]').click();
       restore();
       const flags=S.akane.run.flags;
       if(!flags.refundShooting||flags.refundFish||flags.refundCandy||S.stage[1])throw Error('refund checkpoint');
+      // Simulate the previous release at the goldfish stand, after refund #1.
+      S.akane.run={...S.akane.run,version:6,pos:71};
       Akane.option()[1]();
       return coins;
     });
     await ready('02');
-    assert.match(await play(),/金魚すくい[\s\S]*綿あめ[\s\S]*笑美ちゃん[\s\S]*たこ焼き[\s\S]*魚辰[\s\S]*澪さん/);
+    const rest=await play();
+    assert.match(rest,/金魚すくい.*綿あめ屋さんはもう払った.*射的屋はもう払った.*一周したぞ.*笑美ちゃん/s);
+    assert.match(rest,/たこ焼き.*へー.*そのタコがねえ.*なにか問題が？.*腰痛めちゃった.*代わりの人、まだ、見つかんないの？.*魚屋さんのメモ.*魚辰.*澪さん/s);
+    assert.doesNotMatch(rest,/店をたたん|挨拶状|何人いるの|[{}｛｝]/);
     await ready('03');
     const result=await p.evaluate(()=>{
       const {flags,ch}=JSON.parse(localStorage.getItem(saveKey)).akane.run;
@@ -90,7 +96,7 @@ const url=pathToFileURL(require.resolve('../index.html')).href;
       const old=S.akane.run;
       return [old.ch,old.version,old.flags.away,old.frame.map];
     });
-    assert.deepEqual(migrated,[1,6,true,'receiver']);
+    assert.deepEqual(migrated,[1,7,true,'receiver']);
     assert.deepEqual(errors,[]);
     console.log('OK: plaza, two enemies, reload, weekday call, landing, three refunds, Tsukiji');
   }finally{await browser.close()}

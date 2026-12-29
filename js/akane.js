@@ -23,7 +23,7 @@ const Akane = (() => {
   let run,step,prev,ctx,clock,raf,token=0,index=0,focus,seconds=0,history=[],interlude=null;
   const pad=n=>String(n).padStart(2,'0');
   const script=()=>chapters[run.ch].steps;
-  const fresh=(ch=0,flags={})=>({version:book?5:6,ch,pos:0,flags,frame:{cam:[480,259,1],cast:{}}});
+  const fresh=(ch=0,flags={})=>({version:book?5:7,ch,pos:0,flags,frame:{cam:[480,259,1],cast:{}}});
   const sceneName=()=>book?.full||(!run.ch?'噴水広場':'野中 茜');
   const shortTitle=n=>book?chapters[n].title:n===21?'あたしと組んでくれる？':chapters[n].title;
   function enter(view){
@@ -161,6 +161,12 @@ const Akane = (() => {
       run=fresh(ch,state.flags);
     }else if(k===2&&ch<2&&state.version===5){
       run=fresh(ch,state.flags);
+    }else if(k===2&&ch===1&&state.version===6){
+      // v7 adds a line after each of the first two refunds and three during
+      // the conversation about the octopus. Keep the bag, flags and camera.
+      const p=state.pos;
+      const shift=Number(p>=69)+Number(p>=74)+Number(p>=96)+(p>=97?2:0);
+      run={...state,version:7,pos:p+shift};
     }else run=state;
     root.innerHTML='<div class="ak-loading">' + sceneName() + '　　読み込み中…</div>';
     try{if(!isMio())await (book?EpisodeArt.load(book):AkaneArt.load())}catch(err){
