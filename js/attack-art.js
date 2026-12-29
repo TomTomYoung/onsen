@@ -13,6 +13,8 @@ const AttackArt = (() => {
   register(-1,'sword',32);
   register(-1,'wrench',33);
   WeaponAttacks.forEach(clip=>register(clip.actorId,clip.weapon,AttackData.push(clip)-1));
+  // Do not renumber the original 37 poses; older mid-action saves use them.
+  for(const clip of MotionClips.list)register(clip.actorId,clip.weapon,AttackData.push(clip)-1);
   function lookup(u, weapon) {
     if(weapon!=='bare')return equipped.get((u.role==='hero'?-1:u.id)+'/'+WeaponMotion.of(weapon)?.id);
     if(u.role==='hero')return 31;
@@ -23,7 +25,7 @@ const AttackArt = (() => {
     const clip=AttackData[lookup(u,weapon)];
     if(!clip)return null;
     const family=WeaponMotion.of(weapon);
-    const move=weapon===family.base?clip.move:
+    const move=clip.study?Weapons.byId[weapon].name+"・"+family.name:weapon===family.base?clip.move:
       clip.move.replace(Weapons.byId[family.base].name,Weapons.byId[weapon].name);
     return {...clip,weapon,move};
   }
@@ -47,7 +49,25 @@ const AttackArt = (() => {
     }
     const at=t=>Math.round(ms*t/120);
     const contact=at(clip.contact), release=at(clip.contact+clip.weight);
-    approach(a,u,f,clip.reach*scale,clip.height*scale);
+    const far=clip.launch!=null||WeaponCatalog.support.has(weapon);
+    if(far){
+      const sign=a.targetX<u.x?-1:1;
+      Object.assign(a,{sign,dx:0,dy:0,impactX:a.targetX,impactY:a.targetY-38});
+      if(clip.launch!=null){
+        // Flight starts on the first drawing with the item out of the hand.
+        Object.assign(a,{projectile:true,launch:at(clip.launch),
+          originX:u.x+sign*clip.reach*scale,originY:u.y-clip.height*scale});
+      }
+    }else{
+      // Additional travel belongs to the telescoping pole or the gauntlet shell.
+      const max=weapon==='telescope'?405:weapon==='rocket'?110:0;
+      const extra=Math.min(max,Math.max(0,Math.abs(a.targetX-u.x)-106));
+      approach(a,u,f,clip.reach*scale+extra,clip.height*scale);
+      if(extra)a.extension=extra;
+    }
+    if(a.weapon&&clip.pull)a.pull=at(clip.pull);
+    if(a.weapon&&clip.hits)a.hits=clip.hits.map(at);
+    if(a.weapon==='echoBat')a.hits=[contact,contact+980];
     Object.assign(a,{pose,contact,hold:release-contact,back:ms-release});
   }
   function sample(a) {
@@ -58,11 +78,17 @@ const AttackArt = (() => {
     const tick=Math.min(119,Math.ceil((Math.floor(a.elapsed)+.5)*120/duration)-1);
     const frame=clip.starts.findLastIndex(n=>n<=tick);
     const [dx,dy]=clip.offset[tick], run=clip.offset[clip.contact][0];
-    const progress=clamp(dx/run,0,1);
+    const progress=run?clamp(dx/run,0,1):0;
     return {tick,frame,progress,shift:(dx-progress*run)*scale*a.sign,lift:dy*scale};
   }
   function cell(c,id,frame,x,y,width,height,weapon) {
-    const family=WeaponMotion.of(weapon);
+    const family=WeaponMotion.of(weapon),clip=AttackData[id];
+    if(clip.study){
+      const src=[frame%5*128,Math.floor(frame/5)*112,128,112,x,y,width,height];
+      c.drawImage(art[clip.sheet],...src);
+      if(clip.variants)c.drawImage(art[clip.variants[weapon||clip.weapon]],...src);
+      return;
+    }
     if(family&&weapon!==family.base){
       c.drawImage(WeaponRig.compose(id,weapon),frame%5*128,Math.floor(frame/5)*112,128,112,x,y,width,height);
       return;

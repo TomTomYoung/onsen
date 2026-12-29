@@ -239,3 +239,10 @@ body:has(#restart:not([hidden])) #tips {display:none}
 #status .st-setup .st-list:has(button:nth-child(13)) {grid-template-columns:repeat(3,minmax(0,1fr))}
 #status .st-setup .st-list:has(button:nth-child(13)) button {height:30px;font-size:14px;gap:3px;padding:0 3px}
 #status .st-list:has(button:nth-child(13)) small {font-size:12px}
+
+/* Keep the comparison and purchase buttons in place in the practice inventory. */
+.gear-grid {position:relative;max-height:198px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;flex-shrink:0}
+.gear-grid button span {min-width:0;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+#status .gear-grid button:has(span small) {white-space:normal}
+.gear-grid button span small{white-space:nowrap}
+.gear-grid button canvas{flex-shrink:0}

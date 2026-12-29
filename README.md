@@ -12,11 +12,15 @@
 
 本編の「イベント確認」から「戦闘アニメ図鑑」を開けます。各人物の場面一覧で「戦闘アニメ」を押すと、その人の固有技から始まります。どちらも M キーに対応しています。
 
-`motion.html` で味方32人・敵34体を選び、同じ技を別の人物で続けて再生できます。「たたかう」は素手を含む12通り。Space で再生・停止、左右で0.01秒ずつ送り戻し、H で命中・発動へ移動、上下で人物を変更します。
+`motion.html` で味方32人・敵34体を選び、同じ技を別の人物で続けて再生できます。通常装備は14種類と素手。試作58件は実演者を選んで確認できます。Space で再生・停止、左右で0.01秒ずつ送り戻し、H で命中・発動へ移動、上下で人物を変更します。
 
 [澪の手ぬぐい打ち](https://tomtomyoung.github.io/onsen/motion.html#01/act/bare)　／　[悠介の大レンチ](https://tomtomyoung.github.io/onsen/motion.html#00/act/wrench)　／　[巨人の巨拳](https://tomtomyoung.github.io/onsen/motion.html#31/act/bare)
 
-住人30人と巨人の標準攻撃、悠介の素手・木刀・大レンチ、澪のカッター・木刀・金属バットは、１動作25枚の全身画を使います。全37種の絵と足運びを本編と図鑑で共有し、各技の打点で一度だけダメージと効果音を出します。図鑑の検索欄には「手ぬぐい打ち」などの技名も入力できます。
+[全身動作43系統](docs/weapon-motion.md)を図鑑の一覧から選ぶと、対応する人物の全身アニメーションが開きます。武器を使う44本、装備を外した32人の固有攻撃は各25枚。17系統では同じ人物・同じ姿勢で武器を持ち替えられます。通常装備のうち全身画を使うのは悠介8通り、澪10通りです。
+
+[澪のラバーカップ](https://tomtomyoung.github.io/onsen/motion.html#01/act/plunger)　／　[悠介の火炎瓶](https://tomtomyoung.github.io/onsen/motion.html#00/act/fire)　／　[巨人の抱え投げ](https://tomtomyoung.github.io/onsen/motion.html#31/act/crate/compare)
+
+図鑑の「模擬戦で試す」から実演者と装備を指定して戦闘を開けます。Aで発動、Rで図鑑に戻ります。試作装備の数値は確認用です。通常プレイの所持品・所持金・セーブデータは変化しません。
 
 [澪のカッターの切り下ろし](https://tomtomyoung.github.io/onsen/motion.html#01/act/knife)は、構えから右手にカッターを握り、踏み込んで14枚目で斬り、膝を沈めて跳び戻ります。攻撃開始から0.60秒で命中します。
 
@@ -30,7 +34,8 @@
 
 本編と同じ戦闘処理を図鑑用の配置とステータスで実行し、記録した各コマを再生します。「身かわし」は回避成功時の例です。セーブデータは読み書きしません。
 
-- 人物・系統別の基準原画は `js/weapon-attacks.js` に登録します。保存した戦闘の動作番号を保つため、新しい動作は末尾に追加します。本編・図鑑・図鑑の単体版はこの一覧から画像を読み込みます。
+- 新規の動作と試作装備は js/weapon-catalog.js、原画の表示時刻は js/motion-clips.js に追加します。旧動作の登録順を維持します。
+- node tests/motion-catalog.cjs で図鑑の43系統と本編の模擬戦72件を確認します。
 - 最初の34種を編集用の単体版から再取り込みする場合は、Node.js と sharp を用意し、`node tools/import-party-attacks.cjs Onsen-Party.html` を実行します。生成済みの画像と動作データは本体に同梱しています。
 - `node tests/party-attacks.cjs` で925枚の参照位置、命中前後のHP、４つの追加コマンドを確認します。
 - `node tests/weapon-frames.cjs`（sharp が必要）で武器別の全身画の重複、枠からのはみ出し、命中点の画素を確認します。

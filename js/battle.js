@@ -109,6 +109,10 @@ const Battle = (() => {
   function assign() {
     const f = fight;
     if (f.pin && current().hp) return;
+    if(f.demo){
+      const star=f.units.find(u=>u.id===f.demo.id);
+      if(star?.hp)return focus(star.slot,true);
+    }
     if (auto) return focus(0);
     const first = waiting()[0];
     if (first) focus(first.slot, true);
@@ -132,7 +136,7 @@ const Battle = (() => {
   function object(id, type, name, label, x, y, range = 77) {
     return { id, type, name, label, x, y, range, spent: false };
   }
-  function town(index, practice = false) {
+  function town(index, practice = false, demo=null) {
     if (fight) return;
     if (!practice) {
       save();
@@ -140,8 +144,8 @@ const Battle = (() => {
     }
     const f = foes[index],
       boss = index === 3,
-      members = practice && !Party.ids().length ? [0, 1, 2] : Party.ids(),
-      fullSize = members.length < Party.size && (practice || Mio.fullSize());
+      members = demo ? (demo.id>=0?[demo.id]:[]) : practice && !Party.ids().length ? [0, 1, 2] : Party.ids(),
+      fullSize = demo ? demo.id===-2 : members.length < Party.size && (practice || Mio.fullSize());
     const enemy = { x: boss ? 480 : 685, y: boss ? 238 : 246 };
     const team = [
       human(
@@ -168,6 +172,14 @@ const Battle = (() => {
       const pos=positions.filter(([x,y])=>!team.some(u=>u.x===x&&u.y===y))[0];
       if(pos)team.push(human('guest',9,'千代',...pos,.28));
     }
+    if(demo){
+      enemy.x=480;enemy.y=238;
+      // Keep spectators and props out of the demonstration lane.
+      const star=team.find(u=>u.id===demo.id);
+      for(const u of team)u.fill=0;
+      Object.assign(star,{trialWeapon:demo.weapon,fill:1,target:'enemy',x:WeaponRules.of(demo.weapon).flight?185:345,y:238});
+      if(star!==team[0])Object.assign(team[0],{x:126,y:375});
+    }
     const props = [
       object(
         'ammo',
@@ -191,22 +203,32 @@ const Battle = (() => {
       story: false,
       index,
       practice,
+      demo,
       fullSize,
       id: f.key,
       name: f.name,
       hp: practice ? 260 : f.hp,
-      escorts: EnemyGroup.town(index,practice),
+      escorts: demo && !WeaponRules.of(demo.weapon).radius ? [] : EnemyGroup.town(index,practice),
       damage: practice ? 8 : f.power,
       move: f.move,
       enemy,
       units: team,
-      props,
+      props:demo?[]:props,
       drink: practice ? 4 : S.drinks,
       shoulder: !practice && !Mio.fullSize() && S.mio.joined,
     });
   }
-  function practice() {
-    if (!fight) town(3, true);
+  function practice(demo=WeaponCatalog.request()) {
+    if(fight)return;
+    if(!demo?.weapon)demo=null;
+    town(demo?1:3,true,demo);
+    if(demo && fight){
+      const u=fight.units.find(a=>a.id===demo.id);
+      fight.focus=u.slot;fight.pin=true;
+      u.fill=1;u.ready=fight.time;u.target='enemy';
+      if(demo.weapon==='beads')u.mp=2;
+      say(u.name+'　'+Weapons.get(u).name+'　Aで実演　Rで図鑑に戻る',3400);
+    }
   }
   function story(id, target, prev) {
     const q = S.mio.run;
@@ -543,7 +565,7 @@ const Battle = (() => {
     if (id === 'item' && u.role !== 'giant') hint = 'HP＋30 ×' + f.drink;
     if (id === 'dodge') hint = '回避率 75％';
     if (id === 'sweep') hint = '敵全員 ×' + opts.length + '　−2';
-    if (id === 'act') hint = target?.type ? target.name : (u.charged?'威力２倍':c.strike)+'　'+c.range;
+    if (id === 'act') hint = WeaponCatalog.assists[Weapons.get(u).id] || (target?.type ? target.name : (u.charged?'威力２倍':c.strike)+'　'+c.range);
     if (id === 'charge') hint = '通常威力２倍';
     if (id === 'recover') hint = 'HP＋18　−2';
     if (id === 'quick') hint = 'ゲージ半分　−1';
@@ -776,6 +798,12 @@ const Battle = (() => {
       f.drink--;
       u.hp += gain;
       fx(u,'牛乳 ＋'+gain,'#85ffc0');
+    } else if (id === 'act' && WeaponCatalog.support.has(Weapons.get(u).id)) {
+      // A self-targeted tool has no enemy segment, damage or charge consumption.
+      const a=f.action={slot:u.slot,victim:null,amount:0,elapsed:0,struck:false,
+        weapon:Weapons.get(u).id,targetX:u.x,targetY:u.y};
+      AttackArt.attach(a,u,f,a.weapon);
+      a.sign=f.enemy.x<u.x?-1:1;
     } else if (id === 'act') {
       hit = u.charged ? base*2 : base;
       u.charged = false;
@@ -807,7 +835,7 @@ const Battle = (() => {
         const equipped=Weapons.get(u).id;
         // Snapshot the appearance separately from normal-attack effects.
         // Ranged gear is put away for close techniques.
-        f.action.hand=WeaponRules.of(equipped).flight?null:equipped;
+        f.action.hand=WeaponRules.of(equipped).flight||WeaponCatalog.support.has(equipped)?null:equipped;
         AttackArt.attach(f.action,u,f,f.action.hand,id==='quick'?1000:2000);
         if (f.action.quick && f.action.pose==null) f.action.contact=Math.round(f.action.contact*.65);
       }
@@ -825,7 +853,7 @@ const Battle = (() => {
           say(u.name+'　'+move,1400);
         }
         const {flight}=WeaponRules.of(a.weapon);
-        if(flight)Object.assign(a,{projectile:true,contact:flight});
+        if(flight && a.pose==null)Object.assign(a,{projectile:true,contact:flight});
       }
     }
     if (!f.units[0].hp) return end('lost');
@@ -872,9 +900,11 @@ const Battle = (() => {
     }
     // Allow the wind-up to play before the swing. Test the crossing once,
     // including after resuming a save in the middle of an attack.
-    if (a.pose!=null && a.elapsed<a.contact-150 && a.elapsed+ms>=a.contact-150)
+    const swingAt=a.launch??(a.contact-150);
+    if (a.pose!=null && a.elapsed<swingAt && a.elapsed+ms>=swingAt)
       BattleSound.swing(f.units[a.slot],a);
     a.elapsed += ms;
+    // A multi-hit action owns a cursor; advancing a saved frame cannot repeat old contacts.
     if (!a.struck && a.elapsed >= a.contact) {
       a.struck = true;
       if(a.intercept){
@@ -906,38 +936,73 @@ const Battle = (() => {
         // The two transformations use a weapon ID as an audiovisual cue.
         // Only a normal attack inherits its weapon's combat data.
         const rule=a.claw||a.beam?null:WeaponRules.of(a.weapon);
-        f.fx.push({impact:true,x:a.impactX??a.targetX,y:a.impactY??(a.targetY-38),
-          born:f.time,heavy:a.heavy,enemy:false,sign:a.sign,quick:a.quick,pierce:a.pierce,
-          hand:a.weapon||a.hand});
-        const source = f.units[a.slot], all = enemies(), target = all.find(t=>t.slot===a.victim);
-        const radius=rule?.radius;
-        if (target) {
-          BattleSound.impact(a);
-          damage(WeaponRules.amount(a.amount,rule,target),source,target,a.pierce||a.claw||rule?.ignoreArmor);
-        }
-        if (target && a.claw && f.aim?.enemy===target.slot && !f.aim.smash && !f.ridge) {
-          f.aim=null;
-          f.cast=0;
-          fx(target,'挟み止め','#9af2ed');
-        }
-        if (target && a.beam) {
-          const dx=target.x-source.x,dy=target.y-source.y;
-          const length=Math.hypot(dx,dy)||1;
-          for(const other of all){
-            if(other===target)continue;
-            const x=other.x-source.x,y=other.y-source.y;
-            const along=(dx*x+dy*y)/length;
-            if(along>0 && along<=560 && Math.abs(dx*y-dy*x)/length<=38) {
-              damage(a.amount,source,other);
-              f.fx.push({impact:true,x:other.x,y:other.y-38,born:f.time,heavy:true});
-            }
+        if(WeaponCatalog.support.has(a.weapon)){
+          const source=f.units[a.slot];
+          if(a.weapon==='belt')source.charged=true;
+          else if(a.weapon==='beads')source.mp=Math.min(6,source.mp+2);
+          else source.shield=true;
+          f.fx.push({burst:true,x:source.x,y:source.y,r:65,born:f.time,activation:true});
+          fx(source,a.weapon==='belt'?'変身・力ため':a.weapon==='beads'?'気合 ＋2':'受け流し','#a1f1ff');
+          BattleSound.effect('guard');
+        }else{
+          f.fx.push({impact:true,x:a.impactX??a.targetX,y:a.impactY??(a.targetY-38),
+            born:f.time,heavy:a.heavy,enemy:false,sign:a.sign,quick:a.quick,pierce:a.pierce,
+            hand:a.weapon||a.hand});
+          const source = f.units[a.slot], all = enemies(), target = all.find(t=>t.slot===a.victim);
+          const radius=rule?.radius;
+          if (target) {
+            BattleSound.impact(a);
+            damage(WeaponRules.amount(a.amount,rule,target),source,target,a.pierce||a.claw||rule?.ignoreArmor);
+            if(rule && WeaponCatalog.trial(a.weapon))MotionEffects.react(f,a,source,target);
           }
-        } else if (target && radius) {
-          f.fx.push({burst:true, weapon:a.weapon, x:target.x,y:target.y,r:radius,born:f.time});
-          const splash=Math.ceil((a.splashBase??a.amount)*rule.splash);
-          for (const other of all) if (other!==target && dist(other,target)<=radius)
-            damage(WeaponRules.amount(splash,rule,other),source,other,rule.ignoreArmor);
+          if (target && a.claw && f.aim?.enemy===target.slot && !f.aim.smash && !f.ridge) {
+            f.aim=null;
+            f.cast=0;
+            fx(target,'挟み止め','#9af2ed');
+          }
+          if (target && a.beam) {
+            const dx=target.x-source.x,dy=target.y-source.y;
+            const length=Math.hypot(dx,dy)||1;
+            for(const other of all){
+              if(other===target)continue;
+              const x=other.x-source.x,y=other.y-source.y;
+              const along=(dx*x+dy*y)/length;
+              if(along>0 && along<=560 && Math.abs(dx*y-dy*x)/length<=38) {
+                damage(a.amount,source,other);
+                f.fx.push({impact:true,x:other.x,y:other.y-38,born:f.time,heavy:true});
+              }
+            }
+          } else if (target && radius) {
+            f.fx.push({burst:true, weapon:a.weapon, x:target.x,y:target.y,r:radius,born:f.time});
+            const splash=Math.ceil((a.splashBase??a.amount)*rule.splash);
+            for (const other of all) if (other!==target && dist(other,target)<=radius)
+              damage(WeaponRules.amount(splash,rule,other),source,other,rule.ignoreArmor);
+          }
         }
+      }
+    }
+    if(a.pull && !a.pulled && a.elapsed>=a.pull){
+      // The cup seals first. The target follows the second pull, not the initial contact.
+      a.pulled=true;
+      const source=f.units[a.slot],target=enemies().find(e=>e.slot===a.victim);
+      if(target){
+        const foe=EnemyGroup.at(f,a.victim),r=Math.hypot(source.x-target.x,source.y-target.y)||1;
+        const distance=Math.min(35,Math.max(0,r-67));
+        foe.x+=(source.x-target.x)*distance/r;
+        foe.y+=(source.y-target.y)*distance/r;
+      }
+    }
+    if(a.hits && a.struck){
+      a.nextHit??=1;
+      while(a.nextHit<a.hits.length && a.elapsed>=a.hits[a.nextHit]){
+        const t=enemies().find(t=>t.slot===a.victim),rule=WeaponRules.of(a.weapon);
+        ++a.nextHit;
+        if(!t)continue;
+        const heavy=a.weapon==='echoBat';
+        const n=heavy?a.amount:Math.ceil((a.splashBase??a.amount)/2);
+        damage(WeaponRules.amount(n,rule,t),f.units[a.slot],t);
+        f.fx.push({impact:true,x:t.x,y:t.y-38,sign:a.sign,born:f.time,hand:a.weapon,heavy});
+        BattleSound.impact(a);
       }
     }
     if (a.elapsed < a.contact + a.hold + a.back) return;
@@ -1035,6 +1100,7 @@ const Battle = (() => {
     f.time += ms;
     f.fx = f.fx.filter((x) => f.time - x.born < 940);
     if (f.action) return animate(ms);
+    if(f.demo&&f.units.every(u=>!u.actions&&!u.queue)&&current().id===f.demo.id)return;
     if(f.ridge){
       MountainCombat.tick(f,ridgeAPI);
       if(!f.units[0].hp)return end('lost');
@@ -1097,7 +1163,7 @@ const Battle = (() => {
     Music.result(won);
     modal({
       kind: 'done', report: reportCard(d, result, reward), title: result, sub: '',
-      rows: d.practice ? [['again', 'もう一度'], ['exit', '本編に戻る']]
+      rows: d.practice ? [['again', 'もう一度'], ['exit', d.demo?'図鑑に戻る':'本編に戻る']]
         : [['finish', result === 'lost' ? '再挑戦へ　A' : result === 'fled' && EventPlay.duel ? '場面一覧へ　A' : 'つづける　A']],
     });
   }
@@ -1112,6 +1178,7 @@ const Battle = (() => {
     }
     leave(result);
   }
+  let restarting=false;
   function leave(result) {
     const d = fight;
     fight = null;
@@ -1119,6 +1186,10 @@ const Battle = (() => {
     dialog = null;
     view.destroy();
     view = null;
+    if(d.demo && result==='exit' && !restarting){
+      location.replace('./motion.html#'+String(d.demo.actor).padStart(2,'0')+'/act/'+d.demo.weapon);
+      return;
+    }
     if (d.practice) {
       Music.field();
       lock = MioField.active();
@@ -1171,7 +1242,7 @@ const Battle = (() => {
       ['resume', '戦いに戻る'],
       ['mode', '仲間　' + modeName() + '　切替'],
     ];
-    if (fight.practice) rows.push(['again', '最初から練習'], ['exit', '本編に戻る']);
+    if (fight.practice) rows.push(['again', '最初から練習'], ['exit', fight.demo?'図鑑に戻る':'本編に戻る']);
     else if (canFlee() && !fight.action) rows.push(['flee', 'にげる']);
     modal({
       kind: 'pause',
@@ -1187,7 +1258,7 @@ const Battle = (() => {
     if (k === 'finish') return leave(fight.result);
     if (k === 'mode') { mode(); return pause(); }
     modal();
-    if (k === 'again') { end('exit'); return practice(); }
+    if (k === 'again') { restarting=true;try{end('exit')}finally{restarting=false}return practice(); }
     if (k === 'exit') return end('exit');
     if (k === 'flee') return end('fled');
   }

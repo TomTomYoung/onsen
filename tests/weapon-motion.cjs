@@ -52,7 +52,8 @@ const assert=require('node:assert/strict');
             return v&&[v.dx,v.dy,v.struck,AttackArt.sample(v)];
           });
           eq(samples(one),samples(two),label+' desynchronized');
-          check(two.u.dealt-one.u.dealt===Weapons.byId[w].atk-Weapons.byId[base].atk,label+' attack power');
+          const dealt=q=>{const e=EnemyGroup.lead(q.f);return e.max-e.hp};
+          check(dealt(two)-dealt(one)===Weapons.byId[w].atk-Weapons.byId[base].atk,label+' attack power');
           check(two.u.mp===1&&one.u.mp===(base==='bat'?2:1),label+' MP');
           const clip=AttackData[pose];
           for(let i=0;i<25;i++){
@@ -80,7 +81,7 @@ const assert=require('node:assert/strict');
       }
       return [pairs,full,cells];
     });
-    assert.deepEqual(result,[224,9,225]);
+    assert.deepEqual(result,[224,10,250]);
     assert.equal(await p.textContent('#phase'),'命中　13/25');
     await p.click('#back');
     const snapshot=()=>p.evaluate(()=>[MotionGallery.position,MotionGallery.playing,document.querySelector('#phase').textContent]);
@@ -94,12 +95,12 @@ const assert=require('node:assert/strict');
     await p.click('#drawings');
     assert.equal(await p.evaluate(()=>location.hash),'#01/act/pipe');
     await p.click('[data-weapon=broom]');await p.click('#compare');
-    assert.match(await p.textContent('#phase'),/簡易表示/);
+    assert.match(await p.textContent('#phase'),/命中.*15\/25/);
     const broom=await snapshot();
     await p.click('[data-weapon=paddle]');assert.deepEqual(await snapshot(),broom);
-    await p.click('[data-weapon=knife]');assert.equal(await p.isVisible('#compare'),false);
+    await p.click('[data-weapon=knife]');assert.equal(await p.isVisible('#compare'),true);
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     assert.deepEqual(errors,[]);
-    console.log('224 family pairs, both facings, 225 shared drawings, stats and frame-locked switching OK');
+    console.log('224 family pairs, both facings, 250 shared drawings, stats and frame-locked switching OK');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

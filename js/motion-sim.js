@@ -53,7 +53,7 @@ const MotionSim=(()=>{
   }
   function scene(a,move,weapon,affinity){
     S.coins=100;
-    const k=move.key,hostile=a.group==='enemy',foe=hostile?a:enemies[0];
+    const k=move.key,hostile=a.group==='enemy',foe=hostile?a:enemies[weapon==='cuffs'?1:0];
     const cover=k==='cover',special=k==='skill',swallow=foe.species===10;
     const reactive=(special&&a.species===16)||k==='rage';
     const aid=!hostile&&special&&a.role==='friend'&&a.skill!==1;
@@ -155,6 +155,8 @@ const MotionSim=(()=>{
         if(key==='cover'&&t===510)u.path=[{x:u.x,y:state.target.y}];
         const act=f.action;
         if(act&&act.elapsed===0)note(t,act.counter?'反撃':act.slot<0?'攻撃':'踏み込み');
+        if(act?.launch!=null&&act.elapsed>=act.launch&&act.elapsed<act.launch+10)note(t,'発射');
+        if(f.fx.some(e=>e.born===t&&e.activation))note(t,'補助');
         if(f.fx.some(e=>e.born===t&&(e.impact||e.deflect))){
           note(t,state.reactive?move.name:key==='cover'?'弾く':key==='dodge'?'回避':act?.riposte?'防ぐ':act?.counter?'反撃命中':'命中');
         }else if(hostile&&t===until&&!act&&!state.reactive)note(t,key==='smash'?'命中':move.name);
@@ -165,7 +167,7 @@ const MotionSim=(()=>{
       for(const fn of effectNames)BattleSound[fn]=originals[fn];
       fight=saved;
     }
-    const impact=marks.find(m=>state.reactive?m.label===move.name:['弾く','回避','命中','防ぐ'].includes(m.label))||marks[0];
+    const impact=marks.find(m=>state.reactive?m.label===move.name:['弾く','回避','命中','防ぐ','補助'].includes(m.label))||marks[0];
     return {...state,a,move,frames,events,marks,duration,impact};
   }
   return {cast,allies,enemies,actions,record};

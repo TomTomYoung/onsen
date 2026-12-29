@@ -236,7 +236,7 @@ const StatusMenu = (() => {
       ${p.need ? p.current+' / '+p.need+'　次まで '+p.remaining : 'MAX　上限到達'}</div>`;
   }
   function weaponView(u) {
-    const w=Weapons.list[weaponIndex], old=Weapons.get(u);
+    const w=Weapons.available(u)[weaponIndex], old=Weapons.get(u);
     const trial=fight?.practice, locked=(fight && !trial) || Mio.replaying();
     const cost=Weapons.owns(w) || trial ? 0 : w.price;
     const disabled=locked || old===w || cost>S.coins;
@@ -247,25 +247,25 @@ const StatusMenu = (() => {
     const speed=v=>(Weapons.interval(Weapons.baseTime(u.id,fight?fight.story:!!S.mio.run),v)/1000).toFixed(2);
     return `<div class="st-arms">
       <div class="gear-head"><b>${trial?'試し装備':'武器一覧'}</b>
-        <span>${trial?'模擬戦の間だけ全武器を試せます':'購入した武器は全員で使えます'}</span><strong>${S.coins} 円</strong></div>
-      <div class="gear-grid">${Weapons.list.map((v,i)=>
+        <span>${trial?'試作は実演者専用・保存されません':'購入した武器は全員で使えます'}</span><strong>${S.coins} 円</strong></div>
+      <div class="gear-grid">${Weapons.available(u).map((v,i)=>
         `<button data-weapon="${v.id}" title="属性　${WeaponRules.label(v.id)}／動作　${WeaponMotion.of(v.id).name}" aria-pressed="${i===weaponIndex}" class="${v!==w&&WeaponMotion.same(v.id,w.id)?'related ':''}${i===weaponIndex?'on ':''}${old===v?'wearing':''}">
-        <canvas width="46" height="46"></canvas><span>${v.name}<small>${v===old?'◆ 装備中':trial?'試用可':Weapons.owns(v)?'所持':v.price+' 円'}</small></span></button>`).join('')}</div>
+        <canvas width="46" height="46"></canvas><span>${v.name}<small>${v===old?'◆ 装備中':v.trial?'試作 '+WeaponMotion.of(v.id).code:trial?'試用可':Weapons.owns(v)?'所持':v.price+' 円'}</small></span></button>`).join('')}</div>
       <div class="gear-detail">
         <div class="compare">${compare('攻撃',Commands.power(u),Commands.power(u,w))}${compare('射程',old.range,w.range)}${compare('間隔 (秒)',speed(old),speed(w),true)}</div>
-        <div class="gear-note"><span>属性 <strong>${WeaponRules.label(w.id)}</strong>　動作 <b>${WeaponMotion.of(w.id).name}</b></span>　${w.desc}</div>
+        <div class="gear-note"><span>属性 <strong>${WeaponRules.label(w.id)}</strong>　動作 <b>${WeaponMotion.of(w.id).name}</b></span>　${w.trial?WeaponMotion.of(w.id).name+'の模擬戦用装備':w.desc}</div>
         <div class="gear-action"><b>${u.name}　${old.name}${w===old?'':' → '+w.name}</b>
         <button data-equip ${disabled?'disabled':''}>${action}${disabled?'':'　A'}</button></div>
       </div></div>`;
   }
   function changeTab(next) {
     tab=next; editing=false; recovered=0;
-    weaponIndex=Weapons.list.indexOf(Weapons.get(team[actor]));
+    weaponIndex=Weapons.available(team[actor]).indexOf(Weapons.get(team[actor]));
     render();
   }
   function equipWeapon() {
     if (panel.querySelector('[data-equip]')?.disabled) return;
-    if (Weapons.equip(team[actor],Weapons.list[weaponIndex])) render();
+    if (Weapons.equip(team[actor],Weapons.available(team[actor])[weaponIndex])) render();
   }
   const backToSkills = () => editing || (tab!==0 && !(directBag && tab===1));
   function render() {
@@ -282,6 +282,10 @@ const StatusMenu = (() => {
     if (tab===2) panel.querySelectorAll('[data-weapon]').forEach(b=>{
       WeaponArt.icon(b.querySelector('canvas'),b.dataset.weapon);
     });
+    if(tab===2){
+      const list=panel.querySelector('.gear-grid'),chosen=list.querySelector('.on');
+      if(chosen && list.scrollHeight>list.clientHeight) list.scrollTop=Math.max(0,chosen.offsetTop-66);
+    }
     const canvas=panel.querySelector('.st-picture canvas');
     if (canvas) {
       const c=canvas.getContext('2d');
@@ -334,7 +338,7 @@ const StatusMenu = (() => {
     else if ('command' in d) selectCommand(+d.command);
     else if ('actor' in d) switchTo(+d.actor);
     else if ('tab' in d) changeTab(+d.tab);
-    else if ('weapon' in d) {weaponIndex=Weapons.list.indexOf(Weapons.byId[d.weapon]);render();}
+    else if ('weapon' in d) {weaponIndex=Weapons.available(team[actor]).indexOf(Weapons.byId[d.weapon]);render();}
     else if ('equip' in d) equipWeapon();
     else if ('drink' in d) drink();
     else if ('close' in d) close();
@@ -360,7 +364,7 @@ const StatusMenu = (() => {
       const width=getComputedStyle(columns).gridTemplateColumns.split(' ').length;
       const delta={ArrowUp:-width,ArrowDown:width,ArrowLeft:-1,ArrowRight:1}[k];
       if (delta) {
-        const n=Weapons.list.length;
+        const n=Weapons.available(team[actor]).length;
         weaponIndex=(weaponIndex+delta+n)%n;
         render();
       }

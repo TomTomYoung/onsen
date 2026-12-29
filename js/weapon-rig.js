@@ -4,6 +4,13 @@
 // A null means the entire weapon is behind the body. Never rotate the actor.
 const WeaponRig=(()=>{
   const axes={
+    mioKnife:[
+      [60,59,72,49],[190,57,201,46],[319,71,337,65],[447,56,457,46],[566,53,581,47],
+      [48,146,54,138],[174,147,184,138],[302,140,289,144],[431,142,418,149],[559,138,543,143],
+      [44,250,30,249],[189,250,191,236],[335,260,349,253],[486,278,504,271],[615,295,631,303],
+      [91,419,104,427],[212,427,224,433],[343,434,357,438],[458,411,474,417],[586,407,605,405],
+      [71,499,80,494],[192,510,207,506],[319,514,338,508],[449,510,462,505],[574,511,584,503]
+    ],
     sword:[
       [72,68,97,40],[198,70,230,57],[329,69,355,45],[458,66,476,35],[586,48,585,7],
       [60,148,39,122],[192,145,162,123],[312,135,290,125],[433,135,401,130],[567,136,533,129],
@@ -37,6 +44,42 @@ const WeaponRig=(()=>{
   // distance from the grip, D from the tip and V across the shaft.
   const ink='#170f25';
   const skins={
+    echoBat(s,d,v){
+      if(d<0||s<0||Math.abs(v)>Math.min(3+s*.18,5.8))return;
+      if(d<1||Math.abs(v)>Math.min(1.9+s*.18,4.6))return ink;
+      if(s<6)return '#835da0';
+      if((d%8)<2)return '#ffe574';
+      return v<0?'#95fff5':v<2?'#3fbbd8':'#3365a8';
+    },
+    gravityHammer(s,d,v){
+      const k=Math.abs(v);
+      if(s<0||d<0||k>(d<12?9:3))return;
+      if(d<1||k>(d<12?7.8:1.9))return ink;
+      if(d>11)return s%5<2?'#9372ae':'#654779';
+      if(Math.abs(d-6.5)+k<4.3)return k<1.6?'#a8ffff':'#36a6cf';
+      return k>6?'#f9cb76':v<0?'#966ce5':'#443061';
+    },
+    giantWrench(s,d,v){
+      const k=Math.abs(v);
+      if(s<0||d<0||k>(d<12?8.6:3.6))return;
+      if(d<6&&k<3)return;
+      if(k>(d<12?7.2:2.2)||d<1||(d<7&&k<4))return ink;
+      if(d>12)return s%6<2?'#fdcd4b':'#dd732b';
+      return d<4?'#f8fdff':d<6?'#a3d1ee':k<2?'#4b5383':v<0?'#ffc147':'#b8562e';
+    },
+    dos(s,d,v){
+      if(s<0||d<0)return;
+      const k=Math.abs(v+.5),width=s<3?4.8:Math.min(3.5,.8+d*.65);
+      if(k>width)return;
+      if(s<.8||k>width-.9||d<1)return ink;
+      if(s<3)return '#e9922c';
+      return v<0?'#83bddc':'#f8ffff';
+    },
+    caneBlade(s,d,v){
+      if(s<0||d<0||Math.abs(v)>(s<5?4:2.5))return;
+      if(s<.8||d<1||Math.abs(v)>(s<5?3:1.5))return ink;
+      return s<5?'#ce3562':v<0?'#9479eb':'#ffe691';
+    },
     // Blade and guard share the wood sword's palm-to-tip line. Keep the
     // spine shallow so the cutting edge still crosses the registered hit.
     katana(s,d,v){
@@ -130,12 +173,14 @@ const WeaponRig=(()=>{
   // that run only replace pixels covered by the new shaft, never punch a
   // transparent slot through an opaque part of the figure.
   const overlaps={
+    mioKnife:[14,14,14,13,13,10,10,1,1,1,1,0,11,1,1,1,1,1,8,1,8,8,10,9,10],
     sword:[4,4,4,4,29,21,20,15,13,13,13,11,9,4,6,5,5,5,24,21,4,6,4,4,4],
     mioSword:[0,0,0,0,11,18,20,16,14,13,12,12,8,0,0,0,0,0,20,19,0,0,0,0,0],
     mioBat:[3,4,4,7,4,6,7,6,7,5,3,5,1,1,1,3,6,0,6,6,2,2,2,2,3],
     wrench:[2,3,3,3,3,4,4,2,2,2,4,2,2,2,2,2,4,7,2,2,2,2,2,2,2]
   };
   function halfWidth(base,s,d){
+    if(base==='knife')return 3.4;
     if(base==='wrench')return d<12?7.8:3.3;
     if(base==='bat')return 4.5+Math.min(4.5,s*.36);
     return 6.8;

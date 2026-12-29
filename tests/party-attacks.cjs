@@ -32,7 +32,7 @@ const path=require('node:path');
       const fresh=structuredClone(fight);
       const ready=u=>Object.assign(u,{ready:fight.time,fill:1});
       function reset(){
-        Object.assign(fight,structuredClone(fresh),{focus:0,aim:null,cast:0,ridge:false,species:null});
+        Object.assign(fight,structuredClone(fresh),{focus:0,action:null,aim:null,cast:0,ridge:false,species:null});
         const u=fight.units[0];
         S.commandSlots={}; S.activeSlots={};
         Object.assign(u,{x:355,y:282,target:'enemy',mp:6,trialWeapon:'bare'});
@@ -53,6 +53,7 @@ const path=require('node:path');
       const ctx=document.createElement('canvas').getContext('2d');
       const shots=new Set();
       for(const [i,clip] of AttackData.entries()){
+        if(clip.study)continue; // Extra sheets are exercised in motion-catalog.cjs.
         const hero=i>30&&!clip.sheet, giant=i===30, id=clip.actorId??i;
         const h=reset(),u=hero?h:fight.units[1], sign=i%2?-1:1;
         if (!hero) {
@@ -118,7 +119,7 @@ const path=require('node:path');
       ok(u.dealt===15+7,'armor ignored by normal strike');
       u=reset();bind(1,'charge');u.trialWeapon='fire';
       Object.assign(fight.escorts[0],{x:555,y:240});
-      Battle.input('s');ready(u);Battle.input('a');advance(1000);
+      Battle.input('s');ready(u);Battle.input('a');advance(fight.action.contact);
       ok(u.dealt===34+17,'charged fire damage '+u.dealt);
       // Each enemy applies its own affinity. The charged multiplier
       // remains exclusive to the first target, even across a save.

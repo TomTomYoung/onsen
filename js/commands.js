@@ -23,7 +23,9 @@ const Commands = (() => {
     const weapon = Weapons.get(u);
     const strike = AttackArt.details(u,weapon.id)?.move || weapon.name;
     const list = {
-      act: {name:'たたかう', target:'either', range:weapon.range, strike, desc:strike+'で攻撃。気合＋'+WeaponRules.of(weapon.id).gain+'。仕掛けは半径240で操作。'},
+      act: WeaponCatalog.support.has(weapon.id)
+        ? {name:weapon.name,target:'self',strike,desc:WeaponCatalog.assists[weapon.id]}
+        : {name:'たたかう', target:'either', range:weapon.range, strike, desc:strike+'で攻撃。気合＋'+WeaponRules.of(weapon.id).gain+'。仕掛けは半径240で操作。'},
       guard: {name:'防御', target:'self', desc:'次の攻撃を軽減。大技なら反撃。気合＋2。'},
       skill: {name:u.role === 'hero' && fused ? '全力パンチ' : '強打',
         target:'enemy', range:190, cost:3, desc:'敵１体に強力な一撃。'},
