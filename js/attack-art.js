@@ -9,19 +9,28 @@ const AttackArt = (() => {
     if (u.role==='giant') return 30;
     if (u.role==='friend'||u.role==='guest') return u.id;
   }
-  function attach(a,u,f,weapon,ms=2000) {
-    const pose=lookup(u,weapon), clip=AttackData[pose];
-    if (!clip) return;
-    const at=t=>Math.round(ms*t/120);
-    const contact=at(clip.contact), release=at(clip.contact+clip.weight);
+  function approach(a,u,f,reach,height) {
     const gap=f.id==='giant'?55:f.index===3&&a.victim===-1?47:f.id==='slime'?35:26;
-    const reach=clip.reach*scale, distance=gap+reach;
+    const distance=gap+reach;
     let sign=a.targetX<u.x?-1:1;
     // Even on a vertical approach, leave room on the chosen side of the foe.
     if (a.targetX-sign*distance<54 || a.targetX-sign*distance>906) sign=-sign;
     const x=a.targetX-sign*distance, y=a.targetY+clamp(u.y-a.targetY,-4,4);
-    Object.assign(a,{pose,sign,contact,hold:release-contact,back:ms-release,
-      dx:x-u.x,dy:y-u.y,impactX:x+sign*reach,impactY:y-scale*clip.height});
+    Object.assign(a,{sign,dx:x-u.x,dy:y-u.y,impactX:x+sign*reach,impactY:y-height});
+  }
+  function attach(a,u,f,weapon,ms=2000) {
+    const pose=lookup(u,weapon), clip=AttackData[pose];
+    if (!clip) {
+      if (weapon!=='fire' && weapon!=='sling') {
+        const [reach,height]=BattleArt.contact(u,weapon);
+        approach(a,u,f,reach,height);
+      }
+      return;
+    }
+    const at=t=>Math.round(ms*t/120);
+    const contact=at(clip.contact), release=at(clip.contact+clip.weight);
+    approach(a,u,f,clip.reach*scale,clip.height*scale);
+    Object.assign(a,{pose,contact,hold:release-contact,back:ms-release});
   }
   function sample(a) {
     const clip=AttackData[a?.pose];

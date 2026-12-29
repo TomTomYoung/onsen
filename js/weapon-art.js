@@ -88,7 +88,7 @@ const WeaponArt = (() => {
     }
     const img=document.createElement('canvas');img.width=img.height=24;
     const g=img.getContext('2d');
-    for(const [x,y] of [[-1,0],[0,-1],[1,0],[0,1]])g.drawImage(tile,x,y);
+    for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++)g.drawImage(tile,x,y);
     g.globalCompositeOperation='source-in';g.fillStyle=outline;g.fillRect(0,0,24,24);
     g.globalCompositeOperation='source-over';g.drawImage(tile,0,0);
     cache.set(id,img);return img;
@@ -98,15 +98,31 @@ const WeaponArt = (() => {
     c.imageSmoothingEnabled=false;
     c.drawImage(sprite(id),0,0,canvas.width,canvas.height);
   }
-  function held(c,id,x,y,left,progress,attacking) {
+  const size=id=>id==='knife'?1.35:id==='fire'?1.55:id==='sling'?1.65:2;
+  const swing=t=>-.86+1.63*t;
+  // Contact point on the blade, striking face or tip, in sprite pixels.
+  const tips={knife:[21,3],hammer:[18,9],wrench:[18,6],broom:[17,5],
+    paddle:[16,6],sword:[19,5],bat:[20,4],pipe:[20,4],stick:[20,4]};
+  function tip(id) {
+    const [x,y]=tips[id]||[6,18], angle=swing(1);
+    const dx=(x-6)*size(id),dy=(y-18)*size(id);
+    return [dx*Math.cos(angle)-dy*Math.sin(angle),dx*Math.sin(angle)+dy*Math.cos(angle)];
+  }
+  // The caller has already applied the actor's movement, facing, lean and
+  // hand position. Keep the knuckles in front of the handle throughout.
+  function held(c,id,progress,attacking,radius=4) {
     if (id==='bare'||(id==='fire'&&attacking)) return;
     c.save();
-    c.translate(x,y-34);c.scale(left?-1:1,1);
-    c.translate(14+Math.round(7*progress),2);
-    const swing=attacking ? -1.04+1.95*progress : -.27;
-    c.rotate(id==='sling'||id==='fire'?0:swing);
-    const unit=id==='knife'?1.5:2;
-    c.scale(unit,unit);c.drawImage(sprite(id),id==='fire'?-10:-5,-18);
+    c.imageSmoothingEnabled=false;
+    c.beginPath();
+    c.rect(-90,-90,180,180);
+    c.ellipse(0,0,radius,radius*1.06,0,0,Math.PI*2);
+    c.clip('evenodd');
+    const angle=attacking ? swing(progress) : -.27;
+    c.rotate(id==='sling' ? 0 : id==='fire' ? .24 : angle);
+    const unit=size(id);
+    c.scale(unit,unit);
+    c.drawImage(sprite(id),id==='fire'?-10:-6,id==='fire'?-9:-18);
     c.restore();
   }
   function missile(c,a,u) {
@@ -136,5 +152,5 @@ const WeaponArt = (() => {
     }
     c.restore();
   }
-  return {icon,held,missile,flame};
+  return {icon,held,missile,flame,tip};
 })();

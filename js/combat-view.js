@@ -198,7 +198,7 @@ const BattleView = (() => {
       }
       if (dialog)
         box.querySelectorAll('button').forEach((b, i) => b.classList.toggle('chosen', dialog.cursor === i));
-      const id = [f.action?.pose!=null?f.action.elapsed:Math.floor(now/25), f.focus, wet, target?.id, selected.id,Weapons.get(hero).id, f.fx.length,
+      const id = [f.action?.pose!=null?f.action.elapsed:Math.floor(now/25), f.focus, wet, target?.id, selected.id,...f.units.map(u=>Weapons.get(u).id), f.fx.length,
         hero.queue?.key, f.hp, hero.x, hero.y, f.props.filter(o=>o.spent).length].join(':');
       if (id === stamp) return;
       stamp = id;
@@ -417,7 +417,7 @@ const BattleView = (() => {
       const list = f.units.concat(enemies.map(e=>({...e,enemy:true})))
         .map(u => ({ u, dy: u.slot === act?.slot ? act.dy * progress : 0 }))
         .sort((a, b) => {
-          if (pose && (a.u.slot===act.slot || b.u.slot===act.slot)) return a.u.slot===act.slot?1:-1;
+          if (act?.sign && (a.u.slot===act.slot || b.u.slot===act.slot)) return a.u.slot===act.slot?1:-1;
           return a.u.y + a.dy - b.u.y - b.dy;
         });
 
@@ -501,17 +501,27 @@ const BattleView = (() => {
             rect(x+(i%2?1:-1)*(22+i%3*4),y-11-k*46,3,6,'#ffdb7c');
           }
         }
+        const left=moving && act.sign ? act.sign<0 : (moving?act.targetX:f.enemy.x)<u.x;
+        const equipped=Weapons.get(u).id;
+        const weapon=moving ? act.weapon||act.hand : equipped;
+        const hand=u.role==='hero'||equipped!=='bare'||(weapon&&weapon!=='bare') ?
+          {weapon,attacking:moving}:null;
         if (moving && pose) AttackArt.draw(c,act,pose,x,y);
-        else if (u.role === 'giant') giant(x,y,.85,'pal',now);
+        else if (u.role === 'giant') {
+          c.save();
+          c.translate(x,y);
+          if(left)c.scale(-1,1);
+          giant(0,0,.85,'pal',now);
+          if(weapon && (!u.guard || moving)){
+            c.translate(33,-22+Math.round(Math.sin(now/320)*1.105));
+            WeaponArt.held(c,weapon,moving?progress:0,moving,7);
+          }
+          c.restore();
+        }
         else if (u.form || (moving && act.kick)) {
           AkaneArt.battlePose(c,moving && act.kick ? 'yKick' : u.form,x,y,(moving?act.targetX:f.enemy.x)<u.x);
         }
-        else BattleArt.actor(c,u.id,x,y,(moving?act.targetX:f.enemy.x)<u.x,
-          moving ? progress : 0,u.guard,now<u.step?u.walk/10:0);
-        if (!(moving && pose) && !u.form && !u.guard && (!moving || act.weapon)) {
-          const id=moving?act.weapon:Weapons.get(u).id;
-          WeaponArt.held(c,id,x,y,(moving?act.targetX:f.enemy.x)<u.x,moving?progress:0,moving);
-        }
+        else BattleArt.actor(c,u.id,x,y,left,moving ? progress : 0,u.guard,now<u.step?u.walk/10:0,84,hand);
         if (!u.slot && f.shoulder && !f.rescued) giant(x<96?x+68:x-70,y-10,.72,'pal',now);
         if(gallery)continue;
         const badge = u.bound>now?'拘束中':u.poison?'毒 ×'+u.poison:u.charged?'力ため中':active ? '▼ ' + u.name : u.ready !== null ? '待機' : String(u.slot+1)+' '+u.name;

@@ -283,7 +283,7 @@ const MotionGallery=(()=>{
   }
   async function start(){
     try{
-      await Promise.all(['akD','battleCast','partyAttacks','baths','battleFoes','ridgeFoes','dryPool'].map(async name=>{
+      await Promise.all(['akD','battleCast','battleReady','partyAttacks','baths','battleFoes','ridgeFoes','dryPool'].map(async name=>{
         const img=new Image();img.src=asset(name);await img.decode();art[name]=img;
       }));
       if(document.hidden)await new Promise(resolve=>document.addEventListener('visibilitychange',resolve,{once:true}));

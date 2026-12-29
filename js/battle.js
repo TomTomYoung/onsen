@@ -804,7 +804,12 @@ const Battle = (() => {
         // Close techniques use the actor's own strike, with no weapon splash or projectile.
         f.action.quick = id==='quick';
         f.action.pierce = f.action.heavy = id === 'pierce';
-        AttackArt.attach(f.action,u,f,'bare',id==='quick'?1000:2000);
+        const equipped=Weapons.get(u).id;
+        // Snapshot the appearance separately from normal-attack effects.
+        // Ranged gear is put away for close techniques.
+        f.action.hand=equipped==='fire'||equipped==='sling'?null:equipped;
+        AttackArt.attach(f.action,u,f,f.action.hand,id==='quick'?1000:2000);
+        if (f.action.quick && f.action.pose==null) f.action.contact=Math.round(f.action.contact*.65);
       }
       if (id === 'throw') f.action.projectile = true;
       if (id === 'claw') Object.assign(f.action,{weapon:'wrench',claw:true});
