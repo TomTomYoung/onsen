@@ -16,14 +16,16 @@
 
 [澪の手ぬぐい打ち](https://tomtomyoung.github.io/onsen/motion.html#01/act/bare)　／　[悠介の大レンチ](https://tomtomyoung.github.io/onsen/motion.html#00/act/wrench)　／　[巨人の巨拳](https://tomtomyoung.github.io/onsen/motion.html#31/act/bare)
 
-住人30人と巨人の標準攻撃、悠介の素手・木刀・大レンチは、１動作25枚の全身画を使います。全34種の絵と足運びを本編と図鑑で共有し、各技の打点で一度だけダメージと効果音を出します。図鑑の検索欄には「手ぬぐい打ち」などの技名も入力できます。
+住人30人と巨人の標準攻撃、悠介の素手・木刀・大レンチ、澪のカッターは、１動作25枚の全身画を使います。全35種の絵と足運びを本編と図鑑で共有し、各技の打点で一度だけダメージと効果音を出します。図鑑の検索欄には「手ぬぐい打ち」などの技名も入力できます。
 
-武器を装備すると、手ぬぐいや本などを外した戦闘用の絵に切り替わります。例えば[澪のカッター](https://tomtomyoung.github.io/onsen/motion.html#01/act/knife)では、右側の拳にカッターだけを持ちます。武器を外すと各自の標準攻撃に戻ります。全身画がない組み合わせでは、キャラごとの握り位置に合わせて武器を描き、刃先や打面が届く位置で踏み込みを止めます。
+[澪のカッターの切り下ろし](https://tomtomyoung.github.io/onsen/motion.html#01/act/knife)は、構えから右手にカッターを握り、踏み込んで14枚目で斬り、膝を沈めて跳び戻ります。攻撃開始から0.60秒で命中します。[原画表示](https://tomtomyoung.github.io/onsen/motion.html#01/act/knife/art)では左右キーで全身画を１枚ずつ送れます。H で命中した絵に移動し、「戦闘に戻る」で同じ時刻の打点を確認できます。
+
+武器を装備すると、手ぬぐいや本などを外した戦闘用の絵に切り替わります。武器を外すと各自の標準攻撃に戻ります。全身画がない組み合わせでは、キャラごとの握り位置に合わせて武器を描き、刃先や打面が届く位置で踏み込みを止めます。
 
 本編と同じ戦闘処理を図鑑用の配置とステータスで実行し、記録した各コマを再生します。「身かわし」は回避成功時の例です。セーブデータは読み書きしません。
 
 - 編集用の単体版から再取り込みする場合は、Node.js と sharp を用意し、`node tools/import-party-attacks.cjs Onsen-Party.html` を実行します。生成済みの画像と動作データは本体に同梱しています。
-- `node tests/party-attacks.cjs` で850枚の参照位置、命中前後のHP、４つの追加コマンドを確認します。
+- `node tests/party-attacks.cjs` で875枚の参照位置、命中前後のHP、４つの追加コマンドを確認します。
 - `node tools/revision.cjs` で本編と図鑑の参照先を更新します。
 - `node tools/motion-portable.cjs Onsen-Motions.html` で画像・効果音を含む単体版を作成できます。
 - `node tests/motion.cjs` で全キャラクター・武器・再生操作を検査します。単体版を検査するときは引数にそのファイルを指定します。

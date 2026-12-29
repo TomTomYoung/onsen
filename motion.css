@@ -55,11 +55,14 @@ article{min-width:0;align-self:start}
 #player{border:1px solid #44536b;border-radius:12px;overflow:hidden;box-shadow:0 7px 26px #02040c42;background:var(--base)}
 .screen{position:relative;isolation:isolate;background:#090e17}
 #stage{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:pointer}
-.caption,#bg{position:absolute;top:13px;display:flex;align-items:center;height:33px;border-radius:5px;box-shadow:0 2px 8px #0004;background:#101625ec;border:1px solid #8395a544}
+.caption,.view-options{position:absolute;top:13px;display:flex;align-items:center}
+.caption,.view-options button{height:33px;border-radius:5px;box-shadow:0 2px 8px #0004;background:#101625ec;border:1px solid #8395a544}
 .caption{left:13px;padding-inline:11px;gap:12px;font-size:15px;pointer-events:none}
 .caption b{letter-spacing:.05em;color:#fff2c9}
 #phase{font-size:12px;border-left:1px solid #71839b;padding-left:11px;color:#a5ffec;font-weight:600}
-#bg{right:13px;color:white;font-size:12px}
+.view-options{right:13px;gap:5px}
+.view-options button{color:white;font-size:12px}
+#drawings{color:var(--mint);border-color:#83ecd366}
 #loading{position:absolute;inset:0;display:grid;place-items:center;background:#101824;color:var(--gold)}
 .deck{padding:7px 13px 11px}
 .track{position:relative;height:24px;display:flex;align-items:center;margin:0 5px}
@@ -109,7 +112,7 @@ footer button{font-size:13px;padding:4px;border-color:transparent;background:non
 @media(max-width:600px){
   .top{min-height:53px}.brand span{display:none}h1{border:none;padding:0;letter-spacing:.02em;font-size:15px}nav a{font-size:11px}nav button,nav a{height:32px;padding:4px 6px;gap:4px}#sound svg{width:14px}#sound b{font-size:11px}
   #code{font-size:12px}#name{font-size:18px}.subject{gap:7px}#role{font-size:11px} .subject:has(.long) #role{display:none}
-  .caption,#bg{height:24px;top:6px;font-size:11px;padding:2px 7px}.caption{left:6px;gap:6px}#phase{font-size:10px;padding-left:6px}#bg{right:6px;font-size:10px}
+  .caption,.view-options{top:6px}.caption,.view-options button{height:24px;font-size:11px;padding:2px 7px}.caption{left:6px;gap:6px}#phase{font-size:10px;padding-left:6px}.view-options{right:6px;gap:3px}.view-options button{font-size:10px}
   .deck{padding:4px 7px 8px}.track{margin-inline:2px}#time{display:none}.controls{gap:4px;padding-top:0}
   .controls button,.controls select{font-size:12px;min-width:29px;height:35px;padding:3px 5px}.controls .primary{min-width:37px}#speed{padding-inline:2px}
   .moves{margin-top:10px}#moves{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}#moves button{font-size:13px;letter-spacing:0;padding:4px 0;min-height:37px}

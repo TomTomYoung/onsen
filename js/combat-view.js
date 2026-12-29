@@ -503,10 +503,15 @@ const BattleView = (() => {
         }
         const left=moving && act.sign ? act.sign<0 : (moving?act.targetX:f.enemy.x)<u.x;
         const equipped=Weapons.get(u).id;
+        const idle=!moving && !u.guard && !(now<u.step) && !u.form ? AttackArt.lookup(u,equipped) : null;
         const weapon=moving ? act.weapon||act.hand : equipped;
         const hand=u.role==='hero'||equipped!=='bare'||(weapon&&weapon!=='bare') ?
           {weapon,attacking:moving}:null;
         if (moving && pose) AttackArt.draw(c,act,pose,x,y);
+        else if (AttackData[idle]?.sheet) {
+          // Keep the grip and silhouette of the first drawing between attacks.
+          AttackArt.draw(c,{pose:idle,sign:left?-1:1},{frame:0,lift:0},x,y);
+        }
         else if (u.role === 'giant') {
           c.save();
           c.translate(x,y);

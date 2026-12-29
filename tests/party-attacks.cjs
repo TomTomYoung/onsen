@@ -41,21 +41,21 @@ const path=require('node:path');
       const advance=n=>{while(n>0){Battle.tick(Math.min(100,n));n-=100}};
       const seen=new Set(), draw=CanvasRenderingContext2D.prototype.drawImage;
       CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
-        if (img===art.partyAttacks){
+        if (img===art.partyAttacks || img===art.mioKnife){
           const [x,y,w,h]=args;
           ok(w===128&&h===112&&x>=0&&y>=0&&x+w<=img.width&&y+h<=img.height,'source rect');
-          seen.add(x+','+y);
+          seen.add((img===art.mioKnife?'knife/':'')+x+','+y);
         }
         return draw.call(this,img,...args);
       };
       const ctx=document.createElement('canvas').getContext('2d');
       const shots=new Set();
       for(const [i,clip] of AttackData.entries()){
-        const hero=i>30, giant=i===30;
+        const hero=i>30&&!clip.sheet, giant=i===30, id=clip.actorId??i;
         const h=reset(),u=hero?h:fight.units[1], sign=i%2?-1:1;
         if (!hero) {
-          Object.assign(u,{id:giant?-2:i,role:giant?'giant':'friend',trialWeapon:'bare'});
-          if(!giant)ok(clip.actor===residents[i].name,'cast '+i);
+          Object.assign(u,{id:giant?-2:id,role:giant?'giant':'friend',trialWeapon:clip.weapon||'bare'});
+          if(!giant)ok(clip.actor===residents[id].name,'cast '+i);
         }else u.trialWeapon=clip.id;
         Object.assign(u,{x:480-125*sign,y:282,target:'enemy',mp:0});
         ready(u);Battle.input(String(u.slot+1));
@@ -125,7 +125,7 @@ const path=require('node:path');
         Object.assign(u,{x:605,y:253,mp:6,target:'enemy',trialWeapon:id});
         ready(u);bind(0,skill);Battle.input('2');Battle.input('a');
         const a=fight.action;
-        ok(a?.slot===1&&a.pose==null&&!a.weapon&&!a.projectile,'personal weapon returned '+skill);
+        ok(a?.slot===1&&(id==='knife'?a.pose===34:a.pose==null)&&!a.weapon&&!a.projectile,'personal weapon returned '+skill);
         ok(a.hand===(['sling','fire'].includes(id)?null:id),'wrong close weapon '+id);
         advance(a.contact);
         ok(a.sign===-1&&a.struck&&fight.escorts[0].hp===40,'wrong mirrored strike');
@@ -133,7 +133,7 @@ const path=require('node:path');
       }
       return [shots.size,seen.size];
     });
-    assert.deepEqual(stats,[34,850]);assert.deepEqual(errors,[]);
-    console.log('34 full-body attacks, 850 atlas cells, hit and return, 4 skills, MP, armor, charge, splash and cancellation OK');
+    assert.deepEqual(stats,[35,875]);assert.deepEqual(errors,[]);
+    console.log('35 full-body attacks, 875 atlas cells, hit and return, 4 skills, MP, armor, charge, splash and cancellation OK');
   } finally {await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

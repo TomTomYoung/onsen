@@ -140,7 +140,7 @@ const BattleSound = (() => {
     knife:['slash',1], broom:['sweep',1.24], sling:['hit',1.6], fire:['fire',1],
   };
   const strikes = {
-    cloth:['snap',.94],glove:['hit',.97],kick:['heavy',1.18],palm:['hit',1.23],
+    slash:timbres.knife,cloth:['snap',.94],glove:['hit',.97],kick:['heavy',1.18],palm:['hit',1.23],
     book:['wood',.94],bag:['hit',.78],heavy:['heavy',.8],metal:['metal',1.12],wood:['wood',1.1],
   };
   function impact(action, guarded = false) {
