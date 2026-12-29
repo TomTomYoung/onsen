@@ -44,7 +44,7 @@ const MotionSim=(()=>{
     list.find(v=>v.key==='cover').desc='敵と味方の間に入る。射線が水色に変わった位置で通常攻撃を一度弾く。';
     list.find(v=>v.key==='dodge').desc='通常攻撃を75％の確率で回避する。回避に成功した例を再生。';
     list.find(v=>v.key==='guard').desc='大技を防いで反撃する。通常攻撃は被害を４分の１に抑える。';
-    const order=['act','skill','before','guard','cover','dodge','throw','sweep','item','claw','cannon','tsubame'];
+    const order=['act','skill','before','guard','cover','dodge','throw','sweep','item','quick','pierce','charge','recover','claw','cannon','tsubame'];
     return list.sort((x,y)=>order.indexOf(x.key)-order.indexOf(y.key));
   }
   function fighter(a,slot,x,y,weapon='bare'){
@@ -57,7 +57,7 @@ const MotionSim=(()=>{
     const cover=k==='cover',special=k==='skill',swallow=foe.species===10;
     const reactive=(special&&a.species===16)||k==='rage';
     const aid=!hostile&&special&&a.role==='friend'&&a.skill!==1;
-    const solo=aid||k==='item',support=cover||aid||swallow;
+    const solo=aid||k==='item'||k==='recover'||k==='charge',support=cover||aid||swallow;
     const wide=cover||k==='cannon'||k==='throw'||(k==='act'&&['fire','sling'].includes(weapon));
     const gap=hostile?290:cover?334:wide?306:k==='sweep'?144:Math.min(move.range||208,200)-10;
     const at=480-gap/2, y=257;
@@ -72,7 +72,7 @@ const MotionSim=(()=>{
       }else units.push(other);
     }
     const h=units[0];
-    if(k==='item')u.hp=44;
+    if(k==='item'||k==='recover')u.hp=44;
     if(aid){h.hp=60;h.mp=1;}
     const f={id:foe.key,name:foe.name,move:foe.move,damage:foe.power,enemy:{x:480+gap/2,y},hp:300,max:300,
       units,focus:u.slot,pin:true,period:6500,time:0,cast:0,turn:1,aim:null,action:null,drink:1,
@@ -123,7 +123,8 @@ const MotionSim=(()=>{
     if(!move)throw Error('Unknown motion '+a.code+'/'+key);
     const state=scene(a,move,weapon), {f,u,hostile,incoming,until}=state;
     const saved=fight,frames=[],events=[],marks=[],originals={};
-    const duration=incoming?until+1490:1820,windup=key==='cover'?170:370;
+    const windup=key==='cover'?170:370;
+    let duration=incoming?until+1490:1820;
     const effectNames=['swing','effect','impact','enemy'];
     const note=(time,label)=>marks.push({time,label});
     fight=f;
@@ -137,6 +138,7 @@ const MotionSim=(()=>{
         if((!hostile||state.reactive)&&t===windup){
           u.fill=1;u.ready=t;
           Battle.input('a');
+          if(f.action?.pose!=null)duration=Math.max(duration,t+f.action.contact+f.action.hold+f.action.back+250);
           if(!u.actions)throw Error('Command failed '+a.code+'/'+key);
           if(key==='dodge')u.evasion=100; // show the successful branch
           note(t,f.action?'発動':move.name);

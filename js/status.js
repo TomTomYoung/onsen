@@ -168,7 +168,7 @@ const StatusMenu = (() => {
   function portrait(u) {
     const jobName = u.role==='hero'?'住み込み用務員':u.role==='giant'?'源泉小屋の巨人':u.id===0?'大家兼管理人':address(u.id);
     const state = !u.hp?'戦闘不能':[u.guard&&'防御中',u.shield&&'受け流し',u.evasion&&'身かわし',
-      u.cover && 'かばう',u.queue && '予約　'+u.queue.label].filter(Boolean).join('・') ||
+      u.cover && 'かばう',u.charged && '力ため中',u.queue && '予約　'+u.queue.label].filter(Boolean).join('・') ||
       (u.role==='hero' ? (fight?.practice?'模擬戦':S.mio.fused?'史郎と合体中':'生身') : '同行中');
     const bar = (label,amount,max) => `<div class="st-meter"><div><span>${label}</span><strong>${amount} / ${max}</strong></div>
       <div class="st-bar"><i style="width:${100*amount/max}%"></i></div></div>`;
@@ -193,7 +193,7 @@ const StatusMenu = (() => {
         <button data-next>次へ G</button><small>${editing?key+' に入れる技を選択':'入れ替える枠を選択'}</small></h3>
       <div class="st-slots">${list.map((id,i)=>`<button data-slot="${i}" class="st-slot ${slot===i?'on':''}"><kbd>${Commands.keys[i].toUpperCase()}</kbd><span>${all[id].name}${id==='act'?'・操作':''}</span></button>`).join('')}</div>
       <h3>使える技<small>${list.includes('act')?'装備中の技を選ぶと枠を交換':'仕掛けを使うには「たたかう」を装備'}</small></h3>
-      <div class="st-list">${entries.map(([id,c],i)=>`<button data-command="${i}" class="${(editing?choice===i:list[slot]===id)?'on':''}">
+      <div class="st-list">${entries.map(([id,c],i)=>`<button data-command="${i}" data-move="${id}" class="${(editing?choice===i:list[slot]===id)?'on':''}">
         <kbd>${Commands.shortcut(u,id)||'·'}</kbd><span>${c.name}</span><small>${c.cover?'射線上':c.cost?'気合 −'+c.cost:c.range?'半径 '+c.range:id==='item'?'残り '+(fight?.drink??S.drinks)+' 本':'自分'}</small></button>`).join('')}</div>
       <div class="st-desc"><div><b>${info.name}</b><span>${Commands.rangeText(info)}${info.cost?'　気合 −'+info.cost:''}</span></div>${info.desc}</div>
     </div>`;
@@ -370,7 +370,7 @@ const StatusMenu = (() => {
     if (!editing) slot=(slot+delta+4)%4;
     else {
       const n=Object.keys(defs()).length;
-      choice=(choice+(['ArrowUp','ArrowDown'].includes(k)?2:1)*delta+n)%n;
+      choice=(choice+(['ArrowUp','ArrowDown'].includes(k)?(n>12?3:2):1)*delta+n)%n;
     }
     render();
   }

@@ -44,20 +44,24 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
     await press();
     await p.waitForFunction(()=>S.mio.run.after==='fight');
     const lines = await p.evaluate(()=>S.mio.run.talk);
-    assert.deepEqual(lines.at(-1),['巨人','……あかん。逃げろ！！']);
+    assert.deepEqual(lines.at(-1),['巨人','……あかん、体が勝手に……。逃げろ！！','control']);
     for (let i=1;i<lines.length;i++) await press();
     await p.waitForFunction(()=>document.querySelector('#q-msg').innerText.includes('逃げろ'));
     await shot('warning');
     const used = () => p.evaluate(()=>[...new Set(cells.splice(0))]);
+    await p.waitForFunction(()=>cells.includes(1));
     const normal = await used();
-    assert(normal.includes(0) && !normal.includes(1));
+    assert(normal.indexOf(0)>=0 && normal.indexOf(0)<normal.indexOf(1));
     await p.click('#q-msg');
     await p.waitForFunction(()=>fight?.id==='giant' && cells.includes(1));
     assert.equal(await p.evaluate(()=>S.mio.run.talk.length),0);
     await shot('first-red');
+    // Mio walks to the stake before the stationary battle actor takes over.
+    await p.waitForFunction(()=>fight.time>=1740 && cells.includes('u1'));
     const combat = await used();
     assert(combat.includes(1) && combat.includes('u0') && combat.includes('u1'));
     console.log('31 combatants and attack frame / last line directly to red giant OK');
+    await used();
     await p.evaluate(()=>{
       const d=fight;
       Battle.reset();
@@ -67,23 +71,24 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
     await p.waitForFunction(()=>RpgPaint.braced(S.mio.run));
     await shot('braced');
     let phase=await used();
-    assert(phase.includes(1) && !phase.includes(11));
-    await press();await press();await press();
-    await p.waitForFunction(()=>cells.includes(11));
-    await p.waitForTimeout(810);
-    await shot('separated');
+    assert(phase.includes(13) && !phase.includes(11));
+    for(let i=0;i<3;i++)await press();
+    await p.waitForFunction(()=>S.mio.run.talk[0]?.[2]==='lift' && cells.includes(13));
+    await shot('lift');
+    await press();
+    await p.waitForFunction(()=>S.mio.run.talk[0]?.[2]==='flow' && !RpgPaint.braced(S.mio.run));
     phase=await used();
-    assert(phase.includes(14));
+    assert(phase.includes(13)&&!phase.includes(11));
     await p.evaluate(()=>{
       S.mio.joined=true;
       Object.assign(S.mio.run,{map:'town',x:769,y:959,talk:[],after:'',step:'downhill'});
       MioField.tick(0,0);
     });
     await press();
-    await p.waitForFunction(()=>S.mio.run.after==='plaza' && cells.includes(12));
+    await p.waitForFunction(()=>S.mio.run.after==='plaza' && cells.includes(13));
     await p.waitForTimeout(570);
     await shot('sign');
-    console.log('Arm attached before the fall / detached wrist / returning giant OK');
+    console.log('Recovery / lifting the saucer / returning giant OK');
     await p.evaluate(()=>{ Battle.practice(); field.scene.pause(); });
     await used();
     await p.evaluate(()=>{

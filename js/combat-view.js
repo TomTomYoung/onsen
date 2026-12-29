@@ -198,7 +198,7 @@ const BattleView = (() => {
       }
       if (dialog)
         box.querySelectorAll('button').forEach((b, i) => b.classList.toggle('chosen', dialog.cursor === i));
-      const id = [Math.floor(now/25), f.focus, wet, target?.id, selected.id,Weapons.get(hero).id, f.fx.length,
+      const id = [f.action?.pose!=null?f.action.elapsed:Math.floor(now/25), f.focus, wet, target?.id, selected.id,Weapons.get(hero).id, f.fx.length,
         hero.queue?.key, f.hp, hero.x, hero.y, f.props.filter(o=>o.spent).length].join(':');
       if (id === stamp) return;
       stamp = id;
@@ -390,8 +390,10 @@ const BattleView = (() => {
       }
       const act = f.action;
       // Sort sprites at their displayed feet. Their home coordinates never move.
+      const pose=AttackArt.sample(act);
       let progress = 0;
-      if (act) {
+      if (pose) progress=pose.progress;
+      else if (act) {
         const { elapsed, contact, hold, back } = act;
         const returning = elapsed - contact - hold;
         progress = returning > 0 ? (1 - Math.min(1, returning / back)) ** 2
@@ -414,11 +416,14 @@ const BattleView = (() => {
       }
       const list = f.units.concat(enemies.map(e=>({...e,enemy:true})))
         .map(u => ({ u, dy: u.slot === act?.slot ? act.dy * progress : 0 }))
-        .sort((a, b) => a.u.y + a.dy - b.u.y - b.dy);
+        .sort((a, b) => {
+          if (pose && (a.u.slot===act.slot || b.u.slot===act.slot)) return a.u.slot===act.slot?1:-1;
+          return a.u.y + a.dy - b.u.y - b.dy;
+        });
 
       for (const {u, dy} of list) {
         const moving = u.slot === act?.slot;
-        let x = Math.round(u.x + (moving ? act.dx * progress : 0)),
+        let x = Math.round(u.x + (moving ? act.dx * progress + (pose?.shift||0) : 0)),
           y = Math.round(u.y + dy);
         if (u.enemy) {
           if (isTarget(u)) ellipse(x,y,u.slot===-1 && f.index===3?97:45,16,'#ffc13558','#ffe887',4);
@@ -489,19 +494,27 @@ const BattleView = (() => {
         }
         if (active && !gallery) ellipse(x, y, 30, 12, '#ffdf7b59', '#ffe375', 4);
         if (u.blink > now) x += Math.sin(now / 11) * 6;
-        if (u.role === 'giant') giant(x,y,.85,'pal',now);
+        if (u.charged) {
+          ellipse(x,y-2,26,8,'#ffa82e36','#ffda70',2);
+          for (let i=0;i<6;i++) {
+            const k=(now/800+i/6)%1;
+            rect(x+(i%2?1:-1)*(22+i%3*4),y-11-k*46,3,6,'#ffdb7c');
+          }
+        }
+        if (moving && pose) AttackArt.draw(c,act,pose,x,y);
+        else if (u.role === 'giant') giant(x,y,.85,'pal',now);
         else if (u.form || (moving && act.kick)) {
           AkaneArt.battlePose(c,moving && act.kick ? 'yKick' : u.form,x,y,(moving?act.targetX:f.enemy.x)<u.x);
         }
         else BattleArt.actor(c,u.id,x,y,(moving?act.targetX:f.enemy.x)<u.x,
           moving ? progress : 0,u.guard,now<u.step?u.walk/10:0);
-        if (!u.form && !u.guard && (!moving || act.weapon)) {
+        if (!(moving && pose) && !u.form && !u.guard && (!moving || act.weapon)) {
           const id=moving?act.weapon:Weapons.get(u).id;
           WeaponArt.held(c,id,x,y,(moving?act.targetX:f.enemy.x)<u.x,moving?progress:0,moving);
         }
         if (!u.slot && f.shoulder && !f.rescued) giant(x<96?x+68:x-70,y-10,.72,'pal',now);
         if(gallery)continue;
-        const badge = u.bound>now?'拘束中':u.poison?'毒 ×'+u.poison:active ? '▼ ' + u.name : u.ready !== null ? '待機' : String(u.slot+1)+' '+u.name;
+        const badge = u.bound>now?'拘束中':u.poison?'毒 ×'+u.poison:u.charged?'力ため中':active ? '▼ ' + u.name : u.ready !== null ? '待機' : String(u.slot+1)+' '+u.name;
         block(x, y - 83, 36, y + 16);
         if (a && !a.smash && a.slot === u.slot) {
           ellipse(x, y, 32, 13, lane?.stop?'#57ffe833':'#f2414433', lane?.stop?tide:'#ff665f', 3);
@@ -539,6 +552,8 @@ const BattleView = (() => {
           c.fillStyle=j%2?'#fff7be':'#6afff5';
           c.fillRect(10+u*56,-2,18*(1-u),4);
         }
+      } else if (e.impact && e.sign) {
+        AttackArt.impact(c,e,age);
       } else if (e.impact) {
         BattleArt.impact(c,e.x,e.y,Math.min(1,age/(e.heavy?340:235)),e.heavy,e.enemy);
       } else if (e.fire) {

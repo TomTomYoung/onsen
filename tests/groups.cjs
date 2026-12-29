@@ -114,7 +114,9 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
     await p.keyboard.press('a');await advance(12);
     assert.deepEqual(await hp(),[['enemy',9]]);
     assert.deepEqual(await p.evaluate(()=>[fight.units[0].dealt,Growth.reward(fight)]),[43,51]);
-    await p.keyboard.press('a');await advance(45);
+    await p.keyboard.press('a');
+    // Let the ally finish her full return before the queued bottle lands.
+    await p.evaluate(()=>{for(let i=0;i<70 && !fight.result;i++)Battle.tick(100)});
     assert.equal(await p.evaluate(()=>fight.result),'won');
     assert.match(await p.innerText('#combat .growth'),/EXP ＋51/);
     await p.keyboard.press('a');

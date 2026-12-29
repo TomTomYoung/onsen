@@ -226,3 +226,11 @@ body:has(#restart:not([hidden])) #tips {display:none}
 .growth b {color:#ffdb83;font-size:17px}
 .growth + .score-reward {padding:8px 0;line-height:1.27;font-size:16px}
 .score:has(.growth) .score-row {min-height:36px;line-height:34px}
+
+/* All available skills remain visible above the command description. */
+#status .st-setup .st-list:has(button:nth-child(11)) {gap:3px 6px}
+#status .st-setup .st-list:has(button:nth-child(11)) button {height:26px;padding:0 6px;white-space:nowrap}
+#status .st-list kbd {line-height:21px}
+#status .st-setup .st-list:has(button:nth-child(13)) {grid-template-columns:repeat(3,minmax(0,1fr))}
+#status .st-setup .st-list:has(button:nth-child(13)) button {height:30px;font-size:14px;gap:3px;padding:0 3px}
+#status .st-list:has(button:nth-child(13)) small {font-size:12px}

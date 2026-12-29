@@ -92,7 +92,7 @@ const Battle = (() => {
   }
   function fx(p, text, color = '#fff1a4', dy = 76) {
     fight.fx.push({ x: p.x, y: p.y - dy, text, color, born: fight.time });
-    if (/^(全回復|手当て|牛乳)/.test(text))
+    if (/^(全回復|手当て|牛乳|深呼吸)/.test(text))
       fight.fx.push({ heal:true, x:p.x, y:p.y, born:fight.time });
   }
   function focus(i, pin = false) {
@@ -525,6 +525,8 @@ const Battle = (() => {
     if (!target) reason = c.target === 'hero' ? '用務員が範囲外' : '範囲内に対象なし';
     else if (c.cover && u.cover) reason='かばう構え中';
     else if (c.cover && !f.units.some(v=>v!==u&&v.hp)) reason='味方がいない';
+    else if (id==='charge' && u.charged) reason='力ため済み';
+    else if (id==='recover' && u.hp>=u.max) reason='HP満タン';
     else if (c.cost > u.mp) reason = '気合が足りない';
     else if (id === 'item' && u.role !== 'giant' && (!f.drink || u.hp >= u.max))
       reason = f.drink ? 'HP満タン' : '牛乳がない';
@@ -541,7 +543,11 @@ const Battle = (() => {
     if (id === 'item' && u.role !== 'giant') hint = 'HP＋30 ×' + f.drink;
     if (id === 'dodge') hint = '回避率 75％';
     if (id === 'sweep') hint = '敵全員 ×' + opts.length + '　−2';
-    if (id === 'act') hint = target?.type ? target.name : Weapons.get(u).name+'　'+c.range;
+    if (id === 'act') hint = target?.type ? target.name : (u.charged?'威力２倍':c.strike)+'　'+c.range;
+    if (id === 'charge') hint = '通常威力２倍';
+    if (id === 'recover') hint = 'HP＋18　−2';
+    if (id === 'quick') hint = 'ゲージ半分　−1';
+    if (id === 'pierce') hint = '装甲無視　−2';
     return { ...c, id, opts, targetKind:c.target, target, label, hint:reason || hint, reason, key:Commands.shortcut(u,id)?.toLowerCase() };
   }
   function commands(u) {
@@ -629,8 +635,12 @@ const Battle = (() => {
       if ((kind === 0 && h.hp <= h.max-12) || (kind === 2 && !h.shield) || (kind === 3 && h.mp<=3))
         return request(u,'skill','cpu');
     }
+    if (u.hp<=u.max-18 && usable('recover')) return request(u,'recover','cpu');
     const attacks = items.filter(c=>single(c) && !c.reason);
-    for (const id of ['skill','act','throw']) {
+    if (usable('charge') && Commands.shortcut(u,'act') && !attacks.some(c=>c.id==='act' && c.opts.some(t=>!t.type)))
+      return request(u,'charge','cpu');
+    const order=u.charged?['act','skill','pierce','quick','throw']:['skill','pierce','quick','act','throw'];
+    for (const id of order) {
       const hit = attacks.find(c=>c.id===id)?.opts.find(t=>!t.type);
       if (hit) return request(u,id,'cpu',hit.id);
     }
@@ -737,7 +747,20 @@ const Battle = (() => {
     } else if (id === 'dodge') {
       u.evasion = 75;
       fx(u,'回避率 75％','#96ffee');
-    } else if (id === 'throw') hit = 10;
+    } else if (id === 'charge') {
+      u.charged = true;
+      fx(u,'力ため','#ffe487');
+      BattleSound.effect('sweep',.22,.75);
+    } else if (id === 'recover') {
+      const gain = Math.min(18,u.max-u.hp);
+      u.hp += gain;
+      fx(u,'深呼吸 ＋'+gain,'#9dffce');
+      BattleSound.effect('swing',.16,.68);
+    } else if (id === 'quick') {
+      hit = Math.ceil(base*.75);
+      u.fill = .5;
+    } else if (id === 'pierce') hit = Math.ceil(base*1.25);
+    else if (id === 'throw') hit = 10;
     else if (id === 'sweep') {
       BattleSound.swing(u, {weapon:'broom'});
       BattleSound.effect('hit');
@@ -754,7 +777,8 @@ const Battle = (() => {
       u.hp += gain;
       fx(u,'牛乳 ＋'+gain,'#85ffc0');
     } else if (id === 'act') {
-      hit = base;
+      hit = u.charged ? base*2 : base;
+      u.charged = false;
       u.mp += Weapons.get(u).id==='bat'?2:1;
     } else if (id === 'skill') {
       const skill = u.role === 'friend' ? residents[u.id].skill : null;
@@ -776,6 +800,12 @@ const Battle = (() => {
     if (hit) {
       u.dir = direction(target.x-u.x,target.y-u.y);
       lunge(u.slot, target.slot, hit, id==='skill');
+      if (id === 'quick' || id === 'pierce') {
+        // Close techniques use the actor's own strike, with no weapon splash or projectile.
+        f.action.quick = id==='quick';
+        f.action.pierce = f.action.heavy = id === 'pierce';
+        AttackArt.attach(f.action,u,f,'bare',id==='quick'?1000:2000);
+      }
       if (id === 'throw') f.action.projectile = true;
       if (id === 'claw') Object.assign(f.action,{weapon:'wrench',claw:true});
       if (id === 'cannon') Object.assign(f.action,{weapon:'fire',beam:true,projectile:true,contact:360});
@@ -783,6 +813,12 @@ const Battle = (() => {
       if (id === 'act') {
         const a = f.action;
         a.weapon = Weapons.get(u).id;
+        if (hit!==base) a.splashBase = base;
+        AttackArt.attach(a,u,f,a.weapon);
+        if (a.pose!=null) {
+          const move=AttackData[a.pose].move;
+          say(u.name+'　'+move,1400);
+        }
         if (a.weapon === 'fire' || a.weapon === 'sling') {
           a.projectile = true;
           a.contact = a.weapon==='fire' ? 440 : 260;
@@ -829,8 +865,12 @@ const Battle = (() => {
       if (a.slot < 0) {
         BattleSound.enemy(f, a.slot, 'effort', a.heavy);
         BattleSound.enemy(f, a.slot, 'launch', a.heavy);
-      } else BattleSound.swing(f.units[a.slot], a);
+      } else if (a.pose==null) BattleSound.swing(f.units[a.slot], a);
     }
+    // Allow the wind-up to play before the swing. Test the crossing once,
+    // including after resuming a save in the middle of an attack.
+    if (a.pose!=null && a.elapsed<a.contact-150 && a.elapsed+ms>=a.contact-150)
+      BattleSound.swing(f.units[a.slot],a);
     a.elapsed += ms;
     if (!a.struck && a.elapsed >= a.contact) {
       a.struck = true;
@@ -860,12 +900,13 @@ const Battle = (() => {
         if (!a.heavy) target.evasion = 0;
         f.turn++;
       } else {
-        f.fx.push({impact:true,x:a.targetX,y:a.targetY-38,born:f.time,heavy:a.heavy,enemy:false});
+        f.fx.push({impact:true,x:a.impactX??a.targetX,y:a.impactY??(a.targetY-38),
+          born:f.time,heavy:a.heavy,enemy:false,sign:a.sign,quick:a.quick,pierce:a.pierce});
         const source = f.units[a.slot], all = enemies(), target = all.find(t=>t.slot===a.victim);
         const radius = ({fire:155, broom:100, paddle:125})[a.weapon];
         if (target) {
           BattleSound.impact(a);
-          damage(a.amount, source, target, a.weapon==='wrench');
+          damage(a.amount, source, target, a.pierce||a.weapon==='wrench');
         }
         if (target && a.claw && f.aim?.enemy===target.slot && !f.aim.smash && !f.ridge) {
           f.aim=null;
@@ -886,8 +927,9 @@ const Battle = (() => {
           }
         } else if (target && radius) {
           f.fx.push({burst:true, fire:a.weapon==='fire', x:target.x,y:target.y,r:radius,born:f.time});
+          const splash=a.splashBase??a.amount;
           for (const other of all) if (other!==target && dist(other,target)<=radius)
-            damage(a.weapon==='fire'?a.amount:Math.ceil(a.amount/2), source, other);
+            damage(a.weapon==='fire'?splash:Math.ceil(splash/2), source, other);
         }
       }
     }

@@ -119,3 +119,14 @@ footer button{font-size:13px;padding:4px;border-color:transparent;background:non
 }
 @media(max-width:370px){#rewind{display:none}#groups small{display:none}#expand{padding:0 5px}.find{gap:3px}nav a{font-size:10px}#name{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Balance the two rows of allied commands without stretching the last pair. */
+@media(min-width:851px){
+  #moves:has(button:nth-child(11)){display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+  #moves:has(button:nth-child(13)){grid-template-columns:repeat(8,minmax(0,1fr))}
+  #moves:has(button:nth-child(11)) button{padding-inline:2px}
+  #moves button.long{font-size:13px}
+}
+@media(min-width:851px) and (max-width:1080px){
+  #moves:has(button:nth-child(13)){grid-template-columns:repeat(4,minmax(0,1fr))}
+}
