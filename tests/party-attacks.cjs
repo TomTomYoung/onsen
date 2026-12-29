@@ -40,11 +40,13 @@ const path=require('node:path');
       }
       const advance=n=>{while(n>0){Battle.tick(Math.min(100,n));n-=100}};
       const seen=new Set(), draw=CanvasRenderingContext2D.prototype.drawImage;
+      const sheets=new Map([['partyAttacks',art.partyAttacks],...WeaponAttacks.map(c=>[c.sheet,art[c.sheet]])]
+        .map(([name,img])=>[img,name]));
       CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
-        if (img===art.partyAttacks || img===art.mioKnife){
+        if (sheets.has(img)){
           const [x,y,w,h]=args;
           ok(w===128&&h===112&&x>=0&&y>=0&&x+w<=img.width&&y+h<=img.height,'source rect');
-          seen.add((img===art.mioKnife?'knife/':'')+x+','+y);
+          seen.add(sheets.get(img)+'/'+x+','+y);
         }
         return draw.call(this,img,...args);
       };
@@ -77,7 +79,7 @@ const path=require('node:path');
         advance(1);
         const hit=fight.fx.find(e=>e.impact);
         ok(a.struck && hit && hit.x===a.impactX && hit.y===a.impactY && AttackArt.sample(a).tick===clip.contact,'missed impact '+i);
-        ok(fight.hp===hp-base && u.dealt===base && u.mp===1,'damage '+i);
+        ok(fight.hp===hp-base && u.dealt===base && u.mp===(clip.weapon==='bat'?2:1),'damage '+i);
         shots.add(a.pose);
         // A serialized action must not replay damage on recovery.
         fight.action=JSON.parse(JSON.stringify(a));
@@ -120,12 +122,13 @@ const path=require('node:path');
       ok(u.dealt===34+17,'charged fire damage '+u.dealt);
       // When Mio is equipped, close techniques must not switch to the
       // personal towel sheet. Throwing a bottle must leave the fist empty.
-      for (const id of ['knife','sword','fire','sling']) for (const skill of ['quick','pierce']) {
+      for (const id of ['knife','sword','bat','pipe','fire','sling']) for (const skill of ['quick','pierce']) {
         reset();u=fight.units[1];
         Object.assign(u,{x:605,y:253,mp:6,target:'enemy',trialWeapon:id});
         ready(u);bind(0,skill);Battle.input('2');Battle.input('a');
         const a=fight.action;
-        ok(a?.slot===1&&(id==='knife'?a.pose===34:a.pose==null)&&!a.weapon&&!a.projectile,'personal weapon returned '+skill);
+        const expected={knife:34,sword:35,bat:36}[id];
+        ok(a?.slot===1&&a.pose===expected&&!a.weapon&&!a.projectile,'personal weapon returned '+skill);
         ok(a.hand===(['sling','fire'].includes(id)?null:id),'wrong close weapon '+id);
         advance(a.contact);
         ok(a.sign===-1&&a.struck&&fight.escorts[0].hp===40,'wrong mirrored strike');
@@ -133,7 +136,7 @@ const path=require('node:path');
       }
       return [shots.size,seen.size];
     });
-    assert.deepEqual(stats,[35,875]);assert.deepEqual(errors,[]);
-    console.log('35 full-body attacks, 875 atlas cells, hit and return, 4 skills, MP, armor, charge, splash and cancellation OK');
+    assert.deepEqual(stats,[37,925]);assert.deepEqual(errors,[]);
+    console.log('37 full-body attacks, 925 atlas cells, hit and return, 4 skills, MP, armor, charge, splash and cancellation OK');
   } finally {await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

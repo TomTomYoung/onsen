@@ -4,8 +4,9 @@
 const AttackArt = (() => {
   const scale=84/96;
   const equipped=new Map();
-  AttackData.forEach((clip,i)=>{
-    if(clip.sheet)equipped.set(clip.actorId+'/'+clip.weapon,i);
+  WeaponAttacks.forEach(clip=>{
+    const pose=AttackData.push(clip)-1;
+    equipped.set(clip.actorId+'/'+clip.weapon,pose);
   });
   function lookup(u, weapon) {
     if (u.role==='hero') return ({bare:31,sword:32,wrench:33})[weapon];

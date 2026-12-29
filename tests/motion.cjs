@@ -11,6 +11,8 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../mo
     const p=await browser.newPage({viewport:{width:1280,height:820}});
     const errors=[],requests=[];
     p.setDefaultTimeout(10000);
+    // The self-contained gallery and the full game also decode their local art on navigation.
+    p.setDefaultNavigationTimeout(30000);
     p.on('pageerror',e=>errors.push(e.message));
     p.on('request',r=>requests.push(r.url()));
     await p.addInitScript(()=>{
@@ -38,32 +40,38 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../mo
     assert.equal(await p.textContent('#motion'),'たたかう');
     await p.click('#hit');
     assert.match(await p.textContent('#phase'),/命中.*14\/25/);
-    await p.fill('#search','カッター');await p.press('#search','Enter');
-    assert.equal(await p.evaluate(()=>location.hash),'#01/act/knife');
-    await p.click('#hit');assert.equal(await pos(),970);
-    await p.click('#drawings');
-    assert.equal(await p.evaluate(()=>location.hash),'#01/act/knife/art');
-    assert.match(await p.textContent('#phase'),/命中.*14\/25/);
-    await p.keyboard.press('ArrowLeft');assert.match(await p.textContent('#phase'),/原画.*13\/25/);
-    await p.keyboard.press('ArrowRight');assert.equal(await pos(),970);
-    const cells=await p.evaluate(()=>{
-      const seek=document.querySelector('#seek'),ctx=document.querySelector('#stage').getContext('2d');
-      const draw=ctx.drawImage,distinct=new Set();
-      ctx.drawImage=function(sheet,x,y,...args){
-        if(sheet!==art.mioKnife)throw Error('Extra layer in artwork view');
-        distinct.add(x+','+y);
-        return draw.call(this,sheet,x,y,...args);
-      };
-      seek.value=0;seek.dispatchEvent(new Event('input'));
-      for(let i=1;i<=25;i++){
-        if(!document.querySelector('#phase').textContent.endsWith('　'+i+'/25'))throw Error('step '+i);
-        document.querySelector('#forward').click();
-      }
-      ctx.drawImage=draw;return distinct.size;
-    });
-    assert.equal(cells,25);
-    await p.reload();await ready();assert.equal(await p.getAttribute('#drawings','aria-pressed'),'true');
-    await p.click('#drawings');await p.click('#hit');
+    for(const [query,id,sheet,time,hit] of [
+      ['カッター','knife','mioKnife',970,14],
+      ['木刀の振り下ろし','sword','mioSword',1120,15],
+      ['金属バット','bat','mioBat',1170,13]
+    ]){
+      await p.fill('#search',query);await p.press('#search','Enter');
+      assert.equal(await p.evaluate(()=>location.hash),'#01/act/'+id);
+      await p.click('#hit');assert.equal(await pos(),time);
+      await p.click('#drawings');
+      assert.equal(await p.evaluate(()=>location.hash),'#01/act/'+id+'/art');
+      assert.equal(await p.textContent('#phase'),'命中　'+hit+'/25');
+      await p.keyboard.press('ArrowLeft');assert.equal(await p.textContent('#phase'),'原画　'+(hit-1)+'/25');
+      await p.keyboard.press('ArrowRight');assert.equal(await pos(),time);
+      const cells=await p.evaluate(expected=>{
+        const seek=document.querySelector('#seek'),ctx=document.querySelector('#stage').getContext('2d');
+        const draw=ctx.drawImage,distinct=new Set();
+        ctx.drawImage=function(sheet,x,y,...args){
+          if(sheet!==art[expected])throw Error('Extra layer in artwork view');
+          distinct.add(x+','+y);
+          return draw.call(this,sheet,x,y,...args);
+        };
+        seek.value=0;seek.dispatchEvent(new Event('input'));
+        for(let i=1;i<=25;i++){
+          if(!document.querySelector('#phase').textContent.endsWith('　'+i+'/25'))throw Error('step '+i);
+          document.querySelector('#forward').click();
+        }
+        ctx.drawImage=draw;return distinct.size;
+      },sheet);
+      assert.equal(cells,25);
+      await p.reload();await ready();assert.equal(await p.getAttribute('#drawings','aria-pressed'),'true');
+      await p.click('#drawings');await p.click('#hit');
+    }
     await p.click('[data-weapon="bare"]');await p.click('#hit');
     assert.match(await p.textContent('#description'),/手ぬぐい打ち/);
     await p.click('[data-action="cover"]');
@@ -111,7 +119,7 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../mo
         if (image===art.battleCast) layers.push('original');
         if (image===art.battleReady) layers.push('empty');
         if (image===art.partyAttacks) layers.push('full');
-        if (image===art.mioKnife) layers.push('cutter');
+        for(const {sheet} of WeaponAttacks)if(image===art[sheet])layers.push(sheet);
         return draw.call(this,image,...args);
       };
       WeaponArt.held=(c,id,...args)=>{
@@ -151,8 +159,8 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../mo
               check(hit.action.weapon===w&&f.hp<f.max,'weapon impact');
               check(frames[impact.time/10-1].hp===f.max&&hit.hp===f.hp,'hit count');
             }
-            const cutter=a.code==='01'&&w==='knife';
-            if(key==='act' && a.group==='ally' && (cutter||w==='bare'||a.role==='hero'&&['wrench','sword'].includes(w))) {
+            const sheet=a.code==='01'&&({knife:'mioKnife',sword:'mioSword',bat:'mioBat'})[w];
+            if(key==='act' && a.group==='ally' && (sheet||w==='bare'||a.role==='hero'&&['wrench','sword'].includes(w))) {
               const poses=frames.filter(f=>f.action).map(f=>AttackArt.sample(f.action)?.frame);
               check(!poses.includes(undefined)&&new Set(poses).size===25,'full body poses');
               check(!frames.at(-1).action,'incomplete return');
@@ -166,8 +174,8 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../mo
               BattleView.drawMotion(ctx,s,solo);
               if(key!=='act'||a.group!=='ally'||w==='bare')continue;
               check(!layers.includes('original'),'personal prop behind equipment');
-              if(cutter){
-                check(layers.join()==='cutter'&&!equipment.length,'wrong hand or duplicate blade');
+              if(sheet){
+                check(layers.join()===sheet&&!equipment.length,'wrong hand or duplicate blade');
               }else if(s.action?.pose!=null){
                 check(layers.join()==='full'&&!equipment.length,'extra weapon on full pose');
               }else{

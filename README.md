@@ -16,16 +16,22 @@
 
 [澪の手ぬぐい打ち](https://tomtomyoung.github.io/onsen/motion.html#01/act/bare)　／　[悠介の大レンチ](https://tomtomyoung.github.io/onsen/motion.html#00/act/wrench)　／　[巨人の巨拳](https://tomtomyoung.github.io/onsen/motion.html#31/act/bare)
 
-住人30人と巨人の標準攻撃、悠介の素手・木刀・大レンチ、澪のカッターは、１動作25枚の全身画を使います。全35種の絵と足運びを本編と図鑑で共有し、各技の打点で一度だけダメージと効果音を出します。図鑑の検索欄には「手ぬぐい打ち」などの技名も入力できます。
+住人30人と巨人の標準攻撃、悠介の素手・木刀・大レンチ、澪のカッター・木刀・金属バットは、１動作25枚の全身画を使います。全37種の絵と足運びを本編と図鑑で共有し、各技の打点で一度だけダメージと効果音を出します。図鑑の検索欄には「手ぬぐい打ち」などの技名も入力できます。
 
-[澪のカッターの切り下ろし](https://tomtomyoung.github.io/onsen/motion.html#01/act/knife)は、構えから右手にカッターを握り、踏み込んで14枚目で斬り、膝を沈めて跳び戻ります。攻撃開始から0.60秒で命中します。[原画表示](https://tomtomyoung.github.io/onsen/motion.html#01/act/knife/art)では左右キーで全身画を１枚ずつ送れます。H で命中した絵に移動し、「戦闘に戻る」で同じ時刻の打点を確認できます。
+[澪のカッターの切り下ろし](https://tomtomyoung.github.io/onsen/motion.html#01/act/knife)は、構えから右手にカッターを握り、踏み込んで14枚目で斬り、膝を沈めて跳び戻ります。攻撃開始から0.60秒で命中します。
+
+[澪の木刀](https://tomtomyoung.github.io/onsen/motion.html#01/act/sword)は両手で振りかぶり、前足を着いて15枚目（0.75秒）で振り下ろします。[金属バット](https://tomtomyoung.github.io/onsen/motion.html#01/act/bat)は前膝を上げてから腰を回し、13枚目（0.80秒）で横に打ち抜きます。標準攻撃の気合は木刀が＋1、金属バットが＋2です。
+
+[原画表示](https://tomtomyoung.github.io/onsen/motion.html#01/act/sword/art)では左右キーで全身画を１枚ずつ送れます。H で命中した絵に移動し、「戦闘に戻る」で同じ時刻の打点を確認できます。
 
 武器を装備すると、手ぬぐいや本などを外した戦闘用の絵に切り替わります。武器を外すと各自の標準攻撃に戻ります。全身画がない組み合わせでは、キャラごとの握り位置に合わせて武器を描き、刃先や打面が届く位置で踏み込みを止めます。
 
 本編と同じ戦闘処理を図鑑用の配置とステータスで実行し、記録した各コマを再生します。「身かわし」は回避成功時の例です。セーブデータは読み書きしません。
 
-- 編集用の単体版から再取り込みする場合は、Node.js と sharp を用意し、`node tools/import-party-attacks.cjs Onsen-Party.html` を実行します。生成済みの画像と動作データは本体に同梱しています。
-- `node tests/party-attacks.cjs` で875枚の参照位置、命中前後のHP、４つの追加コマンドを確認します。
+- 武器別の専用画は `js/weapon-attacks.js` に登録します。保存した戦闘の動作番号を保つため、新しい動作は末尾に追加します。本編・図鑑・図鑑の単体版はこの一覧から画像を読み込みます。
+- 最初の34種を編集用の単体版から再取り込みする場合は、Node.js と sharp を用意し、`node tools/import-party-attacks.cjs Onsen-Party.html` を実行します。生成済みの画像と動作データは本体に同梱しています。
+- `node tests/party-attacks.cjs` で925枚の参照位置、命中前後のHP、４つの追加コマンドを確認します。
+- `node tests/weapon-frames.cjs`（sharp が必要）で武器別の全身画の重複、枠からのはみ出し、命中点の画素を確認します。
 - `node tools/revision.cjs` で本編と図鑑の参照先を更新します。
 - `node tools/motion-portable.cjs Onsen-Motions.html` で画像・効果音を含む単体版を作成できます。
 - `node tests/motion.cjs` で全キャラクター・武器・再生操作を検査します。単体版を検査するときは引数にそのファイルを指定します。
