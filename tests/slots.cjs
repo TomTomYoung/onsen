@@ -69,7 +69,13 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname, 
     const contact = await read();
     await advance(1500);
     assert.deepEqual(await read(),contact);
-    await key('Space'); await advance(500);
+    await key('Space');
+    // The starting stick shares the hero's two-handed overhead drawings.
+    assert.equal(contact.action.weapon,'stick');
+    assert.equal(contact.action.contact,Math.round(47*1000/60));
+    await advance(contact.action.contact-contact.action.elapsed-1);
+    assert.equal((await read()).escorts[0].hp,40);
+    await advance(1);
     d = await read();
     assert.equal(d.escorts[0].hp,26); assert.equal(d.hp,269);
     console.log('Field controls, individual slots, pause during charge + impact, W/E, F for enemy and prop OK');

@@ -146,7 +146,10 @@ const BattleSound = (() => {
   function impact(action, guarded = false) {
     if (guarded) return effect('guard');
     const clip=action.pose==null?null:AttackData[action.pose];
-    const [kind, pitch] = strikes[clip?.sound] || timbres[clip?.weapon||action.weapon] || (action.heavy ? ['heavy',1] : ['hit',1]);
+    const item=action.weapon||action.hand;
+    const equipped=item && item!=='bare' && timbres[item];
+    const [kind, pitch] = equipped || strikes[clip?.sound] || timbres[clip?.weapon||item] ||
+      (action.heavy ? ['heavy',1] : ['hit',1]);
     effect(kind, action.slot < 0 ? .32 : .38, pitch);
   }
   const levels = {cry:.26, effort:.21, launch:.16, impact:.38};

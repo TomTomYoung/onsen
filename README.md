@@ -22,13 +22,15 @@
 
 [澪の木刀](https://tomtomyoung.github.io/onsen/motion.html#01/act/sword)は両手で振りかぶり、前足を着いて15枚目（0.75秒）で振り下ろします。[金属バット](https://tomtomyoung.github.io/onsen/motion.html#01/act/bat)は前膝を上げてから腰を回し、13枚目（0.80秒）で横に打ち抜きます。標準攻撃の気合は木刀が＋1、金属バットが＋2です。
 
+[武器系統と作画手順](docs/weapon-motion.md)　同系統の武器は人物ごとに同じ構え・足運び・命中コマを使います。[悠介の大レンチとハンマー](https://tomtomyoung.github.io/onsen/motion.html#00/act/wrench/compare)、[澪の金属バットと鉄パイプ](https://tomtomyoung.github.io/onsen/motion.html#01/act/bat/compare)を「並べて比較」で同時再生できます。一時停止したまま同系統の武器を選ぶと、そのコマを保って持ち替えます。
+
 [原画表示](https://tomtomyoung.github.io/onsen/motion.html#01/act/sword/art)では左右キーで全身画を１枚ずつ送れます。H で命中した絵に移動し、「戦闘に戻る」で同じ時刻の打点を確認できます。
 
 武器を装備すると、手ぬぐいや本などを外した戦闘用の絵に切り替わります。武器を外すと各自の標準攻撃に戻ります。全身画がない組み合わせでは、キャラごとの握り位置に合わせて武器を描き、刃先や打面が届く位置で踏み込みを止めます。
 
 本編と同じ戦闘処理を図鑑用の配置とステータスで実行し、記録した各コマを再生します。「身かわし」は回避成功時の例です。セーブデータは読み書きしません。
 
-- 武器別の専用画は `js/weapon-attacks.js` に登録します。保存した戦闘の動作番号を保つため、新しい動作は末尾に追加します。本編・図鑑・図鑑の単体版はこの一覧から画像を読み込みます。
+- 人物・系統別の基準原画は `js/weapon-attacks.js` に登録します。保存した戦闘の動作番号を保つため、新しい動作は末尾に追加します。本編・図鑑・図鑑の単体版はこの一覧から画像を読み込みます。
 - 最初の34種を編集用の単体版から再取り込みする場合は、Node.js と sharp を用意し、`node tools/import-party-attacks.cjs Onsen-Party.html` を実行します。生成済みの画像と動作データは本体に同梱しています。
 - `node tests/party-attacks.cjs` で925枚の参照位置、命中前後のHP、４つの追加コマンドを確認します。
 - `node tests/weapon-frames.cjs`（sharp が必要）で武器別の全身画の重複、枠からのはみ出し、命中点の画素を確認します。

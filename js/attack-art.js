@@ -4,15 +4,28 @@
 const AttackArt = (() => {
   const scale=84/96;
   const equipped=new Map();
-  WeaponAttacks.forEach(clip=>{
-    const pose=AttackData.push(clip)-1;
-    equipped.set(clip.actorId+'/'+clip.weapon,pose);
-  });
+  function register(actorId,weapon,pose){
+    const family=WeaponMotion.of(weapon);
+    const key=actorId+'/'+family.id;
+    if(family.base!==weapon||equipped.has(key))throw Error('Invalid source drawing: '+key);
+    equipped.set(key,pose);
+  }
+  register(-1,'sword',32);
+  register(-1,'wrench',33);
+  WeaponAttacks.forEach(clip=>register(clip.actorId,clip.weapon,AttackData.push(clip)-1));
   function lookup(u, weapon) {
-    if (u.role==='hero') return ({bare:31,sword:32,wrench:33})[weapon];
-    if (weapon!=='bare') return equipped.get(u.id+'/'+weapon);
+    if(weapon!=='bare')return equipped.get((u.role==='hero'?-1:u.id)+'/'+WeaponMotion.of(weapon)?.id);
+    if(u.role==='hero')return 31;
     if (u.role==='giant') return 30;
     if (u.role==='friend'||u.role==='guest') return u.id;
+  }
+  function details(u,weapon){
+    const clip=AttackData[lookup(u,weapon)];
+    if(!clip)return null;
+    const family=WeaponMotion.of(weapon);
+    const move=weapon===family.base?clip.move:
+      clip.move.replace(Weapons.byId[family.base].name,Weapons.byId[weapon].name);
+    return {...clip,weapon,move};
   }
   function approach(a,u,f,reach,height) {
     const gap=f.id==='giant'?55:f.index===3&&a.victim===-1?47:f.id==='slime'?35:26;
@@ -48,7 +61,12 @@ const AttackArt = (() => {
     const progress=clamp(dx/run,0,1);
     return {tick,frame,progress,shift:(dx-progress*run)*scale*a.sign,lift:dy*scale};
   }
-  function cell(c,id,frame,x,y,width,height) {
+  function cell(c,id,frame,x,y,width,height,weapon) {
+    const family=WeaponMotion.of(weapon);
+    if(family&&weapon!==family.base){
+      c.drawImage(WeaponRig.compose(id,weapon),frame%5*128,Math.floor(frame/5)*112,128,112,x,y,width,height);
+      return;
+    }
     const sheet=AttackData[id].sheet;
     const index=sheet?0:id;
     const sx=index%5*640+frame%5*128;
@@ -67,7 +85,7 @@ const AttackArt = (() => {
         c.fillRect(-57+j*5,-45+9*j,18+8*(j%2),2);
       }
     }
-    cell(c,a.pose,pose.frame,-53,-91,112,98);
+    cell(c,a.pose,pose.frame,-53,-91,112,98,a.weapon||a.hand);
     c.restore();
   }
   // Keep the hand/weapon visible at first contact, even when paused.
@@ -105,5 +123,5 @@ const AttackArt = (() => {
       c.fillStyle='#fffde5'; c.fillRect(x,y,2,2);
     }
   }
-  return {lookup,attach,sample,draw,cell,impact};
+  return {lookup,details,attach,sample,draw,cell,impact};
 })();

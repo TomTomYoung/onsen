@@ -34,6 +34,8 @@ const game = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'
     assert.equal(await p.locator('[data-weapon]').count(),12);
     assert.match(await p.innerText('.st-exp'),/次まで 300/);
     await click('[data-weapon=sword]');
+    assert.equal(await p.textContent('.gear-note b'),'両手振り下ろし');
+    assert.equal(await p.getAttribute('.gear-grid .related','data-weapon'),'stick');
     assert.match(await p.innerText('.compare'),/12\s*→\s*16/);
     await click('[data-equip]');
     assert.equal(await p.innerText('.st-equipped'),'木刀');

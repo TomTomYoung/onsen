@@ -88,6 +88,12 @@ article{min-width:0;align-self:start}
 #moves .on{box-shadow:inset 0 -2px var(--mint)}
 #details{display:flex;align-items:center;padding:12px 1px 3px;gap:10px;color:#e4eaf3;font-size:14px;min-height:44px}
 #cost{color:var(--mint);margin-left:auto;white-space:nowrap;font-size:13px}
+.family-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;border-top:1px solid #39495d;padding-top:8px;font-size:13px}
+#family{color:var(--mint)}
+#stock{color:#b7cbda}
+#compare{margin-left:auto;color:var(--mint);border-color:#598a89;font-size:13px;padding:4px 11px}
+#compare[aria-pressed=true]{color:var(--base);background:var(--mint)}
+#weapons button.related{border-color:#65ccbc;border-style:dashed;color:#b1ffeb}
 #weapons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:9px}
 #weapons button{padding:3px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px}
 #weapons canvas{width:29px;height:29px;image-rendering:pixelated}
@@ -118,6 +124,7 @@ footer button{font-size:13px;padding:4px;border-color:transparent;background:non
   .moves{margin-top:10px}#moves{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}#moves button{font-size:13px;letter-spacing:0;padding:4px 0;min-height:37px}
   #moves button.long{grid-column:span 2}
   #details{flex-wrap:wrap;gap:3px;padding:8px 0 4px;font-size:13px}#cost{margin:0;font-size:12px;width:100%}#weapons{grid-template-columns:repeat(3,1fr)}
+  .family-bar{font-size:12px;gap:6px}#compare{font-size:12px;padding-inline:5px}
   #weapons button{font-size:12px}footer{flex-wrap:wrap;gap:2px;margin-top:12px;font-size:11px}footer button{font-size:12px;padding-left:0}
 }
 @media(max-width:370px){#rewind{display:none}#groups small{display:none}#expand{padding:0 5px}.find{gap:3px}nav a{font-size:10px}#name{font-size:16px}}

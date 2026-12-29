@@ -249,11 +249,11 @@ const StatusMenu = (() => {
       <div class="gear-head"><b>${trial?'試し装備':'武器一覧'}</b>
         <span>${trial?'模擬戦の間だけ全武器を試せます':'購入した武器は全員で使えます'}</span><strong>${S.coins} 円</strong></div>
       <div class="gear-grid">${Weapons.list.map((v,i)=>
-        `<button data-weapon="${v.id}" aria-pressed="${i===weaponIndex}" class="${i===weaponIndex?'on ':''}${old===v?'wearing':''}">
+        `<button data-weapon="${v.id}" title="${WeaponMotion.of(v.id).name}" aria-pressed="${i===weaponIndex}" class="${v!==w&&WeaponMotion.same(v.id,w.id)?'related ':''}${i===weaponIndex?'on ':''}${old===v?'wearing':''}">
         <canvas width="46" height="46"></canvas><span>${v.name}<small>${v===old?'◆ 装備中':trial?'試用可':Weapons.owns(v)?'所持':v.price+' 円'}</small></span></button>`).join('')}</div>
       <div class="gear-detail">
         <div class="compare">${compare('攻撃',Commands.power(u),Commands.power(u,w))}${compare('射程',old.range,w.range)}${compare('間隔 (秒)',speed(old),speed(w),true)}</div>
-        <div class="gear-note">${w.desc}</div>
+        <div class="gear-note"><b>${WeaponMotion.of(w.id).name}</b>　${w.desc}</div>
         <div class="gear-action"><b>${u.name}　${old.name}${w===old?'':' → '+w.name}</b>
         <button data-equip ${disabled?'disabled':''}>${action}${disabled?'':'　A'}</button></div>
       </div></div>`;
