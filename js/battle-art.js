@@ -45,17 +45,40 @@ const BattleArt = (() => {
     c.beginPath(); c.ellipse(x,y,r,Math.max(3,r*0.21),0,0,Math.PI*2); c.fill();
     c.restore();
   }
-  function actor(c,id,x,y,left=false,run=0,guard=false,walking=0,edge=84){
+  // Palm centres within the 96 px empty-handed cells, in sheet order.
+  const grips=[
+    [74,45],[73,45],[76,45],[72,45],[77,45],[76,45],[73,45],[78,45],
+    [73,45],[73,45],[74,45],[79,45],[75,45],[79,45],[76,45],[75,45],
+    [77,45],[71,45],[71,45],[73,45],[72,45],[76,45],[74,45],[77,45],
+    [76,45],[77,45],[72,45],[73,45],[73,45],[73,44],[78,45],[73,45],
+  ];
+  const lean=.145;
+  function contact(u,weapon) {
+    const [x,y]=WeaponArt.tip(weapon);
+    if (u.role==='giant') return [33+x,22-y];
+    const [gx,gy]=grips[u.role==='hero'?31:u.id+1];
+    const px=gx*84/96-42+x, py=gy*84/96-81+y;
+    return [px*Math.cos(lean)-py*Math.sin(lean),-py*Math.cos(lean)-px*Math.sin(lean)];
+  }
+  function actor(c,id,x,y,left=false,run=0,guard=false,walking=0,edge=84,hand=null){
     const i = id===-1 && run>.56 ? 31 : id+1;
     const hop = Math.sin(Math.PI*run)*7 + Math.abs(Math.sin(walking))*3;
     shadow(c,x,y-1,edge*.3);
     c.save();
     c.translate(Math.round(x),Math.round(y-hop));
     if (left) c.scale(-1,1);
-    if (run || guard) c.rotate(run*.145-(guard ? .08 : 0));
+    if (run || guard) c.rotate(run*lean-(guard && !hand?.attacking ? .08 : 0));
     c.imageSmoothingEnabled=false;
-    c.drawImage(art.battleCast,(i%8)*96,Math.floor(i/8)*96,96,96,
-      -Math.round(edge/2),-Math.round(92*edge/96),edge,edge);
+    const x0=-Math.round(edge/2),y0=-Math.round(92*edge/96);
+    // Never attach equipment to the story sprite. Even a hidden weapon
+    // (guarding, releasing a projectile) still needs the clean base.
+    c.drawImage(hand ? art.battleReady : art.battleCast,(i%8)*96,Math.floor(i/8)*96,96,96,
+      x0,y0,edge,edge);
+    if (hand?.weapon && (!guard || hand.attacking)) {
+      const [gx,gy]=grips[i];
+      c.translate(x0+gx*edge/96,y0+gy*edge/96);
+      WeaponArt.held(c,hand.weapon,run,hand.attacking);
+    }
     c.restore();
   }
   // Eight independent shoulders. Four back arms fan out before the front pair on each side.
@@ -157,5 +180,5 @@ const BattleArt = (() => {
       c.restore();
     }
   }
-  return {draw,actor,foe,shadow,heal,impact,special};
+  return {draw,actor,foe,shadow,heal,impact,special,contact};
 })();

@@ -118,6 +118,19 @@ const path=require('node:path');
       Object.assign(fight.escorts[0],{x:555,y:240});
       Battle.input('s');ready(u);Battle.input('a');advance(1000);
       ok(u.dealt===34+17,'charged fire damage '+u.dealt);
+      // When Mio is equipped, close techniques must not switch to the
+      // personal towel sheet. Throwing a bottle must leave the fist empty.
+      for (const id of ['knife','sword','fire','sling']) for (const skill of ['quick','pierce']) {
+        reset();u=fight.units[1];
+        Object.assign(u,{x:605,y:253,mp:6,target:'enemy',trialWeapon:id});
+        ready(u);bind(0,skill);Battle.input('2');Battle.input('a');
+        const a=fight.action;
+        ok(a?.slot===1&&a.pose==null&&!a.weapon&&!a.projectile,'personal weapon returned '+skill);
+        ok(a.hand===(['sling','fire'].includes(id)?null:id),'wrong close weapon '+id);
+        advance(a.contact);
+        ok(a.sign===-1&&a.struck&&fight.escorts[0].hp===40,'wrong mirrored strike');
+        advance(a.hold+a.back);
+      }
       return [shots.size,seen.size];
     });
     assert.deepEqual(stats,[34,850]);assert.deepEqual(errors,[]);

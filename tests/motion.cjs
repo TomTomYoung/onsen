@@ -76,6 +76,18 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../mo
     const counts=await p.evaluate(()=>{
       const ctx=document.createElement('canvas').getContext('2d');
       const counts={ally:0,enemy:0,weapons:0};
+      const draw=ctx.drawImage,held=WeaponArt.held;
+      let layers=[],equipment=[];
+      ctx.drawImage=function(image,...args){
+        if (image===art.battleCast) layers.push('original');
+        if (image===art.battleReady) layers.push('empty');
+        if (image===art.partyAttacks) layers.push('full');
+        return draw.call(this,image,...args);
+      };
+      WeaponArt.held=(c,id,...args)=>{
+        if(c===ctx)equipment.push(id);
+        return held(c,id,...args);
+      };
       const missile=WeaponArt.missile;
       WeaponArt.missile=(c,action,u)=>{
         if(action.beam)throw Error('Unwanted projectile on beam');
@@ -118,12 +130,28 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../mo
             if(key==='charge')check(clip.u.charged,'charge');
             if(key==='quick'||key==='pierce')check(f.hp<f.max && hit.action.struck && hit.hp===f.hp,'single hit');
             const before=JSON.stringify(hit);
-            for(const s of [frames[0],frames[impact.time/10-1],hit,frames.at(-1),hit])BattleView.drawMotion(ctx,s,solo);
+            for(const s of [frames[0],frames[impact.time/10-1],hit,frames.at(-1),hit]){
+              layers=[];equipment=[];
+              BattleView.drawMotion(ctx,s,solo);
+              if(key!=='act'||a.group!=='ally'||w==='bare')continue;
+              check(!layers.includes('original'),'personal prop behind equipment');
+              if(s.action?.pose!=null){
+                check(layers.join()==='full'&&!equipment.length,'extra weapon on full pose');
+              }else{
+                if(a.role!=='giant')check(layers.join()==='empty','wrong base');
+                check(equipment.length===1&&equipment[0]===w,'equipment mismatch');
+                if(s.action&&!s.action.projectile){
+                  const attack=s.action;
+                  check(attack.sign*(attack.impactX-s.units[0].x-attack.dx)>35,'hidden hand');
+                }
+              }
+            }
             check(before===JSON.stringify(hit),'drawing changed snapshot');
           }
         }
       }
       WeaponArt.missile=missile;
+      WeaponArt.held=held;
       return counts;
     });
     assert.deepEqual(counts,{ally:387,enemy:75,weapons:352});
