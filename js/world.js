@@ -5,6 +5,7 @@ const W = 960,
 const point = (key, name, x, y, area = 0) => ({ key, name, x, y, area });
 const places = Object.entries(landmarks).map(([key, [name, , x, y]]) => point(key, name, x, y));
 const gates = doors.map(([x, y], i) => point('d' + (i + 1), i === 5 ? 'ひなた湯' : i + 1 + '号棟', x, y));
+const rockBath=point('underground','番台・地下湯',480,258,6);
 const footbath = point('spa', '足湯で休む', Bathhouse.footbath.x, Bathhouse.footbath.y, 6);
 const hillGate = {
   ...point('hill','裏山の石段',1460,604), r:58,
@@ -28,7 +29,7 @@ function objects(area) {
     point('soak', '湯に浸かる', 480, 425, area),
   ];
   const exit = point('exit', '外に出る', 480, 498, area);
-  if (area === 6) return people.concat(exit, footbath,
+  if (area === 6) return people.concat(exit, footbath, S.episodes?.[5]?.done?[rockBath]:[],
     Bathhouse.doors.map(d => point(d.id, d.label, d.x, d.y, area)));
   return people.concat(exit, point('tea', 'お茶で休む', 480, 331, area));
 }

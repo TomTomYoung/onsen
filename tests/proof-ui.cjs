@@ -20,7 +20,7 @@ async function plotEdit(browser,project,errors){
   assert.equal(await body.inputValue(),project.chapters[0].nodes[0].body);
   await body.fill((await body.inputValue()).replace('ひなた団地。','はじめまして。'));
   await p.click('[data-do=chapter][data-i="1"]');
-  await body.fill((await body.inputValue()).replace('用務員さん！','悠介君！'));
+  await body.fill((await body.inputValue()).replace('キャーッ！！','きゃああっ！'));
   await p.click('[data-do=chapter][data-i="2"]');
   await body.fill((await body.inputValue()).replace('通してあげてください','道をあけてください'));
   await click('files');
@@ -64,12 +64,12 @@ async function run(browser,width){
   };
   await click('.ak-entry');await click('[data-cmd=manuscript]');
   await p.waitForSelector('#spWork:visible');await fit();
-  assert.match(await p.innerText('#spTotal'),/30人.*454場面/);
+  assert.match(await p.innerText('#spTotal'),/30人.*465場面/);
   const download=p.waitForEvent('download');
   await click('#spExport');const original=await readFile(await download);
   await report('export');
   await click('#spDemo');
-  assert.match(await p.innerText('#spStatus'),/変更 4.*一致 450/);
+  assert.match(await p.innerText('#spStatus'),/変更 4.*一致 461/);
   assert.equal(await p.isDisabled('#spPlay'),true);
   await fit();await click('#spCheck');await click('#spPlay');
   await p.waitForSelector('.ak-text');await report('demo');
@@ -92,13 +92,13 @@ async function run(browser,width){
   if(!touch){
     const edited=process.env.PLOTNOTE?await plotEdit(browser,original,errors):structuredClone(original);
     if(!process.env.PLOTNOTE){
-      for(const [i,from,to] of [[0,'ひなた団地。','はじめまして。'],[1,'用務員さん！','悠介君！'],[2,'通してあげてください','道をあけてください']]){
+      for(const [i,from,to] of [[0,'ひなた団地。','はじめまして。'],[1,'キャーッ！！','きゃああっ！'],[2,'通してあげてください','道をあけてください']]){
         const node=edited.chapters[i].nodes[0];node.body=node.body.replace(from,to);
       }
     }
     await load(edited);
-    assert.match(await p.innerText('#spStatus'),/変更 3.*一致 451/);
-    for(const [i,text] of ['はじめまして。','悠介君！','道をあけてください'].entries()){
+    assert.match(await p.innerText('#spStatus'),/変更 3.*一致 462/);
+    for(const [i,text] of ['はじめまして。','きゃああっ！','道をあけてください'].entries()){
       if(i)await click('#spNext');
       await click('#spCheck');await click('#spPlay');
       if(i===2){

@@ -25,6 +25,23 @@ const EpisodeGames=(()=>{
       if(alt&&!(p%2))opt(alt,()=>t.note=hint);
     }
     switch(step.task){
+      case 'witnesses':{
+        const seen=t.seen??=[];
+        if(t.speaker!=null){
+          const [who,body]=step.people[t.speaker];
+          v.who=who;v.body=body;v.options=[['次へ']];
+          doneTalking();
+        }else{
+          ask('最後に覚えていることを聞く');
+          step.people.forEach(([who],i)=>{
+            if(!seen.includes(i))opt(who,()=>{t.speaker=i;seen.push(i)});
+          });
+        }
+        function doneTalking(){
+          answer.push(()=>{delete t.speaker;if(seen.length===step.people.length)done()});
+        }
+        break;
+      }
       case 'invitation':
         ask('朔が玄関で待っている。台所からだしの匂いがする。');
         opt('お邪魔します',()=>{f.dinner=true;done()});opt('また今度',()=>{delete f.dinner;done()});break;
@@ -39,7 +56,13 @@ const EpisodeGames=(()=>{
           ...seats.map(n=>n+'　'+(t.a===n?'悠介':t.b===n?'紫乃':'空席')));
         v.ceiling=3-left;
         v.move=[['H',t.a?238+158*(t.a-1):118,t.a?390:440],['F',t.b?238+158*(t.b-1):826,t.b?390:441,'F-']];
-        v.detail='見本　紫乃・空・悠介・空　　時計　３ ← → ９　　残り '+left+' 回';
+        v.detail=(t.sample?'見本　紫乃・空・悠介・空　時計　３ ← → ９':'いまの部屋　時計　９ ← → ３')+'　残り '+left+' 回';
+        if(t.sample){
+          v.move=[['F',238,390,'F-'],['H',554,390]];
+          ask('見本を確認中','１　紫乃','２　空席','３　悠介','４　空席');
+          opt('いまの部屋',()=>{t.sample=false});
+          break;
+        }
         if(p<2)for(const n of seats){
           if(t.a!==n)opt('席 '+n,()=>{t[p?'b':'a']=n;phase(p+1)},n===(p?4:2));
         }
@@ -47,8 +70,10 @@ const EpisodeGames=(()=>{
           if(t.a===2&&t.b===4)return done();
           t.failed=(t.failed||0)+1;t.a=t.b=null;phase(0);
           if(t.failed===3){t.failed=0;t.note='天井が落ちた。座席を選ぶ直前からやり直す。'}
-          else t.note='✕　天井が下がった。時計と兎の耳は、左右が逆だ。';
+          else if(!t.hint){t.hint=true;t.note='紫乃「悠介君。そっちの写真、３はどっちにある？」'}
+          else t.note='✕　天井が一段下がった。';
         });
+        opt('見本',()=>{t.sample=true});
         if(p)opt('座り直す',()=>{phase(0);t.a=t.b=null});
         break;
       }
@@ -110,9 +135,9 @@ const EpisodeGames=(()=>{
       case 'broadcast':{
         const turns=[
           ['放送室','声明を読む','回答期限を読む'],
-          ['蘭　装甲兵が通路を塞いでいる','体当たり','持ち上げる'],
+          ['蘭　装甲兵が無線を取った','体当たり','持ち上げる'],
           ['放送室','釈放要求を読む','中継を切る'],
-          ['蘭　奥の二十人が動けない','パネルに接近','階段へ戻る'],
+          ['蘭　無線の応答が途絶えた。奥に二十人','パネルに接近','階段へ戻る'],
           ['蘭　閉じた展示パネル','持ち上げる','体当たり'],
           ['蘭　非常階段に救護員がいる','二十人を誘導'],
           ['蘭「もう少しだけ、延ばして！」　悠介「……要求は、次の通りであります」','同じ行を読み直す','回答期限を読む'],
@@ -140,12 +165,15 @@ const EpisodeGames=(()=>{
       case 'stage':{
         const m=t.open||0,a=t.arrived||0;
         ask(t.note||['みんな、舞台の上にいれば元に戻れるから！','七人がそろった。箱の外へ合図を送る。'][p],
-          ...[1,2].map(i=>(i===1?'左牢':'右牢')+'　'+(a&i?'空':m&i?'開':'閉')),'舞台　'+(1+3*count(a))+' / 7');
+          ...[1,2].map(i=>(i===1?'左牢':'右牢')+'　'+(a&i?'空':m&i?'開':'閉')),'舞台　'+((t.koito?1:0)+3*count(a))+' / 7');
         v.move=['star','guy','school','acto','W','suit'].map((key,i)=>{
           const side=i<3?1:2;
           return [key,a&side?244+i*92:(side===1?130:805),a&side?315:275+i%3*65];
         });
-        if(p){
+        if(p&&!t.koito){
+          ask('六人が舞台に上がった。小糸が階段の下で待っている。');
+          opt('小糸に声を掛ける',()=>{t.koito=true;t.note='小糸「先生も来るよね？」　千景「すぐ後ろにいるよ」'});
+        }else if(p){
           opt('拍手を二回',()=>t.note='返事がない。小糸がたたいたのは何回だった？');
           opt('拍手を三回',done,true);
         }else [1,2].forEach(i=>{
@@ -229,7 +257,7 @@ const EpisodeGames=(()=>{
           opt('飛び乗らずに待つ',()=>go(6));
           v.timer=t;v.timeoutIndex=1;
         }else{
-          ask('車輪が溝を抜けた。坂の途中で誰に声を掛ける？','運搬台　乗車','澄子　999勝');
+          ask('台が傾いて車輪が溝を抜けた。坂の下は空いた。誰に声を掛ける？','運搬台　乗車','澄子　999勝');
           opt('三つ子を呼ぶ',()=>go(8));opt('役員に止めてもらう',()=>go(7));
         }
         break;
@@ -293,6 +321,8 @@ const EpisodeGames=(()=>{
           opt('母とうなずき合う',()=>{f.sawRun=true;delete t.note});
           break;
         }
+        if(d.last>31&&d.last<49)v.detail='';
+        if(d.last===49)v.detail='暗室の外　母「……まだ？」';
         if(d.sheet==='露光済み')opt('乾かす',()=>{d.sheet='乾燥済み';delete t.note});
         else if(d.sheet==='乾燥済み')opt('手渡す',()=>{
           d.last=i;delete d.sheet;
@@ -302,7 +332,14 @@ const EpisodeGames=(()=>{
         });
         else{
           if(wide&&d.left===1)opt('最後の一枚を母へ',()=>{d.mother=true;done()});
-          else opt('この枠で焼く',()=>{d.left--;d.sheet='露光済み';delete t.note});
+          else opt('この枠で焼く',()=>{
+            d.left--;
+            if(i===30){d.sheet='露光済み';delete t.note;return}
+            d.last=i+1;
+            if(d.last>=50)f.fifty=true;
+            if(!d.left)return go(9);
+            t.note=d.last+'枚目　乾燥して母に渡した。'+desc(d.last)+'。';
+          });
           if(!wide){
             opt('覆いを外してネガを見る',()=>{d.wide=true;go(11)},i===50);
             opt('母に残りを預ける',()=>go(7));

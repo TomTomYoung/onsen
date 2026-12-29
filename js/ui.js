@@ -236,6 +236,7 @@ function follow(id) {
   go(goalFor(id));
 }
 function talk(id) {
+  if(id===1&&S.stage[1]===0)return Akane.option()[1]();
   if(id===18&&!S.stage[id]&&!S.episodes?.[19]?.met&&!S.episodes?.[19]?.done)
     return dialog('４号棟の玄関','玄関に「写真を撮ってくれる人、募集」のビラが貼ってある。',[Akane.episodeOption(19),['戻る',closePanel]]);
   if (!id && S.mio.hill) return Mio.hub();
@@ -396,7 +397,9 @@ function profile(id, fromList = true) {
     '　' +
     info[1];
   let opts = [];
-  if(id===18&&s===0&&!S.episodes?.[19]?.met&&!S.episodes?.[19]?.done){
+  if(id===1&&s===0){
+    txt='平日の放課後　噴水広場の西口';
+  }else if(id===18&&s===0&&!S.episodes?.[19]?.met&&!S.episodes?.[19]?.done){
     txt='砂場の掲示板　／　写真を撮ってくれる人、募集<br>すべり台のそばで栞のビラを調べよう。';
   }else if (s < 3) {
     txt +=
@@ -433,7 +436,7 @@ function profile(id, fromList = true) {
     );
   }
   if (id === 0 && s === 3) opts.push(['イベント確認', () => Akane.theatre(1)]);
-  if (id === 1 && s === 3) opts.push(Akane.option());
+  if (id === 1 && (s===0||s===3||S.akane?.run)) opts.push(Akane.option());
   if (id >= 2 && (s === 3 || id === 2 || id === 18)) opts.push(Akane.episodeOption(id+1));
   if (id === 0 && fromList) opts.push([Mio.grown() ? '史郎の外出・夫婦の事情' : '澪の話・翌朝へ', Mio.hub]);
   if (fromList) {
@@ -632,6 +635,9 @@ function act(n) {
       [['澪と裏山へ',()=>MioField.climb(),'primary'],...express,['あとで',closePanel]],0);
   }
   if (n.key === 'office') return moveArea(Office.area);
+  if (n.key === 'plazaWest') return Akane.plaza();
+  if (n.key === 'underground') return Akane.underground();
+  if (n.key === 'phone'&&S.akane?.run?.version===5&&S.akane.run.ch===1)return Akane.option()[1]();
   if (n.key === 'phone') return dialog('管理室の電話', '今は鳴っていない。', [['戻る', closePanel]]);
   if (n.key === 'lobby') return directory(S.area);
   if (n.key === 'blue') return moveArea(Bathhouse.menArea);

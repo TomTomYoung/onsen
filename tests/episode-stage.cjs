@@ -91,9 +91,16 @@ function inspect(id,scene,book){
     rows.push({step,frame,motion});
   }
 }
-akane.forEach((s,i)=>inspect('2.'+(i+1),s));
+akane.forEach((s,i)=>inspect(s.stage,s));
 for(const book of Object.values(books))for(const scene of director.prepare(book))inspect(scene.stage,scene,book);
-assert.equal(counts.scenes,431);
+const layouts=new Set([...rehearsal.values()].flat().map(row=>row.frame.layout).filter(Boolean));
+assert.equal(layouts.size,45);
+const intro=rehearsal.get('2.intro0');
+assert.deepEqual(Object.keys(intro.find(row=>row.step.who==='悲鳴').frame.cast),['hero']);
+assert.deepEqual(Object.keys(intro.find(row=>row.step.who==='女の子').frame.cast).sort(),['man','mugi']);
+assert.ok(!intro.find(row=>row.step.body?.includes('現実的な対応')).frame.cast.grunt);
+assert.ok(intro.find(row=>row.step.id==='2.rescue').frame.cast.grunt);
+assert.equal(counts.scenes,442);
 assert.equal(people.size,29);
 for(const id of Object.keys(stage.marks))assert.ok(rehearsal.has(id),id);
 const at=(id,prefix)=>rehearsal.get(id).find(r=>r.step.body?.startsWith(prefix));
@@ -104,8 +111,8 @@ assert.equal(order('16.7','guy'),'H F guy');
 assert.equal(at('6.4','何台集めます').step.who,'体育の先生');
 assert.equal(at('7.2','噴水の裏。').step.who,'作業員');
 assert.equal(at('4.6','巡査が駆け寄って').frame.cast.lil.y,348);
-assert.ok(visible(at('5.1','香織が出した').frame.cast.gh));
-assert.ok(!at('5.1','男が背中から').frame.cast.gh);
+assert.deepEqual(Object.keys(at('layout.5.1','すみません、一号棟').frame.cast),['H']);
+assert.ok(!at('layout.5.2','おい、下足番').frame.cast.F);
 assert.ok(!visible(at('9.7','万々歳製薬').frame.cast.robot));
 assert.equal(at('9.7','背後から五人').motion.beats.length,5);
 assert.ok(!visible(at('19.2','客席に二人').frame.cast.demon));

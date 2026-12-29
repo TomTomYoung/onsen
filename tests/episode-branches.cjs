@@ -122,7 +122,18 @@ const r=chapter(4,15,{},(options,b,run)=>{
  if(run.task.phase===0)assert.equal(b.ceiling,0);
 });
 assert.equal(attempts,3);assert.match(r.text,/やり直す/);
-assert.match(chapter(5,7).text,/腰を落とす/);
+for(const first of ['坂口','店の奥さん','五号棟の爺さん']){
+  for(const second of ['坂口','店の奥さん','五号棟の爺さん'].filter(n=>n!==first)){
+    const r=play(5,3,[first,second]);
+    for(const clue of ['風呂がぬるくて','店先の水道','金魚の水替え'])assert.equal(r.text.split(clue).length,2);
+  }
+}
+assert.match(play(5,13,['香織を呼ぶ','間に飛び込む','賢二が引きつける','かばう','二人の間に入る']).text,/この体はまだ返さんぞ.*香織さんまでついてくる.*今です/);
+assert.doesNotMatch(play(5,13,['ここで待つ','賢二が引きつける']).text,/この体はまだ返さんぞ|香織さんまでついてくる/);
+assert.equal(play(5,16,['今日は帰る']).next,0);
+assert.equal(play(5,16,['岩風呂を見に行く']).next,17);
+assert.equal(chapter(5,17).f.geta,true);
+assert.match(chapter(5,7).text,/二号井.*岩の割れ目/);
 assert.equal(play(6,6,['窓の手を払う','扉を押さえる']).next,7);
 assert.equal(chapter(6,6).next,8);
 assert.match(play(6,7,['窓をたたく'],{broken:true}).text,/前扉が割れた/);
@@ -140,17 +151,17 @@ for(const t of [0,59999,60000,70000]){
  assert.equal(chapter(10,6,f).next,t<60000?8:7);
 }
 assert.match(chapter(11,3).text,/父にもつなげません/);
-const explanation=play(12,4,['紙と鉛筆を渡す']);
+const explanation=play(12,4,['父の椅子を千代の方に向ける']);
 assert.equal(explanation.next,6);
 assert.doesNotMatch(chapter(12,6).text,/反対のこと/);
-assert.match(chapter(12,7).text,/封筒.*これ、あとで読んで.*反対のこと.*お母さん.*今のは/);
+assert.match(chapter(12,7).text,/もうこの子を舞台に出さないで.*封筒.*お母さん.*今のは/);
 assert.match(chapter(15,3).text,/人質四十人.*放送中は監視卓/);
 assert.match(chapter(15,6).text,/大臣を確保した.*非常用電源.*保護 41.*榊さん/);
 assert.match(chapter(13,2).text,/まだ書いてない/);
 assert.match(play(14,6,['老人','菓子職人','斉','老人','斉']).text,/頼み直す/);
 assert.equal(chapter(15,5).f.saved,40);
 assert.deepEqual(play(16,3,['廊下の奥']).f.visits,['廊下の奥','階段側']);
-assert.match(play(17,10,['右の牢を開ける','右の三人を誘導','拍手を二回']).text,/七人がそろった/);
+assert.match(play(17,10,['右の牢を開ける','右の三人を誘導','小糸に声を掛ける','拍手を二回']).text,/先生も来るよね.*小糸がたたいたのは何回/);
 for(const book of [true,false]){
  const f=play(18,9,[book?'洋の名前で申し込む':'書かずに点呼の列へ戻る']).f;
  const text=chapter(18,13,f).text;assert.equal(text.includes('波多野洋さん'),book);assert.equal(text.includes('地上で洋'),!book);
@@ -256,6 +267,6 @@ for(const asked of [true,false]){
  const branch=chapter(30,32,{asked});assert.equal(branch.next,asked?34:33);
  const spoken=chapter(30,branch.next,branch.f);
  assert.equal(spoken.next,35);
- assert.match(chapter(30,spoken.next,spoken.f).text,/よかった.*黒くなれ.*私が、手/);
+ assert.match(chapter(30,spoken.next,spoken.f).text,/よかった.*黒くなれ.*私、手.*刀のほうを離せた/);
 }
 console.log('Chairman and both hospital routes OK');

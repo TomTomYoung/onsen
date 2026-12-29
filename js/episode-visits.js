@@ -12,7 +12,12 @@ const EpisodeVisits=(()=>{
     }
   }
   function slot(k,now){
-    const t=midnight(now)+departure[k];
+    let t=midnight(now)+departure[k];
+    if(k===2){
+      if(t<=now)t+=1440;
+      while(weekday(t)>4)t+=1440;
+      return t;
+    }
     return t+(k===8||k===19||t<=now?1440:0);
   }
   function open(k,launch){
@@ -30,9 +35,9 @@ const EpisodeVisits=(()=>{
       ['同行をやめて予定を見る',()=>{Party.remove(id);refresh();ready()}]
     ]);
     if(p?.reserved){
-      if(k===2&&!S.mio.fused)return message('夏祭りの手伝いは予約済み。先にひなた湯の裏山を調べよう。');
+      if(k===2&&!S.mio.fused)return message('見回りは予約済み。先にひなた湯の裏山を調べよう。');
       const at=p.at>=S.time?p.at:slot(k,S.time);
-      const title=k===2?'夏祭り初日　荷捌き場':EpisodeBooks[k].title;
+      const title=k===2?'平日　噴水広場の西口':EpisodeBooks[k].title;
       return message(title+'<br>'+dayLabel(at)+'　'+fmt(at)+' 発',[
         ['出発する',()=>{
           p.at=at;save();
@@ -68,7 +73,7 @@ const EpisodeVisits=(()=>{
       ]);
     }
     const at=slot(k,S.time);
-    return message((k===2?'ソース運ぶの、手伝ってくれる？':EpisodeBooks[k].title)+'<br>'+dayLabel(at)+'　'+fmt(at)+' 発',[
+    return message((k===2?'放課後、噴水広場の見回りをお願い。':EpisodeBooks[k].title)+'<br>'+dayLabel(at)+'　'+fmt(at)+' 発',[
       [k===2?'手伝う':'この回を予約する',reserve,'primary'],['また今度',closePanel]
     ]);
   }

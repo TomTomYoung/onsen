@@ -104,7 +104,7 @@ const {pathToFileURL}=require('node:url');
    },target);
    const choose=s=>p.locator('#akane .ak-foot').getByText(s,{exact:true}).click();
    await keys(2,12);await through('貫通砲を充填');await choose('正面から攻撃');
-   await through('再装填');await choose('正面から攻撃');await through('第12場の初手へ');await choose('第12場の初手へ');
+   await through('再装填');await choose('正面から攻撃');await through('第15場の初手へ');await choose('第15場の初手へ');
    await through('鉄平のコア');
    assert.equal(await p.evaluate(()=>!!S.akane.run.flags.redCore),false);
    await keys(19,3);const intro=await through('ひとりで帰ろう');

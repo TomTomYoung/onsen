@@ -39,7 +39,7 @@ function plan() {
   if (route.state?.away) return waitForResident(route.id);
   const link = crossing(S.area, route.area);
   const target = link ? link[0] : route;
-  const radius = link ? 15 : !target.key ? 3 : isFlat(S.area) ? 32 : 45;
+  const radius = link ? 15 : (!target.key || target.key === 'plazaWest') ? 3 : isFlat(S.area) ? 32 : 45;
   motion = pathTo(S, target, S.area, radius);
   field.cursor.setPosition(target.x, target.y).setVisible(true);
   if (!motion.length) arrive();
@@ -181,6 +181,7 @@ function walk(ms) {
     }
   }
   const moved = dist(before, S);
+  if(moved>.1&&typeof Akane!=='undefined'&&Akane.plaza())return false;
   if (moved > 0.1) {
     stepCount += moved;
     globalThis.FieldSound?.walk(moved, !!keys.Shift);

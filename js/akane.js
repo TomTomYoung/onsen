@@ -23,8 +23,9 @@ const Akane = (() => {
   let run,step,prev,ctx,clock,raf,token=0,index=0,focus,seconds=0,history=[],interlude=null;
   const pad=n=>String(n).padStart(2,'0');
   const script=()=>chapters[run.ch].steps;
-  const fresh=(ch=0,flags={})=>({version:4,ch,pos:0,flags,frame:{cam:[480,259,1],cast:{}}});
-  const shortTitle=n=>book?chapters[n].title:n===18?'あたしと組んでくれる？':chapters[n].title;
+  const fresh=(ch=0,flags={})=>({version:5,ch,pos:0,flags,frame:{cam:[480,259,1],cast:{}}});
+  const sceneName=()=>book?.full||(!run.ch?'噴水広場':'野中 茜');
+  const shortTitle=n=>book?chapters[n].title:n===21?'あたしと組んでくれる？':chapters[n].title;
   function enter(view){
     previousMusic=Music.cue;
     watching=view;
@@ -150,24 +151,16 @@ const Akane = (() => {
     const key=token;
     // Older saves used absolute offsets into a different script.
     // Retain the chapter, route and earned flags; restart only the current scene.
-    const revised={
-      4:[6,10,13,17,18,19,21,26],7:[3,4,5,6],9:[11],11:[8,9],15:[6,7,8],
-      17:[5,6,7,11,12,13,14,15],19:[6,7],20:[1,3,6,8,9,10],23:[2],26:[11,12,13,14,15],28:[3,5],30:[31]
-    };
-    const expanded={
-      2:[6,7,15],3:[1,3,4,5,6,7,9,11,12,17,22,23,24],4:[6,18,20,22],5:[5],6:[4,8],
-      7:[1,3,4,5],8:[2,3,6,10],9:[2,3,4,6,7,10,11],10:[3,10],11:[8],
-      12:[1,4,6,7],13:[3],14:[3,4],15:[1,3,5,6,8],16:[5,6,7,9],
-      17:[1,4,5,8,11,13],18:[6,9],19:[2,3,8,11,12,13],20:[2,3,4,5,6,7,8],21:[1,2,3,4,6,7,8,9,10,11],
-      22:[1,6],23:[2,6],24:[7,13,15],25:[1,6],26:[3,4,5,6,7,8,12,16],
-      27:[1,2,3,4,5,7,9],28:[12],29:[4,5,6,8,11,12,13],30:[6,21,22,31,35]
-    };
     const k=book?.k||2;
-    const changed=state.version<4&&expanded[k]?.includes(state.ch+1)||
-      state.version<3&&revised[k]?.includes(state.ch+1);
-    run=state.version>=2&&!changed?state:fresh(state.ch,state.flags);
-    run.version=4;
-    root.innerHTML='<div class="ak-loading">' + (book?.full||'野中 茜') + '　　読み込み中…</div>';
+    // v5 inserts three prologue chapters. Kaori's old ten chapters no
+    // longer have matching offsets, so resume at the nearest story beat.
+    let ch=state.ch;
+    if((state.version||0)<5){
+      if(k===2)ch+=3;
+      if(k===5)ch=[0,7,8,10,12,12,12,13,15,17][ch]??0;
+      run=fresh(ch,state.flags);
+    }else run=state;
+    root.innerHTML='<div class="ak-loading">' + sceneName() + '　　読み込み中…</div>';
     try{if(!isMio())await (book?EpisodeArt.load(book):AkaneArt.load())}catch(err){
       if(key===token) root.innerHTML='<div class="ak-loading">画像を読み込めませんでした。 <button data-cmd="retry">再試行</button> <button data-cmd="back">戻る</button></div>';
       return;
@@ -276,6 +269,14 @@ const Akane = (() => {
       delete progress.run;
       delete progress.reserved;
       delete progress.at;
+      if(book.k===5&&run.ch!==chapters.length-1){
+        progress.underground=true;
+        if(run.flags.geta)progress.geta=true;
+      }
+      if(book.k===16&&[1,2].includes(run.ch)){
+        progress['errand'+run.ch]=true;
+        close();save();refresh();return;
+      }
       if(run.ch===chapters.length-1){
         const love=run.flags.love;
         if(!(love?S.dates:S.friends).includes(id)){
@@ -298,12 +299,19 @@ const Akane = (() => {
       close(); save(); refresh();
       return;
     }
+    if(run.ch===1&&S.stage[1]<3){
+      // The two extortionists are also the resident request. Settle it once.
+      S.stage[1]=3;S.done++;S.coins+=80;
+      Growth.award(Growth.plan([-1,...Party.ids(),...(Party.giant()?[-2]:[])],30));
+      S.track=activeIds()[0]?.id??null;
+      S.hp=maxHP();S.mp=6;
+    }
     if(more)return start(fresh(next,run.flags));
     const flags=run.flags;
     S.akane={done:true,flags};
     S.bonds[1]+=Number(!!flags.riverDone)+Number(!!flags.roofDone);
     close();save();refresh();
-    dialog('野中 茜','今日も百食、売り切れました。……で、これは百一食目。<br>半分こしよ。<br><span class="label">ステータスで「挟み止め」「貫通砲」「ツバメキック」を装備できます。</span>',null,1);
+    dialog('野中 茜','来週も土日、温泉寺にいるよ。今度は熱いうちに食べていきな。<br><span class="label">ステータスで「挟み止め」「貫通砲」「ツバメキック」を装備できます。</span>',null,1);
   }
   function locate(label){
     const pos=script().findIndex(s=>s.label===label);
@@ -347,6 +355,7 @@ const Akane = (() => {
       else run.pos++;
     }
     if(step.task)step=EpisodeGames.view(step,run);
+    if(step.task==='witnesses'&&step.who)delete step.options;
     if(step.stats&&!step.task&&step.takeDown!==undefined&&run.flags.lastLife!=null)
       step={...step,stats:{...step.stats,life:run.flags.lastLife}};
     if(step.duel)return interactive(EventPlay.battles.find(p=>p.key===step.duel));
@@ -377,7 +386,7 @@ const Akane = (() => {
     foot.dataset.task=step.task||'';
     if(step.ms){
       foot.classList.add('ak-between');
-      foot.innerHTML='<small>'+(book?.full||'野中 茜')+'　　'+pad(run.ch+1)+' / '+chapters.length+'</small><div>'+(step.caption||frame.place)+'</div>';
+      foot.innerHTML='<small>'+sceneName()+'　　'+pad(run.ch+1)+' / '+chapters.length+'</small><div>'+(step.caption||frame.place)+'</div>';
     }else if(step.options){
       if(proofOriginal){
         foot.innerHTML='<b></b><div class="ak-actions"></div>';
@@ -643,8 +652,20 @@ const Akane = (() => {
     choose(2);
     const a=S.akane;
     if(a?.done)return theatre();
+    if(!a?.run&&S.stage[1]!==3){
+      if(!S.mio.fused)return dialog('噴水広場','まず、ひなた湯の裏山を調べよう。',[['戻る',closePanel]]);
+      const at=EpisodeVisits.slot(2,S.time);
+      return dialog('噴水広場','平日の放課後　西の出口<br>'+dayLabel(at)+'　'+fmt(at),[
+        ['放課後に広場へ行く',()=>{if(waitUntil(at)&&S.time>=at)go(point('plazaWest','噴水広場　西口',460,550))}],
+        ['戻る',closePanel]]);
+    }
     if(!a?.run)return EpisodeVisits.open(2,()=>launchAkane(null));
     launchAkane(a.run);
+  }
+  function plaza(){
+    if(S.area!==0||S.x<433||S.x>487||S.y<410||S.y>650||!S.mio.fused||
+       weekday(S.time)>4||S.time%1440<900||S.time%1440>=1080||S.akane?.done||S.akane?.run||open())return false;
+    stop();launchAkane(null);return true;
   }
   function launchAkane(saved){
     choose(2);
@@ -671,6 +692,12 @@ const Akane = (() => {
           p.run=fresh(12,flags);launch(12);
         }],['二人で過ごす',()=>launch(b.shots.length-1)],['戻る',()=>profile(id)]],id)];
     }
+    if(k===5&&p?.done&&!p.geta)return ['賢二の下駄',()=>dialog('ひなた湯　番台','地下湯の忘れ物を番台で預かっている。',[
+      ['番台へ向かう',()=>go(rockBath)],['戻る',closePanel]])];
+    if(k===16&&p?.done)return ['静香の後日談',()=>dialog(b.full,'３号棟　別の日',[
+      ...(!p.errand1?[['窓口で良太に会う',()=>launch(1)]]:[]),
+      ...(!p.errand2?[['残り二戸を回る',()=>launch(2)]]:[]),
+      ['二人で過ごす',()=>launch(b.shots.length-1)],['戻る',()=>profile(id)]],id)];
     if(p?.done)return [b.name+'の後日談',()=>dialog(b.full,b.title+(
       p.chiyo?' <br>千代も仲間になった。通常戦で空きがあれば加勢してくれます。':''),[
       ...(p.chiyo?[[p.rest?'千代に加勢を頼む':'千代に休んでもらう',()=>{p.rest=!p.rest;save();profile(id)}]]:[]),
@@ -678,8 +705,17 @@ const Akane = (() => {
     if(p?.missed)return ['イベント確認',()=>theatre(k)];
     return [p?.reserved?'予約した回に出発':k===19?'砂場の掲示板':'もう一つの話',()=>EpisodeVisits.open(k,()=>launch(0))];
   }
+  function underground(){
+    const p=S.episodes?.[5];
+    if(!p?.done)return;
+    if(p.run)return episodeOption(5)[1]();
+    dialog('ひなた湯　番台','地下二階　岩風呂',[
+      ['岩風呂へ',()=>{p.run=fresh(16,{bath:true});episodeOption(5)[1]()}],
+      ...(!p.geta?[['届いた下駄を預かる',()=>{p.geta=true;save();dialog('預かり札','三回忌の帰りに拾いました',[['北西のベンチへ',()=>{p.run=fresh(17,{geta:true});episodeOption(5)[1]()}],['あとで返す',closePanel]])}]]:[]),
+      ['戻る',closePanel]]);
+  }
   const soundScene=()=>open() && mode==='story' && isMio() && !paused && !step?.ms &&
     run?.frame?.music!=='quiet' ? step?.q : null;
-  return {open,theatre,catalogue,episodeOption,direct,soundScene,watching:()=>openingProof||(open()&&watching),
+  return {open,plaza,underground,theatre,catalogue,episodeOption,direct,soundScene,watching:()=>openingProof||(open()&&watching),
     option:()=>[S.akane?.done?'イベント確認':S.akane?.run?'茜の話を再開':S.akane?.reserved?'予約した回に出発':'もう一つの話',story]};
 })();
