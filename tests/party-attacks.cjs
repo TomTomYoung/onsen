@@ -122,12 +122,12 @@ const path=require('node:path');
       ok(u.dealt===34+17,'charged fire damage '+u.dealt);
       // When Mio is equipped, close techniques must not switch to the
       // personal towel sheet. Throwing a bottle must leave the fist empty.
-      for (const id of ['knife','sword','bat','pipe','fire','sling']) for (const skill of ['quick','pierce']) {
+      for (const id of ['knife','sword','stick','bat','pipe','fire','sling']) for (const skill of ['quick','pierce']) {
         reset();u=fight.units[1];
         Object.assign(u,{x:605,y:253,mp:6,target:'enemy',trialWeapon:id});
         ready(u);bind(0,skill);Battle.input('2');Battle.input('a');
         const a=fight.action;
-        const expected={knife:34,sword:35,bat:36}[id];
+        const expected={knife:34,sword:35,stick:35,bat:36,pipe:36}[id];
         ok(a?.slot===1&&a.pose===expected&&!a.weapon&&!a.projectile,'personal weapon returned '+skill);
         ok(a.hand===(['sling','fire'].includes(id)?null:id),'wrong close weapon '+id);
         advance(a.contact);

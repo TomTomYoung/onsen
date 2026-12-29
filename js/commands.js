@@ -21,7 +21,7 @@ const Commands = (() => {
   const cleanName = value => Array.from(String(value ?? '').replace(/[^\p{L}\p{N}々ー]/gu, '')).slice(0,4).join('');
   function catalog(u, fused = S.mio.fused) {
     const weapon = Weapons.get(u);
-    const strike = AttackData[AttackArt.lookup(u,weapon.id)]?.move || weapon.name;
+    const strike = AttackArt.details(u,weapon.id)?.move || weapon.name;
     const list = {
       act: {name:'たたかう', target:'either', range:weapon.range, strike, desc:strike+'で攻撃。気合＋'+(weapon.id==='bat'?2:1)+'。仕掛けは半径240で操作。'},
       guard: {name:'防御', target:'self', desc:'次の攻撃を軽減。大技なら反撃。気合＋2。'},

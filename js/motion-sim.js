@@ -59,7 +59,11 @@ const MotionSim=(()=>{
     const aid=!hostile&&special&&a.role==='friend'&&a.skill!==1;
     const solo=aid||k==='item'||k==='recover'||k==='charge',support=cover||aid||swallow;
     const wide=cover||k==='cannon'||k==='throw'||(k==='act'&&['fire','sling'].includes(weapon));
-    const gap=hostile?290:cover?334:wide?306:k==='sweep'?144:Math.min(move.range||208,200)-10;
+    // Frame comparisons start at a distance reachable by the shortest item.
+    // The game's actual equipment range still belongs to each weapon.
+    const range=k==='act'&&!hostile?
+      Math.min(...WeaponMotion.of(weapon).members.map(id=>Weapons.byId[id].range)):move.range;
+    const gap=hostile?290:cover?334:wide?306:k==='sweep'?144:Math.min(range||208,200)-10;
     const at=480-gap/2, y=257;
     let u=fighter(hostile?allies[0]:a,0,solo?aid?389:480:at,y,weapon);
     const units=[u];
@@ -73,6 +77,7 @@ const MotionSim=(()=>{
     }
     const h=units[0];
     if(k==='item'||k==='recover')u.hp=44;
+    if(!hostile&&k==='act')u.mp=0; // Leave space to compare the MP gained per hit.
     if(aid){h.hp=60;h.mp=1;}
     const f={id:foe.key,name:foe.name,move:foe.move,damage:foe.power,enemy:{x:480+gap/2,y},hp:300,max:300,
       units,focus:u.slot,pin:true,period:6500,time:0,cast:0,turn:1,aim:null,action:null,drink:1,

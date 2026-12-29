@@ -821,7 +821,7 @@ const Battle = (() => {
         if (hit!==base) a.splashBase = base;
         AttackArt.attach(a,u,f,a.weapon);
         if (a.pose!=null) {
-          const move=AttackData[a.pose].move;
+          const move=AttackArt.details(u,a.weapon).move;
           say(u.name+'　'+move,1400);
         }
         if (a.weapon === 'fire' || a.weapon === 'sling') {
@@ -907,7 +907,7 @@ const Battle = (() => {
       } else {
         f.fx.push({impact:true,x:a.impactX??a.targetX,y:a.impactY??(a.targetY-38),
           born:f.time,heavy:a.heavy,enemy:false,sign:a.sign,quick:a.quick,pierce:a.pierce,
-          cut:AttackData[a.pose]?.weapon==='knife'});
+          cut:WeaponMotion.of(a.weapon||a.hand)?.id==='cut'});
         const source = f.units[a.slot], all = enemies(), target = all.find(t=>t.slot===a.victim);
         const radius = ({fire:155, broom:100, paddle:125})[a.weapon];
         if (target) {

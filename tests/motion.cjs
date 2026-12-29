@@ -114,8 +114,10 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../mo
       const ctx=document.createElement('canvas').getContext('2d');
       const counts={ally:0,enemy:0,weapons:0};
       const draw=ctx.drawImage,held=WeaponArt.held;
-      let layers=[],equipment=[];
+      let layers=[],equipment=[],variant;
+      const variantsByActor={'00':{stick:32,hammer:33},'01':{stick:35,pipe:36}};
       ctx.drawImage=function(image,...args){
+        if(image===variant)layers.push('variant');
         if (image===art.battleCast) layers.push('original');
         if (image===art.battleReady) layers.push('empty');
         if (image===art.partyAttacks) layers.push('full');
@@ -160,7 +162,10 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../mo
               check(frames[impact.time/10-1].hp===f.max&&hit.hp===f.hp,'hit count');
             }
             const sheet=a.code==='01'&&({knife:'mioKnife',sword:'mioSword',bat:'mioBat'})[w];
-            if(key==='act' && a.group==='ally' && (sheet||w==='bare'||a.role==='hero'&&['wrench','sword'].includes(w))) {
+            const alt=variantsByActor[a.code]?.[w];
+            variant=alt&&WeaponRig.compose(alt,w);
+            const heroSheet=a.role==='hero'&&['wrench','sword'].includes(w);
+            if(key==='act' && a.group==='ally' && (alt||sheet||w==='bare'||heroSheet)) {
               const poses=frames.filter(f=>f.action).map(f=>AttackArt.sample(f.action)?.frame);
               check(!poses.includes(undefined)&&new Set(poses).size===25,'full body poses');
               check(!frames.at(-1).action,'incomplete return');
@@ -174,9 +179,11 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../mo
               BattleView.drawMotion(ctx,s,solo);
               if(key!=='act'||a.group!=='ally'||w==='bare')continue;
               check(!layers.includes('original'),'personal prop behind equipment');
-              if(sheet){
+              if(alt){
+                check(layers.join()==='variant'&&!equipment.length,'missing or duplicate alternate');
+              }else if(sheet){
                 check(layers.join()===sheet&&!equipment.length,'wrong hand or duplicate blade');
-              }else if(s.action?.pose!=null){
+              }else if(heroSheet||s.action?.pose!=null){
                 check(layers.join()==='full'&&!equipment.length,'extra weapon on full pose');
               }else{
                 if(a.role!=='giant')check(layers.join()==='empty','wrong base');

@@ -13,7 +13,7 @@ const MotionGallery=(()=>{
   const compact=matchMedia('(max-width:850px)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let current,clip,route,choices=[],tab='ally',weapon='bare',playing=false,loop=true,sound=false,time=0,last=0,background=0;
   const textures=[],styleNames=['ひなた湯','露天風呂','方眼'];
-  let artMode=false,drawings=[];
+  let artMode=false,compare=false,drawings=[],mate;
   const asset=name=>window.ON_ART?.[name]||'assets/'+name+'.webp';
   function makeBackground(k){
     const tile=document.createElement('canvas');tile.width=1080;tile.height=462;
@@ -53,7 +53,7 @@ const MotionGallery=(()=>{
   }
   const norm=s=>s.normalize('NFKC').toLowerCase().replace(/\s/g,'');
   const strikes=a=>a.group!=='ally'?[]:Weapons.list
-    .map(w=>AttackData[AttackArt.lookup(a,w.id)]).filter(Boolean);
+    .map(w=>AttackArt.details(a,w.id)).filter(Boolean);
   const faces=new Map(),tokens=new Map();
   function roster(){
     document.querySelectorAll('[data-group]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.group===tab));
@@ -103,19 +103,23 @@ const MotionGallery=(()=>{
   }
   function weaponMenu(){
     const holder=$('weapons');
-    for(const w of Weapons.list){
+    for(const id of WeaponMotion.families.flatMap(f=>f.members)){
+      const w=Weapons.byId[id];
       const b=document.createElement('button'),c=document.createElement('canvas');
-      b.dataset.weapon=w.id;b.title=w.desc;c.width=c.height=48;WeaponArt.icon(c,w.id);
+      b.dataset.weapon=w.id;b.title=WeaponMotion.of(w.id).name+'　'+w.desc;c.width=c.height=48;WeaponArt.icon(c,w.id);
       b.append(c,document.createTextNode(w.name));
-      b.onclick=()=>{weapon=w.id;pick(current,'act')};
+      b.onclick=()=>{
+        const keep=clip.move.key==='act'&&WeaponMotion.same(weapon,w.id);
+        weapon=w.id;pick(current,'act',keep);
+      };
       holder.append(b);
     }
   }
-  function pick(a,preferred){
+  function pick(a,preferred,keep=false){
     BattleSound.stop();
     const query=norm($('search').value);
     const strike=!preferred&&query&&strikes(a).find(v=>norm(v.move).includes(query));
-    if(strike)weapon=strike.weapon||(a.role==='hero'?strike.id:'bare');
+    if(strike)weapon=strike.weapon;
     const moves=actions(a,weapon);
     const match=query&&moves.find(v=>norm(v.name).includes(query)||(v.key==='act'&&strike));
     const key=preferred||match?.key||clip?.move.key;
@@ -129,7 +133,13 @@ const MotionGallery=(()=>{
     $('role').textContent=a.group==='enemy'?(a.species!=null?'裏山':'団地・物語'):a.role==='hero'?'用務員':a.role==='giant'?'仲間':'固有技　'+skills[a.skill][0];
     $('motion').textContent=move.name;
     const normal=move.key==='act'&&a.group==='ally';
-    const artMove=normal&&AttackData[AttackArt.lookup(a,weapon)];
+    const artMove=normal&&AttackArt.details(a,weapon);
+    const family=WeaponMotion.of(weapon);
+    const others=family.members.filter(id=>id!==weapon);
+    mate=normal&&others[0];
+    $('family').textContent=family.name;
+    $('stock').textContent=others.length?'同系統　'+others.map(id=>Weapons.byId[id].name).join('・'):'';
+    $('compare').hidden=!mate;
     $('description').textContent=artMove?artMove.move+'　全身25コマ　踏み込み開始から'+(artMove.contact/60).toFixed(2)+'秒で命中':
       normal?Weapons.byId[weapon].name+'　'+Weapons.byId[weapon].desc:move.desc;
     const cost=move.cost?'気合 −'+move.cost:move.key==='guard'?'気合 ＋2':move.command==='act'?'気合 ＋'+(weapon==='bat'?2:1):'';
@@ -146,6 +156,7 @@ const MotionGallery=(()=>{
     $('equipment').hidden=!(move.key==='act'&&a.group==='ally');
     for(const b of $('weapons').children){
       b.classList.toggle('on',b.dataset.weapon===weapon);
+      b.classList.toggle('related',others.includes(b.dataset.weapon));
       b.setAttribute('aria-pressed',b.dataset.weapon===weapon);
     }
     $('hit').textContent=({命中:'命中へ',回避:'回避へ',弾く:'弾く瞬間',防ぐ:'防ぐ瞬間'})[impact.label]||'発動へ';
@@ -161,24 +172,29 @@ const MotionGallery=(()=>{
       const pose=AttackArt.sample(f.action);
       if(pose && pose.frame===drawings.length)drawings.push(f.time);
     }
-    setView(artMode && drawings.length>0);
+    setView(artMode && (drawings.length>0||!!(compare&&mate)),compare);
     highlight();
-    time=reduced.matches?impact.time:0;last=performance.now();play(!reduced.matches);paint();
+    time=keep?Math.min(time,clip.duration):reduced.matches?impact.time:0;
+    play(keep?playing:!reduced.matches);paint();
   }
-  function setView(on){
+  function setView(on,pair=false){
     artMode=on;
+    compare=!!(on&&pair&&mate);
+    $('compare').setAttribute('aria-pressed',compare);
+    $('compare').textContent=compare?(drawings.length?'１人表示':'戦闘に戻る'):'並べて比較';
     $('drawings').hidden=!drawings.length;
     $('drawings').setAttribute('aria-pressed',on);
     $('drawings').textContent=on?'戦闘に戻る':'原画';
     $('drawings').title=on?'相手とエフェクトを表示する':'全身原画を一枚ずつ確認する';
     $('bg').hidden=on;
     const {a,move}=clip;
-    route='#'+a.code+'/'+move.key+(!clip.hostile&&move.key==='act'?'/'+weapon:'')+(on?'/art':'');
+    route='#'+a.code+'/'+move.key+(!clip.hostile&&move.key==='act'?'/'+weapon:'')+(compare?'/compare':on?'/art':'');
     try{history.replaceState(null,'',route)}catch{}
   }
   function loadRoute(){
     const [code,key,w,view]=location.hash.slice(1).split('/');
-    artMode=view==='art';
+    compare=view==='compare';
+    artMode=compare||view==='art';
     const a=cast.find(v=>v.code===code)||allies[1];tab=a.group;
     weapon=Weapons.list.some(item=>item.id===w)?w:'bare';
     $('search').value='';roster();pick(a,key||(!code?'cover':'skill'));
@@ -208,7 +224,7 @@ const MotionGallery=(()=>{
   }
   const drawingIndex=()=>Math.max(0,drawings.findLastIndex(t=>t<=Math.round(time/10)*10));
   function step(direction){
-    if(!artMode)return seek(time+direction*10);
+    if(!artMode||!drawings.length)return seek(time+direction*10);
     const i=clamp(drawingIndex()+direction,0,drawings.length-1);
     seek(drawings[i]);
   }
@@ -221,10 +237,35 @@ const MotionGallery=(()=>{
     if(artMode){
       const i=drawingIndex(),pose=AttackArt.lookup(a,weapon);
       ctx.fillStyle='#27384e';ctx.fillRect(0,0,1080,462);
-      ctx.fillStyle='#50657d';ctx.fillRect(0,424,1080,1);
-      AttackArt.cell(ctx,pose,i,300,8,512,448);
-      const hit=AttackData[pose].starts[i]===AttackData[pose].contact;
-      $('phase').textContent=(hit?'命中':'原画')+'　'+(i+1)+'/'+drawings.length;
+      if(compare){
+        // One clock, one source cell. Foot lines are identical on both sides.
+        ctx.fillStyle='#1e3046';ctx.fillRect(540,0,540,462);
+        ctx.fillStyle='#50657d';ctx.fillRect(0,374,1080,2);ctx.fillRect(539,0,2,462);
+        ctx.save();ctx.font='bold 30px sans-serif';ctx.textAlign='center';
+        for(const [n,item] of [weapon,mate].entries()){
+          const x=270+n*540;
+          if(drawings.length)AttackArt.cell(ctx,pose,i,x-180,62,384,336,item);
+          else{
+            // Hold the camera at the feet. Only substitute equipment on
+            // a copy of this snapshot; never advance a second simulation.
+            const u={...f.units[0],trialWeapon:item};
+            const action=f.action&&{...f.action,weapon:item,dx:0,dy:0};
+            ctx.save();ctx.translate(x-33,374);ctx.scale(3,3);ctx.translate(-u.x,-u.y);
+            BattleView.drawMotion(ctx,{...f,units:[u],action,fx:[]},true);
+            ctx.restore();
+          }
+          ctx.fillStyle=n?'#f8dfab':'#a5ffec';
+          ctx.fillText(Weapons.byId[item].name,x,431);
+        }
+        ctx.restore();
+      }else{
+        ctx.fillStyle='#50657d';ctx.fillRect(0,424,1080,1);
+        AttackArt.cell(ctx,pose,i,300,8,512,448,weapon);
+      }
+      if(drawings.length){
+        const hit=AttackData[pose].starts[i]===AttackData[pose].contact;
+        $('phase').textContent=(hit?'命中':'原画')+'　'+(i+1)+'/'+drawings.length;
+      }else $('phase').textContent=phase(f)+'　簡易表示';
     }else{
       ctx.drawImage(textures[background]??=makeBackground(background),0,0);
       ctx.save();ctx.translate(540,clip.move.key==='smash'?312:357);ctx.scale(scale,scale);ctx.translate(-480,-257);
@@ -288,6 +329,7 @@ const MotionGallery=(()=>{
     document.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>switchGroup(b.dataset.group));
     $('previous').onclick=()=>cycle(-1);$('next').onclick=()=>cycle(1);
     $('seek').oninput=e=>seek(Number(e.target.value));
+    $('compare').onclick=()=>{setView(!compare||drawings.length>0,!compare);paint()};
     $('drawings').onclick=()=>{setView(!artMode);paint()};
     $('bg').onclick=()=>{
       background=(background+1)%styleNames.length;$('bg').textContent='背景　'+styleNames[background];paint();

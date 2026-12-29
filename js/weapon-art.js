@@ -99,12 +99,16 @@ const WeaponArt = (() => {
     c.drawImage(sprite(id),0,0,canvas.width,canvas.height);
   }
   const size=id=>id==='knife'?1.35:id==='fire'?1.55:id==='sling'?1.65:2;
-  const swing=t=>-.86+1.63*t;
   // Contact point on the blade, striking face or tip, in sprite pixels.
   const tips={knife:[21,3],hammer:[18,9],wrench:[18,6],broom:[17,5],
     paddle:[16,6],sword:[19,5],bat:[20,4],pipe:[20,4],stick:[20,4]};
+  function alignment(id) {
+    const [x,y]=tips[id]||[6,18],[tx,ty]=tips[WeaponMotion.of(id)?.base]||[6,18];
+    const scale=Math.hypot(tx-6,ty-18)/(Math.hypot(x-6,y-18)||1);
+    return {scale:scale||1,tilt:Math.atan2(ty-18,tx-6)-Math.atan2(y-18,x-6)};
+  }
   function tip(id) {
-    const [x,y]=tips[id]||[6,18], angle=swing(1);
+    const [x,y]=tips[WeaponMotion.of(id)?.base]||[6,18], angle=WeaponMotion.angle(id,1,true);
     const dx=(x-6)*size(id),dy=(y-18)*size(id);
     return [dx*Math.cos(angle)-dy*Math.sin(angle),dx*Math.sin(angle)+dy*Math.cos(angle)];
   }
@@ -118,9 +122,10 @@ const WeaponArt = (() => {
     c.rect(-90,-90,180,180);
     c.ellipse(0,0,radius,radius*1.06,0,0,Math.PI*2);
     c.clip('evenodd');
-    const angle=attacking ? swing(progress) : -.27;
-    c.rotate(id==='sling' ? 0 : id==='fire' ? .24 : angle);
-    const unit=size(id);
+    const angle=WeaponMotion.angle(id,progress,attacking);
+    const {scale,tilt}=alignment(id);
+    c.rotate(id==='sling' ? 0 : id==='fire' ? .24 : angle+tilt);
+    const unit=size(id)*scale;
     c.scale(unit,unit);
     c.drawImage(sprite(id),id==='fire'?-10:-6,id==='fire'?-9:-18);
     c.restore();

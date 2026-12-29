@@ -216,6 +216,8 @@ body:has(#restart:not([hidden])) #tips {display:none}
 .compare .better,.growth .up {color:#83f6ce}
 .compare .worse {color:#ffa495}
 .gear-note {color:#fff3d4}
+.gear-note b {color:#8affe1;font-weight:normal}
+.gear-grid button.related {border-style:dashed;border-color:#7bd9ca}
 .gear-action b {color:var(--gold);font-weight:400}
 #status [data-equip] {color:#fff2b8;background:#66412e;border-color:#f8cf7a;min-width:168px;height:36px}
 #status [data-equip]:disabled {color:#c8cee4;background:#282f48;border-color:#535e83;opacity:1}

@@ -404,7 +404,7 @@ const BattleView = (() => {
         } else if (act.projectile) {
           if (!act.beam && elapsed < contact) WeaponArt.missile(c,act,src);
           progress=0;
-        } else if (progress > .05 && progress < .98) {
+        } else if ((act.dx||act.dy) && progress > .05 && progress < .98) {
           for (let j = 0; j < 5; j++) {
             const t = clamp(progress + (returning > 0 ? 1 : -1) * (.1 + .025*j), 0, 1);
             const shade = act.slot < 0 ? '#ffa091' : '#fff6ae';
@@ -508,9 +508,9 @@ const BattleView = (() => {
         const hand=u.role==='hero'||equipped!=='bare'||(weapon&&weapon!=='bare') ?
           {weapon,attacking:moving}:null;
         if (moving && pose) AttackArt.draw(c,act,pose,x,y);
-        else if (AttackData[idle]?.sheet) {
+        else if (idle!=null && equipped!=='bare') {
           // Keep the grip and silhouette of the first drawing between attacks.
-          AttackArt.draw(c,{pose:idle,sign:left?-1:1},{frame:0,lift:0},x,y);
+          AttackArt.draw(c,{pose:idle,weapon:equipped,sign:left?-1:1},{frame:0,lift:0},x,y);
         }
         else if (u.role === 'giant') {
           c.save();
