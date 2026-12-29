@@ -32,6 +32,8 @@ function stop() {
 function go(to) {
   closePanel();
   stop();
+  // A direct visit from the residents list must stop at the landing too.
+  if(S.akane?.pending==='door'&&(to.id===1||to.area===flatArea(1)))to=Akane.waypoint();
   route = to.id != null ? home(residents[to.id]) : to;
   plan();
 }
@@ -430,6 +432,11 @@ function worldScene() {
     },
     update(time, dt) {
       globalThis.FieldSound?.tick();
+      if (S.akane?.pending==='phone'&&!MioField.active()&&!Mio.active()){
+        const ring=S.area===Office.area&&Akane.phoneDue()&&!Akane.open()&&!StatusMenu.open();
+        if(ring&&!Landline.ready)Landline.arm();
+        Landline.ring(ring);
+      }
       if (StatusMenu.open()) return;
       if (fight) return Battle.tick(dt);
       if (MioField.active()) return MioField.tick(time, dt);

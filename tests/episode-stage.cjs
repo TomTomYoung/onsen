@@ -8,7 +8,7 @@ const [stage,festival,akane,books,director,art,games]=vm.runInNewContext(
   {structuredClone,matchMedia:()=>({matches:false})});
 const counts={scenes:0,speakers:0,sequenced:0},rehearsal=new Map(),people=new Set();
 const visible=a=>a&&a.x>0&&a.x<960&&a.y>0&&a.y<480;
-const actors=/^(hero|mother|man|akane|mugi|boy|girl|dad|rose|kid|kRun|tRun|run|vendor|H|P|B|F|K|J|D|W|yaku|suit|cop|guy|teen|sword|lil|oldm|school|gran|mourning|gh|swat|robot|dog|nurse|gov|wres|oni|teddy|knight|ins|idol|demon|mer|ninja|red|gor|star|acto|thief|kappa|kid2|chef|wolf|vamp|tech|big|god|zom)$/;
+const actors=/^(other|second|grunt|hero|mother|man|akane|mugi|boy|girl|dad|rose|kid|kRun|tRun|run|vendor|H|P|B|F|K|J|D|W|yaku|suit|cop|guy|teen|sword|lil|oldm|school|gran|mourning|gh|swat|robot|dog|nurse|gov|wres|oni|teddy|knight|ins|idol|demon|mer|ninja|red|gor|star|acto|thief|kappa|kid2|chef|wolf|vamp|tech|big|god|zom)$/;
 // These contacts tell the story. The crab's interception and combat impacts
 // also have hand-authored timing independent of walking.
 const contact=new Set(['2.14:man/rose','4.6:cop/lil','5.1:D/gh']);
@@ -96,10 +96,22 @@ for(const book of Object.values(books))for(const scene of director.prepare(book)
 const layouts=new Set([...rehearsal.values()].flat().map(row=>row.frame.layout).filter(Boolean));
 assert.equal(layouts.size,45);
 const intro=rehearsal.get('2.intro0');
-assert.deepEqual(Object.keys(intro.find(row=>row.step.who==='悲鳴').frame.cast),['hero']);
-assert.deepEqual(Object.keys(intro.find(row=>row.step.who==='女の子').frame.cast).sort(),['man','mugi']);
+assert.deepEqual(Object.keys(intro.find(row=>row.step.body==='キャーッ！！').frame.cast),['hero']);
+assert.deepEqual(Object.keys(intro.find(row=>row.step.who==='女の子').frame.cast).sort(),['man','second']);
 assert.ok(!intro.find(row=>row.step.body?.includes('現実的な対応')).frame.cast.grunt);
-assert.ok(intro.find(row=>row.step.id==='2.rescue').frame.cast.grunt);
+const rescue=intro.find(row=>row.step.id==='2.rescue');
+assert.equal(rescue.frame.cast.grunt.k,'grunt');
+assert.equal(rescue.frame.cast[rescue.step.partner.foe].k,'rush');
+assert.equal(intro.find(row=>row.step.body==='麦！').frame.cast.akane,undefined);
+assert.equal(intro.find(row=>row.step.body?.includes('行政の力')).frame.cast.akane.k,'embrace');
+const landing=rehearsal.get('2.intro1');
+const duels=landing.filter(r=>r.step.task==='duel');
+assert.equal(duels.length,1);
+assert.equal(duels[0].step.partner,undefined);
+assert.equal(duels[0].frame.cast.man.k,'swing');
+assert.equal(landing.find(r=>r.step.body?.includes('勘弁してください')).frame.cast.man.k,'offer');
+assert.equal(landing.find(r=>r.step.body?.includes('この三軒')).frame.cast.man,undefined);
+assert.equal(landing.find(r=>r.step.body?.includes('看板より')).frame.cast.box.k,'marked');
 assert.equal(counts.scenes,442);
 assert.equal(people.size,29);
 for(const id of Object.keys(stage.marks))assert.ok(rehearsal.has(id),id);

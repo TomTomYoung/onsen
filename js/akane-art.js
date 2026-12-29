@@ -5,12 +5,14 @@ const AkaneArt = (() => {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let loading;
   const sheets={
+      intro:'akPrologue',exit:'akRetreat',landing:'ksService',stalls:'akStalls',people:'walkCast',
       town:'town',office:'office',grunt:'centipede',market:'episode-g0',play:'episode-g2',
       G:'akBridge', A:'akA', B:'akB', C:'akC', D:'akD', pink:'akRose',
       old:'akKids', P:'akHero', F:'akF', extra:'castExtras', battle:'battleCast', station:'akStation'
     };
   function resources(map,cast){
-    const bg=['plaza','approach'].includes(map)?'town':sheets[map]?map:['ST','H'].includes(map)?'station':map[0];
+    const aliases={west:'town',plaza:'town',approach:'town',homeward:'town',receiver:'office',bento:'stalls'};
+    const bg=aliases[map]|| (sheets[map]?map:['ST','H'].includes(map)?'station':map[0]);
     return {background:sheets[bg],actors:[...new Set(Object.values(cast).map(a=>sheets[directory[a.k]?.[0]]).filter(Boolean))]};
   }
   function load() {
@@ -25,6 +27,29 @@ const AkaneArt = (() => {
 const old=[[2,2,42,82],[204,2,58,79],[406,2,54,92],[608,2,61,80],[2,129,129,120],[204,129,133,51],[406,129,44,98],[608,129,111,71],[2,256,124,82],[204,256,188,114],[406,256,90,82],[608,256,63,67]];
 const crops=[[26,74,296,260],[398,74,297,263],[764,58,277,284],[1123,57,300,275],[27,381,323,310],[381,367,334,340],[728,413,355,261],[1098,383,344,309],[110,795,156,247],[475,749,122,296],[754,797,283,182],[1164,852,189,193]];
 const directory={grunt:['grunt',[0,0,192,192]],fallen:['grunt',[192,192,192,192]],punch:['grunt',[384,0,192,192]],recoil:['grunt',[0,192,192,192]],hero:['P',[66,84,66,84]],akane:['F',[66,84,66,84]],mother:['extra',[66,252,66,84]],mugi:['extra',[66,0,66,84]],dad:['extra',[66,168,66,84]],boy:['extra',[66,84,66,84]],man:['extra',[0,168,66,84]],pro:['battle',[0,0,96,96]],guard:['battle',[672,288,96,96]],...Object.fromEntries(['kid','kRun','tBat','tRun','beetle','down','unused1','unused2','bike','van','tHit','tKnee'].map((n,i)=>[n,['old',old[i]]])),...Object.fromEntries(['crab','yCrab','fish','yFish','saw','boss','bat','oct','girl','vendor','yKick','cower'].map((n,i)=>[n,['D',crops[i]]]))};
+Object.assign(directory,{
+  gripGirl:['intro',[2,2,303,232],0.5],
+  shout:['intro',[374,2,183,232],0.5],
+  embrace:['intro',[746,2,230,232],0.5],
+  family:['intro',[1118,2,277,232],0.5],
+  dash:['intro',[2,238,189,232],0.5],
+  cell:['intro',[374,238,143,232],0.5],
+  look:['intro',[746,238,100,232],0.5],
+  child:['intro',[1118,238,113,232],0.5],
+  momRun:['intro',[2,474,201,232],0.5],
+  bow:['intro',[374,474,132,232],0.5],
+  collector:['intro',[746,474,112,232],0.435],
+  swing:['intro',[1118,474,210,232],0.539],
+  offer:['intro',[2,710,192,232],0.684],
+  handset:['intro',[374,710,100,232],0.5],
+  question:['intro',[746,710,139,232],0.394],
+  refund:['intro',[1118,710,171,232],0.34],
+  flee:['intro',[0,946,66,84]],rush:['grunt',[192,0,192,192]],
+  emi:['people',[0,3444,66,84]],fishSeller:['extra',[66,252,66,84]],
+  westStep:['P',[198,84,66,84]],
+  emptyHanded:['exit',[84,63,162,218],.7],ashamed:['exit',[432,39,95,242]],
+  retreat:['exit',[100,363,139,232]],retreatAlt:['exit',[408,363,136,234]]
+});
 let g;
 function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
 function round(x,y,w,h,r,fill,stroke,sw=2){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=fill;g.fill();if(stroke){g.lineWidth=sw;g.strokeStyle=stroke;g.stroke()}}
@@ -32,9 +57,15 @@ function path(points,c,width=2,fill=false){g.beginPath();for(let [x,y] of points
 function txt(s,x,y,sz=18,col='#fff6db',align='center',stroke=0){g.font=sz+'px Dot, sans-serif';g.textAlign=align;g.textBaseline='middle';if(stroke){g.strokeStyle='#151529';g.lineWidth=stroke;g.strokeText(s,x,y)}g.fillStyle=col;g.fillText(s,x,y)}
 function ell(x,y,w,h,c){g.beginPath();g.ellipse(x,y,w,h,0,0,Math.PI*2);g.fillStyle=c;g.fill()}
 function sprite(key,x,y,h=88,flip=false,drop=true,angle=0,stride=0){
- const [k,r]=directory[key],src=(k==='P'||k==='F')?[stride*r[2],r[1],r[2],r[3]]:r,w=Math.round(h*src[2]/src[3]);
- if(drop)ell(x,y-2,w*.34,Math.max(5,w*.069),'#1711266b');
- g.save();g.translate(Math.round(x),Math.round(y));g.rotate(angle);g.scale(flip?-1:1,1);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(assets[k],...src,Math.round(-w/2),-h,w,h);g.restore();g.imageSmoothingEnabled=false;return w
+ const [k,r,anchor=.5]=directory[key];
+ const src=['hero','akane','flee'].includes(key)?[stride*r[2],r[1],r[2],r[3]]:r;
+ const w=Math.round(h*src[2]/src[3]);
+ if(drop){
+   const feet={gripGirl:[-.27,.21],embrace:[-.32,.21],family:[-.34,0,.34]}[key];
+   if(feet)for(const offset of feet)ell(x+w*offset,y-2,w*.16,7,'#1711266b');
+   else ell(x,y-2,Math.min(w*.34,h*.31),Math.max(5,w*.053),'#1711266b');
+ }
+ g.save();g.translate(Math.round(x),Math.round(y));g.rotate(angle);g.scale(flip?-1:1,1);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(assets[k],...src,Math.round(-w*anchor),k==='grunt'||key==='flee'?-h*15/16:-h,w,h);g.restore();g.imageSmoothingEnabled=false;return w
 }
 function map(n,x=0,y=0,w=960,h=536){g.imageSmoothingEnabled=false;if(n==='G'){g.drawImage(assets.G,x,y,w,h);return}let k=n[0],i=+n[1];g.drawImage(assets[k],(i%2)*836+3,(i>>1)*470+3,830,463,x,y,w,h)}
 function scan(x,y,w,h){for(let i=y;i<y+h;i+=4)rect(x,i,w,1,'#0c143338')}
@@ -59,12 +90,20 @@ function axle(x,y){for(let i=0;i<12;i++){g.save();g.translate(x,y);g.rotate(i*Ma
 function crate(x,y,txt1='平松弁当',col='#eee9d5'){ell(x,y+2,68,7,'#170e2673');rect(x-68,y-43,136,43,'#312c34');rect(x-65,y-42,130,38,col);rect(x-65,y-36,130,3,'#aa9d89');rect(x-65,y-7,130,4,'#af9d85');rect(x-64,y-46,128,6,'#fff9ef');rect(x-53,y-46,5,42,'#b26445');rect(x+47,y-46,5,42,'#b26445');txt(txt1,x,y-20,18,'#433045')}
 function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,103,7,'#342532','#241a20',4);round(x-131,y-49,262,86,7,'#606172','#a29a8c',2);round(x-126,y-45,252,79,6,'#2a2130');for(let i=0;i<24;i++){let a=x-106+i%8*30,b=y-29+Math.floor(i/8)*24;ell(a,b,14,10,'#15111e');ell(a,b+1,13,9,'#a76330');ell(a,b-3,12,8,'#ec9a40');ell(a-4,b-6,5,3,'#ffe594');rect(a+3,b-1,4,3,'#995528');rect(a-4,b+2,3,1,'#a84c1b')}for(let i of [-90,90])ell(x+i,y+44,8,4,'#b18663');for(let i of [-67,21,63]){g.strokeStyle="#fff7e865";g.lineWidth=4;g.beginPath();g.moveTo(x+i,y-31);g.bezierCurveTo(x+i-43,y-69,x+i+16,y-59,x+i,y-83);g.stroke()}}
   function backdrop(n){
+    if(n==='west')return g.drawImage(assets.town,467,264,601,285,0,0,960,456);
+    if(n==='homeward')return g.drawImage(assets.town,42,146,470,223,0,0,960,456);
+    if(n==='receiver')return g.drawImage(assets.office,0,-61,960,642);
+    if(n==='landing')return g.drawImage(assets.landing,2,2,764,508,0,0,960,536);
+    if(n==='stalls'||n==='bento'){
+      const a=assets.stalls,half=a.height/2;
+      return g.drawImage(a,1,n==='bento'?half+2:2,a.width-2,half-5,0,0,960,456);
+    }
     if(n==='office')return g.drawImage(assets.office,0,-42,960,614);
     if(n==='plaza')return g.drawImage(assets.town,356,262,840,469,0,0,960,536);
     if(n==='approach')return g.drawImage(assets.town,898,265,610,352,0,0,960,536);
     if(n==='market'||n==='play'){
       const a=assets[n],w=a.width/3,h=a.height/3,i=n==='play'?7:0;
-      g.drawImage(a,i%3*w+4,Math.floor(i/3)*h+4,w-8,h-8,0,0,960,536);
+      g.drawImage(a,i%3*w+4,Math.floor(i/3)*h+4,w-8,h-8,0,n==='play'?-42:0,960,n==='play'?539:536);
       if(n==='market'){label('塩 鮭',249,125);label('玉子焼',644,130)}
       return;
     }
@@ -110,6 +149,19 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
 
 
 
+      case 'pouch':
+        round(x-17,y-12,34,23,4,'#ad7227','#362120');
+        rect(x-14,y-6,28,2,'#392625');rect(x-12,y-6,3,8,'#d6c8a6');break;
+      case 'envelope':
+        round(x-18,y-11,36,22,2,c,'#65361e');
+        path([[x-17,y-10],[x,y+1],[x+17,y-10]],'#b87342');break;
+      case 'envelopes':
+        ['射的','金魚すくい','綿あめ'].forEach((name,i)=>{
+          const left=x-229+155*i;
+          round(left,y-36,148,68,3,c,'#7c4627');
+          path([[left+1,y-35],[left+74,y-15],[left+147,y-35]],'#ae7541');
+          txt(name,left+74,y+6,22,'#291b29');
+        });break;
       case 'tray':tray(x,y);break;
       case 'plate':plate(x,y);break;
       case 'bucket':round(x-20,y-13,40,30,5,'#c67c3a','#4e2423');ell(x,y-13,21,8,'#813239');break;
@@ -186,6 +238,18 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
     }
     return out;
   }
+  // The battle and the storyboard share the same whole-body drawings and
+  // contact frames. Approach and return stay local to this story shot.
+  function counterattack(step,cast,p){
+    const {hero}=cast,enemy=cast[step.foe],a=step.reply;
+    const pose=AttackArt.sample({...a,contact:a.contact*step.ms,elapsed:p*step.ms});
+    const travel=reduced.matches?0:pose.progress;
+    const x=hero.x+(enemy.x-hero.x-104)*travel;
+    const y=hero.y+(enemy.y-hero.y)*travel;
+    ell(x,y,46,9,'#1711266b');
+    AttackArt.cell(g,a.pose,pose.frame,x-108,y-185+pose.lift*2,228,200,a.weapon);
+    if(p>=a.contact&&p<a.contact+.24)spark(enemy.x-18,enemy.y-84,48*Math.sin((p-a.contact)*Math.PI/.24));
+  }
   function draw(ctx,frame,prev,step,p,time,seconds){
     g=ctx;
     const u=p*p*(3-2*p),pan=EpisodeStage.view(step.motion,p);
@@ -206,14 +270,23 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
       if(!at)continue;
       const {x,y,unit:{h,k}}=at;
       const a=before.a+(obj.a-before.a)*at.p*at.p*(3-2*at.p);
-      const walking=at.walking&&['akane','hero','boy','mugi','kid','man','dad','mother','run','tRun','kRun'].includes(k);
+      const walking=at.walking&&['akane','hero','boy','mugi','kid','man','dad','mother','run','tRun','kRun','flee','dash','child','family','momRun','retreat'].includes(k);
       const bob=walking?Math.abs(Math.sin(at.p*4*Math.PI))*4:0;
 
-      const flip=walking&&at.dx&&['hero','akane'].includes(k)?at.dx<0:h<0;
+      const flip=k==='retreat'?Math.floor(at.p*10)%2===1:
+        walking&&at.dx&&['hero','akane'].includes(k)?at.dx<0:h<0;
       layers.push({depth:directory[k]&&k!=='crest'?y:600,paint(){
         g.save();g.globalAlpha=at.alpha;
-        const pose=k==='grunt'&&step.attack?(step.counter?'punch':'recoil'):k;
-        if(directory[k])sprite(pose,x,y-bob,Math.abs(h),flip,!a&&k!=='kick'&&k!=='yKick'&&k!=='crest',a,walking?Math.floor(at.p*12)%4:0);
+        const target=step.foe===id;
+        const struck=target&&step.reply&&p>=step.reply.contact;
+        const pose=k==='retreat'&&flip?'retreatAlt':target&&['grunt','rush'].includes(k)?
+          (struck?'recoil':step.counter&&p<1?'punch':k):k;
+        if(!reduced.matches){
+          if(step.counter&&target)g.translate(-Math.max(18,x-frame.cast.hero.x-146)*intensity,0);
+          if(struck)g.translate(28*intensity,0);
+        }
+        if(id==='hero'&&step.reply)counterattack(step,frame.cast,p);
+        else if(directory[k])sprite(pose,x,y-bob,Math.abs(h),flip,!a&&k!=='kick'&&k!=='yKick'&&k!=='crest',a,walking?Math.floor(at.p*12)%4:0);
         else prop(k,x,y,h,a,time);
         g.restore();
       }});
@@ -240,7 +313,8 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
     if(step.stats){
       const {life,enemy,hp,max}=step.stats;
       label(Commands.heroName()+'　HP '+life+' / 90',210,97);
-      label(enemy+'　HP '+hp+' / '+max,738,97);
+      label(enemy+'　HP '+hp+' / '+max,frame.map==='landing'?512:738,97);
+      if(step.partner)label(step.partner.enemy+'　HP '+step.partner.hp+' / '+max,738,136);
     }
     if(step.map||fx==='flash'||fx==='fade'){
       g.save();g.globalAlpha=step.map?1-u:fx==='flash'?(reduced.matches?.18:.78)*intensity:u;
