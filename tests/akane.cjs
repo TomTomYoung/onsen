@@ -18,7 +18,7 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
     const original=await saved();
     await p.tap('.ak-entry');
     await p.tap('.ak-people [data-pick="1"]');
-    assert.equal(await p.locator('.ak-grid button').count(),24);
+    assert.equal(await p.locator('.ak-grid button').count(),27);
     async function walk(alt,normal=false){
       const out=await p.evaluate(({alt,normal})=>{
         const result=[],overflow=[];
@@ -48,23 +48,23 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
       return out.result.join('\n');
     }
     let count=0;
-    for(const i of [...Array(23).keys(),6,11,14,17,19,20,22]){
+    for(const i of [...Array(26).keys(),9,14,17,20,22,23,25]){
       await p.click('.ak-grid [data-pick="'+i+'"]');
       await p.waitForSelector('.ak-foot');
-      const alt=count++>=23;
+      const alt=count++>=26;
       const lines=await walk(alt);
       assert.match(lines,/./);
-      if(i===1)assert.ok(lines.indexOf('こっちよ')<lines.indexOf('八年前'));
-      if(i===6)assert.equal(lines.indexOf('給水塔')<lines.indexOf('階段が見える'),alt);
-      if(i===17)assert.equal(lines.includes('途中まで'),alt);
-      if(i===20)assert.match(lines,/つぶってろ/);
-      if(i===22)assert.match(lines,/ようむいんさん/);
+      if(i===4)assert.ok(lines.indexOf('こっちよ')<lines.indexOf('八年前'));
+      if(i===9)assert.equal(lines.indexOf('給水塔')<lines.indexOf('階段が見える'),alt);
+      if(i===20)assert.equal(lines.includes('途中まで'),alt);
+      if(i===23)assert.match(lines,/つぶってろ/);
+      if(i===25)assert.match(lines,/ようむいんさん/);
       await p.click('[data-cmd="back"]');
     }
     await p.tap('[data-cmd="exit"]');
     assert.equal(await saved(),original);
     assert.deepEqual(errors,[]);
-    console.log('Theatre: all 23 scenes, seven alternate routes, no save writes or overflow');
+    console.log('Theatre: all 26 scenes, seven alternate routes, no save writes or overflow');
     await p.evaluate(()=>{
       document.querySelector('#q-begin').click();
       S.mio=Mio.fresh(true);
@@ -83,7 +83,7 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
     assert.equal(JSON.parse(await saved()).akane.run.ch,0);
     await p.evaluate(()=>profile(1));
     await p.getByText('茜の話を再開',{exact:true}).click();
-    for(let i=0;i<23;i++){
+    for(let i=0;i<26;i++){
       await p.waitForFunction(i=>document.querySelector('.ak-head span')?.textContent.startsWith(String(i+1).padStart(2,'0')),i);
       await walk(true,true);
     }

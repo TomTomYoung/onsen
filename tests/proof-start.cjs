@@ -21,7 +21,7 @@ const url=pathToFileURL(require.resolve('../index.html')).href+'?events=proof';
     const check=async expected=>{
       await p.goto(url);
       await p.waitForSelector('#spWork:visible');
-      assert.match(await p.innerText('#spTotal'),/30人.*454場面/);
+      assert.match(await p.innerText('#spTotal'),/30人.*465場面/);
       await p.click('#spDemo');
       await p.click('#spCheck');
       await p.click('#spPlay');

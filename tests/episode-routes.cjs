@@ -47,6 +47,7 @@ for(const b of Object.values(books)){
    if(branches)for(const [,n,flag] of branches)walk(n-1,flag?{...flags,[flag]:true}:flags,tail);
    else walk(director.next(shot,flags,i),flags,tail);
  };
+ for(const [i,s] of shots.entries())if(s.errand){assert.equal(s.route,0);walk(i,{})}
  for(const flags of [{},{loveBefore:true},{friendBefore:true},{late:true}])walk(0,flags);
  for(const [i,s] of shots.entries()){
    if(s.steps.some(t=>t.record==='narrow51')){
@@ -80,7 +81,7 @@ for(const b of Object.values(books)){
    total++;
  }
 }
-assert.equal(total,408);
+assert.equal(total,416);
 const route=(k,n,flags)=>director.next(director.prepare(books[k])[n-1],flags,n-1)+1;
 assert.equal(route(10,6,{}),8);
 assert.equal(route(10,6,{late:true}),7);

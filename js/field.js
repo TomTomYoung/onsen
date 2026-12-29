@@ -181,6 +181,7 @@ function walk(ms) {
     }
   }
   const moved = dist(before, S);
+  if(moved>.1&&typeof Akane!=='undefined'&&Akane.plaza())return false;
   if (moved > 0.1) {
     stepCount += moved;
     globalThis.FieldSound?.walk(moved, !!keys.Shift);

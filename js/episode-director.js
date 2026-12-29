@@ -66,7 +66,7 @@ const EpisodeDirector=(()=>{
     const obj=closeups[id]&&exists(closeups[id])?closeups[id]:'object';
     let music=date||/過去|昔|朝日|夜明け|回想|翌日|霊|病室|告白|母と娘|夕|取調|庭|写真|自宅|再会|明け方|葬|空席/.test(shot.loc+shot.map)||i>=book.shots.length-3?'quiet':'town';
     const pan=(focus,ms=460,extra={})=>add({focus,ms,...extra});
-    const opening={};
+    const opening={...shot.opening};
     if(['30.3','30.14','30.28','30.29'].includes(id))opening.hideInk=true;
     if(id==='29.14')opening.shutter=true;
     if(['10.1','10.7','10.8'].includes(id))opening.eggs=7;
@@ -235,7 +235,7 @@ const EpisodeDirector=(()=>{
       choice(body,options);
     }
     add({ms:540,focus:'wide',out:true,caption:'　'});
-    return {...shot,stage:id,steps};
+    return {...shot,stage:shot.layout?"layout."+id:id,steps};
   }
   const cache=new Map();
   function prepare(book){

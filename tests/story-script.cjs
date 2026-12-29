@@ -134,7 +134,7 @@ for(const [k,chapters] of Object.entries(books)){
  }
 }
 assert.equal(Object.keys(script).length,30);
-assert.equal(Object.values(script).flat().length,454);
+assert.equal(Object.values(script).flat().length,465);
 assert.equal(script[1][6].bodies.at(-1),'……あかん、体が勝手に……。逃げろ！！');
 if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify(script));
 else for(const [n,items] of Object.entries(script))

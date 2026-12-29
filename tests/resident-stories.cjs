@@ -34,7 +34,7 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
     for(const el of document.querySelectorAll('.ak-grid button'))testRect(el);
     for(const [i,shot] of shots.entries()){
       const tag=book.k+'.'+(i+1);
-      if(shot.script.filter(x=>x===null).length!==1)metrics.missing.push(tag);
+      if(!shot.script.length||shot.script.filter(x=>x===null).length>1||((shot.game||shot.cue||shot.puzzle)&&!shot.script.includes(null)))metrics.missing.push(tag);
       click('.ak-grid [data-pick="'+i+'"]');
       await new Promise(r=>setTimeout(r,0));
       if(!$('.ak-foot'))throw Error('load failed at '+tag);
@@ -92,7 +92,7 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
   return metrics;
  });
  console.log(JSON.stringify(total));
- assert.equal(total.shots,408);
+ assert.equal(total.shots,416);
  for(const a of [total.overflow,total.empty,total.missing,total.loops,errors])assert.deepEqual(a,[]);
  assert.deepEqual(await p.evaluate(()=>[localStorage.getItem(saveKey),JSON.stringify(S)]),before);
  await p.evaluate(()=>{
