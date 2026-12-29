@@ -6,8 +6,9 @@ const root = path.join(__dirname, '..');
 const read = name => fs.readFileSync(path.join(root, name));
 const out = path.resolve(process.argv[2] || 'Onsen-Motions.html');
 if (out === path.join(root,'motion.html') || out === path.join(root,'index.html')) throw Error('Choose a separate output file');
+const WeaponAttacks = require('../js/weapon-attacks.js');
 const art = {};
-for (const name of ['akD','battleCast','battleReady','partyAttacks', 'mioKnife','baths','battleFoes','ridgeFoes','dryPool']) {
+for (const name of ['akD','battleCast','battleReady','partyAttacks', ...WeaponAttacks.map(clip=>clip.sheet),'baths','battleFoes','ridgeFoes','dryPool']) {
   art[name] = 'data:image/webp;base64,' + read('assets/' + name + '.webp').toString('base64');
 }
 const html = read('motion.html').toString('utf8')
