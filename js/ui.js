@@ -42,6 +42,8 @@ function restore() {
         mio.run = null;
       }
       S = { ...newState(), ...data, v: 3, mio };
+      // Old vending-machine requests have no corresponding objective now.
+      if(S.stage[1]===1||S.stage[1]===2)S.stage[1]=0;
       Party.normalize();
       Growth.restore(data);
       Weapons.restore();
@@ -398,7 +400,7 @@ function profile(id, fromList = true) {
     info[1];
   let opts = [];
   if(id===1&&s===0){
-    txt='平日の放課後　噴水広場の西口';
+    txt=S.akane?.pending?objective().sub:S.akane?.run?S.akane.run.frame.place:'平日の放課後　噴水広場の西口';
   }else if(id===18&&s===0&&!S.episodes?.[19]?.met&&!S.episodes?.[19]?.done){
     txt='砂場の掲示板　／　写真を撮ってくれる人、募集<br>すべり台のそばで栞のビラを調べよう。';
   }else if (s < 3) {
@@ -637,7 +639,8 @@ function act(n) {
   if (n.key === 'office') return moveArea(Office.area);
   if (n.key === 'plazaWest') return Akane.plaza();
   if (n.key === 'underground') return Akane.underground();
-  if (n.key === 'phone'&&S.akane?.run?.version===5&&S.akane.run.ch===1)return Akane.option()[1]();
+  if ((n.key==='phone'||n.key==='lobby')&&Akane.arrive(n.key))return;
+  if (n.key==='phone'&&S.akane?.pending==='phone')return Akane.option()[1]();
   if (n.key === 'phone') return dialog('管理室の電話', '今は鳴っていない。', [['戻る', closePanel]]);
   if (n.key === 'lobby') return directory(S.area);
   if (n.key === 'blue') return moveArea(Bathhouse.menArea);

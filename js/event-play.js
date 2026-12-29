@@ -44,6 +44,13 @@ const EventPlay = (() => {
   };
   function residentPoints({id,first,target}) {
     const entry=(tag,title,stage)=>({key:tag+id,title,loadout:later,id,stage});
+    if(id===1)return [
+      entry('ask','噴水広場の西口へ',0),
+      entry('phone','管理室の電話に出る',0),
+      entry('door','一号棟の野中家へ',0),
+      entry('story','茜の物語を始める',3),
+      {...entry('date','茜と二人で過ごす',3),date:true}
+    ];
     const points=[
       entry('ask',first+'の依頼を聞く',0),
       entry('target',landmarks[target][0]+'で依頼を進める',1),
@@ -105,7 +112,19 @@ const EventPlay = (() => {
     if(id===18&&current.key!=='story18')S.episodes={19:{met:true}};
     if(date)S.bonds[id]=1;
     S.rate=0;
-    if(id===18&&current.key==='story18'){
+    if(id===1&&stage===0){
+      S.time=EpisodeVisits.slot(2,S.time);
+      if(current.key==='ask1'){
+        S.area=0;S.x=511;S.y=550;look=3;
+      }else{
+        const door=current.key==='door1',pos=door?AkaneStory[1].steps.findIndex(s=>s.visit)+1:0;
+        S.akane={reserved:true,pending:door?'door':'phone',at:S.time,
+          run:{version:6,ch:1,pos,flags:{},frame:{cam:[480,259,1],cast:{}}}};
+        S.area=door?1:Office.area;
+        Object.assign(S,door?{x:480,y:432}:Office.start);
+        look=2;
+      }
+    }else if(id===18&&current.key==='story18'){
       S.area=0;
       [S.x,S.y]=approaches.slide;
       look=3;

@@ -22,7 +22,7 @@ function objects(area) {
   if (area === 0) return people.concat(gates.slice(0, 5), places, officeGate, (S.mio.hill || S.mio.joined) ? [hillGate] : []);
   if (area === Office.area) return [
     point('exit', '外に出る', Office.exit.x, Office.exit.y, area),
-    point('phone', '電話を調べる', Office.phone.x, Office.phone.y + 32, area),
+    point('phone', S.akane?.pending==='phone'&&Akane.phoneDue()?'電話に出る':'電話を調べる', Office.phone.x, Office.phone.y + 32, area),
   ];
   if (area === Bathhouse.menArea) return [
     point('exit', '番台へ戻る', 480, 511, area),
@@ -190,6 +190,12 @@ function goalFor(id) {
   return home(r);
 }
 function objective() {
+  if(typeof EventPlay!=='undefined'&&EventPlay.current?.key==='ask1'&&!S.akane)
+    return {label:'噴水広場の西口',sub:'平日の放課後',to:point('plazaWest','西口',460,550)};
+  if(S.akane?.pending){
+    const to=Akane.waypoint();
+    return {label:to.name,sub:to.key==='lobby'?'野中家　／　各住戸へ':'平日　16時から18時',to};
+  }
   if (S.track != null) {
     const r = residents[S.track],
       s = S.stage[r.id],

@@ -23,7 +23,7 @@ const Akane = (() => {
   let run,step,prev,ctx,clock,raf,token=0,index=0,focus,seconds=0,history=[],interlude=null;
   const pad=n=>String(n).padStart(2,'0');
   const script=()=>chapters[run.ch].steps;
-  const fresh=(ch=0,flags={})=>({version:5,ch,pos:0,flags,frame:{cam:[480,259,1],cast:{}}});
+  const fresh=(ch=0,flags={})=>({version:book?5:6,ch,pos:0,flags,frame:{cam:[480,259,1],cast:{}}});
   const sceneName=()=>book?.full||(!run.ch?'噴水広場':'野中 茜');
   const shortTitle=n=>book?chapters[n].title:n===21?'あたしと組んでくれる？':chapters[n].title;
   function enter(view){
@@ -119,7 +119,7 @@ const Akane = (() => {
         <small>${p.key==='tanuki'?'悠介・茜・直美・巨人':'悠介 １人'}</small><small>${EventPlay.description(p)}</small></span></button>`).join('')}
       <button data-pick="${EventPlay.battles.length}" class="ak-all">▶ 全23場面を戦闘込みで連続再生</button></div>`;
     return `<div class="ak-grid">${chapters.map((c,i)=>`<button data-pick="${i}"><b>${pad(i+1)}</b>${shortTitle(i)}</button>`).join('')}
-      <button data-pick="${chapters.length}" class="ak-all">▶ ${book?"選択に沿って連続再生":"全23場面を自動再生"}</button></div>`;
+      <button data-pick="${chapters.length}" class="ak-all">▶ ${book?"選択に沿って連続再生":"全"+chapters.length+"場面を自動再生"}</button></div>`;
   }
   function list(initial=0){
     if(proofOriginal){chapters=proofOriginal;proofOriginal=null;continuous=auto=false;}
@@ -158,6 +158,8 @@ const Akane = (() => {
     if((state.version||0)<5){
       if(k===2)ch+=3;
       if(k===5)ch=[0,7,8,10,12,12,12,13,15,17][ch]??0;
+      run=fresh(ch,state.flags);
+    }else if(k===2&&ch<2&&state.version===5){
       run=fresh(ch,state.flags);
     }else run=state;
     root.innerHTML='<div class="ak-loading">' + sceneName() + '　　読み込み中…</div>';
@@ -205,6 +207,7 @@ const Akane = (() => {
       const {stats:s,vitals,opponent}=step;
       const hp=([name,h,m])=>name+'　HP '+h+' / '+m;
       const bars=s?[[Commands.heroName(),s.life,90],[s.enemy,s.hp,s.max]]:[vitals,opponent].filter(Boolean);
+      if(step.partner)bars.push([step.partner.enemy,step.partner.hp,s.max]);
       if(bars.length)row(bars.map(hp).join('　　'));
       row(binding<0?'技の配置　入れ替えるキーを二つ選択':'ＡＳＤＦ'[binding]+' と入れ替えるキーを選択');
       const keys=document.createElement('div');
@@ -299,8 +302,12 @@ const Akane = (() => {
       close(); save(); refresh();
       return;
     }
-    if(run.ch===1&&S.stage[1]<3){
-      // The two extortionists are also the resident request. Settle it once.
+    if(!run.ch&&S.stage[1]<3){
+      const at=EpisodeVisits.slot(2,midnight(S.time)+2*1440);
+      return fieldBreak('phone',fresh(1,run.flags),at);
+    }
+    if(run.ch===1&&S.stage[1]<3&&run.flags.refundCandy){
+      // The returned envelopes never enter the player's wallet.
       S.stage[1]=3;S.done++;S.coins+=80;
       Growth.award(Growth.plan([-1,...Party.ids(),...(Party.giant()?[-2]:[])],30));
       S.track=activeIds()[0]?.id??null;
@@ -339,6 +346,11 @@ const Akane = (() => {
       if(run.leave)run.pos=script().length;
       step=script()[run.pos];
       if(!step)return finish();
+      if(step.visit){
+        run.pos++;
+        if(!watching&&!book&&S.stage[1]<3)return fieldBreak(step.visit,run);
+        continue;
+      }
       if(step.restart){
         delete run.flags.redCore;
         return start(fresh(run.ch,run.flags));
@@ -386,7 +398,7 @@ const Akane = (() => {
     foot.dataset.task=step.task||'';
     if(step.ms){
       foot.classList.add('ak-between');
-      foot.innerHTML='<small>'+sceneName()+'　　'+pad(run.ch+1)+' / '+chapters.length+'</small><div>'+(step.caption||frame.place)+'</div>';
+      foot.innerHTML=!book&&run.ch<2?'':'<small>'+sceneName()+'　　'+pad(run.ch+1)+' / '+chapters.length+'</small><div>'+(step.caption||frame.place)+'</div>';
     }else if(step.options){
       if(proofOriginal){
         foot.innerHTML='<b></b><div class="ak-actions"></div>';
@@ -402,7 +414,7 @@ const Akane = (() => {
       $('input').oninput=e=>seek(+e.target.value);
     }else{
       const masked=!book&&(['仮面の女','ロゼ・マスカラス'].includes(step.who)||step.who==='茜'&&['rose','run','kick','kneel'].includes(frame.cast.rose?.k));
-      const showFace=isMio()?book.portrait(step.who):step.who===(book?.name||'茜');
+      const showFace=isMio()?book.portrait(step.who):(book||run.ch>=2)&&step.who===(book?.name||'茜');
       const portrait=masked?'<i class="ak-face"></i>':showFace?face((book?.k||2)-1,106):'';
       foot.innerHTML='<button class="ak-line" data-cmd="advance">'+portrait+'<span><b></b><span class="ak-text"></span></span><em>Ａ ▼</em></button>';
       if(masked)$('.ak-face').style.backgroundImage='url("'+asset('akRose')+'")';
@@ -420,6 +432,7 @@ const Akane = (() => {
   }
   function advance(n=index){
     if(mode!=='story'||paused)return;
+    if(step.reply)return play();
     if(interlude){
       if(clock<interlude.until)return;
     }else if(isMio()){
@@ -443,6 +456,16 @@ const Akane = (() => {
       const old=step;
       step.act(n);
       // The decision is final even if the user exits during the following pan.
+      if(!book&&old.task==='duel'&&old.stats.energy&&n===0){
+        checkpoint();
+        const weapon=old.id==='2.rescue'?'wrench':'bare';
+        const pose=AttackArt.lookup({role:'hero'},weapon),ms=weapon==='wrench'?870:630;
+        const contact=AttackData[pose].contact/120;
+        step={foe:old.foe,ms,motion:{duration:ms},reply:{pose,weapon,contact,hold:0,back:ms*(1-contact),sign:1}};
+        clock=0;
+        $('.ak-foot').replaceChildren();
+        draw();return;
+      }
       if(!run.task)checkpoint();
       if(old.task==='trial'){
         BattleSound.effect(run.task?.anim==='counter'?'heavy':run.task?.anim==='strike'?'slash':'metal',.23);
@@ -481,6 +504,9 @@ const Akane = (() => {
       if(step.timer.remaining<=0){advance(step.timeoutIndex);return}
     }
     if(step.task==='search')run.flags.searchMs+=Math.max(0,dt);
+    if(step.reply&&!step.reply.sounded&&clock>=step.ms*step.reply.contact){
+      step.reply.sounded=true;BattleSound.effect('heavy',.29);
+    }
     clock+=interlude?Math.min(90,dt*speed):dt*speed;
     const autoplay=auto&&(watching||!step.options&&!step.film);
     if(step.film&&autoplay)seek(Math.min(5.8,clock/1000));
@@ -648,10 +674,46 @@ const Akane = (() => {
       return pick(index);
     }
   },true);
+  // Do not advance the script until the player has reached the next set.
+  // Both waypoints are ordinary, saveable locations in the daily-life field.
+  function fieldBreak(pending,state,at){
+    S.akane={reserved:true,pending,at,run:structuredClone(state)};
+    close();refresh();directions();
+  }
+  function phoneDue(){
+    return S.akane?.pending==='phone'&&S.time>=S.akane.at&&weekday(S.time)<5&&
+      S.time%1440>=960&&S.time%1440<1080;
+  }
+  function waypoint(){
+    const a=S.akane;
+    if(a?.pending==='door')return point('lobby','一号棟　一〇二号室へ',480,212,1);
+    if(a?.pending==='phone')return point('phone','管理室の電話',Office.phone.x,Office.phone.y+32,Office.area);
+  }
+  function directions(){
+    const dest=waypoint(),a=S.akane;
+    if(a.pending==='door')return dialog('野中家','一号棟　一〇二号室',[
+      ['一号棟へ向かう',()=>go(dest),'primary'],['自分で歩く',closePanel]]);
+    const at=phoneDue()?S.time:a.at>S.time?a.at:EpisodeVisits.slot(2,S.time);
+    return dialog('管理室の電話',dayLabel(at)+'　'+fmt(at),[
+      ['管理室で電話に出る',()=>{
+        Landline.arm();
+        if(waitUntil(at)&&S.time>=at)go(dest);
+      },'primary'],['あとで',closePanel]]);
+  }
+  function arrive(key){
+    if((key==='lobby'&&S.area===1&&S.akane?.pending==='door')||
+       (key==='phone'&&S.area===Office.area&&phoneDue())){
+      Landline.ring(false);
+      launchAkane(S.akane.run);
+      return true;
+    }
+    return false;
+  }
   function story(){
     choose(2);
     const a=S.akane;
     if(a?.done)return theatre();
+    if(a?.pending)return directions();
     if(!a?.run&&S.stage[1]!==3){
       if(!S.mio.fused)return dialog('噴水広場','まず、ひなた湯の裏山を調べよう。',[['戻る',closePanel]]);
       const at=EpisodeVisits.slot(2,S.time);
@@ -716,6 +778,6 @@ const Akane = (() => {
   }
   const soundScene=()=>open() && mode==='story' && isMio() && !paused && !step?.ms &&
     run?.frame?.music!=='quiet' ? step?.q : null;
-  return {open,plaza,underground,theatre,catalogue,episodeOption,direct,soundScene,watching:()=>openingProof||(open()&&watching),
-    option:()=>[S.akane?.done?'イベント確認':S.akane?.run?'茜の話を再開':S.akane?.reserved?'予約した回に出発':'もう一つの話',story]};
+  return {open,plaza,waypoint,phoneDue,arrive,underground,theatre,catalogue,episodeOption,direct,soundScene,watching:()=>openingProof||(open()&&watching),
+    option:()=>[S.akane?.pending?waypoint().name:S.akane?.done?'イベント確認':S.akane?.run?'茜の話を再開':S.akane?.reserved?'予約した回に出発':'もう一つの話',story]};
 })();

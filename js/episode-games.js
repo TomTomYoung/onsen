@@ -350,8 +350,19 @@ const EpisodeGames=(()=>{
       }
       case 'duel':{
         const {id,stats,defend,strike,tell}=step;
+        // A double encounter is one saved battle. Defeating A changes the
+        // active opponent without resetting the player's damage or controls.
+        const second=step.partner&&t.phase===1;
+        if(step.partner){
+          v.partner={...step.partner,hp:second?t.hp:stats.max};
+          if(second){
+            v.foe=step.partner.foe;
+            v.cast=step.partner.afterFirst;
+            v.effectMs=310;
+          }
+        }
         const hp=t.hp??stats.hp,life=t.life??(id==='30.31'?f.duelLife??90:90),energy=t.energy||0;
-        v.stats={...stats,hp,life,energy};
+        v.stats={...stats,hp:second?0:hp,life,energy};
         const first=id==='30.30',floor=first?50:0;
         const large=id==='9.2'&&f.army==='源';
         const combo=id==='21.3'&&!t.stopped;
@@ -367,6 +378,11 @@ const EpisodeGames=(()=>{
           t.life=Math.max(0,life-cost);
           t.energy=charge;
           t.note=msg;
+          if(!t.hp&&step.partner&&!second){
+            t.phase=1;t.hp=stats.max;t.note=step.partner.enemy+'が続けて殴りかかってきた！';
+            delete t.anim;
+            return;
+          }
           if(t.hp<=floor){if(first)f.duelLife=t.life;f.lastLife=t.life;done()}
         };
         if(!life){
