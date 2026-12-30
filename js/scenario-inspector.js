@@ -46,13 +46,13 @@ const ScenarioInspector=(()=>{
     const actor=AttackData[slot?slot-1:31].actor;
     return Scenario.define({stage:'practice',title:'共通動作　'+actor,
       actors:{actor,foe:'戦闘員'},rigs:{actor:'w'+slot}},s=>{
-      s.cut('place','play','遊び場',{actor:[518,372,170],foe:[710,360,170,'grunt']});
+      s.cut('place','play','遊び場',{actor:[682,372,170],foe:[840,360,170,'grunt']},[427,258,1.42]);
       s.face('aboutFace','actor','left',420);
-      s.walk('walkOn','actor',{to:[318,372]});
-      s.run('runUp','actor',{to:[318,253,144]});
+      s.walk('walkOn','actor',{to:[172,372]});
+      s.run('runUp','actor',{to:[172,253,144]});
       s.face('turnFront','actor','down',420);
-      s.run('runForward','actor',{to:[318,372,170]});
-      s.run('runAcross','actor',{to:[473,372]});
+      s.run('runForward','actor',{to:[172,372,170]});
+      s.run('runAcross','actor',{to:[473,372],cam:[480,228,1]});
       s.stepBack('withdraw','actor',{to:[390,372]});
       s.strike('contact','actor','foe',1200);
     });
@@ -322,7 +322,12 @@ const ScenarioInspector=(()=>{
         const g=at.gait;
         const left=g?.sign<0?1:0;
         const contact=g?.air?'空中':g?.feet.every(f=>f.planted)?'両足接地':g?.feet[left].planted?'左足接地':'右足接地';
-        const phase=g?Math.min(action.steps,1+Math.floor(g.n))+' / '+action.steps+' 歩　'+(action.axis==='side'&&['child','akane','hero'].includes(action.rig)?contact:''):at.p===0?'開始前':'停止';
+        let detail='';
+        const cel=ScenarioGait.exposure(g);
+        if(cel?.row<3){
+          detail=cel.col===8?'直立':'原画 '+(cel.col+1)+' / 8　'+['接地','荷重','通過','振り出し'][cel.col%4];
+        }else if(g?.running&&action.axis==='side'&&['child','akane','hero'].includes(g.rig))detail=contact;
+        const phase=g?Math.min(action.steps,1+Math.floor(g.n))+' / '+action.steps+' 歩　'+detail:at.p===0?'開始前':'停止';
         $('phase').textContent=phase+'　足元 ('+Math.round(at.x)+', '+Math.round(at.y)+')';
       }else if(r.op==='strike'){
         const {slot,id,target}=action;
@@ -431,7 +436,12 @@ const ScenarioInspector=(()=>{
     function frame(d){
       const ms=row().beat?.step.motion.duration;
       if(!ms)return;
-      stop();scrub(Math.min(1,Math.max(0,progress+d*1000/(30*ms))));
+      stop();
+      const step=row().beat.step;
+      if(step.op==='walk'||step.op==='stepBack'){
+        return scrub(ScenarioMotion.stepFrame(step.motion,step.action,progress,d));
+      }
+      scrub(Math.min(1,Math.max(0,progress+d*1000/(30*ms))));
     }
     $('backframe').onclick=()=>frame(-1);
     $('forwardframe').onclick=()=>frame(1);
@@ -480,7 +490,7 @@ const ScenarioInspector=(()=>{
       for(let i=0;i<=30;i++)$('person').add(new Option(AttackData[i?i-1:31].actor,i));
       for(const [key,label] of Object.entries({place:'配置',aboutFace:'左を向く',walkOn:'左へ歩く',runUp:'奥へ走る',turnFront:'手前を向く',
         runForward:'手前へ走る',runAcross:'右へ走る',withdraw:'一歩下がる',contact:'攻撃して戻る'}))$('action').add(new Option(label,key));
-      $('action').value='contact';
+      $('action').value='walkOn';
       function tryAction(){
         const key=$('action').value;
         all=authored.concat(trials(Number($('person').value)));
@@ -493,7 +503,7 @@ const ScenarioInspector=(()=>{
         if(count)$('op').add(new Option('s.'+op+'　'+label+' ('+count+')',op));
       }
       const current=all.find(r=>r.ch===ch&&r.step.cue===cue&&(!r.step.emotion||r.op==='emote'));
-      for(const [chapter,key,title] of [[0,'walkWest','歩く'],[0,'stop','悠介の走り'],[0,'reach','母親の走り'],
+      for(const [chapter,key,title] of [[3,'walkOn','歩く'],[0,'walkWest','広場の悠介'],[1,'help','麦の歩き'],[1,'clearDoor','茜の後退'],[0,'stop','悠介の走り'],[0,'reach','母親の走り'],
         [0,'stepAside','一歩下がる'],[0,'runToMother','麦の走り'],[0,'walkHome','三人で帰る'],[1,'runAway','男の逃走'],[0,'startled','驚き'],[1,'alone','疑問'],[1,'identity','焦り']]){
         const b=document.createElement('button');
         b.textContent=title;b.dataset.cue=key;b.dataset.chapter=chapter;
@@ -501,7 +511,7 @@ const ScenarioInspector=(()=>{
         $('picks').append(b);
       }
       if(!current&&!reduced)$('loop').setAttribute('aria-pressed','true');
-      filter('',current||all.find(r=>r.op==='run'&&r.step.cue==='runToMother'));
+      filter('',current||all.find(r=>r.ch===3&&r.step.cue==='walkOn'));
       $('loading').hidden=true;$('body').hidden=false;
     }).catch(err=>{
       $('loading').textContent='命令を読み込めませんでした。'+err.message;

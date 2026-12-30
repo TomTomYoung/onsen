@@ -5,7 +5,7 @@ const AkaneArt = (() => {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let loading;
   const sheets={
-      attacks:'partyAttacks',intro:'akPrologue',exit:'akRetreat',landing:'ksService',stalls:'akStalls',people:'walkCast',
+      storyWalk:'storyWalk',attacks:'partyAttacks',intro:'akPrologue',exit:'akRetreat',landing:'ksService',stalls:'akStalls',people:'walkCast',
       town:'town',office:'office',grunt:'centipede',market:'episode-g0',play:'episode-g2',
       G:'akBridge', A:'akA', B:'akB', C:'akC', D:'akD', pink:'akRose',
       old:'akKids', P:'akHero', F:'akF', extra:'castExtras', battle:'battleCast', station:'akStation'
@@ -301,6 +301,10 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
         }
         const gait=at.gait||(!a&&at.stride?.gait);
         if(gait){ScenarioGait.draw(g,assets,gait);g.restore();return}
+        if(!a&&!at.stride&&!(id==='hero'&&step.reply)&&step.op&&
+          ScenarioGait.paintWalk(g,assets.storyWalk,k,ScenarioMotion.facing(at.unit),{x,y,h:Math.abs(h)})){
+          g.restore();return;
+        }
         if(slot!==null&&!a&&(at.stride||at.unit.dir||k.startsWith('w'))){
           ScenarioGait.cast(g,assets.people,slot,x,y,Math.abs(h),at.stride||{dir:ScenarioMotion.facing(at.unit)});
           g.restore();return;

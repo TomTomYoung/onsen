@@ -20,6 +20,10 @@ const path=require('node:path');
       const image=ctx.drawImage.bind(ctx);
       ctx.drawImage=(img,...args)=>{
         if(img.width===264&&img.height===10416)calls.push(['walk',...args]);
+        if(img.width===1600&&img.height===1040){
+          const matrix=ctx.getTransform();
+          calls.push(['cel',args[0]/160,args[1]/208,Math.sign(matrix.a),matrix.e,matrix.f]);
+        }
         if(img.width===3200&&img.height===3920)calls.push(['attack',...args]);
         image(img,...args);
       };
@@ -42,12 +46,20 @@ const path=require('node:path');
         });
         const beats=Object.fromEntries(ScenarioPlayer.rehearse(test).beats.map(b=>[b.step.cue,b]));
         const turn=render(beats.turn,.5);
-        verify(turn[2]===slot*336,'no intermediate turn '+slot);
+        verify(slot===0?turn[0]==='cel'&&turn[1]===0&&turn[2]===3:turn[2]===slot*336,'no intermediate turn '+slot);
         for(const [row,key] of ['down','right','up','left'].entries()){
           const beat=beats[key],frames=new Set();
           for(const p of [.1,.18,.32,.45,.64,.82,1]){
-            const [kind,x,y]=render(beat,p);
-            verify(kind==='walk'&&y===slot*336+row*84,'incorrect row '+slot+' '+key);
+            const [kind,x,y,sign]=render(beat,p);
+            if((slot===0||slot===2)&&key==='left'){
+              verify(kind==='cel'&&y===slot/2&&sign===-1,'wrong profile '+slot);
+            }else if(slot===0&&key==='down'){
+              verify(kind==='cel'&&y===3&&x<4,'wrong front');
+            }else if((slot===0||slot===2)&&key==='right'&&p===1){
+              verify(kind==='cel'&&y===slot/2&&sign===1&&x===8,'wrong rest '+slot);
+            }else if(slot===0&&key==='up'&&p===1){
+              verify(kind==='cel'&&y===3&&x===4,'wrong back');
+            }else verify(kind==='walk'&&y===slot*336+row*84,'incorrect row '+slot+' '+key);
             frames.add(x);
           }
           verify(frames.size>=3,'frozen stride '+slot+' '+key);directions++;
@@ -57,11 +69,41 @@ const path=require('node:path');
         const [kind,x,y]=render(beats.hit,contact);
         const f=clip.starts.findLastIndex(t=>t<=clip.contact);
         verify(kind==='attack'&&x===pose%5*640+f%5*128&&y===Math.floor(pose/5)*560+Math.floor(f/5)*112,'wrong contact '+slot);
-        verify(before[0]==='attack'&&render(beats.hit,1)[0]==='walk','no recovery '+slot);
+        verify(before[0]==='attack'&&render(beats.hit,1)[0]===([0,2].includes(slot)?'cel':'walk'),'no recovery '+slot);
         const a=beats.hit.frame.cast.a,b=beats.hit.frame.cast.foe;
         const mirror=ScenarioMotion.strike(slot,b,a,contact);
         verify(mirror.sign===-1&&mirror.tick===clip.contact,'left strike '+slot);
         verify(a.x===390&&a.y===350,'changed mark');hits++;
+      }
+      // Check the actual atlas exposures and the root transform, including
+      // stop, reverse playback and the two actors with a cast alias.
+      for(const [rig,row] of [['hero',0],['akane',1],['child',2],['w0',0],['w2',1]]){
+        const scene=Scenario.define({stage:'test',title:'歩行',actors:{a:'役'},rigs:{a:rig}},s=>{
+          s.cut('start','play','広場',{a:[160,330,150,rig]});
+          s.walk('out','a',{to:[700,330]});
+          s.walk('back','a',{to:[160,330]});
+        });
+        for(const beat of ScenarioPlayer.rehearse(scene).beats.slice(1)){
+          const dir=beat.step.cue==='out'?1:-1;
+          const poses=[];
+          for(let i=1;i<128;i++){
+            const frame=render(beat,i/128);
+            const [kind,col,line,sign,x]=frame;
+            verify(kind==='cel'&&line===row&&sign===dir,'wrong cel '+rig);
+            const last=poses.at(-1);
+            if(last&&last[1]===col)verify(x===last[4],'sliding held cel '+rig);
+            else{
+              if(last)verify((x-last[4])*dir>0,'reversed '+rig);
+              poses.push(frame);
+            }
+          }
+          const columns=poses.map(f=>f[1]);
+          verify(columns[0]===8&&columns.at(-1)===8,'idle '+rig);
+          verify(columns.slice(1,9).join()==='7,0,1,2,3,4,5,6','broken walk cycle '+rig);
+          verify(poses.length===beat.step.action.steps*4+1,'skipped cel '+rig);
+          const at=render(beat,.35);render(beat,.89);
+          verify(JSON.stringify(at)===JSON.stringify(render(beat,.35)),'unstable seek '+rig);
+        }
       }
       const original=ScenarioGait.emotion,moods=[];
       ScenarioGait.emotion=(g,a,name,p,reduced)=>{moods.push(name);original(g,a,name,p,reduced)};
