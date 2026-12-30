@@ -13,13 +13,20 @@ const ScenarioInspector=(()=>{
     }
     ctx.fillText(line,x,y,width);
   }
+  // Use the game's 960 x 456 surface even for a board with a caption.
+  // Clipping a taller surface can round the edge of a shadow differently.
+  let stage;
   function paint(canvas,beat,progress=beat.step.shot?.progress??1){
     const ctx=canvas.getContext('2d'),s=beat.step;
-    ctx.save();
-    ctx.beginPath();ctx.rect(0,0,960,456);ctx.clip();
-    ScenarioPlayer.draw(ctx,beat,progress);
-    ctx.restore();
-    if(canvas.height===456)return;
+    if(canvas.height===456)return ScenarioPlayer.draw(ctx,beat,progress);
+    if(!stage){
+      stage=document.createElement('canvas');
+      stage.width=960;stage.height=456;
+    }
+    const scene=stage.getContext('2d');
+    scene.clearRect(0,0,960,456);
+    ScenarioPlayer.draw(scene,beat,progress);
+    ctx.drawImage(stage,0,0);
     const bg=ctx.createLinearGradient(0,456,960,600);
     bg.addColorStop(0,'#202640');bg.addColorStop(1,'#161932');
     ctx.fillStyle=bg;ctx.fillRect(0,456,960,144);
