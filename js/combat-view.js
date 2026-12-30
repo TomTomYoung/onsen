@@ -305,7 +305,13 @@ const BattleView = (() => {
       const p = h.path.at(-1);
       ellipse(p.x, p.y, 8, 5, '#fff39b44', ink);
     }
-    MioArt.paint(c, ({ person, disk, giant, local, oval, rect, fist, silver, line }) => {
+    const guest=(x,y,h)=>{
+      c.save();
+      ScenarioMotion.breathe(c,ScenarioMotion.idleAt('mio',now),y);
+      BattleArt.actor(c,0,x,y,true,0,false,0,h);
+      c.restore();
+    };
+    MioArt.withIdle(gallery?null:now,()=>MioArt.paint(c, ({ person, disk, giant, local, oval, rect, fist, silver, line }) => {
       if (!gallery && f.id === 'giant') {
         const berth=SpringStage.battle;
         if(!wet)local(berth.x,berth.y,1.5,()=>disk(0,-6));
@@ -315,12 +321,12 @@ const BattleView = (() => {
         else {
           const pull=f.aim?.smash?Math.max(0,2650-(f.period-f.cast)):500;
           const lean=1-MioScenes.beat(pull,0,330);
-          BattleArt.actor(c,0,646-19*lean,101+4*lean,true,0,false,0,73);
+          guest(646-19*lean,101+4*lean,73);
         }
       }
       if (!gallery && f.id === 'invader') {
         person('boy', 61, 210, 3, 1.9);
-        BattleArt.actor(c,0,117,201,true,0,false,0,75);
+        guest(117,201,75);
         person('girl', 67, 139, 3, 2);
       }
       if(f.dryUntil>now){
@@ -426,6 +432,7 @@ const BattleView = (() => {
         let x = Math.round(u.x + (moving ? act.dx * progress + (pose?.shift||0) : 0)),
           y = Math.round(u.y + dy);
         if (u.enemy) {
+          const cycle=gallery?now:ScenarioMotion.costumeTime('foe'+u.slot,now);
           if (isTarget(u)) ellipse(x,y,u.slot===-1 && f.index===3?97:45,16,'#ffc13558','#ffe887',4);
           if (now < f.flinch && f.struck === u.slot) x += Math.sin(now / 14) * 7;
           if(act && act.victim===u.slot && act.struck){
@@ -435,7 +442,7 @@ const BattleView = (() => {
           }
           if(f.ridge){
             const i=u.species;
-            MountainArt.foe(c,i,x,y,now,1.1,moving?progress:0,a?.enemy===u.slot ? .65 : 0,x<f.units[0].x);
+            MountainArt.foe(c,i,x,y,cycle,1.1,moving?progress:0,a?.enemy===u.slot ? .65 : 0,x<f.units[0].x);
           }else if (f.id === 'giant') {
             if (a?.smash) {
               const k = MioScenes.beat(2650-(f.period-f.cast),350,740);
@@ -463,7 +470,7 @@ const BattleView = (() => {
               }
             }
           } else if (f.id==='slime') {
-            if(!gallery)BattleArt.actor(c,0,f.released?795:x+75,f.released?348:y-9,true,0,false,0,74);
+            if(!gallery)guest(f.released?795:x+75,f.released?348:y-9,74);
             if (!f.released) {
               line(x,y-13,x+75,y-16,13,'#106383');
               line(x,y-15,x+75,y-18,7,'#52e2d2');
@@ -475,7 +482,7 @@ const BattleView = (() => {
           } else {
             const key = f.story && f.id!=='invader' ? 'drone' : u.key;
             const wind = a?.heavy && a.enemy===u.slot ? clamp((1950-f.period+f.cast)/470,0,1) : 0;
-            BattleArt.foe(c,key,x,y,now,moving?progress:0,wind);
+            BattleArt.foe(c,key,x,y,cycle,moving?progress:0,wind);
           }
           if(gallery)continue;
           const top = f.ridge?MountainArt.width[u.species]+15:u.slot<-1 ? 108 : f.id === 'giant' ? 171 : f.story ? 115 : f.index === 3 ? 151 : 113;
@@ -512,6 +519,10 @@ const BattleView = (() => {
         const weapon=moving ? act.weapon||act.hand : equipped;
         const hand=u.role==='hero'||equipped!=='bare'||(weapon&&weapon!=='bare') ?
           {weapon,attacking:moving}:null;
+        c.save();
+        if(!gallery&&!moving&&u.hp&&!(now<u.step)&&u.role!=='giant'){
+          ScenarioMotion.breathe(c,ScenarioMotion.idleAt('party'+u.slot,now),y);
+        }
         if (moving && pose) AttackArt.draw(c,act,pose,x,y);
         else if (idle!=null && equipped!=='bare') {
           // Keep the grip and silhouette of the first drawing between attacks.
@@ -532,6 +543,7 @@ const BattleView = (() => {
           AkaneArt.battlePose(c,moving && act.kick ? 'yKick' : u.form,x,y,(moving?act.targetX:f.enemy.x)<u.x);
         }
         else BattleArt.actor(c,u.id,x,y,left,moving ? progress : 0,u.guard,now<u.step?u.walk/10:0,84,hand);
+        c.restore();
         if (!u.slot && f.shoulder && !f.rescued) giant(x<96?x+68:x-70,y-10,.72,'pal',now);
         if(gallery)continue;
         const badge = u.bound>now?'拘束中':u.poison?'毒 ×'+u.poison:u.charged?'力ため中':active ? '▼ ' + u.name : u.ready !== null ? '待機' : String(u.slot+1)+' '+u.name;
@@ -557,7 +569,7 @@ const BattleView = (() => {
       if (act?.special && act.elapsed < act.contact) {
         BattleArt.special(c,act,f.enemy,act.elapsed/act.contact,act.special);
       }
-    });
+    }));
     for (const e of f.fx) {
       const age = now - e.born;
       c.save();

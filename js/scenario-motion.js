@@ -61,25 +61,49 @@ const ScenarioMotion=(()=>{
     for(let i=0;i<3;i++)names['storyCast'+i]='storyCast'+i;
     return {...names,storyRun:'storyRun'};
   }
-  // A single idle window is shared by the whole visible crowd. Different
-  // delays on duplicate costumes, no free-running timers between takes.
-  function waitIndex(cast,id,time,focus){
-    if(!Number.isFinite(time)||time<500)return 0;
-    const ids=Object.keys(cast).filter(k=>{
-      const a=cast[k];
-      return a.x>=0&&a.x<=960&&a.y>0&&a.y<=490&&!a.a&&!a.stance&&
-        !/[+^]/.test(a.code||'')&&!['up','down'].includes(a.dir)&&
-        (['H','F','mugi','emi'].includes(a.k)||poseSlot(a.k)!==undefined||
-          supportingSlot(a.k,!a.code)!==undefined);
-    });
-    // Let a short line reach its own speaker's waiting drawing first.
-    const pos=ids.indexOf(id);
-    if(pos<0)return 0;
-    const i=(pos+ids.length-Math.max(0,ids.indexOf(focus)))%ids.length;
-    const t=time%(Math.max(3,ids.length)*2000)-i*2000;
-    if(t>=500&&t<1160)return 1;
-    if(t>=1520&&t<1720)return t<1570||t>=1670?3:2;
-    return 0;
+  // Identity belongs to the actor, even when two actors share a costume.
+  // All tracks sample the same playthrough clock. No cue or roster state.
+  const quiet=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)');
+  const idleProfiles=new Map();
+  function idleProfile(id){
+    const key=String(id);
+    if(!idleProfiles.has(key)){
+      let seed=2166136261;
+      for(const c of key)seed=Math.imul(seed^c.codePointAt(0),16777619);
+      const next=()=>{
+        seed=(seed+0x9e3779b9)|0;
+        let v=Math.imul(seed^(seed>>>16),0x21f0aaad);
+        v=Math.imul(v^(v>>>15),0x735a2d97);
+        return ((v^(v>>>15))>>>0)/4294967296;
+      };
+      idleProfiles.set(key,Object.freeze({breath:2250+next()*1500,blink:3150+next()*2860,
+        shift:4130+next()*2400,chest:next(),eyes:next(),weight:next()}));
+    }
+    return idleProfiles.get(key);
+  }
+  // Retain the existing flying and creature cycles, varying their cadence.
+  function costumeTime(id,ms){
+    const a=idleProfile(id);
+    return quiet.matches?0:ms*3000/a.breath+3600*a.chest;
+  }
+  function idleAt(id,ms){
+    if(quiet.matches||!Number.isFinite(ms))return null;
+    const a=idleProfile(id);
+    const phase=ms/a.breath+a.chest;
+    const eye=(ms+a.blink*a.eyes)%a.blink;
+    const breath=Math.sin(2*Math.PI*phase);
+    // The blink can overlap an inhale. It only takes over the drawing,
+    // never the breathing or weight track.
+    const index=eye<194?(eye<52||eye>=142?3:2):breath>.48?1:0;
+    return {index,breath,lean:Math.sin(2*Math.PI*(ms/a.shift+a.weight))};
+  }
+  // Applied in local coordinates about the planted sole, after the shadow.
+  // Full rest drawings carry the expression. Keep the motion small enough
+  // for a held prop or a paired drawing to stay in register.
+  function breathe(g,idle,sole=0){
+    if(!idle)return;
+    const shear=idle.lean*.006,rise=idle.breath*.009;
+    g.transform(1,0,shear,1+rise,-sole*shear,-sole*rise);
   }
   const restCel=wait=>[24,25,27,26][wait];
   function sequence(kind){
@@ -335,6 +359,6 @@ const ScenarioMotion=(()=>{
     return {x:pos.x,y:pos.y,p:u,unit:b,alpha:1,dx:b.x-a.x,
       walking:!!gait,gait};
   }
-  return {emotions,emotion,supporting,supportingSlot,sheets,waitIndex,gestures,poseSlot,gesture,gestureIndex,gestureFrame,restCel,
+  return {emotions,emotion,supporting,supportingSlot,sheets,idleProfile,idleAt,costumeTime,breathe,gestures,poseSlot,gesture,gestureIndex,gestureFrame,restCel,
     compile,plan,sample,stepFrame,castIndex,directions,facing,turn,stepsFor,sheetStride,strike};
 })();

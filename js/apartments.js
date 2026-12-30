@@ -215,7 +215,7 @@ function poseResident(scene, n, time) {
     flat = isFlat(S.area);
   const x = Math.round(a.x),
     y = Math.round(a.y);
-  const phase = time / 410 + n.id;
+  const phase = ScenarioMotion.costumeTime(n.id,time) / 410;
   const atRest = !a.moving && a.k === 'bed';
   n.shadow.setVisible(!atRest).setPosition(x, y);
   const sprite = n.sprite.setDepth(y);

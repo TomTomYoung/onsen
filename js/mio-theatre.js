@@ -175,7 +175,10 @@ const MioTheatre = (() => {
     }
     return {x:clamp(x-480/zoom,0,bg.width-960/zoom),y:clamp(y-246/zoom,0,bg.height-456/zoom),zoom};
   }
-  function draw(ctx,scene,step,time,transitionPose) {
+  function draw(ctx,scene,step,time,transitionPose,idleMs=time) {
+    return MioArt.withIdle(idleMs,()=>render(ctx,scene,step,time,transitionPose,idleMs));
+  }
+  function render(ctx,scene,step,time,transitionPose,idleMs) {
     if(scene!==current){
       arrivalOffset=scene.focus==='watch' ?
         (current?.focus==='arrival'?Math.max(SpringStage.hiddenMs,arrivalAge):RpgPaint.arrivalMs) : 0;
@@ -220,7 +223,7 @@ const MioTheatre = (() => {
         local(gx,gy,1,()=>{
           if(west&&face>.45)ctx.scale(-1,1);
           ctx.beginPath();ctx.rect(-77,-140,154,140);ctx.clip();
-          giant(0,17*(1-drain),1.32,'control',0);
+          giant(0,17*(1-drain),1.32,'control',idleMs);
         });
         if(drain===0)RpgPaint.ripples(ctx,gx,gy,age);
         if(drain===1&&dodge<1)oval(dest,west?237:318,41,23,'#ed344672');
@@ -236,7 +239,7 @@ const MioTheatre = (() => {
       const giant=objects.find(o=>o.kind==='giant');
       giant.x=2*(west?219:361)+(SpringStage.dryGiant.x-2*(west?219:361))*MioScenes.beat(age,1220,520);
     }
-    RpgPaint.draw(ctx,bg,pose,cam,age,pose!==q&&age>90&&age<1190?Math.floor(age/96)%4:0,objects,[],null,age,!!q.joined,age+arrivalOffset);
+    RpgPaint.draw(ctx,bg,pose,cam,idleMs,pose!==q&&age>90&&age<1190?Math.floor(age/96)%4:0,objects,[],null,age,!!q.joined,age+arrivalOffset);
     if(pose!==q)MioArt.paint(ctx,({person})=>{
       person(0,(904-cam.x)*cam.zoom,(302-cam.y)*cam.zoom,3,3.2*cam.zoom);
     });
