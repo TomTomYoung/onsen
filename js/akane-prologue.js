@@ -61,7 +61,8 @@ const AkanePrologue = [
     s.run('follow','grunt',{to:[1070,366,175],remove:['other']});
     s.exit('gone','grunt',540);
     s.say('puzzled','hero','なんだったんだあいつら……');
-    s.shot('広場に残った二人');
+    s.emote('hero','confusion');
+    s.shot('広場に残った二人',.55);
     s.face('turn','hero','left',200);
     s.walk('walkOver','hero',{to:'nearGirl'});
     s.stage('faceGirl',440,{hero:[258,370,-152,'look'],mugi:[115,366,109,'child']},{cam:[260,300,1.86]});
@@ -74,7 +75,8 @@ const AkanePrologue = [
     s.stage('turnToVoice',210,{hero:[258,370,163,'hero'],mugi:[115,366,109,'child'],akane:[1070,351,161,'momRun']});
     s.run('arrive','akane',{to:'entrance'});
     s.say('mom','mugi','お母さん！');
-    s.shot('母親が駆けつける');
+    s.emote('mugi','joy');
+    s.shot('母親が駆けつける',.55);
     s.run('reach','akane',{to:'mother'});
     s.stepBack('stepAside','hero',{to:'clearPath',face:'right',pose:'look'});
     s.run('runToMother','mugi',{to:'besideMother',bend:38});
@@ -184,7 +186,8 @@ const AkanePrologue = [
     s.act('recoil','man','recoil',[522,326,137,'swing'],300,{music:'town'});
     s.offer('offerBag','pouch','man','hero',570,{hero:[320,356,143,'look'],man:[522,326,122,'offer']},{cam:[430,260,1.64]});
     s.say('mercy','man','すんませんでしたっ！　これで勘弁してください！');
-    s.shot('集金袋を差し出す');
+    s.emote('man','fear');
+    s.shot('集金袋を差し出す',.55);
     s.say('money','hero','……これ、さっき集めたお金ですよね？');
     s.say('three','man','はいっ！　三軒分、そっくり差し上げますんで！');
     s.say('confused','hero','（何言ってんだ、こいつ……）');
@@ -192,6 +195,7 @@ const AkanePrologue = [
     s.receive('receiveBag','pouch','man','hero',320,{pouch:[381,285]},{sound:'wood'});
     s.pose('ashamed','man','ashamed',230,{height:140});
     s.say('dismiss','hero','あんたの金じゃないだろ！　二度と来るな！');
+    s.emote('hero','anger');
     s.camera('wideHall',hall,380);
     s.run('runAway','man',{to:'stairs'});
     s.exit('gone','man',380);
@@ -226,6 +230,7 @@ const AkanePrologue = [
     s.slide('emptyBag','pouch',[533,276],280,{remove:['envelope']});
     s.say('candyReply','candy','いやあ、射的屋はもう払ったって言うからさ');
     s.say('circle','hero','（……一周したぞ）');
+    s.emote('hero','exasperation');
     s.stage('putAway',380,{},{remove:['pouch']});
     s.voice('callFromStall','mugi','お兄ちゃーん！',{as:''});
     s.run('findVoice','hero',{to:'outside',cam:[480,228,1]});
@@ -245,6 +250,7 @@ const AkanePrologue = [
     s.say('invite','akane','そうだねえ。ね、用務員さん。土曜の縁日、うちの店に食べにおいでよ。今度こそお礼させて');
     s.say('whatStall','hero','何のお店なんですか？');
     s.say('takoyaki','mugi','たこ焼き！　お母さんの、おっきいんだよ。中のタコが！');
+    s.emote('mugi','heart');
     s.say('impressed','hero','へー');
     s.say('octopus','akane','そのタコがねえ……');
     s.say('problem','hero','なにか問題が？');
@@ -252,6 +258,7 @@ const AkanePrologue = [
     s.say('substitute','mugi','代わりの人、まだ、見つかんないの？');
     s.say('askHelp','akane','うん。……用務員さん、団地で魚を仕入れてる人、誰か知らないかい？');
     s.say('fishShop','hero','魚なら、そこの平松さんは？');
+    s.emote('hero','idea');
     s.say('alreadyAsked','akane','笑美ちゃんにも聞いたんだ。取引先は鮭と干物だけだって。……ね、');
     s.say('comeOver','akane','帰りにうちに寄ってかない？　魚屋のおじさんが地図を描いてくれたんだけどさ');
 
@@ -260,6 +267,7 @@ const AkanePrologue = [
     s.say('backPain','akane','腰が治るまでは築地に仕入れに行けないってさ');
     s.say('goMyself','mugi','あたしがタコ、取りに行ってあげようか？');
     s.say('lastTime','akane','あんた、こないだおじさんにもらった足、うちに着く前に一本食べちゃったじゃないか');
+    s.emote('mugi','blush');
     s.choice('readMap','魚屋さんのメモ','裏の地図を見る');
     s.say('fishmonger','akane','魚辰、おじさんの仕入れ先だよ。土曜は届けるけど日曜は取りに来てくれってさ。あたし、');
     s.say('sunday','akane','日曜の朝はもう境内で火を入れてるんだよ');
@@ -269,6 +277,7 @@ const AkanePrologue = [
     s.say('homeAlone','mugi','……朝なら、あたし、まだ寝てるよ');
     s.say('wake','akane','途中で目が覚めて、お母さんいなかったら？');
     s.say('silence','mugi','…………');
+    s.emote('mugi','sadness');
     s.say('mother','akane','ね。あたしも嫌だよ');
     s.say('husband','akane','旦那が出張から帰るのは金曜の夜だしね。……ねえ、用務員さん。朝のうち、');
     s.say('tsukiji','akane','あたしの代わりに築地を回ってもらえないかい');

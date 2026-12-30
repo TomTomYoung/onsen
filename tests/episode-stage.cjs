@@ -1,10 +1,10 @@
 // Audit the same cast, timing and camera as the theatre, including alternate
 // static cues. The separate branch/play tests operate the interactive boards.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const files=['episode-stage','akane-art','scenario-motion','scenario','akane-prologue','akane-story','episodes','episode-games','episode-trials','episode-scenes','episode-director','episode-art'];
-const [stage,festival,akane,books,director,art,games]=vm.runInNewContext(
+const files=['scenario-bubbles','episode-stage','akane-art','scenario-motion','scenario','akane-prologue','akane-story','episodes','episode-games','episode-trials','episode-scenes','episode-director','episode-art'];
+const [stage,festival,akane,books,director,art,games,bubbles,motionLibrary]=vm.runInNewContext(
   files.map(f=>fs.readFileSync(path.join(__dirname,'../js/'+f+'.js'),'utf8')).join('\n')+
-  '\n;[EpisodeStage,AkaneArt,AkaneStory,EpisodeBooks,EpisodeDirector,EpisodeArt,EpisodeGames]',
+  '\n;[EpisodeStage,AkaneArt,AkaneStory,EpisodeBooks,EpisodeDirector,EpisodeArt,EpisodeGames,ScenarioBubbles,ScenarioMotion]',
   {structuredClone,matchMedia:()=>({matches:false})});
 const counts={scenes:0,speakers:0,sequenced:0},rehearsal=new Map(),people=new Set();
 const visible=a=>a&&a.x>0&&a.x<960&&a.y>0&&a.y<480;
@@ -104,6 +104,39 @@ for(const [scene,id,direction] of [['2.9','sister','enter'],['2.9','sister','lea
   const track=rehearsal.get(scene).map(r=>r.motion.tracks?.[id]).find(t=>t?.[direction]);
   assert.ok(track?.strides,scene+' '+id+' '+direction);
   assert.ok(!visible(direction==='enter'?track.a:track.b));
+}
+// Test the same screen-space bubble placement as the renderer. A renamed
+// line, a duplicate anchor or an off-camera listener should fail this audit.
+const scripted=new Set(),placed=new Map();
+for(const [stageId,rows] of rehearsal){
+  for(const {frame,step,motion} of rows){
+    if(!step.emotion)continue;
+    const {id,kind,ms}=step.emotion;
+    assert.ok(!step.reaction&&!step.options&&!step.ms&&!motion.beats&&!frame.layout,stageId);
+    assert.equal(motion.duration,ms);
+    assert.ok(Object.hasOwn(motionLibrary.emotions,kind));
+    if(step.op)scripted.add(kind);
+    else placed.set(stageId,(placed.get(stageId)||0)+1);
+    const [cx,cy,a]=frame.cam;
+    const matrix={a,transformPoint:({x,y})=>({
+      x:480+(x-Math.max(480/a,Math.min(960-480/a,cx)))*a,
+      y:228+(y-Math.max(228/a,Math.min(536-228/a,cy)))*a
+    })};
+    const box=bubbles.place(matrix,frame.cast[id],frame.cast);
+    assert.ok(box&&box.cost<100,stageId+' '+id+' '+kind+' obstructed or offscreen');
+    assert.ok(box.x>=43&&box.x<=917&&box.y>=93&&box.y<=417,stageId);
+    assert.ok(box.tx>=0&&box.tx<=960&&box.ty>=58&&box.ty<=456,stageId);
+  }
+}
+assert.deepEqual([...scripted].sort(),Object.keys(motionLibrary.emotions).sort());
+assert.equal(placed.size,Object.keys(stage.bubbles).length);
+for(const id of Object.keys(stage.bubbles))assert.equal(placed.get(id),1,'missing or duplicate emotion '+id);
+const matrix={a:1,transformPoint:v=>v};
+assert.equal(bubbles.place(matrix,{x:-2,y:260,h:80}),null);
+for(const x of [3,44,500,924,959])for(const y of [174,316]){
+  const box=bubbles.place(matrix,{x,y,h:105});
+  assert.ok(box&&box.x>=46&&box.x<=914&&box.y>=95&&box.y<=413);
+  if(y===174)assert.ok(box.side);
 }
 const layouts=new Set([...rehearsal.values()].flat().map(row=>row.frame.layout).filter(Boolean));
 assert.equal(layouts.size,45);

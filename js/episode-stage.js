@@ -154,7 +154,48 @@ const EpisodeStage=(()=>{
     '18.7':['泉はそのたび、しゃがんで','F','crouch'],
     '29.3':['翠が印画紙を取り出し','F','takeOut']
   };
+  // Key reactions to particular authored lines. Do not infer them from
+  // punctuation, speaker names, or a later proofreader's text substitution.
+  const bubbles={
+    '2.intro2':['ああ、そういうことかい。おーい','man','idea'],
+    '2.1':['来た！　お母さん、お兄ちゃん来た！','mugi','joy'],
+    '2.7':['助けてくれ！　……助けてくれ！','hero','surprise'],
+    '2.12':['撃たれてからじゃ間に合わない。砲口を','hero','idea'],
+    '2.19':['放送を切れ！','boss','anger'],
+    '2.23':['えーっ、さっきもやったじゃん！','girl','anger'],
+    '3.2':['えっ','H','surprise'],
+    '4.3':['……えっ？','H','confusion'],
+    '6.1':['陸、あんたの鞄は？','F','question'],
+    '7.1':['今来たところだけど？','tech','question'],
+    '8.4':['……美代ちゃん？','F','surprise'],
+    '9.1':['あれ？ もう戻ってきたんですか？','D','question'],
+    '10.1':['両方？','school','question'],
+    '11.3':['じゃあ今、何が流れてるの','school','confusion'],
+    '12.8':['これで帰せるんだけど……もう一か所','F','blush'],
+    '13.1':['そちらこそ、どなた？','H','confusion'],
+    '14.1':['どちらさま？','F','surprise'],
+    '15.3':['用務員さん、どこ？','F','sweat'],
+    '16.6':['なんでお皿まで持って歩いたのよ','F','exasperation'],
+    '17.2':['ご主人、あの怪盗なんですか','H','surprise'],
+    '18.3':['そっちは抜かないで！','F','sweat'],
+    '19.4':['栞！','F','surprise'],
+    '20.3':['創、係の人と先に出て！','F','sweat'],
+    '21.2':['この箱、あの城の紋が入ってる。','F','fear'],
+    '22.2':['じゃあ、ふみさんは一度も','H','sadness'],
+    '24.5':['集会室だ！','F','idea'],
+    '25.2':['好きだよ','F','heart'],
+    '26.6':['次は牢を投げる気だ。','F','idea'],
+    '27.11':['勝ったとこじゃなくて？','school','question'],
+    '28.5':['下ろしな！','F','anger'],
+    '29.12':['お母さん、これ、私が撮ったの？','F','confusion'],
+    '30.7':['初めて会ったんですよね。','H','question']
+  };
   function direct(id,step){
+    const bubble=bubbles[id];
+    if(bubble&&step.body?.startsWith(bubble[0])&&step.who&&!step.task&&!step.options){
+      const [,actor,kind]=bubble;
+      step={...step,emotion:ScenarioMotion.emotion(actor,kind)};
+    }
     const acting=performances[id];
     if(acting&&step.body?.startsWith(acting[0])){
       const [,actor,kind]=acting;
@@ -259,7 +300,7 @@ const EpisodeStage=(()=>{
   }
   function plan(id,step,before,after,reduced=false){
     if(step.cue&&step.op)return ScenarioMotion.plan(step,before,after,reduced);
-    const base=step.ms||step.effectMs||step.reaction?.ms||(step.attack?510:step.move?450:0);
+    const base=step.ms||step.effectMs||step.reaction?.ms||step.emotion?.ms||(step.attack?510:step.move?450:0);
     const normal={duration:base};
     if(step.cut||step.map||step.attack||step.fx||step.film||step.timer)return normal;
     // Photographs, displays and board pieces are single image changes.
@@ -337,5 +378,5 @@ const EpisodeStage=(()=>{
   function view(motion,p){
     return motion?.pan?Math.min(1,p*motion.duration/motion.pan):p;
   }
-  return {direct,conversation,plan,sample,view,facing,marks};
+  return {direct,conversation,plan,sample,view,facing,marks,bubbles};
 })();

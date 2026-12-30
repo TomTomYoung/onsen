@@ -200,13 +200,14 @@ const Scenario = (()=>{
       },
       // Reactions are bound to the line, with no extra button press, wait
       // or save slot. The icon never supplies a speaker name.
-      emote(id,kind,ms=800){
+      emote(id,kind,ms){
         const step=steps.at(-1);
         if(!['say','voice'].includes(step?.op)||step.emotion||step.reaction)fail('one reaction per line');
         visible(id);
         if(!cast[id]||Object.values(linked).includes(id))fail('reaction needs a single actor '+id);
-        if(!['surprise','question','sweat'].includes(kind)||!Number.isFinite(ms)||ms<=0)fail('invalid reaction');
-        step.emotion={id,kind,ms};
+        const mood=ScenarioMotion.emotion(id,kind,ms);
+        if(!mood)fail('invalid reaction');
+        step.emotion=mood;
       },
       pose(key,id,sprite,ms,opts){
         start(key);const pos=cast[id];
