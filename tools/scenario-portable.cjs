@@ -20,10 +20,12 @@ async function build(){
   });
   const credits=['CREDITS.md','vendor/DotGothic16-LICENSE.txt'].map(f=>read(f).toString()).join('\n');
   const html=read('scenario.html').toString()
+    .replace(/<link rel="stylesheet" href="([^"?]+)[^"]*">/g,
+      (_,file)=>'<style>'+read(file).toString()+'</style>')
     .replace('vendor/font.woff2',data('vendor/font.woff2','font/woff2'))
     .replace(/<script src="([\w./-]+\.js)(?:\?v=\w+)?"><\/script>/g,
       (_,file)=>'<script>\n'+read(file).toString().replace(/<\/script/gi,'<\\/script')+'\n</script>')
-    .replace('</head>',()=>'<script>window.ON_ART='+JSON.stringify(images)+'</script>\n</head>')
+    .replace('</head>',()=>'<script>window.ON_INSPECT='+process.argv.includes('--api')+';window.ON_ART='+JSON.stringify(images)+'</script>\n</head>')
     .replace('</body>',()=>'<!--\n'+credits.replaceAll('--','—')+'\n-->\n</body>');
   if(/<script src=|url\('vendor/.test(html))throw Error('Unpacked dependency');
   fs.writeFileSync(target,html,{flag:'wx'});

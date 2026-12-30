@@ -2,6 +2,9 @@
 // Authoring API. Lower one ordered script to plain story commands. No DOM,
 // timers or game globals here: the proof reader can clone the result as JSON.
 const Scenario = (()=>{
+  // Retain the author calls beside the script. They never enter save data
+  // or proof exports. shot() annotates the preceding cue without advancing it.
+  const calls=new WeakMap();
   const valid=id=>typeof id==='string'&&/^[a-zA-Z][\w.-]*$/.test(id);
   const copy=o=>JSON.parse(JSON.stringify(o));
   function define({stage,title,actors,props=[],items={}},write){
@@ -185,10 +188,18 @@ const Scenario = (()=>{
         step.shot={title,progress};
       }
     };
-    write(api);
+    const source=[];
+    const record=([op,fn])=>[op,(...args)=>{
+      const result=fn(...args);
+      source.push({op,args:copy(args),pos:steps.length-1});
+      return result;
+    }];
+    write(Object.fromEntries(Object.entries(api).map(record)));
     if(steps[0]?.op!=='cut')fail('first command must be a cut');
     for(const [id,item] of Object.entries(objects))if(item.offered)fail('unresolved offer '+id);
-    return {title,stage,scripted:true,steps};
+    const scene={title,stage,scripted:true,steps};
+    calls.set(scene,source);
+    return scene;
   }
-  return {define};
+  return {define,calls:scene=>copy(calls.get(scene)||[])};
 })();
