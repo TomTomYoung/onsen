@@ -9,38 +9,7 @@ const ScenarioBoard=(()=>{
   function caption(step){
     return step.shot?.title||step.body||step.place||step.cue;
   }
-  function text(ctx,value,x,y,width,size,color){
-    ctx.fillStyle=color;
-    ctx.font=size+'px Dot, sans-serif';
-    let line='';
-    for(const c of value){
-      if(ctx.measureText(line+c).width>width&&!/[、。！？」…]/.test(c)){
-        ctx.fillText(line,x,y,width);y+=size+7;line='';
-      }
-      line+=c;
-    }
-    ctx.fillText(line,x,y,width);
-  }
-  function paint(canvas,beat,progress=beat.step.shot?.progress??1){
-    const ctx=canvas.getContext('2d'),s=beat.step;
-    ctx.save();
-    ctx.beginPath();ctx.rect(0,0,960,456);ctx.clip();
-    ScenarioPlayer.draw(ctx,beat,progress);
-    ctx.restore();
-    if(canvas.height===456)return;
-    const bg=ctx.createLinearGradient(0,456,960,600);
-    bg.addColorStop(0,'#202640');bg.addColorStop(1,'#161932');
-    ctx.fillStyle=bg;ctx.fillRect(0,456,960,144);
-    ctx.fillStyle='#eab572';ctx.fillRect(0,456,960,3);
-    const line=ScenarioPlayer.dialogue(s,Commands.heroName());
-    if(line){
-      text(ctx,line.who,28,493,890,20,'#ffdc92');
-      text(ctx,line.body,28,line.who?531:522,894,23,'#fff6df');
-    }else if(s.options){
-      text(ctx,s.body,28,503,890,20,'#ffdc92');
-      text(ctx,s.options.map(([v],i)=>'ＡＳＤＦ'[i]+'　'+v).join('　　 '),28,550,900,20,'#fff6df');
-    }
-  }
+  const paint=ScenarioInspector.paint;
   function redraw(){
     const beat=entries[index],p=Number($('position').value)/100;
     paint(canvas,beat,p);
@@ -96,6 +65,7 @@ const ScenarioBoard=(()=>{
       $('chapters').append(tab);
       return ScenarioPlayer.rehearse(scene,i,reduced);
     });
+    $('inspect').onclick=()=>ScenarioInspector.open(chapter,entries[index].step.cue);
     $('prev').onclick=()=>select(index-1);
     $('next').onclick=()=>select(index+1);
     $('reset').onclick=()=>select(index);
@@ -115,6 +85,8 @@ const ScenarioBoard=(()=>{
       if(e.key==='ArrowRight')select(index+1);
     });
     show(0);
+    $('inspect').disabled=false;
+    if(location.hash==='#api'||window.ON_INSPECT)ScenarioInspector.open();
     return reels;
   }
   const ready=init();

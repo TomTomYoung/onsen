@@ -1,0 +1,395 @@
+'use strict';
+// The API viewer draws exactly the same stage and captions as the board.
+const ScenarioInspector=(()=>{
+  function text(ctx,value,x,y,width,size,color){
+    ctx.fillStyle=color;
+    ctx.font=size+'px Dot, sans-serif';
+    let line='';
+    for(const c of value){
+      if(ctx.measureText(line+c).width>width&&!/[、。！？」…]/.test(c)){
+        ctx.fillText(line,x,y,width);y+=size+7;line='';
+      }
+      line+=c;
+    }
+    ctx.fillText(line,x,y,width);
+  }
+  function paint(canvas,beat,progress=beat.step.shot?.progress??1){
+    const ctx=canvas.getContext('2d'),s=beat.step;
+    ctx.save();
+    ctx.beginPath();ctx.rect(0,0,960,456);ctx.clip();
+    ScenarioPlayer.draw(ctx,beat,progress);
+    ctx.restore();
+    if(canvas.height===456)return;
+    const bg=ctx.createLinearGradient(0,456,960,600);
+    bg.addColorStop(0,'#202640');bg.addColorStop(1,'#161932');
+    ctx.fillStyle=bg;ctx.fillRect(0,456,960,144);
+    ctx.fillStyle='#eab572';ctx.fillRect(0,456,960,3);
+    const line=ScenarioPlayer.dialogue(s,Commands.heroName());
+    if(line){
+      text(ctx,line.who,28,493,890,20,'#ffdc92');
+      text(ctx,line.body,28,line.who?531:522,894,23,'#fff6df');
+    }else if(s.options){
+      text(ctx,s.body,28,503,890,20,'#ffdc92');
+      text(ctx,s.options.map(([v],i)=>'ＡＳＤＦ'[i]+'　'+v).join('　　 '),28,550,900,20,'#fff6df');
+    }
+  }
+  // pose and pause have no individual calls in the first two chapters.
+  function examples(){
+    return Scenario.define({stage:'example',title:'練習用　ポーズと間',actors:{hero:'悠介'}},s=>{
+      s.cut('exampleStart','west','噴水広場',{hero:[430,360,170]});
+      s.pose('lookAround','hero','look',480);
+      s.pause('waitHere',1200);
+      s.pose('takePhone','hero','cell',480);
+    });
+  }
+  const labels={
+    cut:'場面を切り替える',enter:'登場させる',move:'移動する',face:'向きを変える',
+    pose:'ポーズを変える',stage:'複数の配置を変える',exit:'退場させる',camera:'カメラを動かす',
+    pause:'そのまま待つ',say:'画面内で話す',voice:'画面外から話す',
+    offer:'差し出す',receive:'受け取る',give:'手渡す',put:'置く',open:'開ける',
+    choice:'確認を待つ',visit:'フィールドへ戻す',battle:'戦闘を始める',shot:'想定図を指定する'
+  };
+  const items={pouch:'集金袋',shooting:'射的の封筒',goldfish:'金魚すくいの封筒',cotton:'綿あめの封筒',box:'箱',paper:'魚屋のメモ',envelope:'封筒',envelopes:'封筒三通'};
+  const hand='品物、渡す人、受け取る人、時間、配置、設定';
+  const signature={
+    cut:'背景、場所、配置、カメラ、合成絵',enter:'人物、位置、時間、設定',move:'対象、位置、時間、設定',
+    face:'人物、方向、時間',pose:'人物、絵、時間、設定',stage:'時間、配置、設定',exit:'人物、時間',
+    pause:'時間',camera:'カメラ、時間',say:'人物、台詞、設定',voice:'人物、台詞、設定',
+    offer:hand,receive:hand,give:hand,open:'容器、所有者、時間、配置、設定',
+    put:'品物、所有者、時間、配置、設定',choice:'見出し、ボタン、フラグ',
+    visit:'目的地',battle:'戦闘設定',shot:'見出し、時点'
+  };
+  // Use actual arguments, including omitted defaults. No source parsing or eval.
+  function code({op,args}){
+    const format=(v,d=0)=>{
+      if(v===null||typeof v!=='object')return JSON.stringify(v);
+      if(Array.isArray(v))return '['+v.map(t=>format(t,d)).join(', ')+']';
+      const fields=Object.entries(v).map(([k,x])=>(/^[a-zA-Z_]\w*$/.test(k)?k:JSON.stringify(k))+': '+format(x,d+1));
+      if(fields.join().length<39)return '{ '+fields.join(', ')+' }';
+      const pad='  '.repeat(d);
+      return '{\n'+fields.map(f=>pad+'  '+f).join(',\n')+'\n'+pad+'}';
+    };
+    const values=args.map(x=>format(x));
+    return 's.'+op+'('+values.join(', ')+')';
+  }
+  function highlight(el,source){
+    el.replaceChildren();
+    for(const token of source.split(/("(?:[^"\\]|\\.)*"|s\.\w+|-?\d+(?:\.\d+)?)/g)){
+      if(!token)continue;
+      const part=document.createElement('span');
+      part.className=token.startsWith('"')?'si-str':token.startsWith('s.')?'si-fn':/^-?\d/.test(token)?'si-num':'';
+      part.textContent=token;
+      el.append(part);
+    }
+  }
+  // Each trace belongs to an isolated player, including the real battle AI
+  // solution and flag transitions. visit and shot have no frames of their own.
+  function trace(scene,ch,reduced){
+    const states=new Map();
+    let before=null,flags={};
+    ScenarioPlayer.rehearse(scene,ch,reduced,(raw,beat,run)=>{
+      if(!states.has(raw))states.set(raw,{before,flags,beat,rounds:[]});
+      const state=states.get(raw);
+      if(raw.task)state.rounds.push(beat);
+      state.afterFlags={...run.flags};
+      flags=state.afterFlags;
+      if(beat)before=beat;
+    });
+    return Scenario.calls(scene).map(call=>{
+      const step=scene.steps[call.pos],state=states.get(step);
+      const next=states.get(scene.steps[call.pos+1]);
+      return {...state,...call,step,ch,title:scene.title,
+        target:step.visit?next?.beat:null,
+        photo:call.op==='shot'?step.shot:null};
+    });
+  }
+  const xy=v=>'('+v.x+', '+v.y+')';
+  const angle=v=>v.a?'　回転 '+v.a:'';
+  const pose=v=>v?xy(v)+'　'+v.k+'　高さ '+v.h+angle(v):'配置なし';
+  function describe(row){
+    const {before,beat,step,op,photo,target,flags,afterFlags}=row;
+    const from=before?.frame,to=beat?.frame;
+    const world=step.world,prior=from?.world||{names:{},items:{}};
+    const name=id=>world.names[id]||items[id]||id;
+    const rows=[];
+    const change=(label,a,b)=>rows.push([label,String(a),String(b)]);
+    const line=step.who||name(step.actor);
+    const {item,giver,recipient}=step;
+    const obj=items[item]||item;
+    const intro={
+      cut:()=>step.place+'で人物と小物を配置し直します。',
+      enter:()=>name(row.args[1])+'を指定位置に配置します。画面外から歩かせるときは次の move で動かします。',
+      move:()=>name(row.args[1])+'を動かします。次の命令は移動が終わってから始まります。',
+      pose:()=>name(row.args[1])+'の足元を固定して絵を替えます。',
+      face:()=>name(row.args[1])+'を'+(row.args[2]==='left'?'左':'右')+'に向けます。高さの符号が反転方向を決めます。',
+      pause:()=>step.ms+' ミリ秒、人物とカメラを動かさずに待ちます。',
+      stage:()=>step.fx?.[0]==='flash'?'閃光に合わせて人物の絵と配置を切り替えます。':'一つの命令で指定した絵と配置を更新します。',
+      exit:()=>name(row.args[1])+'の配置を解除します。画面の外へ歩く動作は直前の move で指定します。',
+      camera:()=>'人物の位置を保ち、カメラの中心と倍率を切り替えます。',
+      say:()=>line+'の台詞を表示し、決定を待ちます。',
+      voice:()=>step.who?'人物を配置せずに「'+step.who+'」の声を出せます。':'話者名を伏せ、画面外の声だけを聞かせます。',
+      offer:()=>name(giver)+'が'+name(recipient)+'に'+obj+'を差し出します。持ち主はまだ'+name(giver)+'です。',
+      receive:()=>name(recipient)+'が'+name(giver)+'から'+obj+'を受け取ります。ここで持ち主が変わります。',
+      give:()=>name(giver)+'から'+name(recipient)+'へ、一動作で'+obj+'を渡します。',
+      put:()=>name(step.owner)+'が'+obj+'を手放し、指定した場所に置きます。',
+      open:()=>name(step.owner)+'が'+obj+'を開け、中身を取り出します。',
+      choice:()=>'ボタンを押すまで進行を止めます。下の変化は決定後の状態です。',
+      visit:()=>'本編ではここで操作をプレイヤーに返します。「到着先」で次の場面の配置を確認できます。',
+      battle:()=>'標準の操作例で戦闘を進めます。下の手順を選ぶと、その時点の相手とHPを確認できます。',
+      shot:()=>'直前の '+step.cue+' を '+Math.round(photo.progress*100)+'% の時点で想定図にします。ゲームの進行は変わりません。'
+    };
+    let description=intro[op]();
+    if(photo){
+      change('想定図','指定なし',photo.title);
+      return {description,rows};
+    }
+    if(step.visit){
+      change('行き先',from?.place,target?.frame.place||step.visit);
+      return {description,rows};
+    }
+    if(step.actor){
+      change('話者欄',before?.step.who||'空欄',step.who||'空欄');
+      if(op==='voice')change('声の主',step.actor,'声のみ');
+    }
+    for(const [id,value] of Object.entries(world.names)){
+      if(prior.names[id]&&prior.names[id]!==value){
+        change('次の発話から',prior.names[id],value);
+        description+=' 以後の呼び名は「'+value+'」です。';
+      }
+    }
+    const holder=v=>v.inside?name(v.inside)+'の中':v.placed?'設置 ('+v.placed.join(', ')+')':
+      name(v.owner)+(v.offered?'（'+name(v.offered)+'に提示）':'')+(v.open?'（開封）':'');
+    for(const [id,v] of Object.entries(world.items)){
+      const old=prior.items[id];
+      if(old&&holder(old)!==holder(v))change(name(id),holder(old),holder(v));
+    }
+    if(op==='open'&&row.args[5]?.afterExit)description+=' '+name(row.args[5].afterExit)+'の退場が開封条件です。';
+    if(step.task){
+      change('敵',step.stats.enemy+(step.partner?'・'+step.partner.enemy:''),'撃退');
+      change('主人公 HP',step.stats.life,afterFlags.lastLife);
+    }
+    for(const [id,value] of Object.entries(afterFlags)){
+      if(id!=='lastLife'&&flags[id]!==value)change(id,flags[id]??'未設定',value);
+    }
+    if(step.map)change('場所',from?.place||'開始前',to.place);
+    if(!from||from.cam.join()!==to.cam.join())change('カメラ',from?.cam.join(', ')||'未設定',to.cam.join(', '));
+    const old=from?.cast||{};
+    for(const id of new Set([...Object.keys(to.cast),...Object.keys(old)])){
+      const a=old[id],b=to.cast[id];
+      if(pose(a)!==pose(b))change(name(id),pose(a),pose(b));
+    }
+    for(const [id,parent] of Object.entries(world.linked)){
+      if(parent!==prior.linked?.[id])change('合成絵 '+id,'個別指定なし',parent+' の絵に含む');
+    }
+    if(step.sound)change('効果音','—',step.sound);
+    if(step.music)change('曲',from?.music||'—',to.music);
+    if(!rows.length)change('配置','現在の位置','変化なし');
+    return {description,rows};
+  }
+  let active=null;
+  function open(ch,cue,onClose){
+    if(active)return;
+    const dlg=active=document.createElement('dialog');
+    dlg.id='scenarioApi';
+    dlg.setAttribute('aria-labelledby','si-title');
+    dlg.innerHTML=`
+      <div class="si-bar">
+        <strong id="si-title">シナリオAPI</strong><span class="si-safe">確認用 · セーブなし</span>
+        <button id="si-close" aria-label="確認を閉じて戻る">戻る　×</button>
+      </div>
+      <div id="si-loading" role="status">場面を準備しています…</div>
+      <div id="si-body" hidden>
+        <div class="si-filter">
+          <select id="si-op" aria-label="API命令で絞り込む"></select>
+          <select id="si-cue" aria-label="台本の実行箇所"></select>
+          <div class="si-steps">
+            <button id="si-prev" aria-label="前の命令">←</button>
+            <output id="si-count"></output>
+            <button id="si-next" aria-label="次の命令">→</button>
+          </div>
+        </div>
+        <div class="si-work">
+          <div>
+            <canvas id="si-screen" width="960" height="600" aria-label="選択中の命令を本編の絵で再生"></canvas>
+            <div class="si-controls">
+              <button id="si-before">実行前</button>
+              <button id="si-play">再生</button>
+              <input id="si-time" aria-label="動作の進行率" type="range" min="0" max="1000">
+              <button id="si-after">実行後</button>
+            </div>
+            <div class="si-meta"><span id="si-state"></span><span id="si-duration"></span></div>
+            <div id="si-rounds" aria-label="標準の戦闘手順"></div>
+          </div>
+          <div class="si-detail">
+            <div id="si-origin"></div>
+            <h2><code id="si-method"></code><span id="si-label"></span></h2>
+            <p id="si-summary" aria-live="polite"></p>
+            <div id="si-args"></div>
+            <pre id="si-code"></pre>
+            <div id="si-diff"></div>
+          </div>
+        </div>
+        <div class="si-bottom">
+          <button id="si-all">台本順に戻す</button>
+          <span>← → 命令を送る　／　Space 再生・停止　／　Esc 戻る</span>
+        </div>
+      </div>`;
+    const $=id=>dlg.querySelector('#si-'+id);
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let all=[],list=[],index=0,raf=0,progress=0;
+    const row=()=>list[index];
+    const stamp=()=>row().photo?.progress??1;
+    function stop(){
+      cancelAnimationFrame(raf);raf=0;
+      $('play').textContent='再生';
+    }
+    function render(beat,p,label){
+      const screen=$('screen');
+      if(beat)paint(screen,beat,p);
+      else{
+        const g=screen.getContext('2d');
+        g.fillStyle='#101324';g.fillRect(0,0,960,600);
+      }
+      $('state').textContent=label;
+    }
+    function scrub(n){
+      progress=n;
+      const r=row();
+      $('time').value=Math.round(n*1000);
+      render(r.beat||r.before,n,r.photo?'想定図 · '+r.photo.title:
+        r.step.visit?'操作をフィールドに戻す':r.beat.step.motion.duration?'動作　'+Math.round(n*100)+'%':'命令の表示');
+      if(r.beat?.step.motion.duration)$('duration').textContent=Math.round(n*r.beat.step.motion.duration)+' / '+Math.round(r.beat.step.motion.duration)+' ms';
+    }
+    function play(){
+      if(raf)return stop();
+      const r=row(),ms=r.beat?.step.motion.duration;
+      if(!ms)return;
+      if(progress>=1)progress=0;
+      const start=performance.now()-ms*progress;
+      $('play').textContent='停止';
+      const tick=t=>{
+        scrub(Math.max(0,Math.min(1,(t-start)/ms)));
+        if(progress<1)raf=requestAnimationFrame(tick);
+        else stop();
+      };
+      raf=requestAnimationFrame(tick);
+    }
+    function select(i,animate=true){
+      if(i<0||i>=list.length)return;
+      stop();index=i;
+      const r=row(),{step,op,beat}=r,ms=beat?.step.motion.duration||0;
+      $('cue').selectedIndex=i;
+      $('count').textContent=(i+1)+' / '+list.length;
+      $('next').disabled=i===list.length-1;
+      $('prev').disabled=i===0;
+      $('origin').textContent=r.title+'　/　'+step.cue;
+      $('method').textContent='s.'+op;
+      $('label').textContent=labels[op];
+      const args=(op==='shot'?'':'合図名、')+signature[op];
+      $('args').textContent=args.split('、').slice(0,r.args.length).join(' ／ ');
+      highlight($('code'),code(r));
+      $('code').scrollTop=0;
+      const {description,rows}=describe(r);
+      $('summary').textContent=description;
+      $('diff').replaceChildren();
+      $('diff').scrollTop=0;
+      for(const [k,a,b] of rows){
+        const line=document.createElement('div');
+        for(const [tag,str] of [['b',k],['span',a],['i','→'],['strong',b]]){
+          const el=document.createElement(tag);el.textContent=str;line.append(el);
+        }
+        $('diff').append(line);
+      }
+      $('rounds').replaceChildren();
+      r.rounds.forEach((turn,n)=>{
+        const button=document.createElement('button');
+        button.textContent=(n+1)+'　'+turn.step.options[turn.step.solution??0][0];
+        button.onclick=()=>{
+          stop();render(turn,1,'操作前　'+(n+1)+' / '+r.rounds.length);
+        };
+        $('rounds').append(button);
+      });
+      $('time').disabled=$('play').disabled=!ms;
+      $('duration').textContent=ms?'':step.task?'標準の戦闘手順':step.visit?'フィールド移動':step.options?'決定待ち':'台詞送り';
+      $('after').textContent=step.visit?'到着先':r.photo?'指定時点':step.task?'戦闘後':step.options?'決定後':'実行後';
+      $('before').textContent=r.photo?(ms?'開始時':'直前の場面'):'実行前';
+      if(animate&&ms&&!r.photo&&!reduced){scrub(0);play()}
+      else scrub(stamp());
+    }
+    function filter(op,keep){
+      list=op?all.filter(r=>r.op===op):all;
+      $('op').value=op;
+      $('all').disabled=!op;
+      $('cue').replaceChildren();
+      let group;
+      for(const [i,r] of list.entries()){
+        if(!group||group.label!==r.title){
+          group=document.createElement('optgroup');group.label=r.title;$('cue').append(group);
+        }
+        const detail=r.photo?.title||r.step.body||r.step.place||r.step.cue;
+        group.append(new Option(String(r.pos+1).padStart(3,'0')+'  s.'+r.op+'　'+detail,String(i)));
+      }
+      select(Math.max(0,list.indexOf(keep)));
+    }
+    $('close').onclick=()=>dlg.close();
+    $('op').onchange=()=>filter($('op').value,row());
+    $('cue').onchange=()=>select($('cue').selectedIndex);
+    $('all').onclick=()=>filter('',row());
+    $('prev').onclick=()=>select(index-1);
+    $('next').onclick=()=>select(index+1);
+    $('time').oninput=()=>{stop();scrub(Number($('time').value)/1000)};
+    $('play').onclick=play;
+    $('before').onclick=()=>{
+      stop();progress=0;$('time').value=0;
+      const r=row();
+      if(r.photo&&r.beat.step.motion.duration){scrub(0);return}
+      $('duration').textContent='';
+      render(r.before,1,r.before?'命令の直前':'章の開始前');
+    };
+    $('after').onclick=()=>{
+      stop();
+      const r=row();
+      if(r.target)return render(r.target,1,'到着後の場面');
+      if(r.step.task||r.step.options){
+        const next=all.find(x=>x.ch===r.ch&&x.pos===r.pos+1);
+        if(next?.beat)return render(next.beat,1,'次の命令　'+next.step.cue);
+      }
+      scrub(stamp());
+    };
+    // A filter or a navigation button can disable itself and drop focus.
+    // Keep input out of the game even while the document owns focus.
+    function keydown(e){
+      if(!dlg.open)return;
+      e.stopImmediatePropagation();
+      if(e.key==='Escape'){e.preventDefault();dlg.close();return}
+      if(!all.length||e.metaKey||e.ctrlKey||e.altKey||e.target.matches?.('input,select'))return;
+      if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+        e.preventDefault();select(index+(e.key==='ArrowLeft'?-1:1));
+      }else if(e.key===' '&&!$('play').disabled){
+        e.preventDefault();if(!e.repeat)play();
+      }
+    }
+    window.addEventListener('keydown',keydown,true);
+    dlg.addEventListener('close',()=>{
+      window.removeEventListener('keydown',keydown,true);
+      stop();dlg.remove();active=null;onClose?.();
+    },{once:true});
+    document.body.append(dlg);dlg.showModal();
+    Promise.all([AkaneArt.load(),document.fonts.load('23px Dot')]).then(()=>{
+      if(!dlg.open)return;
+      all=[...AkanePrologue,examples()].flatMap((scene,i)=>trace(scene,i,reduced));
+      $('op').add(new Option('全命令 · 台本順',''));
+      for(const [op,label] of Object.entries(labels)){
+        const count=all.filter(r=>r.op===op).length;
+        if(count)$('op').add(new Option('s.'+op+'　'+label+' ('+count+')',op));
+      }
+      const current=all.find(r=>r.ch===ch&&r.step.cue===cue);
+      filter('',current||all.find(r=>r.op==='move'&&r.step.cue==='stepAside'));
+      $('loading').hidden=true;$('body').hidden=false;
+    }).catch(err=>{
+      $('loading').textContent='命令を読み込めませんでした。'+err.message;
+      console.error(err);
+    });
+  }
+  return {open,paint};
+})();

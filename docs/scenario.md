@@ -4,6 +4,16 @@
 
 ゲームの「イベント確認 → 野中 茜 → 想定図」から開く。左右キーでコマを送り、「全場面」でコマの間の動作や発話も確認できる。スライダーは動作の途中を表示する。「指定の瞬間へ」で原稿の指定に戻る。説明は見出しに表示し、無言のコマでは会話欄を空ける。戦闘には開始時のHPと操作欄が出る。
 
+## ゲーム内で命令を試す
+
+「イベント確認 → シナリオAPI」から開く。茜編の序１・序２の再生中は画面上の「API · s.move」などを押すか、I キーで現在の命令を開く。確認中は元の再生が止まる。戻るボタンか Esc で元の場面を続けられる。想定図の「API 確認」からもそのコマに対応する命令を開ける。
+
+左の選択欄では命令の種類を絞り込み、隣の選択欄では実行箇所を選ぶ。矢印で前後に送り、「台本順に戻す」で絞り込みを解除する。コード欄には実際の引数を表示する。たとえば変数で渡したカメラの設定は数値の配列に展開される。実行前と実行後を比較し、時間のある動作は再生、停止、スライダーで途中の位置を確認する。
+
+序１と序２の210命令と24か所の `shot` を台本の順に収録。単独の `pose` と `pause` は練習用の場面に分けている。`battle` は標準の操作例で各手の直前を確認できる。`visit` ではフィールドの移動を省略し、「到着先」で次の場面を表示する。
+
+例として `offer` の「offerBag」を選んで台本順に戻し、`receiveBag`、`gone`、`openBag` まで進める。集金袋を差し出してから手渡すまでの所有者と、開封時に三通の封筒が悠介の手元に移る様子を確認できる。
+
 ## 一場面を書く
 
 ```js
@@ -62,6 +72,7 @@ node tests/scenario.cjs
 node tests/episode-stage.cjs
 node tests/story-script.cjs
 node tests/scenario-board.cjs
+node tests/scenario-inspector.cjs
 node tests/akane-prologue.cjs
 node tests/akane.cjs
 node tests/proof-project.cjs
@@ -69,3 +80,5 @@ node tools/revision.cjs --check
 ```
 
 ブラウザ試験には Playwright と Chromium を使用する。実行ファイルは環境変数 `CHROME` で指定できる。`node tools/scenario-portable.cjs 出力先.html` でその時点のスクリプトと素材を単体HTMLにまとめられる。出力先には新しいファイル名を指定する。単体版とHTTPで開いた想定図はPNG保存に対応。通常版をファイルから直接開いたときは印刷とPDF保存を使える。
+
+命令の確認画面から始める単体版は `node tools/scenario-portable.cjs Onsen-API.html --api` で作成できる。

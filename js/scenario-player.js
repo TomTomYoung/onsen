@@ -51,11 +51,15 @@ const ScenarioPlayer=(()=>{
     }
     return run;
   }
-  function rehearse(scene,ch=0,reduced=false){
+  function rehearse(scene,ch=0,reduced=false,observe=null){
     const run=start(ch),beats=[];
     while(run.pos<scene.steps.length){
       const raw=scene.steps[run.pos];
-      if(raw.visit){advance(scene,run,raw);continue}
+      if(raw.visit){
+        advance(scene,run,raw);
+        observe?.(raw,null,run);
+        continue;
+      }
       const pos=run.pos;
       let tries=0;
       do{
@@ -66,6 +70,10 @@ const ScenarioPlayer=(()=>{
           beats.push({...beat,step});
         }
         advance(scene,run,beat.step,beat.step.solution??0);
+        if(observe){
+          const {act,...step}=beat.step;
+          observe(raw,{...beat,step},run);
+        }
       }while(run.pos===pos);
     }
     return {beats,shots:beats.filter(b=>b.step.shot),run};
