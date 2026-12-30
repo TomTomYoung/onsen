@@ -35,11 +35,24 @@ const ScenarioInspector=(()=>{
   }
   // Small isolated examples for stationary poses and a silent wait.
   function examples(){
-    return Scenario.define({stage:'example',title:'練習用　ポーズと間',actors:{hero:'悠介'}},s=>{
+    return Scenario.define({stage:'example',title:'練習用　ポーズと間',actors:{hero:'悠介'},rigs:{hero:'hero'}},s=>{
       s.cut('exampleStart','west','噴水広場',{hero:[430,360,170]});
       s.pose('lookAround','hero','look',480);
       s.pause('waitHere',1200);
-      s.pose('takePhone','hero','cell',480);
+      s.pose('takePhone','hero','takeOut',700);
+    });
+  }
+  const players=['悠介','茜','麦'];
+  function basics(slot){
+    const rig=['hero','akane','child'][slot];
+    return Scenario.define({stage:'poses'+slot,title:'基本動作　'+players[slot],
+      actors:{actor:players[slot]},rigs:{actor:rig}},s=>{
+      s.cut('ready','play','遊び場',{actor:[466,366,slot===2?165:221,rig]},[480,262,1.7]);
+      s.pose('idle','actor','idle',3200);
+      for(const [kind,ms] of Object.entries({crouch:1180,inspectGround:2290,takeOut:1240,
+        angry:1330,scared:1350,handsUp:1520})){
+        s.pose(kind,'actor',kind,ms,{hold:false});
+      }
     });
   }
   function practice(slot){
@@ -173,6 +186,21 @@ const ScenarioInspector=(()=>{
       shot:()=>'直前の '+step.cue+' を '+Math.round(photo.progress*100)+'% の時点で想定図にします。ゲームの進行は変わりません。'
     };
     let description=intro[op]();
+    if(step.gesture){
+      const {slot,id,kind,hold,from}=step.gesture;
+      const target=ScenarioMotion.gestures[kind].label;
+      const detail={
+        idle:'静かに呼吸し、一度まばたきします。',crouch:'両足をつけて腰を落とし、両手を膝に置きます。',
+        inspectGround:'腰を落とし、足元を見て、地面に指先をつけます。',
+        takeOut:(slot===0?'腰袋からスマホ':'ポケットからメモ')+'を取り出し、手元を見ます。所持品は変わりません。',
+        angry:'拳を握り、前に身を乗り出して怒ります。',
+        scared:'肩をすくめて身を引き、胸の前で両手を開きます。',
+        handsUp:'手のひらを見せ、両手を頭の上まで上げます。'
+      };
+      description=name(id)+'が'+detail[kind]+(kind==='idle'?'':hold?'次の指示までその姿勢を保ちます。':'最後に立ち姿に戻ります。');
+      change('姿勢',ScenarioMotion.gestures[from].label,target+(hold?'':' → 待機'));
+      change('時間','開始',step.ms+' ms');
+    }
     if(op==='emote')change(name(step.emotion.id)+'の反応','なし',moods[step.emotion.kind]);
     if(op==='strike'){
       const clip=AttackData[step.action.slot?step.action.slot-1:31];
@@ -276,6 +304,10 @@ const ScenarioInspector=(()=>{
             <div id="si-rounds" aria-label="標準の戦闘手順"></div>
           </div>
           <div class="si-detail">
+            <section id="si-basics" aria-label="基本動作">
+              <label>基本動作<select id="si-cast" aria-label="基本動作の人物"></select></label>
+              <div id="si-poses"></div>
+            </section>
             <div id="si-origin"></div>
             <h2><code id="si-method"></code><span id="si-label"></span></h2>
             <p id="si-summary" aria-live="polite"></p>
@@ -316,7 +348,14 @@ const ScenarioInspector=(()=>{
       render(r.beat||r.before,n,r.photo?'想定図 · '+r.photo.title:
         r.step.visit?'操作をフィールドに戻す':r.beat.step.motion.duration?'動作　'+Math.round(n*100)+'%':'命令の表示');
       const action=r.step.action;
-      if(action?.steps){
+      if(r.step.gesture){
+        const clip=r.step.gesture;
+        const i=ScenarioMotion.gestureIndex(clip,reduced?1:n);
+        const cel=clip.frames[i].cel;
+        const part=cel>=24?['自然立ち','息を吸う','まぶたを下ろす','目を閉じる'][cel-24]:
+          Object.values(ScenarioMotion.gestures).find(g=>g.row===Math.floor(cel/4)).label;
+        $('phase').textContent=players[clip.slot]+'　'+part+'　'+(i+1)+' / '+clip.frames.length+' コマ';
+      }else if(action?.steps){
         const id=action.id;
         const at=EpisodeStage.sample(r.beat.step.motion,id,n,r.beat.prev.cast[id],r.beat.frame.cast[id],reduced);
         const g=at.gait;
@@ -368,7 +407,10 @@ const ScenarioInspector=(()=>{
       $('origin').textContent=r.title+'　/　'+step.cue;
       if(r.ch===3)$('action').value=step.cue;
       $('method').textContent='s.'+op;
-      $('label').textContent=labels[op];
+      $('label').textContent=step.gesture?ScenarioMotion.gestures[step.gesture.kind].label:labels[op];
+      if(r.ch>=4)$('cast').value=String(r.ch-4);
+      for(const button of $('poses').children)
+        button.setAttribute('aria-pressed',String(r.ch>=4&&r.step.cue===button.dataset.kind));
       const args=(['shot','emote'].includes(op)?'':'合図名、')+signature[op];
       $('args').textContent=args.split('、').slice(0,r.args.length).join(' ／ ');
       highlight($('code'),code(r));
@@ -394,7 +436,7 @@ const ScenarioInspector=(()=>{
         $('rounds').append(button);
       });
       $('motion').hidden=!ms;
-      $('phase').hidden=!step.action?.steps&&op!=='strike';
+      $('phase').hidden=!step.gesture&&!step.action?.steps&&op!=='strike';
       for(const b of $('picks').children)b.setAttribute('aria-pressed',String(b.dataset.cue===step.cue&&Number(b.dataset.chapter)===r.ch));
       $('time').disabled=$('play').disabled=!ms;
       $('duration').textContent=ms?'':step.task?'標準の戦闘手順':step.visit?'フィールド移動':step.options?'決定待ち':'台詞送り';
@@ -413,7 +455,7 @@ const ScenarioInspector=(()=>{
         if(!group||group.label!==r.title){
           group=document.createElement('optgroup');group.label=r.title;$('cue').append(group);
         }
-        const detail=(r.op==='emote'?moods[r.step.emotion.kind]+' ／ '+r.step.cue:null)||r.photo?.title||r.step.body||r.step.place||
+        const detail=(r.step.gesture?ScenarioMotion.gestures[r.step.gesture.kind].label+' ／ '+r.step.cue:null)||(r.op==='emote'?moods[r.step.emotion.kind]+' ／ '+r.step.cue:null)||r.photo?.title||r.step.body||r.step.place||
           (r.step.action?.steps?(r.step.world.names[r.step.action.id]||'三人')+' ／ '+r.step.cue:r.step.cue);
         group.append(new Option(String(r.pos+1).padStart(3,'0')+'  s.'+r.op+'　'+detail,String(i)));
       }
@@ -438,6 +480,7 @@ const ScenarioInspector=(()=>{
       if(!ms)return;
       stop();
       const step=row().beat.step;
+      if(step.gesture)return scrub(ScenarioMotion.gestureFrame(step.gesture,progress,d));
       if(step.op==='walk'||step.op==='stepBack'){
         return scrub(ScenarioMotion.stepFrame(step.motion,step.action,progress,d));
       }
@@ -485,7 +528,20 @@ const ScenarioInspector=(()=>{
     Promise.all([AkaneArt.load(),document.fonts.load('23px Dot')]).then(()=>{
       if(!dlg.open)return;
       const authored=[...AkanePrologue,examples()].flatMap((scene,i)=>trace(scene,i,reduced));
-      const trials=slot=>trace(practice(slot),3,reduced);
+      const poses=players.flatMap((_,slot)=>trace(basics(slot),4+slot,reduced));
+      const trials=slot=>trace(practice(slot),3,reduced).concat(poses);
+      players.forEach((name,i)=>$('cast').add(new Option(name,i)));
+      function tryPose(kind){
+        const ch=4+Number($('cast').value);
+        filter('',poses.find(r=>r.ch===ch&&r.step.cue===kind));
+      }
+      $('cast').onchange=()=>tryPose(row()?.step.gesture?.kind||'idle');
+      for(const kind of ['idle','crouch','inspectGround','takeOut','angry','scared','handsUp']){
+        const b=document.createElement('button');
+        b.dataset.kind=kind;b.textContent=ScenarioMotion.gestures[kind].label;
+        b.onclick=()=>tryPose(kind);
+        $('poses').append(b);
+      }
       all=authored.concat(trials(0));
       for(let i=0;i<=30;i++)$('person').add(new Option(AttackData[i?i-1:31].actor,i));
       for(const [key,label] of Object.entries({place:'配置',aboutFace:'左を向く',walkOn:'左へ歩く',runUp:'奥へ走る',turnFront:'手前を向く',
@@ -511,12 +567,14 @@ const ScenarioInspector=(()=>{
         $('picks').append(b);
       }
       if(!current&&!reduced)$('loop').setAttribute('aria-pressed','true');
-      filter('',current||all.find(r=>r.ch===3&&r.step.cue==='walkOn'));
+      const first=window.ON_INSPECT==='poses'?poses.find(r=>r.step.cue==='idle'):
+        all.find(r=>r.ch===3&&r.step.cue==='walkOn');
+      filter('',current||first);
       $('loading').hidden=true;$('body').hidden=false;
     }).catch(err=>{
       $('loading').textContent='命令を読み込めませんでした。'+err.message;
       console.error(err);
     });
   }
-  return {open,paint};
+  return {open,paint,basics};
 })();

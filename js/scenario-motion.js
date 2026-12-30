@@ -2,6 +2,61 @@
 // Compile an action once, outside the renderer. The same frame can then be
 // sampled in either direction, with no per-sprite timers or playback history.
 const ScenarioMotion=(()=>{
+  // A pose is a sequence of complete drawings, never a tween of the torso.
+  // Each row has four cels. Row 6 is shared by the breathing and blink tracks.
+  const gestures={
+    crouch:      {row:0,label:'しゃがむ',times:[85,105,125,230]},
+    inspectGround:{row:1,label:'地面を調べる',times:[140,160,210,380]},
+    takeOut:     {row:2,label:'物を取り出す',times:[145,135,165,255]},
+    angry:       {row:3,label:'憤る',times:[160,160,110,400]},
+    scared:      {row:4,label:'おびえる',times:[100,100,125,490]},
+    handsUp:     {row:5,label:'お手上げ',times:[180,155,175,440]},
+    idle:        {row:6,label:'待機',times:[610,740,560,55,90,55,1090]}
+  };
+  const poseActors={hero:0,w0:0,akane:1,w2:1,child:2};
+  const poseSlot=rig=>Object.hasOwn(poseActors,rig)?poseActors[rig]:undefined;
+  function sequence(kind){
+    const {row,times}=gestures[kind];
+    return times.map((ms,i)=>({cel:row*4+(kind==='idle'?[0,1,0,2,3,2,0][i]:i),ms}));
+  }
+  function gesture(id,rig,kind,from='idle',hold=true){
+    // Inspection shares the descent with crouching. A return retracts the
+    // hand before straightening the knees. Do not restart a held stance.
+    const path=k=>k==='idle'?[]:k==='inspectGround'?
+      sequence('crouch').concat(sequence(k)):sequence(k);
+    const old=path(from),next=path(kind);
+    let common=0;
+    while(common<old.length&&old[common].cel===next[common]?.cel)common++;
+    const reverse=frames=>frames.slice(0,-1).reverse().map(f=>({cel:f.cel,ms:95}));
+    const frames=reverse(old.slice(common));
+    if(old.length>common)frames.push({cel:common?old[common-1].cel:24,ms:140});
+    frames.push(...next.slice(common));
+    if(kind==='idle')frames.push(...sequence(kind));
+    if(!frames.length)frames.push(next.at(-1));
+    if(!hold&&kind!=='idle')frames.push(...reverse(next),{cel:24,ms:260});
+    let total=0;
+    for(const f of frames)f.end=total+=f.ms;
+    return {id,slot:poseSlot(rig),kind,from,frames,total,hold};
+  }
+  function gestureIndex(g,p){
+    const i=g.frames.findIndex(f=>f.end>p*g.total);
+    return i<0?g.frames.length-1:i;
+  }
+  function gestureFrame(g,p,d){
+    const i=gestureIndex(g,p)+d;
+    if(i<=0)return 0;
+    if(i>=g.frames.length-1)return 1;
+    return (g.frames[i-1].end+g.frames[i].end)/(2*g.total);
+  }
+  // Only one figure moves at a time while waiting for input. These short
+  // windows are staggered so nobody blinks in unison with another actor.
+  function idleCel(slot,time){
+    const t=((time+6000-slot*2000)%6000+6000)%6000;
+    if(t>=500&&t<1160)return 25;
+    if(t>=1520&&t<1720)return t<1570||t>=1670?26:27;
+    return 24;
+  }
+
   const profiles={
     hero:  {idle:'hero', walk:.30,run:.54,stepBack:.43, directions:['side','up','down']},
     akane: {idle:'akane',walk:.30,run:.54,stepBack:.51, directions:['side','up','down']},
@@ -211,5 +266,6 @@ const ScenarioMotion=(()=>{
     return {x:pos.x,y:pos.y,p:u,unit:b,alpha:1,dx:b.x-a.x,
       walking:!!gait,gait};
   }
-  return {compile,plan,sample,stepFrame,castIndex,directions,facing,turn,stepsFor,sheetStride,strike};
+  return {gestures,poseSlot,gesture,gestureIndex,gestureFrame,idleCel,
+    compile,plan,sample,stepFrame,castIndex,directions,facing,turn,stepsFor,sheetStride,strike};
 })();

@@ -24,6 +24,10 @@ const path=require('node:path');
           const matrix=ctx.getTransform();
           calls.push(['cel',args[0]/160,args[1]/208,Math.sign(matrix.a),matrix.e,matrix.f]);
         }
+        if(img.width===2400&&img.height===1456){
+          const m=ctx.getTransform();
+          calls.push(['pose',Math.floor(args[0]/800),4*args[1]/208+(args[0]/200)%4,m.e,m.f]);
+        }
         if(img.width===3200&&img.height===3920)calls.push(['attack',...args]);
         image(img,...args);
       };
@@ -104,6 +108,39 @@ const path=require('node:path');
           const at=render(beat,.35);render(beat,.89);
           verify(JSON.stringify(at)===JSON.stringify(render(beat,.35)),'unstable seek '+rig);
         }
+      }
+      // Full-body gestures must draw the intended actor and freeze/release
+      // at the correct frame, regardless of playback direction.
+      const renderPose=(beat,p,time=0)=>{
+        calls.length=0;ScenarioPlayer.draw(ctx,beat,p,time);
+        return calls.find(([tag])=>tag==='pose');
+      };
+      for(let slot=0;slot<3;slot++){
+        const scene=ScenarioInspector.basics(slot);
+        const beats=ScenarioPlayer.rehearse(scene).beats.slice(1);
+        verify(beats.length===7,'missing basic motion');
+        for(const beat of beats){
+          const {gesture:g}=beat.step;
+          const seen=new Set();
+          for(let i=g.frames.length-1;i>=0;i--){
+            const f=g.frames[i],p=(f.end-f.ms/2)/g.total;
+            const [,actor,cel,x,y]=renderPose(beat,p);
+            verify(actor===slot&&cel===f.cel,'incorrect pose cell');
+            const [cx,cy,z]=beat.frame.cam;
+            verify(Math.abs(x-480-(beat.frame.cast.actor.x-cx)*z)<.01&&
+              Math.abs(y-228-(366-cy)*z)<.01,'pose drift');
+            seen.add(cel);
+          }
+          const row=ScenarioMotion.gestures[g.kind].row;
+          for(let i=0;i<4;i++)verify(seen.has(4*row+i),'missing '+g.kind+' frame '+i);
+          verify(renderPose(beat,1)[2]===24,'failed recovery');
+        }
+      }
+      const call=reels[0].beats.find(b=>b.step.cue==='call');
+      verify(renderPose(call,1,3000)[2]===11,'phone disappeared');
+      const scream=reels[0].beats.find(b=>b.step.cue==='scream');
+      for(const [clock,cel] of [[0,24],[720,25],[1540,26],[1600,27],[1790,24]]){
+        verify(renderPose(scream,1,clock)[2]===cel,'missing idle animation');
       }
       const original=ScenarioGait.emotion,moods=[];
       ScenarioGait.emotion=(g,a,name,p,reduced)=>{moods.push(name);original(g,a,name,p,reduced)};

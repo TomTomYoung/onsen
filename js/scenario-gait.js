@@ -199,6 +199,16 @@ const ScenarioGait=(()=>{
     g.restore();
     return true;
   }
+  function paintPose(g,sheet,unit,slot,cel){
+    const size=Math.abs(unit.h)*(slot===2?1:.93)/200;
+    g.save();
+    g.translate(unit.x,unit.y);
+    g.scale(ScenarioMotion.facing(unit)==='left'?-size:size,size);
+    oval(g,0,-2,43,8,'#17112669');
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.drawImage(sheet,(slot*4+cel%4)*200,Math.floor(cel/4)*208,200,208,-100,-204,200,208);
+    g.restore();
+  }
   function worker(g,img,m){
     const cycle=m.cycle,hip=-92-11*cycle*cycle;
     for(const side of [-1,1]){
@@ -241,7 +251,11 @@ const ScenarioGait=(()=>{
   function emotion(g,unit,kind,p,reduced){
     if(!unit||!reduced&&(p<=0||p>=1))return;
     const matrix=g.getTransform();
-    const head=matrix.transformPoint({x:unit.x,y:unit.y-Math.abs(unit.h)});
+    // A held crouch has a different crown height even though the stage
+    // coordinates and the standing height in save data never change.
+    const height=unit.stance==='inspectGround'?.66:unit.stance==='crouch'?.73:
+      unit.stance==='scared'?.88:1;
+    const head=matrix.transformPoint({x:unit.x,y:unit.y-height*Math.abs(unit.h)});
     if(head.x<0||head.x>960||head.y>456)return;
     const t=reduced?.5:p;
     const x=head.x+(head.x>904?-1:1)*Math.min(39,Math.abs(unit.h)*.24*matrix.a);
@@ -306,5 +320,5 @@ const ScenarioGait=(()=>{
     }
     g.restore();
   }
-  return {draw,cast,attack,emotion,paintWalk,exposure};
+  return {draw,cast,attack,emotion,paintWalk,paintPose,exposure};
 })();
