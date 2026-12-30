@@ -45,6 +45,25 @@ assert.throws(()=>test(s=>s.emote('kid','question')),/per line/);
 assert.throws(()=>test(s=>{s.say('line','hero','何？');s.emote('mom','question')}),/offstage actor/);
 assert.throws(()=>test(s=>{s.say('line','hero','何？');s.emote('hero','flash')}),/invalid reaction/);
 assert.throws(()=>test(s=>{s.say('line','hero','何？');s.emote('hero','sweat');s.emote('kid','sweat')}),/per line/);
+// Static posture is part of the frame and must survive dialogue, seek and save.
+const poses=test(s=>{
+  s.pose('lower','hero','crouch');
+  s.say('look','hero','ここだ');
+  s.pose('search','hero','inspectGround');
+  s.say('found','hero','あった');
+  s.pose('up','hero','idle');
+  s.pose('shrug','hero','handsUp',1300,{hold:false});
+});
+const sequence=player.rehearse(poses).beats;
+assert.equal(sequence[2].frame.cast.hero.stance,'crouch');
+assert.equal(sequence[3].step.gesture.frames[0].cel,4);
+assert.equal(sequence[4].frame.cast.hero.stance,'inspectGround');
+assert.equal(sequence[5].step.gesture.frames.at(-1).cel,24);
+assert.ok(!sequence[5].frame.cast.hero.stance&&!sequence[6].frame.cast.hero.stance);
+assert.equal(sequence[6].step.gesture.frames.at(-1).cel,24);
+assert.deepEqual(player.resume(poses,{...player.start(),pos:4}).frame,sequence[3].frame);
+assert.throws(()=>test(s=>{s.face('turn','hero','up');s.pose('bad','hero','angry')}),/side view/);
+assert.throws(()=>test(s=>s.pose('bad','hero','scared',500,{hold:1})),/invalid hold/);
 const reaction=test(s=>{s.say('line','hero','何？');s.emote('hero','question');s.shot('振り向く',.5)});
 assert.equal(reaction.steps.length,2);
 assert.equal(reaction.steps[1].body,'何？');

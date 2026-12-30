@@ -5,7 +5,7 @@ const AkaneArt = (() => {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let loading;
   const sheets={
-      storyWalk:'storyWalk',attacks:'partyAttacks',intro:'akPrologue',exit:'akRetreat',landing:'ksService',stalls:'akStalls',people:'walkCast',
+      storyPoses:'storyPoses',storyWalk:'storyWalk',attacks:'partyAttacks',intro:'akPrologue',exit:'akRetreat',landing:'ksService',stalls:'akStalls',people:'walkCast',
       town:'town',office:'office',grunt:'centipede',market:'episode-g0',play:'episode-g2',
       G:'akBridge', A:'akA', B:'akB', C:'akC', D:'akD', pink:'akRose',
       old:'akKids', P:'akHero', F:'akF', extra:'castExtras', battle:'battleCast', station:'akStation'
@@ -301,6 +301,24 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
         }
         const gait=at.gait||(!a&&at.stride?.gait);
         if(gait){ScenarioGait.draw(g,assets,gait);g.restore();return}
+        const clip=step.gesture?.id===id?step.gesture:null;
+        const actor=ScenarioMotion.poseSlot(k);
+        const still=step.op==='say'||step.op==='voice';
+        const side=!['up','down'].includes(at.unit.dir);
+        if(actor!==undefined&&side&&!a&&!at.stride&&(clip||at.unit.stance||still)){
+          let cel;
+          if(clip){
+            const index=ScenarioMotion.gestureIndex(clip,reduced.matches?1:p);
+            cel=clip.frames[index].cel;
+          }else if(at.unit.stance){
+            cel=4*ScenarioMotion.gestures[at.unit.stance].row+3;
+          }else{
+            const elapsed=Math.max(0,time-(step.emotion?.ms||0));
+            cel=reduced.matches?24:ScenarioMotion.idleCel(actor,elapsed);
+          }
+          ScenarioGait.paintPose(g,assets.storyPoses,at.unit,actor,cel);
+          g.restore();return;
+        }
         if(!a&&!at.stride&&!(id==='hero'&&step.reply)&&step.op&&
           ScenarioGait.paintWalk(g,assets.storyWalk,k,ScenarioMotion.facing(at.unit),{x,y,h:Math.abs(h)})){
           g.restore();return;

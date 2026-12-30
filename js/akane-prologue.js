@@ -33,7 +33,7 @@ const AkanePrologue = [
     s.walk('approach','hero',{to:'front'});
     s.say('excuse','man','いやー、なんでもありませんよ。ちょっとウチの娘が反抗期でね');
     s.say('help','mugi','いやー！　助けて！　殺されるー！');
-    s.pose('phone','hero','cell',400,{cam:[555,254,1.17]});
+    s.pose('phone','hero','takeOut',700,{cam:[555,254,1.17]});
     s.say('call','hero','こんな状況で放っておけるか！　児相に電話するからちょっと待ってろ！');
     s.shot('児童相談所');
     s.camera('focusMen',[578,271,1.47],350);

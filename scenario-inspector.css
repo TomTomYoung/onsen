@@ -85,3 +85,17 @@
 #si-shared{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:6px;margin-top:12px}
 #scenarioApi #si-shared select,#scenarioApi #si-shared button{font-size:14px;padding:6px 8px;min-width:0}
 #scenarioApi #si-test{color:var(--accent)}
+
+#si-basics{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+#si-basics label{display:flex;align-items:center;gap:14px;color:var(--accent);font-size:15px}
+#scenarioApi #si-cast{flex:1;font-size:14px;padding:6px 10px}
+#si-poses{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+#scenarioApi #si-poses button{font-size:14px;padding:7px 10px;flex:1 0 auto}
+@media(max-width:720px){
+ #scenarioApi .si-detail,#scenarioApi .si-work>div:first-child{display:contents}
+ #scenarioApi .si-work{gap:6px}
+ #si-screen{order:-4}
+ #scenarioApi .si-controls,#scenarioApi .si-meta,#si-motion{order:-3}
+ #si-basics{order:-2;margin:0;padding:6px 0 9px}
+ #scenarioApi #si-poses button{padding:6px;font-size:13px}
+}

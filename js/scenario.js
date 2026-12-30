@@ -197,6 +197,21 @@ const Scenario = (()=>{
         start(key);const pos=cast[id];
         if(!pos)fail('cannot pose '+id);
         const {height=pos[2],angle=0}=opts??{};
+        if(Object.hasOwn(ScenarioMotion.gestures,sprite)){
+          const rig=rigs[id]||pos[3],hold=opts?.hold??true;
+          if(!known(id)||!Number.isInteger(ScenarioMotion.poseSlot(rig)))fail('no pose sheet for '+id);
+          if(['up','down'].includes(pos[5])||angle||pos[4]||height!==pos[2])
+            fail('basic pose needs a fixed side view '+id);
+          if(typeof hold!=='boolean'||opts?.remove?.includes(id))fail('invalid hold or removal '+id);
+          const clip=ScenarioMotion.gesture(id,rig,sprite,pos[6],hold);
+          const step=stageChange('pose',ms??clip.total,{[id]:[pos[0],pos[1],height,rig,0,pos[5]]},opts);
+          step.gesture=clip;
+          if(hold&&sprite!=='idle'){
+            cast[id][6]=sprite;
+            step.cast[id].stance=sprite;
+          }
+          return;
+        }
         stageChange('pose',ms,{[id]:[pos[0],pos[1],height,sprite,angle]},opts);
       },
       stage(key,ms,poses,opts){start(key);stageChange('stage',ms,poses,opts)},
