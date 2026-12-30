@@ -48,10 +48,11 @@ const Scenario = (()=>{
       if(!Array.isArray(pos))fail('missing position '+id);
       const [x,y,h=cast[id]?.[2]??88,sprite,angle,dir]=pos;
       if(![x,y,h,angle??0].every(Number.isFinite)||!h||sprite!=null&&!valid(sprite))fail('invalid pose '+id);
-      const key=sprite||cast[id]?.[3]||(/^w\d+$/.test(rigs[id])?rigs[id]:id);
+      const key=sprite||cast[id]?.[3]||rigs[id]||id;
       if(/^w\d+$/.test(key)&&ScenarioMotion.castIndex(key)===null)fail('invalid cast slot '+key);
       if(dir!=null&&(!ScenarioMotion.directions.includes(dir)||ScenarioMotion.castIndex(key)===null&&['up','down'].includes(dir)))fail('invalid direction '+id);
-      cast[id]=[x,y,h,key,angle??cast[id]?.[4]??0,dir];
+      const facing=dir||(!sprite&&ScenarioMotion.supporting.includes(key)?(h<0?'left':'right'):undefined);
+      cast[id]=[x,y,h,key,angle??cast[id]?.[4]??0,facing];
       exited.delete(id);
       return id+(sprite?':'+sprite:'')+' '+[x,y,h,angle].filter(n=>n!=null).join(' ');
     }
@@ -90,7 +91,7 @@ const Scenario = (()=>{
       const action=slides.length?{op:'slide',id:slides[0]}:undefined;
       return emit(op,{ms,cast:tracks,...copy({cam,action,sound,fx,music,map,place})});
     }
-    function speak(op,key,id,body,{as,reveal={}}={}){
+    function speak(op,key,id,body,{as,reveal={},reaction}={}){
       start(key);
       if(op==='say')visible(id);else actor(id);
       if(typeof body!=='string'||!body.trim())fail('empty dialogue');
@@ -100,7 +101,21 @@ const Scenario = (()=>{
         if(!name||!body.includes(name))fail('name must be introduced aloud '+person);
         names[person]=name;
       }
-      emit(op,{actor:id,who,body});
+      const step=emit(op,{actor:id,who,body});
+      // Play a short reaction on this line without adding a second input
+      // or a checkpoint. A statement on the phone cannot move the listener.
+      if(reaction){
+        const v=cast[id],rig=rigs[id]||v?.[3];
+        if(op!=='say'||!v||!(v[3]==='look'&&rig==='hero'||Number.isInteger(ScenarioMotion.poseSlot(v[3])))||v[4]||v[6]||['up','down'].includes(v[5])||
+          !Number.isInteger(ScenarioMotion.poseSlot(rig)))fail('no reaction for '+id);
+        if(reaction==='startled'&&rig==='hero'&&v[2]>0){
+          step.reaction={id,kind:reaction,ms:640};
+        }else{
+          if(!['angry','handsUp','scared'].includes(reaction))fail('invalid reaction '+reaction);
+          const clip=ScenarioMotion.gesture(id,rig,reaction,'idle',false);
+          step.reaction={id,kind:reaction,ms:clip.total,clip};
+        }
+      }
     }
     function owned(item,from){
       present(from);
@@ -187,7 +202,7 @@ const Scenario = (()=>{
       // or save slot. The icon never supplies a speaker name.
       emote(id,kind,ms=800){
         const step=steps.at(-1);
-        if(!['say','voice'].includes(step?.op)||step.emotion)fail('one reaction per line');
+        if(!['say','voice'].includes(step?.op)||step.emotion||step.reaction)fail('one reaction per line');
         visible(id);
         if(!cast[id]||Object.values(linked).includes(id))fail('reaction needs a single actor '+id);
         if(!['surprise','question','sweat'].includes(kind)||!Number.isFinite(ms)||ms<=0)fail('invalid reaction');

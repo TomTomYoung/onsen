@@ -13,13 +13,20 @@ const ScenarioInspector=(()=>{
     }
     ctx.fillText(line,x,y,width);
   }
+  // Use the game's 960 x 456 surface even for a board with a caption.
+  // Clipping a taller surface can round the edge of a shadow differently.
+  let stage;
   function paint(canvas,beat,progress=beat.step.shot?.progress??1){
     const ctx=canvas.getContext('2d'),s=beat.step;
-    ctx.save();
-    ctx.beginPath();ctx.rect(0,0,960,456);ctx.clip();
-    ScenarioPlayer.draw(ctx,beat,progress);
-    ctx.restore();
-    if(canvas.height===456)return;
+    if(canvas.height===456)return ScenarioPlayer.draw(ctx,beat,progress);
+    if(!stage){
+      stage=document.createElement('canvas');
+      stage.width=960;stage.height=456;
+    }
+    const scene=stage.getContext('2d');
+    scene.clearRect(0,0,960,456);
+    ScenarioPlayer.draw(scene,beat,progress);
+    ctx.drawImage(stage,0,0);
     const bg=ctx.createLinearGradient(0,456,960,600);
     bg.addColorStop(0,'#202640');bg.addColorStop(1,'#161932');
     ctx.fillStyle=bg;ctx.fillRect(0,456,960,144);
@@ -42,9 +49,31 @@ const ScenarioInspector=(()=>{
       s.pose('takePhone','hero','takeOut',700);
     });
   }
-  const players=['悠介','茜','麦'];
+  const leads=['hero','akane','child','w1',...Array.from({length:28},(_,i)=>'w'+(i+3))];
+  const players=leads.map((rig,i)=>i<3?['悠介','茜','麦'][i]:AttackData[Number(rig.slice(1))-1].actor);
+  const extras=[
+    '組員 黒服 ゾンビ 大男 警官 シャツの男 剣士 不良少年',
+    'おばあさん おじいさん 看護師 作業員 女子生徒 園児 男児 喪服の女性',
+    '鬼 河童 クマのぬいぐるみ 福の神 怪盗 騎士 吸血鬼 狼男',
+    '犬 アイドル ロボット 人食い花 骸骨 幽霊 魔人 魔女',
+    'レスラー 力士 歌舞伎役者 甲冑武者 侍 僧侶 忍者 ゴリラ',
+    '医師 捜査官 料理人 大臣 歌手 警備員 役者 魚人',
+    '戦闘員 作業服の男 男Ｂ 母親 父親 男の子 女の子 露店の店主',
+    'カニ怪人 魚怪人 ノコギリ怪人 首領 コウモリ怪人 タコ怪人 黄色い服の子 仮面の女',
+    '少年 バットの少年 カブトムシ怪人 カニ変身 魚変身 イノシシ ヘビ 鎖の男'
+  ].join(' ').split(' ');
+  function entrance(slot){
+    const rig=ScenarioMotion.supporting[slot],actor=extras[slot];
+    return Scenario.define({stage:'extra'+slot,title:'入退場　'+actor,actors:{actor},rigs:{actor:rig}},s=>{
+      s.cut('ready','play','遊び場',{actor:[1080,367,-181]});
+      s.walk('walkIn','actor',{to:[488,367],ms:2250});
+      s.pause('wait',2200);
+      s.run('runOut','actor',{to:[-126,367]});
+      s.exit('off','actor',120);
+    });
+  }
   function basics(slot){
-    const rig=['hero','akane','child'][slot];
+    const rig=leads[slot];
     return Scenario.define({stage:'poses'+slot,title:'基本動作　'+players[slot],
       actors:{actor:players[slot]},rigs:{actor:rig}},s=>{
       s.cut('ready','play','遊び場',{actor:[466,366,slot===2?165:221,rig]},[480,262,1.7]);
@@ -169,7 +198,7 @@ const ScenarioInspector=(()=>{
       act:()=>name(row.args[1])+'が'+({brace:'身構えます。',lunge:'踏み込んで攻撃します。',recoil:'反動で後ろに下がります。'})[step.action.op],
       pose:()=>name(row.args[1])+'の足元を固定して絵を替えます。',
       face:()=>name(row.args[1])+'を'+direction[row.args[2]]+'に向けます。足元は動きません。',
-      pause:()=>step.ms+' ミリ秒、人物とカメラを動かさずに待ちます。',
+      pause:()=>step.ms+' ミリ秒、立ち位置とカメラを保ちます。待機中は一人ずつ小さく動きます。',
       stage:()=>step.fx?.[0]==='flash'?'閃光に合わせて人物の絵と配置を切り替えます。':'一つの命令で指定した絵と配置を更新します。',
       exit:()=>name(row.args[1])+'の配置を解除します。画面の外へ歩く動作は直前の walk か run で指定します。',
       camera:()=>'人物の位置を保ち、カメラの中心と倍率を切り替えます。',
@@ -190,16 +219,22 @@ const ScenarioInspector=(()=>{
       const {slot,id,kind,hold,from}=step.gesture;
       const target=ScenarioMotion.gestures[kind].label;
       const detail={
-        idle:'静かに呼吸し、一度まばたきします。',crouch:'両足をつけて腰を落とし、両手を膝に置きます。',
+        idle:'呼吸とまばたきの一巡を再生します。',crouch:'両足をつけて腰を落とし、両手を膝に置きます。',
         inspectGround:'腰を落とし、足元を見て、地面に指先をつけます。',
-        takeOut:(slot===0?'腰袋からスマホ':'ポケットからメモ')+'を取り出し、手元を見ます。所持品は変わりません。',
+        takeOut:(slot===0?'腰袋からスマホ':'手元に小物')+'を取り出します。所持品は変わりません。',
         angry:'拳を握り、前に身を乗り出して怒ります。',
-        scared:'肩をすくめて身を引き、胸の前で両手を開きます。',
+        scared:'肩をすくめて身を引き、両手を胸元に寄せます。',
         handsUp:'手のひらを見せ、両手を頭の上まで上げます。'
       };
       description=name(id)+'が'+detail[kind]+(kind==='idle'?'':hold?'次の指示までその姿勢を保ちます。':'最後に立ち姿に戻ります。');
       change('姿勢',ScenarioMotion.gestures[from].label,target+(hold?'':' → 待機'));
       change('時間','開始',step.ms+' ms');
+    }
+    if(op==='say'&&step.reaction){
+      const kind=step.reaction.kind;
+      const action=kind==='startled'?'驚いてのけぞる':ScenarioMotion.gestures[kind].label;
+      description+=' 台詞と一緒に「'+action+'」を再生します。';
+      change('演技',action,'立ち姿に戻る');
     }
     if(op==='emote')change(name(step.emotion.id)+'の反応','なし',moods[step.emotion.kind]);
     if(op==='strike'){
@@ -348,8 +383,8 @@ const ScenarioInspector=(()=>{
       render(r.beat||r.before,n,r.photo?'想定図 · '+r.photo.title:
         r.step.visit?'操作をフィールドに戻す':r.beat.step.motion.duration?'動作　'+Math.round(n*100)+'%':'命令の表示');
       const action=r.step.action;
-      if(r.step.gesture){
-        const clip=r.step.gesture;
+      if(r.step.gesture||r.step.reaction?.clip){
+        const clip=r.step.gesture||r.step.reaction.clip;
         const i=ScenarioMotion.gestureIndex(clip,reduced?1:n);
         const cel=clip.frames[i].cel;
         const part=cel>=24?['自然立ち','息を吸う','まぶたを下ろす','目を閉じる'][cel-24]:
@@ -359,15 +394,16 @@ const ScenarioInspector=(()=>{
         const id=action.id;
         const at=EpisodeStage.sample(r.beat.step.motion,id,n,r.beat.prev.cast[id],r.beat.frame.cast[id],reduced);
         const g=at.gait;
-        const left=g?.sign<0?1:0;
-        const contact=g?.air?'空中':g?.feet.every(f=>f.planted)?'両足接地':g?.feet[left].planted?'左足接地':'右足接地';
         let detail='';
         const cel=ScenarioGait.exposure(g);
         if(cel?.row<3){
           detail=cel.col===8?'直立':'原画 '+(cel.col+1)+' / 8　'+['接地','荷重','通過','振り出し'][cel.col%4];
-        }else if(g?.running&&action.axis==='side'&&['child','akane','hero'].includes(g.rig))detail=contact;
+        }else if(g?.running&&(['child','akane','hero','grunt'].includes(g.rig)&&action.axis==='side'||g.rig==='worker'&&action.axis==='down')){
+          detail='走行原画 '+(g.drawing.tick%8+1)+' / 8　'+(g.drawing.tick%4===3?'空中':'接地');
+        }else if(g)detail='原画 '+(Math.round(g.n*2)%4+1)+' / 4';
+        const foot=g?.drawing||at;
         const phase=g?Math.min(action.steps,1+Math.floor(g.n))+' / '+action.steps+' 歩　'+detail:at.p===0?'開始前':'停止';
-        $('phase').textContent=phase+'　足元 ('+Math.round(at.x)+', '+Math.round(at.y)+')';
+        $('phase').textContent=phase+'　足元 ('+Math.round(foot.x)+', '+Math.round(foot.y)+')';
       }else if(r.op==='strike'){
         const {slot,id,target}=action;
         const cast=r.beat.frame.cast;
@@ -436,7 +472,7 @@ const ScenarioInspector=(()=>{
         $('rounds').append(button);
       });
       $('motion').hidden=!ms;
-      $('phase').hidden=!step.gesture&&!step.action?.steps&&op!=='strike';
+      $('phase').hidden=!step.gesture&&!step.reaction?.clip&&!step.action?.steps&&op!=='strike';
       for(const b of $('picks').children)b.setAttribute('aria-pressed',String(b.dataset.cue===step.cue&&Number(b.dataset.chapter)===r.ch));
       $('time').disabled=$('play').disabled=!ms;
       $('duration').textContent=ms?'':step.task?'標準の戦闘手順':step.visit?'フィールド移動':step.options?'決定待ち':'台詞送り';
@@ -480,8 +516,9 @@ const ScenarioInspector=(()=>{
       if(!ms)return;
       stop();
       const step=row().beat.step;
-      if(step.gesture)return scrub(ScenarioMotion.gestureFrame(step.gesture,progress,d));
-      if(step.op==='walk'||step.op==='stepBack'){
+      const clip=step.gesture||step.reaction?.clip;
+      if(clip)return scrub(ScenarioMotion.gestureFrame(clip,progress,d));
+      if(step.action?.steps){
         return scrub(ScenarioMotion.stepFrame(step.motion,step.action,progress,d));
       }
       scrub(Math.min(1,Math.max(0,progress+d*1000/(30*ms))));
@@ -528,38 +565,57 @@ const ScenarioInspector=(()=>{
     Promise.all([AkaneArt.load(),document.fonts.load('23px Dot')]).then(()=>{
       if(!dlg.open)return;
       const authored=[...AkanePrologue,examples()].flatMap((scene,i)=>trace(scene,i,reduced));
-      const poses=players.flatMap((_,slot)=>trace(basics(slot),4+slot,reduced));
-      const trials=slot=>trace(practice(slot),3,reduced).concat(poses);
-      players.forEach((name,i)=>$('cast').add(new Option(name,i)));
-      function tryPose(kind){
-        const ch=4+Number($('cast').value);
-        filter('',poses.find(r=>r.ch===ch&&r.step.cue===kind));
+      // Keep the command list small. Only the selected costume's sample
+      // is appended, alongside the two complete scripts and movement test.
+      const group=(name,items,offset)=>{
+        const group=document.createElement('optgroup');
+        group.label=name;
+        items.forEach((name,i)=>group.append(new Option(name,i+offset)));
+        $('cast').append(group);
+      };
+      group('主人公・住人・麦',players,0);
+      group('モブ・敵・変身姿',extras,players.length);
+      let poses;
+      function buildTrials(){
+        all=authored.concat(trace(practice(Number($('person').value)),3,reduced),poses);
+        $('op').replaceChildren(new Option('全命令 · 台本順',''));
+        for(const [op,label] of Object.entries(labels)){
+          const count=all.filter(r=>r.op===op).length;
+          if(count)$('op').add(new Option('s.'+op+'　'+label+' ('+count+')',op));
+        }
       }
-      $('cast').onchange=()=>tryPose(row()?.step.gesture?.kind||'idle');
-      for(const kind of ['idle','crouch','inspectGround','takeOut','angry','scared','handsUp']){
-        const b=document.createElement('button');
-        b.dataset.kind=kind;b.textContent=ScenarioMotion.gestures[kind].label;
-        b.onclick=()=>tryPose(kind);
-        $('poses').append(b);
+      function chooseCast(animate){
+        const slot=Number($('cast').value),extra=slot>=players.length;
+        const scene=extra?entrance(slot-players.length):basics(slot);
+        const kind=row()?.step.cue;
+        poses=trace(scene,slot+4,reduced);
+        buildTrials();
+        const choices=extra?{walkIn:'入場',wait:'待機',runOut:'退場'}:
+          Object.fromEntries(Object.entries(ScenarioMotion.gestures).map(([k,v])=>[k,v.label]));
+        const trial=key=>filter('',poses.find(r=>r.step.cue===key));
+        $('poses').replaceChildren();
+        for(const [key,label] of Object.entries(choices)){
+          const b=document.createElement('button');
+          b.dataset.kind=key;b.textContent=label;
+          b.onclick=()=>trial(key);
+          $('poses').append(b);
+        }
+        if(animate)trial(Object.hasOwn(choices,kind)?kind:extra?'walkIn':'idle');
       }
-      all=authored.concat(trials(0));
+      $('cast').onchange=()=>chooseCast(true);
       for(let i=0;i<=30;i++)$('person').add(new Option(AttackData[i?i-1:31].actor,i));
       for(const [key,label] of Object.entries({place:'配置',aboutFace:'左を向く',walkOn:'左へ歩く',runUp:'奥へ走る',turnFront:'手前を向く',
         runForward:'手前へ走る',runAcross:'右へ走る',withdraw:'一歩下がる',contact:'攻撃して戻る'}))$('action').add(new Option(label,key));
       $('action').value='walkOn';
       function tryAction(){
         const key=$('action').value;
-        all=authored.concat(trials(Number($('person').value)));
+        buildTrials();
         filter('',all.find(r=>r.ch===3&&r.step.cue===key));
       }
       $('test').onclick=$('action').onchange=$('person').onchange=tryAction;
-      $('op').add(new Option('全命令 · 台本順',''));
-      for(const [op,label] of Object.entries(labels)){
-        const count=all.filter(r=>r.op===op).length;
-        if(count)$('op').add(new Option('s.'+op+'　'+label+' ('+count+')',op));
-      }
+      chooseCast(false);
       const current=all.find(r=>r.ch===ch&&r.step.cue===cue&&(!r.step.emotion||r.op==='emote'));
-      for(const [chapter,key,title] of [[3,'walkOn','歩く'],[0,'walkWest','広場の悠介'],[1,'help','麦の歩き'],[1,'clearDoor','茜の後退'],[0,'stop','悠介の走り'],[0,'reach','母親の走り'],
+      for(const [chapter,key,title] of [[0,'embrace','母娘の再会'],[0,'checkArms','腕を確かめる'],[0,'bow','茜のお辞儀'],[0,'disbelief','悠介の驚き'],[0,'follow','戦闘員の退場'],[3,'walkOn','歩く'],[0,'walkWest','広場の悠介'],[1,'help','麦の歩き'],[1,'clearDoor','茜の後退'],[0,'stop','悠介の走り'],[0,'reach','母親の走り'],
         [0,'stepAside','一歩下がる'],[0,'runToMother','麦の走り'],[0,'walkHome','三人で帰る'],[1,'runAway','男の逃走'],[0,'startled','驚き'],[1,'alone','疑問'],[1,'identity','焦り']]){
         const b=document.createElement('button');
         b.textContent=title;b.dataset.cue=key;b.dataset.chapter=chapter;
@@ -567,7 +623,8 @@ const ScenarioInspector=(()=>{
         $('picks').append(b);
       }
       if(!current&&!reduced)$('loop').setAttribute('aria-pressed','true');
-      const first=window.ON_INSPECT==='poses'?poses.find(r=>r.step.cue==='idle'):
+      const first=window.ON_INSPECT==='reunion'?authored.find(r=>r.step.cue==='embrace'):
+        window.ON_INSPECT==='poses'?poses.find(r=>r.step.cue==='idle'):
         all.find(r=>r.ch===3&&r.step.cue==='walkOn');
       filter('',current||first);
       $('loading').hidden=true;$('body').hidden=false;
@@ -576,5 +633,5 @@ const ScenarioInspector=(()=>{
       console.error(err);
     });
   }
-  return {open,paint,basics};
+  return {open,paint,basics,entrance};
 })();

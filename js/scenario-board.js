@@ -86,6 +86,7 @@ const ScenarioBoard=(()=>{
     });
     show(0);
     $('inspect').disabled=false;
+    if(location.hash==='#reunion')window.ON_INSPECT='reunion';
     if(location.hash==='#api'||window.ON_INSPECT)ScenarioInspector.open();
     return reels;
   }

@@ -61,8 +61,11 @@ const url='http://localhost:8173/';
       await p.click('.ak-grid [data-pick="'+ch+'"]');
       await p.waitForSelector('#akane .ak-foot');
       const actual=await p.evaluate(()=>{
-        for(let i=0;i<180&&document.querySelector('#akane .ak-foot');i++)
+        // At the end of a chapter another A would launch the next one.
+        for(let i=0;i<180&&document.querySelector('#akane .ak-foot');i++){
+          if(document.querySelector('.ak-foot [data-cmd="next"]'))break;
           window.dispatchEvent(new KeyboardEvent('keydown',{key:'a'}));
+        }
         const frames=window.actual;
         window.actual={};
         return frames;

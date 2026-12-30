@@ -93,6 +93,18 @@ function inspect(id,scene,book){
 }
 akane.forEach((s,i)=>inspect(s.stage,s));
 for(const book of Object.values(books))for(const scene of director.prepare(book))inspect(scene.stage,scene,book);
+const gestures=[...rehearsal.values()].flat().filter(r=>r.step.reaction?.clip&& !r.step.op);
+assert.equal(gestures.length,7);
+for(const {step,frame,motion} of gestures){
+  assert.ok(visible(frame.cast[step.reaction.id]));
+  assert.ok(motion.duration>=step.reaction.clip.total);
+  assert.ok(!motion.beats?.length);
+}
+for(const [scene,id,direction] of [['2.9','sister','enter'],['2.9','sister','leave'],['2.intro2','driver','enter']]){
+  const track=rehearsal.get(scene).map(r=>r.motion.tracks?.[id]).find(t=>t?.[direction]);
+  assert.ok(track?.strides,scene+' '+id+' '+direction);
+  assert.ok(!visible(direction==='enter'?track.a:track.b));
+}
 const layouts=new Set([...rehearsal.values()].flat().map(row=>row.frame.layout).filter(Boolean));
 assert.equal(layouts.size,45);
 const intro=rehearsal.get('2.intro0');

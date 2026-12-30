@@ -16,6 +16,7 @@ const AkaneArt = (() => {
     return {background:sheets[bg],actors:[...new Set(Object.values(cast).map(a=>sheets[directory[a.k]?.[0]]).filter(Boolean))]};
   }
   function load() {
+    Object.assign(sheets,ScenarioMotion.sheets(),{storyMeet:'storyMeet'});
     return loading ||= Promise.all(Object.entries(sheets).map(async ([key,name])=>{
       const image=new Image();
       if (art[name]) {assets[key]=art[name];return}
@@ -257,6 +258,26 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
     AttackArt.cell(g,a.pose,pose.frame,x-108,y-185+pose.lift*2,228,200,a.weapon);
     if(p>=a.contact&&p<a.contact+.24)spark(enemy.x-18,enemy.y-84,48*Math.sin((p-a.contact)*Math.PI/.24));
   }
+  // Reunion is a paired drawing. The mother and daughter keep their
+  // individual marks until the hands meet, then share a single exposure.
+  function reunion(frame,prev,step,id,k,p){
+    const t=reduced.matches?1:p;
+    const col=Math.min(5,Math.floor(t*6));
+    const pose=frame.cast[id],old=prev.cast[id];
+    const picture=(row,c,u=pose)=>ScenarioGait.meeting(g,assets.storyMeet,row,c,u.x,u.y,Math.abs(u.h));
+    const rise=step.op==='stage'&&prev.cast.akane?.k==='relieved'&&frame.cast.akane?.k==='akane';
+    if(rise&&t<1&&(id==='mugi'||id==='akane')){
+      if(id==='akane')picture(0,5-col,old);
+    }else if(k==='embrace')picture(0,old?.k==='embrace'?5:col);
+    else if(k==='checkArms')picture(1,old?.k==='checkArms'?3:Math.min(3,Math.floor(t*4)));
+    else if(k==='relieved')picture(1,old?.k==='relieved'||t>.52?5:4);
+    else if(k==='bow')picture(2,old?.k==='bow'?5:col);
+    else if(old?.k==='bow'&&k==='akane'&&t<1)picture(2,5-col);
+    else if(step.reaction?.kind==='startled'&&step.reaction.id===id&&t<1)
+      picture(3,[0,1,2,3,4,5,5,5,5,4,2,1][Math.floor(t*12)]);
+    else return false;
+    return true;
+  }
   function draw(ctx,frame,prev,step,p,time,seconds){
     g=ctx;
     const u=p*p*(3-2*p),pan=EpisodeStage.view(step.motion,p);
@@ -273,39 +294,53 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
     const layers=[];
     const strike=step.op==='strike'&&!reduced.matches&&p>0&&p<1?
       ScenarioMotion.strike(step.action.slot,frame.cast[step.action.id],frame.cast[step.action.target],p):null;
-    for(const [id,obj] of Object.entries(frame.cast)){
-      const before=prev.cast[id]||obj;
+    // A departing actor remains drawable until the last exposure outside
+    // the frame even when its logical slot has already been removed.
+    for(const id of new Set([...Object.keys(frame.cast),...Object.keys(step.motion?.tracks||{})])){
+      const obj=frame.cast[id];
       const at=EpisodeStage.sample(step.motion,id,p,prev.cast[id],obj,reduced.matches);
       if(!at)continue;
       const {x,y,unit:{h,k}}=at;
-      const a=before.a+(obj.a-before.a)*at.p*at.p*(3-2*at.p);
-      const walking=!step.op&&at.walking&&['akane','hero','boy','mugi','kid','man','dad','mother','run','tRun','kRun','flee','dash','child','family','momRun','retreat'].includes(k);
-      const bob=walking?Math.abs(Math.sin(at.p*4*Math.PI))*4:0;
+      const before=prev.cast[id]||obj;
+      const a=before.a+((obj||before).a-before.a)*at.p*at.p*(3-2*at.p);
+      const walking=!step.op&&at.walking;
+      const extra=ScenarioMotion.supportingSlot(k,true);
 
-      const flip=k==='retreat'?Math.floor(at.p*10)%2===1:
-        walking&&at.dx&&['hero','akane'].includes(k)?at.dx<0:h<0;
-      layers.push({depth:directory[k]&&k!=='crest'?y:600,paint(){
+      const flip=walking&&at.dx&&['hero','akane'].includes(k)?at.dx<0:h<0;
+      layers.push({depth:(directory[k]||extra!==undefined||k==='checkArms'||k==='relieved')&&k!=='crest'?y:600,paint(){
         g.save();g.globalAlpha=at.alpha;
         const target=step.foe===id;
         const struck=target&&step.reply&&p>=step.reply.contact;
-        const pose=k==='retreat'&&flip?'retreatAlt':target&&['grunt','rush'].includes(k)?
+        const pose=target&&['grunt','rush'].includes(k)?
           (struck?'recoil':step.counter&&p<1?'punch':k):k;
         if(!reduced.matches){
           if(step.counter&&target)g.translate(-Math.max(18,x-frame.cast.hero.x-146)*intensity,0);
           if(struck)g.translate(28*intensity,0);
         }
         if(strike&&id===step.action.target)g.translate(strike.sign*strike.impact*14,0);
-        const slot=ScenarioMotion.castIndex(k);
+        const slot=ScenarioMotion.castIndex(k==='mugi'?'child':k);
         if(strike&&id===step.action.id){
           ScenarioGait.attack(g,assets.attacks,strike);g.restore();return;
         }
         const gait=at.gait||(!a&&at.stride?.gait);
         if(gait){ScenarioGait.draw(g,assets,gait);g.restore();return}
-        const clip=step.gesture?.id===id?step.gesture:null;
-        const actor=ScenarioMotion.poseSlot(k);
-        const still=step.op==='say'||step.op==='voice';
+        if(reunion(frame,prev,step,id,k,p)){g.restore();return}
+        const line=step.reaction;
+        const still=step.op==='say'||step.op==='voice'||step.op==='pause'||!step.op&&!!step.body;
+        const elapsed=still&&!step.options&&!step.task&&!reduced.matches?step.op==='pause'?p*step.ms:
+          Math.max(0,time-(step.emotion?.ms||line?.ms||0)):0;
+        if(extra!==undefined&&!a&&pose===k&&!(target&&(step.reply||step.counter))){
+          const nativeRight=['dad','boy','mother','man','fishSeller','flee','tRun','kRun','run','rose','beetle'].includes(k);
+          const left=at.unit.dir?at.unit.dir==='left':nativeRight?flip:!flip;
+          const wait=ScenarioMotion.waitIndex(frame.cast,id,elapsed,step.actor);
+          ScenarioGait.support(g,assets,extra,{x,y,h,left,
+            wait,transit:at.stride?.transit,running:at.stride?.running});
+          g.restore();return;
+        }
+        const clip=step.gesture?.id===id?step.gesture:line?.id===id?line.clip:null;
+        const actor=clip?.slot??ScenarioMotion.poseSlot(k==='mugi'?'child':k==='emi'?'w10':k);
         const side=!['up','down'].includes(at.unit.dir);
-        if(actor!==undefined&&side&&!a&&!at.stride&&(clip||at.unit.stance||still)){
+        if(actor!==undefined&&side&&!a&&!at.stride&&(clip||at.unit.stance||still||!step.op&&!step.reply&&!step.counter)){
           let cel;
           if(clip){
             const index=ScenarioMotion.gestureIndex(clip,reduced.matches?1:p);
@@ -313,10 +348,9 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
           }else if(at.unit.stance){
             cel=4*ScenarioMotion.gestures[at.unit.stance].row+3;
           }else{
-            const elapsed=Math.max(0,time-(step.emotion?.ms||0));
-            cel=reduced.matches?24:ScenarioMotion.idleCel(actor,elapsed);
+            cel=ScenarioMotion.restCel(ScenarioMotion.waitIndex(frame.cast,id,elapsed,step.actor));
           }
-          ScenarioGait.paintPose(g,assets.storyPoses,at.unit,actor,cel);
+          ScenarioGait.lead(g,assets,at.unit,actor,cel);
           g.restore();return;
         }
         if(!a&&!at.stride&&!(id==='hero'&&step.reply)&&step.op&&
@@ -328,7 +362,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
           g.restore();return;
         }
         if(id==='hero'&&step.reply)counterattack(step,frame.cast,p);
-        else if(directory[k])sprite(pose,x,y-bob,Math.abs(h),flip,!a&&k!=='kick'&&k!=='yKick'&&k!=='crest',a,at.stride?Math.floor(at.stride.n*2+.5)%4:0);
+        else if(directory[k])sprite(pose,x,y,Math.abs(h),flip,!a&&k!=='kick'&&k!=='yKick'&&k!=='crest',a,at.stride?Math.floor(at.stride.n*2+.5)%4:0);
         else prop(k,x,y,h,a,time);
         g.restore();
       }});
