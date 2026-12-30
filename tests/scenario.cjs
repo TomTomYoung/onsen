@@ -1,0 +1,82 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const files=['episode-stage','akane-art','scenario','akane-prologue','scenario-player','akane-story','episode-games'];
+const {Scenario,player,story}=vm.runInNewContext(
+  files.map(f=>fs.readFileSync(path.join(__dirname,'../js/'+f+'.js'),'utf8')).join('\n')+
+  '\n;({Scenario,player:ScenarioPlayer,story:AkaneStory})',
+  {structuredClone,matchMedia:()=>({matches:false})});
+const test=write=>Scenario.define({
+  stage:'test',title:'試験',actors:{hero:'悠介',kid:'女の子',mom:'女の人'},
+  items:{bag:{owner:'hero'},letter:{inside:'bag'}}
+},s=>{
+  s.cut('begin','play','遊び場',{hero:[350,300,110],kid:[500,300,90]});
+  write(s);
+});
+assert.throws(()=>test(s=>s.say('talk','mom','麦！')),/offstage actor/);
+assert.throws(()=>test(s=>s.move('move','mom',[10,12],200)),/absent track/);
+assert.throws(()=>test(s=>s.pause('begin',200)),/duplicate cue/);
+assert.throws(()=>test(s=>s.move('bad','hero',[Infinity,0],500)),/invalid pose/);
+assert.throws(()=>test(s=>s.camera('bad',[0,0,-1],30)),/invalid camera/);
+assert.throws(()=>test(s=>{s.enter('enter','mom',[1060,300],100);s.say('t','mom','麦！')}),/outside camera/);
+assert.throws(()=>test(s=>s.voice('call','mom','待って！',{reveal:{kid:'麦'}})),/introduced aloud/);
+assert.throws(()=>test(s=>s.give('gift','letter','hero','kid',200,{})),/wrong owner/);
+assert.throws(()=>test(s=>s.open('open','bag','hero',200,{},{afterExit:'kid'})),/exit first/);
+assert.throws(()=>test(s=>s.receive('take','bag','hero','kid',100,{})),/invalid recipient/);
+assert.throws(()=>test(s=>s.offer('offer','bag','hero','kid',100,{})),/unresolved offer/);
+assert.throws(()=>test(s=>{s.give('a','bag','hero','kid',100,{});s.give('b','bag','hero','kid',100,{})}),/wrong owner/);
+const sample=insert=>test(s=>{
+  s.voice('call','mom','麦！',{as:'女の声',reveal:{kid:'麦'}});
+  if(insert)s.move('insert','kid',[415,320],200);
+  s.say('answer','kid',insert?'お母さん！':'うん！');
+  s.shot('返事');
+});
+const original=sample(false),revised=sample(true);
+const run=player.start();
+for(let i=0;i<2;i++)player.advance(original,run,player.prepare(original,run).step);
+const data=player.snapshot(original,run),restored=player.resume(revised,data);
+assert.equal(restored.pos,3);
+const newLine=player.prepare(revised,restored);
+assert.equal(newLine.frame.cast.kid.x,415);
+assert.equal(newLine.step.who,'麦');
+assert.equal(newLine.step.body,'お母さん！');
+assert.throws(()=>player.advance(revised,restored,original.steps[0]),/Out of order/);
+assert.equal(player.resume(original,{...data,cursor:{stage:'test',cue:'deleted'}}).pos,0);
+for(const reduced of [false,true]){
+  const [first,second]=story.slice(0,2).map((scene,ch)=>{
+    const before=JSON.stringify(scene),reel=player.rehearse(scene,ch,reduced);
+    assert.equal(JSON.stringify(scene),before);
+    assert.equal(reel.shots.length,ch===0?16:8);
+    assert.equal(reel.beats.length,ch===0?80:129);
+    assert.equal(reel.run.pos,scene.steps.length);
+    for(const beat of reel.beats){
+      const {step,frame}=beat;
+      assert.equal(!!player.dialogue(step,'勇太'),['say','voice'].includes(step.op));
+      const pos=scene.steps.findIndex(s=>s.cue===step.cue);
+      const resumed=player.resume(scene,{...player.start(ch),pos});
+      const after=player.prepare(scene,resumed,reduced);
+      assert.deepEqual(after.frame,frame,step.cue);
+    }
+    return Object.fromEntries(reel.beats.map(b=>[b.step.cue,b]));
+  });
+  assert.equal(first.scream.step.who,'');
+  assert.equal(first.letGo.step.who,'女の子');
+  assert.equal(first.mom.step.who,'麦');
+  assert.equal(first.introduce.step.who,'女の人');
+  assert.equal(first.prompt.step.who,'茜');
+  assert.equal(player.dialogue(first.answerName.step,'勇太').who,'勇太');
+  assert.equal(first.stepAside.frame.cast.mugi.x,first.turnToVoice.frame.cast.mugi.x);
+  assert.ok(first.runToMother.frame.cast.mugi.x>first.stepAside.frame.cast.mugi.x);
+  assert.equal(second.collector.step.partner,undefined);
+  const items=cue=>second[cue].frame.world.items;
+  assert.equal(items('mercy').pouch.owner,'man');
+  assert.equal(items('mercy').pouch.offered,'hero');
+  assert.equal(items('receiveBag').pouch.owner,'hero');
+  assert.equal(items('gone').shooting.inside,'pouch');
+  assert.equal(second.openBag.frame.cast.man,undefined);
+  assert.equal(items('openBag').shooting.owner,'hero');
+  assert.equal(items('returnShooting').shooting.owner,'vendor');
+  assert.equal(items('returnFish').goldfish.owner,'fish');
+  assert.equal(items('returnCandy').cotton.owner,'candy');
+  assert.equal(items('promise').paper.owner,'hero');
+}
+console.log('Scenario API, stable saves, item ownership, all 209 visual cues and reduced motion OK');

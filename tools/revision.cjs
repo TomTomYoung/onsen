@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const root = path.resolve(__dirname, '..');
-for (const page of ['index.html', 'motion.html']) {
+for (const page of ['index.html', 'motion.html', 'scenario.html']) {
   const file = path.join(root, page);
   const html = fs.readFileSync(file, 'utf8');
   const result = html.replace(/(src|href)="([\w./-]+\.(?:js|css))(?:\?v=[a-f0-9]+)?"/g, (_,attr,name)=>{
