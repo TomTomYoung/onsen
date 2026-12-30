@@ -50,7 +50,7 @@ const square = Scenario.define({
   rigs:{hero:'hero',mugi:'child',akane:'akane'},
   marks:{mother:[568,365,155],clearPath:[274,275,140],besideMother:[480,374,108]}
 },s=>{
-  s.cut('start','play','遊び場',{hero:[258,370,-152,'look'],mugi:[115,366,109,'child']});
+  s.cut('start','play','遊び場',{hero:[258,370,163,'hero'],mugi:[115,366,109,'child']});
   s.voice('call','akane','麦！',{as:'女の声',reveal:{mugi:'麦'}});
   s.shot('母親の声');
   s.enter('entrance','akane',[1070,351,161,'momRun'],210);
