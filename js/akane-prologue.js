@@ -19,6 +19,7 @@ const AkanePrologue = [
     s.voice('scream','mugi','キャーッ！！',{as:''});
     s.shot('悲鳴');
     s.say('startled','hero','なんだ！？');
+    s.emote('hero','surprise');
 
     s.cut('playground','play','遊び場',{man:[556,361,161,'gripGirl'],second:[758,323,154,'shout']},[611,277,1.39],{mugi:'man'});
     s.say('letGo','mugi','離して！！');
@@ -137,6 +138,7 @@ const AkanePrologue = [
     s.voice('caretakers','akane','あのさ、この団地、用務員さんって、何人いるの？');
     s.shot('管理室への電話');
     s.say('alone','hero','へっ？　僕一人だと思いますけど');
+    s.emote('hero','question');
     s.voice('request','akane','だよねー、ちょっとウチまできてくんない？　なんかややこしいことになってて……');
     s.say('onMyWay','hero','分かりました。すぐ行きます');
     s.pose('hangUp','hero','hero',330,{height:171,sound:'wood'});
@@ -166,6 +168,7 @@ const AkanePrologue = [
     s.say('nextDoor','hero','隣です。大家さん、一〇一号室なんで');
     s.shot('隣の大家さん');
     s.say('identity','man','……あんた、誰？');
+    s.emote('man','sweat');
     s.say('caretaker','hero','ひなた団地の用務員です');
     s.camera('hallway',hall,620);
     s.say('stepBack','man','奥さん、下がっててください');

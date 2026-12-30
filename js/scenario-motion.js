@@ -10,6 +10,19 @@ const ScenarioMotion=(()=>{
     grunt: {idle:'flee',run:.43,directions:['side']},
     worker:{idle:'retreat',run:.37,directions:['down']}
   };
+  // w0 is the caretaker. w1..w30 are the same resident slots used by
+  // EpisodeArt and the field. No dependency on character names or chapter.
+  const castIndex=rig=>/^w(?:[0-9]|[12]\d|30)$/.test(rig)?Number(rig.slice(1)):
+    rig==='hero'?0:rig==='akane'?2:null;
+  const directions=['down','right','up','left'];
+  function facing(v){
+    return v.dir||(v.h<0?'left':'right');
+  }
+  function turn(from,to,p){
+    const a=directions.indexOf(from),b=directions.indexOf(to);
+    if(Math.abs(a-b)===2&&p>=.28&&p<.72)return a%2?'down':'right';
+    return p<.5?from:to;
+  }
   const clamp=v=>Math.max(0,Math.min(1,v));
   const ease=v=>v*v*(3-2*v);
   const mix=(a,b,u)=>a+(b-a)*u;
@@ -19,7 +32,8 @@ const ScenarioMotion=(()=>{
   const length=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
 
   function compile(op,id,rig,from,mark,opts,fail){
-    const model=Object.hasOwn(profiles,rig)&&profiles[rig];
+    const model=Object.hasOwn(profiles,rig)?profiles[rig]:
+      castIndex(rig)!==null?{...profiles.hero,idle:rig}:null;
     if(!model||!model[op])fail('no '+op+' animation for '+id);
     const {bend=0,face,pose=model.idle,ms}=opts;
     if(pose!==model.idle&&!(rig==='hero'&&pose==='look'))fail('unsupported stop pose '+pose);
@@ -34,25 +48,30 @@ const ScenarioMotion=(()=>{
     const axis=Math.abs(dy)>=Math.abs(dx)*.95?dy>0?'down':'up':'side';
     if(!model.directions.includes(axis))fail('no '+axis+' animation for '+id);
     if(axis!=='side'&&4*Math.abs(bend)>Math.abs(dy))fail('route reverses direction '+id);
-    if(face!==undefined&&!['left','right'].includes(face))fail('invalid facing '+id);
+    if(face!==undefined&&(!directions.includes(face)||
+      (['up','down'].includes(face)&&castIndex(pose)===null)))fail('invalid facing '+id);
     const left=face?face==='left':op==='stepBack'||!dx?from[2]<0:dx<0;
     const sign=dx<0?-1:1;
     // Invert arc length, so corners and detours do not change the cadence.
+    const arc=arcTable(a,b,bend),distance=arc.at(-1);
+    if(op==='stepBack'&&distance>h*.64)fail('stepBack exceeds one step '+id);
+    const steps=op==='stepBack'?1:Math.max(1,Math.round(distance/(h*model[op])));
+    const duration=ms??(op==='stepBack'?470:steps*(op==='run'?176:285)+135);
+    if(!Number.isFinite(duration)||duration<steps*80+60)fail('too little time for '+steps+' steps');
+    const dir=face||(axis!=='side'&&castIndex(pose)!==null&&op!=='stepBack'?axis:null);
+    return {pos:[x,y,left?-height:height,pose,0,dir],duration,
+      action:{op,id,rig,axis,sign,steps,distance,bend,arc}};
+  }
+
+  function arcTable(a,b,bend){
     const arc=[0],count=bend?32:1;
     let prev=a;
     for(let i=1;i<=count;i++){
       const next=point(a,b,bend,i/count);
       arc.push(arc.at(-1)+length(prev,next));prev=next;
     }
-    const distance=arc.at(-1);
-    if(op==='stepBack'&&distance>h*.64)fail('stepBack exceeds one step '+id);
-    const steps=op==='stepBack'?1:Math.max(1,Math.round(distance/(h*model[op])));
-    const duration=ms??(op==='stepBack'?470:steps*(op==='run'?176:285)+135);
-    if(!Number.isFinite(duration)||duration<steps*80+60)fail('too little time for '+steps+' steps');
-    return {pos:[x,y,left?-height:height,pose,0],duration,
-      action:{op,id,rig,axis,sign,steps,distance,bend,arc}};
+    return arc;
   }
-
   function fraction(action,s){
     const {arc,distance}=action;
     if(s<=0||s>=1)return clamp(s);
@@ -68,10 +87,10 @@ const ScenarioMotion=(()=>{
     if(t>1-r)return 1-(1-t)*(1-t)/(2*r*(1-r));
     return (t-r/2)/(1-r);
   }
-  function stride(track,u){
+  function stride(track,u,s=travel(u)){
     const {action,a,b}=track,{steps,bend,op,sign}=action;
     const running=op==='run';
-    const s=travel(u),n=s*steps;
+    const n=s*steps;
     const f=fraction(action,s),p=point(a,b,bend,f);
     const h=mix(Math.abs(a.h),Math.abs(b.h),f);
     // Each leg owns alternate ground marks. During stance the shoe's world
@@ -95,10 +114,53 @@ const ScenarioMotion=(()=>{
       strength:ease(clamp(Math.min(u,1-u)*6)),axis:action.axis,rig:action.rig,op};
   }
 
+  // Read the *same* stride length for existing theatre tracks. The scene
+  // director still owns their timing, camera, entrances and collision lanes.
+  function stepsFor(track){
+    const {a,b,lane,beat}=track;
+    const h=(Math.abs(a.h||98)+Math.abs(b.h||98))/2;
+    const arc=arcTable(a,b,lane),distance=arc.at(-1);
+    const run=distance*1000/(beat.end-beat.start)>h*2.25;
+    const child=b.k==='mugi'||b.k==='child';
+    const profile=child?profiles.child:profiles.hero;
+    const op=run?'run':'walk';
+    const steps=Math.max(1,Math.round(distance/(h*profile[op])));
+    return {steps,op,arc,distance,bend:lane,sign:b.x<a.x?-1:1,
+      axis:'side',rig:child?'child':null};
+  }
+  function sheetStride(track,t,u){
+    const {a,b,strides}=track,dx=b.x-a.x,dy=b.y-a.y;
+    const {arc,distance,steps,op}=strides;
+    const dir=Math.abs(dy)>Math.abs(dx)?dy>0?'down':'up':dx<0?'left':'right';
+    const i=t*(arc.length-1),j=Math.min(arc.length-2,Math.floor(i));
+    const s=mix(arc[j],arc[j+1],i-j)/distance;
+    const gait=strides.rig==='child'&&Math.abs(dx)>=Math.abs(dy)?
+      stride({a,b,action:strides},u,s):null;
+    return {dir,n:s*steps,running:op==='run',gait};
+  }
+  // Resolve the same body drawing and contact tick as a party attack. The
+  // target remains a stage actor. Rehearsals never consume HP or award XP.
+  function strike(index,a,b,p,contact){
+    const pose=index===0?31:index-1,clip=AttackData[pose];
+    const gate=contact??clip.contact/120;
+    const tick=Math.min(119,Math.floor(p<gate?clip.contact*p/gate:
+      clip.contact+(120-clip.contact)*(p-gate)/(1-gate)));
+    const frame=clip.starts.findLastIndex(t=>t<=tick);
+    const [dx,dy]=clip.offset[tick],reach=clip.offset[clip.contact][0];
+    const sign=b.x<a.x?-1:1,scale=Math.abs(a.h||98)/96;
+    const progress=reach?clamp(dx/reach):p<gate?ease(p/gate):ease((1-p)/(1-gate));
+    const x=b.x-sign*(clip.reach*scale+Math.abs(b.h||98)*.15);
+    const y=b.y+clip.height*scale-Math.abs(b.h||98)*.5;
+    return {pose,frame,tick,sign,scale,gate,
+      x:mix(a.x,x,progress)+sign*(dx-progress*reach)*scale,
+      y:mix(a.y,y,progress)+dy*scale,
+      impact:Math.sin(Math.PI*clamp((p-gate)/.2))};
+  }
+
   // Only a compiled action moves an actor. A stage or pose change is a new
   // drawing at a fixed mark. Item transfers interpolate only the prop.
   function plan(step,before,after,reduced){
-    const duration=step.ms||0;
+    const duration=step.ms||step.emotion?.ms||0;
     if(reduced||!step.action)return {duration,fixed:true};
     const {action}=step,id=action.id;
     const pan=step.cam?240:0;
@@ -112,6 +174,10 @@ const ScenarioMotion=(()=>{
       const unit=u?b:a;
       return {x:unit.x,y:unit.y,p:u,unit,alpha:1,dx:b.x-a.x,walking:false,gait:null};
     }
+    if(action.op==='face'){
+      const unit=castIndex(b.k)===null?(u<.5?a:b):{...b,dir:turn(facing(a),facing(b),u)};
+      return {unit,x:b.x,y:b.y,p:u,alpha:1,walking:false,dx:0};
+    }
     const gait=action.steps?stride(track,u):null;
     let f=ease(u);
     if(action.op==='lunge')f=u<.24?-.12*ease(u/.24):-.12+1.12*ease((u-.24)/.76);
@@ -120,5 +186,5 @@ const ScenarioMotion=(()=>{
     return {x:pos.x,y:pos.y,p:u,unit:b,alpha:1,dx:b.x-a.x,
       walking:!!gait,gait};
   }
-  return {compile,plan,sample};
+  return {compile,plan,sample,castIndex,directions,facing,turn,stepsFor,sheetStride,strike};
 })();

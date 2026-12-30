@@ -140,4 +140,21 @@ for(const first of [0,1]){
 assert.ok(at('30.3','鳴海の顔はまだ').frame.hideInk);
 assert.equal(at('30.3','一拍おいて').frame.hideInk,false);
 assert.ok(at('30.3','悠介に戻す').frame.hideInk);
-console.log('29 stories',counts);
+let routes=0;
+const paths=new Set();
+for(const [id,rows] of rehearsal)for(const {motion} of rows){
+  for(const track of Object.values(motion.tracks||{})){
+    if(!track.strides)continue;
+    const mid=(track.beat.start+track.beat.end)/2/motion.duration;
+    const key=Object.keys(motion.tracks).find(k=>motion.tracks[k]===track);
+    const at=stage.sample(motion,key,mid,track.a,track.b,false);
+    assert.ok(Number.isFinite(at.stride.n)&&at.stride.n>0,id);
+    assert.ok(['left','right','up','down'].includes(at.stride.dir),id);
+    if(at.stride.gait){
+      assert.ok(Math.abs(at.stride.gait.x-at.x)<1e-6&&Math.abs(at.stride.gait.y-at.y)<1e-6,id);
+    }
+    routes++;paths.add(id.split('.')[0]);
+  }
+}
+assert.ok(routes>0&&paths.size>1);
+console.log('29 stories',counts,'shared movement tracks',routes,'stories using them',paths.size);

@@ -3,7 +3,7 @@
 // The camera always moves in map space. Multiple figures on one sheet stay independent.
 const EpisodeArt = (() => {
 const assets={},cache=new Map();
-let g, stride=0;
+let g;
 const directory={
   mother:['extra',[66,252,66,84]],mugi:['extra',[66,0,66,84]],dad:['extra',[66,168,66,84]],boy:['extra',[66,84,66,84]],
   bike:['old',[2,256,124,82]],van:['old',[204,256,188,114]],bat:['D',[728,413,355,261]]
@@ -14,7 +14,7 @@ function path(points,c,width=2,fill=false){g.beginPath();for(let [x,y] of points
 function txt(s,x,y,sz=18,col='#fff6db',align='center',stroke=0){g.font=sz+'px Dot, sans-serif';g.textAlign=align;g.textBaseline='middle';if(stroke){g.strokeStyle='#151529';g.lineWidth=stroke;g.strokeText(s,x,y)}g.fillStyle=col;g.fillText(s,x,y)}
 function ell(x,y,w,h,c){g.beginPath();g.ellipse(x,y,w,h,0,0,Math.PI*2);g.fillStyle=c;g.fill()}
 function sprite(key,x,y,h=88,flip=false,drop=true,angle=0){
- const [k,base]=directory[key],src=k==='walkCast'?[stride*66,...base.slice(1)]:base,w=Math.round(h*src[2]/src[3]);
+ const [k,src]=directory[key],w=Math.round(h*src[2]/src[3]);
  if(drop)ell(x,y-2,w*.34,Math.max(5,w*.069),'#1711266b');
  g.save();g.translate(Math.round(x),Math.round(y));g.rotate(angle);g.scale(flip?-1:1,1);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(assets[k],...src,Math.round(-w/2),-h,w,h);g.restore();g.imageSmoothingEnabled=false;return w
 }
@@ -39,7 +39,7 @@ ksSeal:['ksOld',1,2,0],ksOpen:['ksOld',1,2,1],ksYomi:['ksNew',1,2,0],ksBath:['ks
 
 function split(sheet,key,cols,rows,cw,ch){for(let i=0;i<cols*rows;i++)directory[key+i]=[sheet,[i%cols*cw,Math.floor(i/cols)*ch,cw,ch]]}
 split('battleFoes','e',5,4,132,108);split('fieldProps','p',4,4,144,144);split('homeProps','o',5,6,72,60);split('ridgeFoes','q',6,4,200,180);
-for(let i=0;i<31;i++){directory['w'+i]=['walkCast',[66,i*336+84,66,84]];directory['b'+i]=['battleCast',[i%8*96,Math.floor(i/8)*96,96,96]]}
+for(let i=0;i<31;i++){directory['w'+i]=['walkCast',[0,i*336+84,66,84]];directory['b'+i]=['battleCast',[i%8*96,Math.floor(i/8)*96,96,96]]}
 const suits=['yaku','suit','zom','big','cop','guy','sword','teen','gran','oldm','nurse','tech','school','lil','kid2','mourning','oni','kappa','teddy','god','thief','knight','vamp','wolf','dog','idol','robot','plant','skel','gh','demon','hag','wres','sumo','red','king','sam','monk','ninja','gor','doc','ins','chef','gov','star','swat','acto','mer'];
 for(let i=0;i<81;i++)locals['m'+i]=['g'+Math.floor(i/9),3,3,i%9];
 suits.forEach((name,i)=>directory[name]=['s'+Math.floor(i/16),[3+(i%4)*314,2+(Math.floor(i/4)%4)*314,308,309]]);
@@ -59,7 +59,7 @@ function loadImage(key){
   return cache.get(key);
 }
 async function load(book){
-  const sheets=new Set(['walkCast','battleCast','battleFoes','homeProps','fieldProps','ridgeFoes','extra','old','D','s0','s1','s2']);
+  const sheets=new Set(['walkCast','partyAttacks','battleCast','battleFoes','homeProps','fieldProps','ridgeFoes','extra','old','D','s0','s1','s2']);
   const views=Object.values(layouts).filter(view=>view.n===book.k);
   if(book.k===23)sheets.add('residence');
   for(const shot of [...book.shots,...views]){
@@ -215,11 +215,19 @@ function drawKenji(x,y,h,flip,back){
  pixels(back?kenjiBare:kenjiFoot,-8,back?-7:-9);
  g.restore();
 }
-function setPiece(s,d,shot){
+function setPiece(s,d,shot,stride){
  if(!s)return;let [t,...extra]=s.split('~');let [m,sx,sy,sh,sz]=t.split(','),x=+sx,y=+sy,h=+sh||98,z=+sz||0;
  if(m==='tag'||m==='panel'||m==='note'||m==='card'){let str=extra.join(' ').replace(/_/g,' ');if(m==='tag')label(str,x,y,'#ffdf92',Math.min(20,+sh||17));else if(m==='card')box(x,y,h,+sz||52,str);else notice(x,y,str,m==='note');return}
  let key=m.replace(/[-*!^?+]/g,'');key=spriteId(key,d.k);
  if(d.k===5&&key==='dad'&&shot&&shot.stage!=='kaori.16')return drawKenji(x,y,h,m.includes('-'),shot.stage==='kaori.14');
+ if(stride&&!m.includes('^')&&/^[wb]\d+$/.test(key)){
+   g.save();if(m.includes('?'))g.globalAlpha*=.45;
+   ScenarioGait.cast(g,assets.walkCast,Number(key.slice(1)),x,y,h,stride);
+   g.restore();
+   if(m.includes('!'))pin(x,y-h-14);
+   if(m.includes('*'))ret(x,y-h*.50,Math.max(22,h*.48));
+   return;
+ }
  if(directory[key]){let flip=m.includes('-');let down=m.includes('^');let orig=directory[key];if(d.k===5&&key==='gh')directory[key]=[orig[0],[317,944,280,309]];if(m.includes('+')&&key.startsWith('w')){directory[key]=['walkCast',[0,parseInt(key.slice(1))*336+168,66,84]]}
  g.save();if(m.includes('?'))g.globalAlpha*=.45;
  if(down){ell(x,y,Math.floor(h*.5),9,'#16132970');sprite(key,x+h/2,y,h,flip,false,-Math.PI/2)}
@@ -305,6 +313,9 @@ function draw(ctx,book,shot,current,prev,step,p,time,stats){
   const pulse=Math.max(0,Math.sin((p-.43)*Math.PI*4))*(p<.68?1:0);
   const cast=current.cast,enemy=target(cast,step.foe),lead=locate(cast,'lead');
   const from=step.counter?enemy:lead, to=step.counter?lead:enemy;
+  const slot=from&&ScenarioMotion.castIndex(spriteId(from.k,book.k).replace(/^b(\d+)$/,'w$1'));
+  const strike=step.attack&&!step.block&&!step.ranged&&!reduced.matches&&from&&to&&
+    slot!=null&&p>0&&p<1?ScenarioMotion.strike(slot,from,to,p,.43):null;
   g.save();
   g.translate(480+(shake?6*Math.sin(100*p):0),228+(shake?4*Math.sin(88*p):0));
   g.scale(z,z);
@@ -317,10 +328,10 @@ function draw(ctx,book,shot,current,prev,step,p,time,stats){
     const {unit,walking}=at,{k,h,z,extra}=unit;
     const code=EpisodeStage.facing(at,cast,false);
     let {x,y}=at;
-    stride=walking?Math.floor(at.p*8)%4:0;
-    if(walking&&(suits.includes(k)||/^[HFPBDWKJ]$/.test(k))&&!code.includes('^'))
+    if(strike&&unit===from){ScenarioGait.attack(g,assets.partyAttacks,strike);continue}
+    if(walking&&!at.stride&&(suits.includes(k)||/^[HFPBDWKJ]$/.test(k))&&!code.includes('^'))
       y-=Math.abs(Math.sin(at.p*Math.PI*4))*2;
-    if(step.attack&&unit===from&&to&&!step.block&&!step.ranged){
+    if(!reduced.matches&&step.attack&&unit===from&&to&&!step.block&&!step.ranged){
       const t=Math.min(1,p/.46,(1-p)/.4);
       const stop=Math.max(0,1-64/Math.max(1,Math.hypot(to.x-from.x,to.y-from.y)));
       x+=(to.x-from.x)*stop*t;
@@ -329,9 +340,9 @@ function draw(ctx,book,shot,current,prev,step,p,time,stats){
     if(step.attack&&unit===to)x+=Math.sign(to.x-from.x)*pulse*17;
     const token=[code,x,y,h,z].join(',')+(extra?'~'+extra:'');
     if(k==='ink'&&current.hideInk)continue;
-    if(k==='ink'&&prev.hideInk){g.save();g.globalAlpha=step.effectMs?clamp((p-.32)/.68,0,1):eased;setPiece(token,book);g.restore()}
-    else if(at.alpha<1){g.save();g.globalAlpha=at.alpha;setPiece(token,book);g.restore()}
-    else setPiece(token,book);
+    if(k==='ink'&&prev.hideInk){g.save();g.globalAlpha=step.effectMs?clamp((p-.32)/.68,0,1):eased;setPiece(token,book,undefined,at.stride);g.restore()}
+    else if(at.alpha<1){g.save();g.globalAlpha=at.alpha;setPiece(token,book,undefined,at.stride);g.restore()}
+    else setPiece(token,book,undefined,at.stride);
     if(k==='reel'&&(current.shutter||prev.shutter)){
       const closed=current.shutter?1:1-eased;
       for(const side of [-1,1]){
@@ -341,7 +352,6 @@ function draw(ctx,book,shot,current,prev,step,p,time,stats){
       }
     }
   }
-  stride=0;
   if(step.ranged&&p>.31&&p<.6&&from&&to){
     path([[from.x,from.y-53],[to.x,to.y-50]],'#e64e48',9);
     path([[from.x,from.y-53],[to.x,to.y-50]],'#fff5ae',4);
@@ -465,7 +475,7 @@ function stage(a){
  if(cue==='geta')geta(225,351);
  if(cue==='film1'){Q(724,150,67,45,3,'#613727','#f6d296',2);T('百',758,173,24,'#f3d7aa')}
 
- if(cue==='video2'){for(let i=0;i<2;i++){P([[568,193],[551,193],[540,170]],i?'#879cb8':'#251a30',i?10:16);P([[541,173],[535,160]],i?'#f6bd87':'#251a30',i?9:13)}Q(533,148,11,17,4,'#ffca95','#392837',2);R(530,150,9,5,'#ffd39c');R(546,179,10,3,'#dbdfdf')}for(let t of actors.split(' ')){
+ if(cue==='video2'){for(let i=0;i<2;i++){P([[568,193],[551,193],[540,170]],i?'#879cb8':'#251a30',i?10:16);P([[541,173],[535,160]],i?'#f6bd87':'#251a30',i?9:13)}Q(533,148,11,17,4,'#ffca95','#392837',2);R(530,150,9,5,'#ffd39c');R(546,179,10,3,'#dbdfdf')}for(const [i,t] of actors.split(' ').entries()){
    if(!t)continue;
    if(cue==='novel'){
     let l=t.startsWith('F'),x=l?421:541;
@@ -474,7 +484,7 @@ function stage(a){
     const rows=l?['..kkhhhaabbbk......','..khabbbbbbbbk.....','..kbbcbccbbcbkkk...','..kbbbbccbbbbbbbk..','..kbcbbbcbbbcccbbk.','..kbbbbccbbbccbbbk.','...kkabbbbbbbbabbk.','.....kkkaabbaaabbk.','.........kkkbbbbbk.','...........kbbccbk.','...........kbccbbk.','...........kbbbbbk.','...........kaaaabk.','...........kkkkkkk.','............kdkkdk.','...........keefkeef','...........kkkkkkkk']:['..kbbababbbbk......','..kaaaababbbbk.....','..kaaaaaaaaaakkk...','..kaaaabbbbbbbbbk..','..kaabbbbbbbabbabk.','..kbbbbbbbbbaaaabk.','...kkaaaaaaaaaaaak.','.....kkkkkkaakkabk.','..........kbbkabbk.','..........kbakabbk.','..........kaakaaak.','..........keekeeek.','.........keefkeeefk','.........kffkfffffk','.........kkkkkkkkkk'];
     const pal={k:'#1c1725',a:l?'#163a79':'#182032',b:l?'#2a519e':'#384565',c:'#f5cf71',d:'#f7cec0',e:'#613a27',f:'#a4663d',h:'#bf4534'};
     rows.forEach((row,j)=>[...row].forEach((c,i)=>{if(c!=='.')R(i*2-17,2*j,2,2,pal[c])}));G.restore()
-   }else A.setPiece(t,{k:n},{stage:a.half?'kaori.14':'kaori.'+(a.i===148?'16':'0')})
+   }else A.setPiece(t,{k:n},{stage:a.half?'kaori.14':'kaori.'+(a.i===148?'16':'0')},a.strides[i])
  }
  switch(cue){
  case 'ask':pinHere(372,123);break
@@ -530,14 +540,15 @@ return (ctx,current,prev,step,p)=>{
   G.save();
   G.imageSmoothingEnabled=false;
   const view=layouts[current.layout];
-  const actors=[];
+  const actors=[],strides=[];
   for(const id of new Set([...Object.keys(prev.cast),...Object.keys(current.cast)])){
     const at=EpisodeStage.sample(step.motion,id,p,prev.cast[id],current.cast[id],reduced.matches);
     if(!at||at.alpha<.1)continue;
     const {code,h,z,extra}=at.unit;
+    strides.push(at.stride);
     actors.push([code,at.x,at.y,h,z].join(',')+(extra?'~'+extra:''));
   }
-  stage({...view,actors:actors.join(' '),cue:current.cue??view.cue});
+  stage({...view,strides,actors:actors.join(' '),cue:current.cue??view.cue});
   frame({...view,cue:current.cue??view.cue});
   if(step.flash&&!reduced.matches){
     G.globalAlpha=.68*Math.sin(Math.PI*p);

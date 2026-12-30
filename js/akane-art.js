@@ -5,7 +5,7 @@ const AkaneArt = (() => {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let loading;
   const sheets={
-      intro:'akPrologue',exit:'akRetreat',landing:'ksService',stalls:'akStalls',people:'walkCast',
+      attacks:'partyAttacks',intro:'akPrologue',exit:'akRetreat',landing:'ksService',stalls:'akStalls',people:'walkCast',
       town:'town',office:'office',grunt:'centipede',market:'episode-g0',play:'episode-g2',
       G:'akBridge', A:'akA', B:'akB', C:'akC', D:'akD', pink:'akRose',
       old:'akKids', P:'akHero', F:'akF', extra:'castExtras', battle:'battleCast', station:'akStation'
@@ -50,6 +50,7 @@ Object.assign(directory,{
   emptyHanded:['exit',[84,63,162,218],.7],ashamed:['exit',[432,39,95,242]],
   retreat:['exit',[100,363,139,232]],retreatAlt:['exit',[408,363,136,234]]
 });
+for(let i=0;i<=30;i++)directory['w'+i]=['people',[0,i*336+84,66,84]];
 let g;
 function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
 function round(x,y,w,h,r,fill,stroke,sw=2){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=fill;g.fill();if(stroke){g.lineWidth=sw;g.strokeStyle=stroke;g.stroke()}}
@@ -270,6 +271,8 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
     g.translate(-clamp(cx,480/z,960-480/z),-clamp(cy,228/z,536-228/z));
     backdrop(frame.map);
     const layers=[];
+    const strike=step.op==='strike'&&!reduced.matches&&p>0&&p<1?
+      ScenarioMotion.strike(step.action.slot,frame.cast[step.action.id],frame.cast[step.action.target],p):null;
     for(const [id,obj] of Object.entries(frame.cast)){
       const before=prev.cast[id]||obj;
       const at=EpisodeStage.sample(step.motion,id,p,prev.cast[id],obj,reduced.matches);
@@ -291,14 +294,29 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
           if(step.counter&&target)g.translate(-Math.max(18,x-frame.cast.hero.x-146)*intensity,0);
           if(struck)g.translate(28*intensity,0);
         }
-        if(at.gait){ScenarioGait.draw(g,assets,at.gait);g.restore();return}
+        if(strike&&id===step.action.target)g.translate(strike.sign*strike.impact*14,0);
+        const slot=ScenarioMotion.castIndex(k);
+        if(strike&&id===step.action.id){
+          ScenarioGait.attack(g,assets.attacks,strike);g.restore();return;
+        }
+        const gait=at.gait||(!a&&at.stride?.gait);
+        if(gait){ScenarioGait.draw(g,assets,gait);g.restore();return}
+        if(slot!==null&&!a&&(at.stride||at.unit.dir||k.startsWith('w'))){
+          ScenarioGait.cast(g,assets.people,slot,x,y,Math.abs(h),at.stride||{dir:ScenarioMotion.facing(at.unit)});
+          g.restore();return;
+        }
         if(id==='hero'&&step.reply)counterattack(step,frame.cast,p);
-        else if(directory[k])sprite(pose,x,y-bob,Math.abs(h),flip,!a&&k!=='kick'&&k!=='yKick'&&k!=='crest',a,walking?Math.floor(at.p*12)%4:0);
+        else if(directory[k])sprite(pose,x,y-bob,Math.abs(h),flip,!a&&k!=='kick'&&k!=='yKick'&&k!=='crest',a,at.stride?Math.floor(at.stride.n*2+.5)%4:0);
         else prop(k,x,y,h,a,time);
         g.restore();
       }});
     }
     layers.sort((a,b)=>a.depth-b.depth).forEach(o=>o.paint());
+    if(strike&&strike.impact>0){
+      const target=frame.cast[step.action.target];
+      spark(target.x-strike.sign*Math.abs(target.h)*.16,target.y-Math.abs(target.h)*.5,45*strike.impact);
+    }
+    if(step.emotion)ScenarioGait.emotion(g,frame.cast[step.emotion.id],step.emotion.kind,p,reduced.matches);
     if(fx==='speed')for(let j=0;j<10;j++){
       const r=frame.cast.rider;
       path([[r.x-265,r.y-12*j],[r.x-65,r.y-12*j]],'#ffe59aad',3);

@@ -56,7 +56,7 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
     assert.equal(await p.inputValue('#si-time'),'1000');
     await p.keyboard.press('ArrowRight');
     assert.match(await value('code'),/runToMother/);
-    assert.equal(await p.locator('#si-op option').count(),25);
+    assert.equal(await p.locator('#si-op option').count(),27);
     const stats=await p.evaluate(()=>{
       const sel=document.getElementById('si-cue');
       const total=sel.options.length,ops=new Set();
@@ -76,7 +76,16 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
       }
       return {total,source:all.length,ops:ops.size};
     });
-    assert.deepEqual(stats,{total:238,source:234,ops:24});
+    assert.deepEqual(stats,{total:250,source:237,ops:26});
+    assert.equal(await p.locator('#si-person option').count(),31);
+    await p.selectOption('#si-person','30');
+    assert.equal(await value('method'),'s.strike');
+    assert.match(await value('origin'),/黒田/);
+    await p.selectOption('#si-action','runUp');
+    assert.equal(await value('method'),'s.run');
+    await p.click('#si-picks [data-cue="startled"]');
+    assert.equal(await value('method'),'s.emote');
+    assert.match(await value('summary'),/驚き/);
     await filter('offer');assert.match(await value('diff'),/男（悠介に提示）/);
     await filter('receive');assert.match(await value('diff'),/男（悠介に提示）→悠介/);
     await filter('open');assert.match(await value('diff'),/射的の封筒集金袋の中→悠介/);
@@ -115,6 +124,6 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
     await p.click('#next');
     assert.match(await p.textContent('#count'),/02 \/ 16/);
     assert.deepEqual(errors,[]);
-    console.log('24 APIs, 234 chapter calls, 4 sample calls, motion, battle, save isolation, mobile and return OK');
+    console.log('26 APIs, 237 chapter calls, 13 sample calls, motion, battle, save isolation, mobile and return OK');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

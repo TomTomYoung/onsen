@@ -46,9 +46,12 @@ const Scenario = (()=>{
     function position(id,pos){
       if(!valid(id)||(!known(id)&&!props.includes(id)))fail('unknown track '+id);
       if(!Array.isArray(pos))fail('missing position '+id);
-      const [x,y,h=cast[id]?.[2]??88,sprite,angle]=pos;
+      const [x,y,h=cast[id]?.[2]??88,sprite,angle,dir]=pos;
       if(![x,y,h,angle??0].every(Number.isFinite)||!h||sprite!=null&&!valid(sprite))fail('invalid pose '+id);
-      cast[id]=[x,y,h,sprite||cast[id]?.[3]||id,angle??cast[id]?.[4]??0];
+      const key=sprite||cast[id]?.[3]||(/^w\d+$/.test(rigs[id])?rigs[id]:id);
+      if(/^w\d+$/.test(key)&&ScenarioMotion.castIndex(key)===null)fail('invalid cast slot '+key);
+      if(dir!=null&&(!ScenarioMotion.directions.includes(dir)||ScenarioMotion.castIndex(key)===null&&['up','down'].includes(dir)))fail('invalid direction '+id);
+      cast[id]=[x,y,h,key,angle??cast[id]?.[4]??0,dir];
       exited.delete(id);
       return id+(sprite?':'+sprite:'')+' '+[x,y,h,angle].filter(n=>n!=null).join(' ');
     }
@@ -68,8 +71,8 @@ const Scenario = (()=>{
         delete linked[id];
         const prev=cast[id];
         position(id,pos);
-        const [x,y,h,k,a]=cast[id];
-        tracks[id]={x,y,h,k,a};
+        const [x,y,h,k,a,dir]=cast[id];
+        tracks[id]={x,y,h,k,a,...(dir?{dir}:{})};
         if(prev&&(prev[0]!==x||prev[1]!==y)){
           if(!known(id)&&!grouped.has(id))slides.push(id);
           else if(!['walk','run','stepBack','act'].includes(op)&&!fx&&!grouped.has(id)&&!Object.values(group).includes(id))
@@ -166,10 +169,29 @@ const Scenario = (()=>{
         stageChange('act',ms,{[id]:pos},opts).action={id,op:kind};
       },
       face(key,id,direction,ms=180){
-        start(key);
-        if(!cast[id]||!['left','right'].includes(direction))fail('invalid facing '+id);
-        const [x,y,h]=cast[id];
-        stageChange('face',ms,{[id]:[x,y,Math.abs(h)*(direction==='left'?-1:1)]});
+        start(key);actor(id);
+        const v=cast[id];
+        if(!v||!ScenarioMotion.directions.includes(direction))fail('invalid facing '+id);
+        const [x,y,h,k,a]=v;
+        const pos=[x,y,direction==='left'?-Math.abs(h):Math.abs(h),k,a,direction];
+        stageChange('face',ms,{[id]:pos}).action={id,op:'face'};
+      },
+      strike(key,id,target,ms=900){
+        start(key);visible(id);visible(target);
+        const slot=ScenarioMotion.castIndex(rigs[id]);
+        if(id===target||!cast[id]||!cast[target]||slot===null)fail('invalid strike '+id);
+        if(!Number.isFinite(ms)||ms<250)fail('invalid strike duration');
+        emit('strike',{ms,action:{op:'strike',id,target,slot}});
+      },
+      // Reactions are bound to the line, with no extra button press, wait
+      // or save slot. The icon never supplies a speaker name.
+      emote(id,kind,ms=800){
+        const step=steps.at(-1);
+        if(!['say','voice'].includes(step?.op)||step.emotion)fail('one reaction per line');
+        visible(id);
+        if(!cast[id]||Object.values(linked).includes(id))fail('reaction needs a single actor '+id);
+        if(!['surprise','question','sweat'].includes(kind)||!Number.isFinite(ms)||ms<=0)fail('invalid reaction');
+        step.emotion={id,kind,ms};
       },
       pose(key,id,sprite,ms,opts){
         start(key);const pos=cast[id];

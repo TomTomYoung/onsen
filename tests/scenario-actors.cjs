@@ -1,0 +1,80 @@
+'use strict';
+// Use the actual game drawing calls. A data-only check cannot catch a
+// reversed sheet row, a silent static pose or an undrawn reaction.
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const {pathToFileURL}=require('node:url');
+const path=require('node:path');
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
+  try{
+    const page=await browser.newPage();
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(pathToFileURL(path.resolve(process.argv[2]||'scenario.html')).href);
+    const result=await page.evaluate(async()=>{
+      const reels=await ScenarioBoard.ready,saved=JSON.stringify(localStorage);
+      const canvas=document.createElement('canvas');
+      canvas.width=960;canvas.height=456;
+      const ctx=canvas.getContext('2d'),calls=[];
+      const image=ctx.drawImage.bind(ctx);
+      ctx.drawImage=(img,...args)=>{
+        if(img.width===264&&img.height===10416)calls.push(['walk',...args]);
+        if(img.width===3200&&img.height===3920)calls.push(['attack',...args]);
+        image(img,...args);
+      };
+      const render=(beat,p)=>{
+        calls.length=0;ScenarioPlayer.draw(ctx,beat,p);
+        return calls.at(-1);
+      };
+      const verify=(ok,hint)=>{if(!ok)throw Error(hint)};
+      let directions=0,hits=0;
+      for(let slot=0;slot<31;slot++){
+        const test=Scenario.define({stage:'check',title:'共通動作',actors:{a:'動作役',foe:'相手'},rigs:{a:'w'+slot}},s=>{
+          s.cut('start','play','広場',{a:[390,350,134],foe:[686,350,140,'grunt']});
+          s.face('turn','a','left',340);
+          s.walk('left','a',{to:[174,350]});
+          s.run('up','a',{to:[174,194]});
+          s.face('front','a','down');
+          s.walk('down','a',{to:[174,350]});
+          s.run('right','a',{to:[390,350]});
+          s.strike('hit','a','foe');
+        });
+        const beats=Object.fromEntries(ScenarioPlayer.rehearse(test).beats.map(b=>[b.step.cue,b]));
+        const turn=render(beats.turn,.5);
+        verify(turn[2]===slot*336,'no intermediate turn '+slot);
+        for(const [row,key] of ['down','right','up','left'].entries()){
+          const beat=beats[key],frames=new Set();
+          for(const p of [.1,.18,.32,.45,.64,.82,1]){
+            const [kind,x,y]=render(beat,p);
+            verify(kind==='walk'&&y===slot*336+row*84,'incorrect row '+slot+' '+key);
+            frames.add(x);
+          }
+          verify(frames.size>=3,'frozen stride '+slot+' '+key);directions++;
+        }
+        const pose=slot?slot-1:31,clip=AttackData[pose],contact=clip.contact/120;
+        const before=render(beats.hit,contact-.02);
+        const [kind,x,y]=render(beats.hit,contact);
+        const f=clip.starts.findLastIndex(t=>t<=clip.contact);
+        verify(kind==='attack'&&x===pose%5*640+f%5*128&&y===Math.floor(pose/5)*560+Math.floor(f/5)*112,'wrong contact '+slot);
+        verify(before[0]==='attack'&&render(beats.hit,1)[0]==='walk','no recovery '+slot);
+        const a=beats.hit.frame.cast.a,b=beats.hit.frame.cast.foe;
+        const mirror=ScenarioMotion.strike(slot,b,a,contact);
+        verify(mirror.sign===-1&&mirror.tick===clip.contact,'left strike '+slot);
+        verify(a.x===390&&a.y===350,'changed mark');hits++;
+      }
+      const original=ScenarioGait.emotion,moods=[];
+      ScenarioGait.emotion=(g,a,name,p,reduced)=>{moods.push(name);original(g,a,name,p,reduced)};
+      for(const reel of reels)for(const beat of reel.beats.filter(b=>b.step.emotion)){
+        const {step}=beat;
+        verify(!step.ms&&step.motion.duration===step.emotion.ms,'blocking reaction');
+        render(beat,.43);
+      }
+      verify(JSON.stringify(localStorage)===saved,'save changed');
+      return {directions,hits,moods};
+    });
+    assert.deepEqual(result,{directions:124,hits:31,moods:['surprise','question','sweat']});
+    assert.deepEqual(errors,[]);
+    console.log(result);
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
