@@ -83,8 +83,9 @@ const ScenarioPlayer=(()=>{
     const named=s=>s.replaceAll('悠介',hero);
     return {who:named(step.who),body:named(step.body)};
   }
-  function draw(ctx,{prev,frame,step},progress,time=0,seconds=0){
-    AkaneArt.draw(ctx,frame,prev,step,progress,time,seconds);
+  // A board shot has no running clock. Its neutral exposure is repeatable.
+  function draw(ctx,{prev,frame,step},progress,time,seconds=0,idleMs=time??null){
+    AkaneArt.draw(ctx,frame,prev,step,progress,time??0,seconds,idleMs);
   }
   return {start,prepare,advance,snapshot,resume,rehearse,dialogue,draw};
 })();

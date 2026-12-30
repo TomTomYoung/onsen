@@ -14,8 +14,7 @@ const MioField = (() => {
     stage: [1248, 850, '集会室 ・ 発表会'],
     hall: [1344, 656, '集会室 ・ 廊下'],
   };
-  const seats = [];
-  for (let y = 375; y <= 645; y += 126) for (let x of [225, 643]) seats.push([x, y, 316, 67]);
+  const seats=RpgPaint.seats;
   const inBox = (x, y, [a, b, w, h], s = 0) => x >= a - s && x <= a + w + s && y >= b - s && y <= b + h + s;
   const Q = () => S.mio.run;
   const active = () => !!Q();
@@ -837,7 +836,7 @@ const MioField = (() => {
     Battle.story(id, target, prev);
   }
   function combatBase() {
-    return Mountain.has(Q().map) && bg ? bg : RpgPaint.build(Q(), here(), seats);
+    return Mountain.has(Q().map) && bg ? bg : RpgPaint.build(Q(), here());
   }
   function combatEnd(d, outcome) {
     const q = Q();
@@ -1382,7 +1381,7 @@ const MioField = (() => {
     }
     const tag = q.map + (q.map==='stage'?q.step+(q.found||''):'') + (Mountain.has(q.map)?Mountain.phase():'') + q.dry + (stageIs('pool', 'lure', 'rush', 'dry') || RpgPaint.braced(q)) + stageIs('pool', 'lure', 'rush');
     if (!bg || painted !== tag) {
-      bg = RpgPaint.build(q, here(), seats);
+      bg = RpgPaint.build(q, here());
       painted = tag;
     }
     targets = objects();
@@ -1392,7 +1391,7 @@ const MioField = (() => {
     const positions = Mountain.has(q.map) ? hikingParty(q,tail,members.length,pass) : formation(q, q.dir, tail, members.length, pass, 50);
     const followers = members.map((id, i) => ({id, ...positions[i]}));
     const age=timer-lineStart-(interlude?.start||0);
-    RpgPaint.draw(tex.context, bg, interlude?.pose||q, camera, timer, frame, targets, followers, path.at(-1), age, S.mio.joined, age+arrivalOffset);
+    MioArt.withIdle(timer,()=>RpgPaint.draw(tex.context, bg, interlude?.pose||q, camera, timer, frame, targets, followers, path.at(-1), age, S.mio.joined, age+arrivalOffset));
     sync();
     if (timer - autosave > 1050) {
       save();
@@ -1413,7 +1412,7 @@ const MioField = (() => {
   }
   // The viewer supplies its own map state and never enters a playable scene.
   function scenery(q) {
-    return { bg:RpgPaint.build(q,zones[q.map],seats), objects:objects(q) };
+    return { bg:RpgPaint.build(q,zones[q.map]), objects:objects(q) };
   }
   // Detached proof rendering needs object coordinates and map bounds only.
   function proofLayout(q,canvas){

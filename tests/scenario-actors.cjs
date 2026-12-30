@@ -35,8 +35,8 @@ const path=require('node:path');
         }
         image(img,...args);
       };
-      const render=(beat,p)=>{
-        calls.length=cels.length=0;ScenarioPlayer.draw(ctx,beat,p);
+      const render=(beat,p,time)=>{
+        calls.length=cels.length=0;ScenarioPlayer.draw(ctx,beat,p,time);
         return calls.at(-1);
       };
       const verify=(ok,hint)=>{if(!ok)throw Error(hint)};
@@ -143,15 +143,39 @@ const path=require('node:path');
       const call=reels[0].beats.find(b=>b.step.cue==='call');
       verify(renderPose(call,1,3000)[2]===11,'phone disappeared');
       const scream=reels[0].beats.find(b=>b.step.cue==='scream');
-      for(const [clock,cel] of [[0,24],[720,25],[1540,26],[1600,27],[1790,24]]){
-        verify(renderPose(scream,1,clock)[2]===cel,'missing idle animation');
+      const idleCels=new Set();
+      for(let clock=0;clock<6200;clock+=40){
+        idleCels.add(renderPose(scream,1,clock)[2]);
       }
-      const cel=(beat,p,w)=>{
-        render(beat,p);
+      verify([24,25,26,27].every(c=>idleCels.has(c)),'missing idle animation');
+      const cel=(beat,p,w,time)=>{
+        render(beat,p,time);
         const result=cels.find(a=>a.width===w);
         verify(result,'missing sheet '+w+' at '+beat.step.cue+' '+p);
         return result;
       };
+      // Compare the actual bystander pixels at fixed marks. The actor's
+      // own cue clock can jump from mid-action to zero with no idle jump.
+      const group=ScenarioInspector.ensemble();
+      const [intro,inspect,coin,mine]=group.cuts.map(c=>c.beat);
+      function samples(beat,p,clock,idleMs){
+        ScenarioPlayer.draw(ctx,beat,p,clock,0,idleMs);
+        return Object.entries(beat.frame.cast).map(([id,u])=>{
+          const pixels=ctx.getImageData(u.x-48,u.y-18-Math.abs(u.h),96,Math.abs(u.h)).data;
+          let hash=0;
+          for(const n of new Uint32Array(pixels.buffer))hash=(Math.imul(hash,31)+n)>>>0;
+          return hash;
+        });
+      }
+      const a=samples(inspect,.5,1145,3000),b=samples(inspect,.5,1145,3920);
+      const c=samples(coin,1,0,3920),d=samples(mine,1,0,3920);
+      const e=samples(intro,.6,540,3920);
+      for(const [i,id] of Object.keys(group.actors).entries()){
+        verify(c[i]===d[i],'dialogue reset '+id);
+        if(id==='hero')continue;
+        verify(a[i]!==b[i],'frozen during inspection '+id);
+        verify(b[i]===c[i]&&b[i]===e[i],'phase changed with action or bubble '+id);
+      }
       const residents=new Map(),costumes=new Map();
       function checkRow(rows,slot,size,frame){
         const index=Math.floor(slot/size);
@@ -176,8 +200,11 @@ const path=require('node:path');
       for(let i=0;i<72;i++){
         const [,enter,wait,exit,off]=ScenarioPlayer.rehearse(ScenarioInspector.entrance(i)).beats;
         const used=new Set();
-        for(const p of [.0,.31,.73]){
-          const a=cel(wait,p,912);
+        const profile=ScenarioMotion.idleProfile('actor');
+        const blink=(1-profile.eyes)*profile.blink+95;
+        const inhale=((1.25-profile.chest)%1)*profile.breath;
+        for(const time of [blink,inhale,inhale+profile.breath/2,blink+520,inhale+profile.breath]){
+          const a=cel(wait,.5,912,time);
           checkRow(costumes,i,24,a);
           verify(a.x===488&&a.y===367,'idle drift '+i);used.add(a.col);
         }

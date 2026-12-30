@@ -22,16 +22,27 @@ const mob=write=>Scenario.define({stage:'crowd',title:'脇役',actors:{x:'組員
 assert.throws(()=>mob(s=>s.pose('bad','x','scared')),/no pose sheet/);
 assert.throws(()=>mob(s=>s.say('bad','x','！',{reaction:'angry'})),/no reaction/);
 assert.throws(()=>test(s=>{s.say('line','hero','！',{reaction:'scared'});s.emote('hero','sweat')}),/one reaction/);
-const crowd={};
-for(const k of ['hero','w1','child','yaku','grunt','grunt'])crowd['a'+Object.keys(crowd).length]={x:300,y:302,k};
-crowd.absent={k:'child',x:-90,y:302};
-const active=new Set();
-for(let t=0;t<12000;t+=20){
-  const busy=Object.keys(crowd).filter(id=>motion.waitIndex(crowd,id,t,'a2'));
-  assert.ok(busy.length<=1);
-  if(busy.length)active.add(busy[0]);
+// A speaker change, a new arrival or a second copy of a costume must
+// never move another character to a new phase.
+const ids=['hero','akane','child','dad','grunt','grunt_2'];
+for(const key of ['breath','blink','shift']){
+  assert.equal(new Set(ids.map(id=>motion.idleProfile(id)[key])).size,ids.length);
 }
-assert.deepEqual([...active],['a2','a3','a4','a5','a0','a1']);
+const samples=ids.map(id=>motion.idleAt(id,3791));
+motion.idleAt('newcomer',3800);
+assert.deepEqual(ids.slice().reverse().map(id=>motion.idleAt(id,3791)).reverse(),samples);
+const cycles=ids.map(()=>new Set());
+let simultaneous=0;
+for(let t=0;t<13000;t+=20){
+  const cels=ids.map((id,i)=>{
+    const pose=motion.idleAt(id,t);
+    cycles[i].add(pose.index);
+    assert.ok(Math.abs(pose.breath-motion.idleAt(id,t+20).breath)<.06);
+    return pose.index;
+  });
+  simultaneous=Math.max(simultaneous,cels.filter(Boolean).length);
+}
+assert.ok(cycles.every(set=>set.size===4)&&simultaneous>=3);
 assert.throws(()=>test(s=>s.walk('bad','hero',{to:[Infinity,0]})),/invalid destination/);
 assert.throws(()=>test(s=>s.camera('bad',[0,0,-1],30)),/invalid camera/);
 assert.throws(()=>test(s=>{s.enter('enter','mom',[1060,300],100);s.say('t','mom','麦！')}),/outside camera/);
@@ -108,7 +119,9 @@ const sample=insert=>test(s=>{
 const original=sample(false),revised=sample(true);
 const run=player.start();
 for(let i=0;i<2;i++)player.advance(original,run,player.prepare(original,run).step);
+run.idleMs=5183;
 const data=player.snapshot(original,run),restored=player.resume(revised,data);
+assert.equal(restored.idleMs,5183);
 assert.equal(restored.pos,3);
 const newLine=player.prepare(revised,restored);
 assert.equal(newLine.frame.cast.kid.x,415);

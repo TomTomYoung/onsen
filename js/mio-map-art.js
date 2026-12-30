@@ -75,7 +75,9 @@ const RpgPaint = (() => {
 
   const cue=q=>q.talk[0]?.[2];
   const braced=q=>q.step==='cover' && ['regroup','recover','lift'].includes(cue(q));
-  function build(q, [w, h], seats) {
+  const seats = [];
+  for (let y = 375; y <= 645; y += 126) for (let x of [225, 643]) seats.push([x, y, 316, 67]);
+  function build(q, [w, h]) {
     if (Mountain.has(q.map)) return MountainArt.build(q);
     if (q.map === 'office') return Office.build();
     if (q.map === 'town') return FieldArt.town(true);
@@ -88,12 +90,6 @@ const RpgPaint = (() => {
     if (q.map === 'stage') {
       FieldArt.plate(c, 624, 87, 'ひなた団地　手話劇 発表会', '#772939', 25, 434);
       FieldArt.plate(c, 1155, 471, '廊下', '#392842', 18, 76);
-      MioArt.paint(c, ({person}) => {
-        const audience = [[0,2,'parent'],[1,2,'boy'],[2,1,13],[2,2,7],[3,1,6],
-          [4,0,8],[4,3,'parent'],[5,2,9],[5,3,2]];
-        for (const [bank,index,id] of audience) seated(c,person,id,seats[bank],index);
-        if(q.step==='find' && !q.found)seated(c,person,0,seats[0],3);
-      });
     } else if (q.map === 'hall') {
       FieldArt.plate(c, 100, 412, '客席', '#452433', 19, 78);
     } else if (q.map === 'spring') {
@@ -117,7 +113,7 @@ const RpgPaint = (() => {
   // A seated character's torso is behind the backrest, never on top of a chair.
   function seated(c,person,id,[x,y],index) {
     const xx = x + index*79 + 39;
-    person(id,xx,y+44,2,id === 'boy' ? 2.35 : 2.85);
+    person(id,xx,y+44,2,id === 'boy' ? 2.35 : 2.85,0,'seat'+xx+'_'+y);
     c.drawImage(art.stageMap,xx-35,y+5,70,47,xx-35,y+5,70,47);
   }
   function ripples(c,x,y,t) {
@@ -142,6 +138,15 @@ const RpgPaint = (() => {
     c.setTransform(zoom, 0, 0, zoom, -cx * zoom, -cy * zoom);
     c.imageSmoothingEnabled = false;
     c.drawImage(bg, cx, cy, 960/zoom, 536/zoom, cx, cy, 960/zoom, 536/zoom);
+    // The audience moves independently behind the static chair backs.
+    if(q.map==='stage'){
+      MioArt.paint(c, ({person}) => {
+        const audience = [[0,2,'parent'],[1,2,'boy'],[2,1,13],[2,2,7],[3,1,6],
+          [4,0,8],[4,3,'parent'],[5,2,9],[5,3,2]];
+        for (const [bank,index,id] of audience) seated(c,person,id,seats[bank],index);
+        if(q.step==='find' && !q.found)seated(c,person,0,seats[0],3);
+      });
+    }
     c.scale(2, 2);
     if(MioScenes.scene(q)){
       MioArt.paint(c,paint=>MioScenes.draw(c,q,age,paint));
@@ -269,8 +274,9 @@ const RpgPaint = (() => {
           const x = n.x / 2,
             y = n.y / 2;
           if(n.id==='double')continue;
+          const hover=()=>2*Math.sin(ScenarioMotion.costumeTime(n.id,t)/235);
           if(Mountain.has(q.map)){
-            MountainArt.object(c,q,n,t,person);
+            MountainArt.object(c,q,n,n.kind==='robot'?ScenarioMotion.costumeTime(n.id,t):t,person);
             continue;
           }
           switch (n.kind) {
@@ -286,7 +292,7 @@ const RpgPaint = (() => {
                 y,
                 n.id === 'chain' && q.sawSpring ? 2 :
                 n.id === 'mio2' && s==='cover' ? 1 : n.id === 'father' ? 3 : n.id === 'double' ? 2 : n.id === 'mio' ? (q.x > n.x ? 1 : 3) : 0,
-                n.who === 'girl' ? 1.35 : 1.55,
+                n.who === 'girl' ? 1.35 : 1.55,0,n.who===0?0:n.id,
               );
               break;
             case 'phone':
@@ -307,7 +313,10 @@ const RpgPaint = (() => {
               if (s!=='rescued') {
                 line(x,y-9,x+25,y-6,7,'#118e9e');
                 line(x,y-11,x+25,y-8,3,'#6afdec');
+                c.save();
+                ScenarioMotion.breathe(c,ScenarioMotion.idleAt(n.id,t),y);
                 BattleArt.draw(c,'puddle',x,y,52);
+                c.restore();
               }
               break;
             case 'bucket':
@@ -338,7 +347,7 @@ const RpgPaint = (() => {
               break;
             case 'robot':
               o(x, y, 20, 4, '#24172d70');
-              BattleArt.draw(c,'drone',x,y-6+bob,54);
+              BattleArt.draw(c,'drone',x,y-6+hover(),54);
               break;
             case 'well':
               FieldArt.prop(c,0,x,y+6,55,49);
@@ -368,7 +377,7 @@ const RpgPaint = (() => {
               fist(x, y - 6, 0.56,'savedHand');
               break;
             case 'alien':
-              BattleArt.draw(c,'invader',x,y-3+bob,74);
+              BattleArt.draw(c,'invader',x,y-3+hover(),74);
               break;
             case 'target':
             case 'camera':
@@ -546,5 +555,5 @@ const RpgPaint = (() => {
       c.restore();
     }
   }
-  return { build, draw, minimap, braced, ripples, patrolPose, arrivalMs };
+  return { build, seats, draw, minimap, braced, ripples, patrolPose, arrivalMs };
 })();

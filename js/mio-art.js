@@ -2,7 +2,20 @@
 // Same 960px stage as the field. Everything new here is rasterized locally on a 2px grid.
 const MioArt = (() => {
   // The proof viewer samples the actual transforms on a detached canvas.
-  let sample;
+  let sample,idleMs;
+  // Keep reusable character chips neutral. Only the final stage draw
+  // receives the playthrough clock, including nested map and scene views.
+  function withIdle(ms,draw){
+    const previous=idleMs;
+    idleMs=ms;
+    try{return draw()}finally{idleMs=previous}
+  }
+  function atRest(id,y,draw){
+    if(!Number.isFinite(idleMs))return draw();
+    c.save();
+    ScenarioMotion.breathe(c,ScenarioMotion.idleAt(id,idleMs),y);
+    try{return draw()}finally{c.restore()}
+  }
   function observe(render, record) {
     const old = sample, context = c, state = seed;
     sample = (id,x,y) => {
@@ -64,7 +77,7 @@ const MioArt = (() => {
     }
     return canvases[key];
   }
-  function person(n, x, y, d = 0, z = 2, frame = 0) {
+  function person(n, x, y, d = 0, z = 2, frame = 0, actor = n) {
     sample?.(n,x,y);
     let id = typeof n === 'number' ? n : { dad: 2, girl: 0, boy: -1, parent: 5 }[n];
     const k = actorDensity();
@@ -111,7 +124,8 @@ const MioArt = (() => {
       }
     });
     oval(x, y - 1, z * 8, z * 1.8, '#21133556');
-    c.drawImage(chip, Math.round(x - z * 11), Math.round(y - z * 28), Math.round(22 * z), Math.round(28 * z));
+    const show=()=>c.drawImage(chip, Math.round(x - z * 11), Math.round(y - z * 28), Math.round(22 * z), Math.round(28 * z));
+    if(frame)show();else atRest(actor,y,show);
   }
   function core(x,y,strength){
     if(strength<=0)return;
@@ -128,7 +142,7 @@ const MioArt = (() => {
   function silver(x, y, z = 1) {
     sample?.('史郎',x,y);
     BattleArt.shadow(c, x, y-1, z*10);
-    BattleArt.draw(c, 'shiro', x, y, 24*z);
+    atRest('shiro',y,()=>BattleArt.draw(c, 'shiro', x, y, 24*z));
   }
   function fist(x, y, scale = 1, mode = 'fist') {
     const width = {fist:29,reach:52,savedHand:36}[mode] * scale;
@@ -370,7 +384,7 @@ const MioArt = (() => {
         walker(0,285-56*near+41*tea,255-80*enter-28*tea,tea?1:enter===1?3:2,
           enter<1?enter:tea||near);
       }
-    } else if (['news', 'photos', 'school', 'race', 'zip', 'tickets'].includes(v)) showPhotos(v,id,move);
+    } else if (['news', 'photos', 'school', 'race', 'zip', 'tickets'].includes(v)) withIdle(null,()=>showPhotos(v,id,move));
     else if (['seats', 'camera', 'album'].includes(v)) stage(v,t,move);
     if (v === 'dawn' && t < 750) {
       c.globalAlpha = 1 - Math.max(0, t - 230) / 520;
@@ -425,5 +439,5 @@ const MioArt = (() => {
       c = old;
     }
   }
-  return { draw, mount, follow, paint, observe };
+  return { draw, mount, follow, paint, observe, withIdle };
 })();

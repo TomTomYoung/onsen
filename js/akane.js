@@ -170,6 +170,7 @@ const Akane = (() => {
       run={...state,version:7,pos:p+shift};
     }else run=state;
     if(chapters[ch]?.scripted)run=ScenarioPlayer.resume(chapters[ch],run);
+    if(!Number.isFinite(run.idleMs))run.idleMs=0;
     root.innerHTML='<div class="ak-loading">' + sceneName() + '　　読み込み中…</div>';
     try{if(!isMio())await (book?EpisodeArt.load(book):AkaneArt.load())}catch(err){
       if(key===token) root.innerHTML='<div class="ak-loading">画像を読み込めませんでした。 <button data-cmd="retry">再試行</button> <button data-cmd="back">戻る</button></div>';
@@ -186,6 +187,7 @@ const Akane = (() => {
     ctx=$('canvas').getContext('2d');
     mode='story';
     bar();
+    lastTime=performance.now();
     play();
     raf=requestAnimationFrame(tick);
   }
@@ -268,7 +270,7 @@ const Akane = (() => {
     cancelAnimationFrame(raf);
     const next=nextChapter(),more=!proofReturn&&next>=0 && next<chapters.length;
     if(watching){
-      if(continuous&&more&&(!book||isMio()||next!==chapters.length-1))return start(fresh(next,run.flags));
+      if(continuous&&more&&(!book||isMio()||next!==chapters.length-1))return start({...fresh(next,run.flags),idleMs:run.idleMs});
       mode='done';
       $('.ak-foot').innerHTML=`<b>第${pad(run.ch+1)}場　${chapters[run.ch].title}　終</b>
         <div class="ak-actions">${more?'<button data-cmd="next" data-pick="0">次の場面</button>':''}
@@ -277,7 +279,7 @@ const Akane = (() => {
     }
     if(book){
       const id=book.k-1,progress=(S.episodes??={})[book.k]??={};
-      if(more&&next!==chapters.length-1)return start(fresh(next,run.flags));
+      if(more&&next!==chapters.length-1)return start({...fresh(next,run.flags),idleMs:run.idleMs});
       delete progress.run;
       delete progress.reserved;
       delete progress.at;
@@ -322,7 +324,7 @@ const Akane = (() => {
       S.track=activeIds()[0]?.id??null;
       S.hp=maxHP();S.mp=6;
     }
-    if(more)return start(fresh(next,run.flags));
+    if(more)return start({...fresh(next,run.flags),idleMs:run.idleMs});
     const flags=run.flags;
     S.akane={done:true,flags};
     S.bonds[1]+=Number(!!flags.riverDone)+Number(!!flags.roofDone);
@@ -507,24 +509,26 @@ const Akane = (() => {
   function draw(){
     if(isMio()){
       if(interlude)SpringStage.advanceShot(interlude,clock);
-      return book.draw(ctx,run.frame.scene,step,clock-(interlude?.start||0),interlude?.pose);
+      return book.draw(ctx,run.frame.scene,step,clock-(interlude?.start||0),interlude?.pose,run.idleMs);
     }
     if(book){
       const duration=step.motion.duration;
-      EpisodeArt.draw(ctx,book,chapters[run.ch],run.frame,prev,step,duration?Math.min(1,clock/duration):1,clock,step.stats);
+      EpisodeArt.draw(ctx,book,chapters[run.ch],run.frame,prev,step,duration?Math.min(1,clock/duration):1,clock,step.stats,run.idleMs);
       EpisodeGames.draw(ctx,step);return;
     }
     const p=step.motion.duration?Math.min(1,clock/step.motion.duration):1;
-    if(chapters[run.ch].scripted)return ScenarioPlayer.draw(ctx,{frame:run.frame,prev,step},p,clock,seconds);
-    AkaneArt.draw(ctx,run.frame,prev,step,p,clock,seconds);
+    if(chapters[run.ch].scripted)return ScenarioPlayer.draw(ctx,{frame:run.frame,prev,step},p,clock,seconds,run.idleMs);
+    AkaneArt.draw(ctx,run.frame,prev,step,p,clock,seconds,run.idleMs);
   }
   let lastTime=0;
   function tick(t){
     if(mode!=='story')return;
     raf=requestAnimationFrame(tick);
-    const dt=Math.min(90,t-lastTime);
+    const dt=Math.max(0,Math.min(90,t-lastTime));
     lastTime=t;
     if(paused||document.hidden)return;
+    // Dialogue, fast-forward and reaction clips have their own local time.
+    run.idleMs+=dt;
     if(step.timer){
       step.timer.remaining-=Math.max(0,dt);
       if(step.timer.remaining<=0){advance(step.timeoutIndex);return}
@@ -700,7 +704,7 @@ const Akane = (() => {
     }
 
     if(mode==='story'&&k==='backspace'&&watching&&history.length){
-      auto=false;bar();run=history.pop();return play();
+      auto=false;bar();run={...history.pop(),idleMs:run.idleMs};return play();
     }
     const columns=mode==='catalogue'?3:mode==='list'?(viewMode===1&&isMio()?2:3):1;
     const d={arrowleft:-1,arrowright:1,arrowdown:columns,arrowup:-columns,tab:1}[k];

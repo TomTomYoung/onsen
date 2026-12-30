@@ -16,16 +16,16 @@ const ScenarioInspector=(()=>{
   // Use the game's 960 x 456 surface even for a board with a caption.
   // Clipping a taller surface can round the edge of a shadow differently.
   let stage;
-  function paint(canvas,beat,progress=beat.step.shot?.progress??1){
+  function paint(canvas,beat,progress=beat.step.shot?.progress??1,idleMs){
     const ctx=canvas.getContext('2d'),s=beat.step;
-    if(canvas.height===456)return ScenarioPlayer.draw(ctx,beat,progress);
+    if(canvas.height===456)return ScenarioPlayer.draw(ctx,beat,progress,undefined,0,idleMs);
     if(!stage){
       stage=document.createElement('canvas');
       stage.width=960;stage.height=456;
     }
     const scene=stage.getContext('2d');
     scene.clearRect(0,0,960,456);
-    ScenarioPlayer.draw(scene,beat,progress);
+    ScenarioPlayer.draw(scene,beat,progress,undefined,0,idleMs);
     ctx.drawImage(stage,0,0);
     const bg=ctx.createLinearGradient(0,456,960,600);
     bg.addColorStop(0,'#202640');bg.addColorStop(1,'#161932');
@@ -83,6 +83,43 @@ const ScenarioInspector=(()=>{
         s.pose(kind,'actor',kind,ms,{hold:false});
       }
     });
+  }
+  // Rehearsal only. Six actors, two of them in the same costume.
+  function ensemble(){
+    const actors={dad:'通行人',mugi:'麦',hero:'悠介',akane:'茜',grunt:'戦闘員Ａ',gruntB:'戦闘員Ｂ'};
+    const scene=Scenario.define({stage:'idle',title:'広場の落とし物',actors,
+      rigs:{hero:'hero',akane:'akane',mugi:'child',dad:'dad',grunt:'grunt',gruntB:'grunt'}},s=>{
+      s.cut('start','play','遊び場',{
+        dad:[89,329,173],mugi:[211,365,133],hero:[370,375,192],
+        akane:[550,371,-186],grunt:[728,373,-180],gruntB:[866,334,-173]
+      },[480,246,1]);
+      s.say('glint','mugi','あっ、そこ、なんか光ってる！');
+      s.emote('mugi','surprise');
+      s.pose('inspect','hero','inspectGround',2290,{hold:false});
+      s.say('coin','hero','百円玉だ。誰のだろう。');
+      s.say('mine','grunt','俺のです！');
+      s.say('mineToo','gruntB','俺のです！');
+      s.say('two','akane','……一枚しかないよ。');
+      s.emote('akane','exasperation');
+      s.say('police','dad','じゃ、交番に届けようか。');
+      s.say('oops','gruntB','あっ、今ポケットにありました。');
+      s.emote('gruntB','sweat');
+      s.say('also','grunt','俺も。');
+      s.pose('hands','akane','handsUp',1520,{hold:false});
+      s.pause('hold',1650);
+    });
+    let duration=0;
+    const cuts=ScenarioPlayer.rehearse(scene).beats.slice(1).map(beat=>{
+      const {step}=beat,start=duration;
+      duration+=step.body?Math.max(1300,step.body.length*85+840):step.motion.duration;
+      return {beat,start,end:duration};
+    });
+    return {actors,cuts,duration};
+  }
+  function ensembleAt(reel,ms){
+    const cut=reel.cuts.find(c=>ms<c.end)||reel.cuts.at(-1);
+    const time=ms-cut.start,duration=cut.beat.step.motion.duration;
+    return {beat:cut.beat,time,p:duration?Math.min(1,time/duration):1};
   }
   function practice(slot){
     const actor=AttackData[slot?slot-1:31].actor;
@@ -198,7 +235,7 @@ const ScenarioInspector=(()=>{
       act:()=>name(row.args[1])+'が'+({brace:'身構えます。',lunge:'踏み込んで攻撃します。',recoil:'反動で後ろに下がります。'})[step.action.op],
       pose:()=>name(row.args[1])+'の足元を固定して絵を替えます。',
       face:()=>name(row.args[1])+'を'+direction[row.args[2]]+'に向けます。足元は動きません。',
-      pause:()=>step.ms+' ミリ秒、立ち位置とカメラを保ちます。待機中は一人ずつ小さく動きます。',
+      pause:()=>step.ms+' ミリ秒、立ち位置とカメラを保ちます。待機中の人物は、それぞれの呼吸の周期で動き続けます。',
       stage:()=>step.fx?.[0]==='flash'?'閃光に合わせて人物の絵と配置を切り替えます。':'一つの命令で指定した絵と配置を更新します。',
       exit:()=>name(row.args[1])+'の配置を解除します。画面の外へ歩く動作は直前の walk か run で指定します。',
       camera:()=>'人物の位置を保ち、カメラの中心と倍率を切り替えます。',
@@ -298,9 +335,22 @@ const ScenarioInspector=(()=>{
     dlg.innerHTML=`
       <div class="si-bar">
         <strong id="si-title">シナリオAPI</strong><span class="si-safe">確認用 · セーブなし</span>
+        <button id="si-switch" disabled>全員の待機</button>
         <button id="si-close" aria-label="確認を閉じて戻る">戻る　×</button>
       </div>
       <div id="si-loading" role="status">場面を準備しています…</div>
+      <section id="si-group" hidden>
+        <canvas id="si-ensemble" width="960" height="456" aria-label="広場の落とし物　六人の待機と演技"></canvas>
+        <div id="si-caption"><b id="si-speaker"></b><span id="si-words"></span></div>
+        <div class="si-controls">
+          <button id="si-toggle">再生</button>
+          <input id="si-seek" type="range" min="0" value="0" aria-label="場面の再生位置">
+          <output id="si-elapsed"></output>
+          <button id="si-skip">次へ</button>
+        </div>
+        <div id="si-cycles"></div>
+        <p>バーの長さは呼吸に合わせて変わります。秒数は一呼吸の長さです。「次へ」で台詞を送っても呼吸は続きます。</p>
+      </section>
       <div id="si-body" hidden>
         <div class="si-filter">
           <select id="si-op" aria-label="API命令で絞り込む"></select>
@@ -362,18 +412,83 @@ const ScenarioInspector=(()=>{
       </div>`;
     const $=id=>dlg.querySelector('#si-'+id);
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let all=[],list=[],index=0,raf=0,progress=0;
+    let all=[],list=[],index=0,raf=0,progress=0,stageMs=0;
     const row=()=>list[index];
     const stamp=()=>row().photo?.progress??1;
     function stop(){
       cancelAnimationFrame(raf);raf=0;
       $('play').textContent='再生';
     }
+    const reel=ensemble(),meters=[];
+    let position=0,running=false,last=null,loopId=0;
+    for(const [id,name] of Object.entries(reel.actors)){
+      const item=document.createElement('div'),label=document.createElement('span');
+      const meter=document.createElement('i'),period=document.createElement('small');
+      label.textContent=name;
+      period.textContent=(ScenarioMotion.idleProfile(id).breath/1000).toFixed(2)+'秒';
+      item.append(label,meter,period);
+      $('cycles').append(item);meters.push({id,meter,item});
+    }
+    function paintGroup(){
+      const {beat,time,p}=ensembleAt(reel,position);
+      const {step}=beat;
+      const canvas=$('ensemble'),ctx=canvas.getContext('2d');
+      ScenarioPlayer.draw(ctx,beat,p,time,0,stageMs);
+      const line=ScenarioPlayer.dialogue(step,Commands.heroName());
+      $('speaker').textContent=line?.who||'';
+      $('words').textContent=line?.body||'';
+      $('seek').value=position;
+      $('elapsed').textContent=(position/1000).toFixed(1)+' / '+(reel.duration/1000).toFixed(1)+' 秒';
+      for(const {id,meter,item} of meters){
+        const idle=ScenarioMotion.idleAt(id,stageMs);
+        meter.style.transform='scaleX('+(.56+.39*(idle?.breath??0))+')';
+        item.classList.toggle('speaking',id===step.actor||id===step.gesture?.id);
+      }
+    }
+    function advanceGroup(t){
+      const dt=last===null||document.hidden?0:Math.min(100,Math.max(0,t-last));
+      last=t;
+      stageMs+=dt;
+      position=(position+dt)%reel.duration;
+      if(!document.hidden)paintGroup();
+      loopId=requestAnimationFrame(advanceGroup);
+    }
+    function runGroup(on){
+      running=on;
+      $('toggle').textContent=on?'一時停止':'再生';
+      cancelAnimationFrame(loopId);
+      last=null;
+      if(on)loopId=requestAnimationFrame(advanceGroup);
+    }
+    function switchGroup(show){
+      stop();
+      $('body').hidden=show;
+      $('group').hidden=!show;
+      $('switch').textContent=show?'命令一覧':'全員の待機';
+      $('title').textContent=show?'全員の待機':'シナリオAPI';
+      dlg.scrollTop=0;
+      if(show)paintGroup();
+      runGroup(show&&!reduced);
+    }
+    $('switch').onclick=()=>switchGroup($('group').hidden);
+    $('toggle').onclick=()=>runGroup(!running);
+    $('skip').onclick=()=>{
+      // A manual line advance changes only the scripted track.
+      const cut=reel.cuts.find(c=>position<c.end);
+      position=cut.end%reel.duration;
+      paintGroup();
+    };
+    $('seek').max=reel.duration-1;
+    $('seek').oninput=()=>{
+      runGroup(false);
+      position=stageMs=Number($('seek').value);
+      paintGroup();
+    };
     function render(beat,p,label){
       const screen=$('screen');
       const height=beat?.step.ms?456:600;
       if(screen.height!==height)screen.height=height;
-      if(beat)paint(screen,beat,p);
+      if(beat)paint(screen,beat,p,row().photo?undefined:stageMs);
       else{
         const g=screen.getContext('2d');
         g.fillStyle='#101324';g.fillRect(0,0,960,600);
@@ -427,9 +542,11 @@ const ScenarioInspector=(()=>{
       if(!ms)return;
       if(progress>=1)progress=0;
       const span=ms/Number($('rate').value);
-      let start=performance.now()-span*progress;
+      let previous=performance.now(),start=previous-span*progress;
       $('play').textContent='停止';
       const tick=t=>{
+        if(!document.hidden)stageMs+=Math.min(100,Math.max(0,t-previous));
+        previous=t;
         scrub(Math.max(0,Math.min(1,(t-start)/span)));
         if(progress===1&&$('loop').getAttribute('aria-pressed')==='true'){
           if(t-start>=span+420)start=t;
@@ -513,7 +630,12 @@ const ScenarioInspector=(()=>{
     $('all').onclick=()=>filter('',row());
     $('prev').onclick=()=>select(index-1);
     $('next').onclick=()=>select(index+1);
-    $('time').oninput=()=>{stop();scrub(Number($('time').value)/1000)};
+    $('time').oninput=()=>{
+      stop();
+      const n=Number($('time').value)/1000;
+      stageMs=n*(row().beat?.step.motion.duration||0);
+      scrub(n);
+    };
     $('play').onclick=play;
     $('rate').onchange=()=>{if(raf){stop();play()}};
     $('loop').onclick=()=>{
@@ -559,6 +681,11 @@ const ScenarioInspector=(()=>{
       if(!dlg.open)return;
       e.stopImmediatePropagation();
       if(e.key==='Escape'){e.preventDefault();dlg.close();return}
+      if(!$('group').hidden){
+        if(e.key===' '&&!e.repeat&&!e.target.matches?.('input,button')){e.preventDefault();runGroup(!running)}
+        if(e.key==='ArrowRight'&&!e.target.matches?.('input')){e.preventDefault();$('skip').click()}
+        return;
+      }
       if(!all.length||e.metaKey||e.ctrlKey||e.altKey||e.target.matches?.('input,select'))return;
       if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
         e.preventDefault();select(index+(e.key==='ArrowLeft'?-1:1));
@@ -569,7 +696,7 @@ const ScenarioInspector=(()=>{
     window.addEventListener('keydown',keydown,true);
     dlg.addEventListener('close',()=>{
       window.removeEventListener('keydown',keydown,true);
-      stop();dlg.remove();active=null;onClose?.();
+      runGroup(false);stop();dlg.remove();active=null;onClose?.();
     },{once:true});
     document.body.append(dlg);dlg.showModal();
     Promise.all([AkaneArt.load(),document.fonts.load('23px Dot')]).then(()=>{
@@ -654,10 +781,12 @@ const ScenarioInspector=(()=>{
         filter('emote',authored.find(r=>r.op==='emote'&&r.step.emotion.kind==='anger'));
       }else filter('',current||first);
       $('loading').hidden=true;$('body').hidden=false;
+      $('switch').disabled=false;
+      if(!current&&window.ON_INSPECT==='idle')switchGroup(true);
     }).catch(err=>{
       $('loading').textContent='命令を読み込めませんでした。'+err.message;
       console.error(err);
     });
   }
-  return {open,paint,basics,entrance};
+  return {open,paint,basics,entrance,ensemble,ensembleAt};
 })();

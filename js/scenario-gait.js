@@ -32,7 +32,30 @@ const ScenarioGait=(()=>{
     }
     return {row,col:rest?8:(phase+6)%8,width:160};
   }
-  function paintWalk(g,sheet,rig,dir,position,drawing,back){
+  // In joined cels the hands must never separate. Assemble the upper
+  // regions at sheet resolution, keeping one continuous lower drawing
+  // from the contact line down. All seams stay on integer source pixels.
+  const joinedSurfaces=new Map();
+  function joined(g,sheet,[sx,sy,w,h],[dx,dy,dw,dh],joint,parts){
+    const key=w+'x'+h,pad=3;
+    if(!joinedSurfaces.has(key)){
+      const canvas=document.createElement('canvas');
+      canvas.width=w;canvas.height=h+pad;
+      joinedSurfaces.set(key,canvas.getContext('2d'));
+    }
+    const pen=joinedSurfaces.get(key);
+    pen.clearRect(0,0,w,h+pad);
+    let left=0;
+    for(const [right,actor] of parts){
+      const width=right-left,lift=actor.breath*1.65;
+      pen.drawImage(sheet,sx+left,sy,width,joint,left,pad-lift,width,joint+lift);
+      left=right;
+    }
+    pen.drawImage(sheet,sx,sy+joint,w,h-joint,0,pad+joint,w,h-joint);
+    const extra=pad*dh/h;
+    g.drawImage(pen.canvas,dx,dy-extra,dw,dh+extra);
+  }
+  function paintWalk(g,sheet,rig,dir,position,drawing,back,idle,group){
     const cel=walkCel(rig,dir,drawing,back);
     if(!cel)return false;
     const {x,y,h}=drawing||position,{row,col,width}=cel;
@@ -53,17 +76,24 @@ const ScenarioGait=(()=>{
     }else oval(g,0,-2,43,8,'#17112669');
     g.imageSmoothingEnabled=true;
     g.imageSmoothingQuality='high';
-    g.drawImage(sheet,col*160,row*208,width,208,-width/2,-204,width,208);
+    if(row===4&&group){
+      joined(g,sheet,[col*160,row*208,width,208],[-width/2,-204,width,208],108,
+        [[128,group.hero],[185,group.mugi],[320,group.akane]]);
+    }else{
+      ScenarioMotion.breathe(g,idle);
+      g.drawImage(sheet,col*160,row*208,width,208,-width/2,-204,width,208);
+    }
     g.restore();
     return true;
   }
-  function paintPose(g,sheet,unit,slot,cel){
+  function paintPose(g,sheet,unit,slot,cel,idle){
     const size=Math.abs(unit.h)*(slot===2?1:.93)/200;
     g.save();
     g.translate(unit.x,unit.y);
     g.scale(ScenarioMotion.facing(unit)==='left'?-size:size,size);
     oval(g,0,-2,43,8,'#17112669');
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    ScenarioMotion.breathe(g,idle);
     g.drawImage(sheet,(slot*4+cel%4)*200,Math.floor(cel/4)*208,200,208,-100,-204,200,208);
     g.restore();
   }
@@ -74,8 +104,8 @@ const ScenarioGait=(()=>{
     0,10,1,2, 2,11,11,3, 0,4,12,5, 0,13,14,6,
     0,15,16,7, 0,17,18,8, 0,19,0,9
   ];
-  function lead(g,assets,unit,slot,cel){
-    if(slot<3)return paintPose(g,assets.storyPoses,unit,slot,cel);
+  function lead(g,assets,unit,slot,cel,idle){
+    if(slot<3)return paintPose(g,assets.storyPoses,unit,slot,cel,idle);
     const row=slot-3;
     const sheet=assets['storyLead'+Math.floor(row/5)];
     const scale=Math.abs(unit.h)*.93/132;
@@ -83,6 +113,7 @@ const ScenarioGait=(()=>{
     g.save();g.translate(unit.x,unit.y);g.scale(scale*sign,scale);
     oval(g,0,-1,29,5,'#17112669');
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    ScenarioMotion.breathe(g,idle);
     g.drawImage(sheet,leadCels[cel]*144,row%5*144,144,144,-72,-141,144,144);
     g.restore();
   }
@@ -99,39 +130,47 @@ const ScenarioGait=(()=>{
   // A costume owns one four-cel cycle and a pair of resting drawings.
   // The art faces left. During transit the travel direction wins over
   // the authored facing, which is restored on the last planted foot.
-  function support(g,assets,slot,{x,y,h,left,wait=0,transit,running=false}){
+  function support(g,assets,slot,{x,y,h,left,idle,transit,running=false}){
     if(transit){
       ({x,y,h}=transit);
       if(transit.dir)left=transit.dir==='left';
     }
     const sheet=assets['storyCast'+Math.floor(slot/24)];
     const masked=[16,18,19,22,23,24,26,27,28,29,30,31,35,38,39,45,47,48,56,57,58,59,60,61,63,66,67,68,69,70].includes(slot);
+    const wait=idle?.index||0;
     const col=transit?Math.round(transit.n*2)%4:wait===(masked?1:2)?5:4;
     const scale=Math.abs(h)*.96/138;
     g.save();g.translate(x,y);g.scale(left?scale:-scale,scale);
     const fly=[19,29,30,31,47,60].includes(slot);
-    const lift=fly?(transit?[2,6,9,5][col]:wait===1?4:0):running&&col%2?5:0;
+    const lift=fly?(transit?[2,6,9,5][col]:2+2*(idle?.breath||0)):running&&col%2?5:0;
     oval(g,0,-1,fly?26:34,6,fly?'#15152938':'#15152968');
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    ScenarioMotion.breathe(g,idle);
     g.drawImage(sheet,col*152,slot%24*144,152,144,-76,-141-lift,152,144);
     g.restore();
   }
-  function meeting(g,sheet,row,col,x,y,h){
+  function meeting(g,sheet,row,col,x,y,h,idle,child){
     const scale=h/194;
     g.save();g.translate(x,y);g.scale(scale,scale);
     for(const at of row<2?[-58,50]:[0])oval(g,at,-2,34,7,'#17112669');
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    g.drawImage(sheet,col*288,row*200,288,200,-144,-197,288,200);
+    if(row<2&&idle&&child){
+      joined(g,sheet,[col*288,row*200,288,200],[-144,-197,288,200],116,[[127,child],[288,idle]]);
+    }else{
+      ScenarioMotion.breathe(g,idle);
+      g.drawImage(sheet,col*288,row*200,288,200,-144,-197,288,200);
+    }
     g.restore();
   }
   // Slots 0..30 of the game's walkCast sheet share the same row layout.
-  function cast(g,sheet,slot,x,y,h,{dir='right',n=0,running=false,transit}={}){
+  function cast(g,sheet,slot,x,y,h,{dir='right',n=0,running=false,transit,idle}={}){
     if(transit)({x,y,h,n}=transit);
     const row=ScenarioMotion.directions.indexOf(dir),frame=Math.floor(n*2+.5)%4;
     const w=h*66/84,lift=running?h*.045*Math.sin(n*pi)**2:0;
     g.save();
     oval(g,x,y-2,w*.31,Math.max(4,h*.046),'#1711266b');
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    ScenarioMotion.breathe(g,idle,y);
     g.drawImage(sheet,frame*66,(slot*4+row)*84,66,84,Math.round(x-w/2),Math.round(y-h-lift),Math.round(w),Math.round(h));
     g.restore();
   }
@@ -178,5 +217,5 @@ const ScenarioGait=(()=>{
     }
     throw Error('Missing gait for '+rig+' '+axis);
   }
-  return {draw,cast,attack,emotion,paintWalk,paintPose,exposure,lead,support,sprint,meeting};
+  return {draw,cast,attack,emotion,paintWalk,paintPose,exposure,lead,support,sprint,meeting,joined};
 })();

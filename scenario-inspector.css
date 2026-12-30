@@ -119,3 +119,28 @@
  #si-bubbles>div:first-child{font-size:14px}
  #scenarioApi #si-moods button{min-height:41px}
 }
+
+#scenarioApi #si-switch{margin-left:auto;color:var(--accent)}
+#scenarioApi #si-close{margin-left:0}
+#si-group{max-width:960px;margin:auto;padding:12px 16px 8px}
+#si-ensemble{display:block;width:100%;height:auto;border-radius:8px 8px 0 0}
+#si-caption{min-height:3.4em;background:#19263a;border-top:2px solid #ffc485;padding:5px 16px 9px;
+ font:clamp(16px,2.3vw,22px)/1.45 Dot,sans-serif}
+#si-caption b{display:block;color:#ffcc89;font-size:.86em}
+#si-caption b:empty:before{content:'　'}
+#scenarioApi #si-toggle{min-width:6.1em;background:var(--accent);color:#142733;font-weight:bold}
+#si-seek{accent-color:var(--accent);min-width:44px;flex:1}
+#si-elapsed,#si-group p,#si-cycles small{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+#si-group p{margin:6px 0}
+#si-cycles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:14px;text-align:center}
+#si-cycles i{display:block;transform-origin:left;background:#64c7bd;height:4px;margin:5px 0;border-radius:3px}
+#si-cycles .speaking span{color:#ffc485}
+#si-cycles .speaking i{background:#ffc485}
+@media(max-width:620px){
+ #scenarioApi .si-bar{gap:6px;padding:10px}
+ #scenarioApi .si-bar button{padding:8px;font-size:13px}
+ #si-group{padding:10px}
+ #si-cycles{grid-template-columns:repeat(3,minmax(0,1fr));font-size:14px;gap:7px 14px}
+ #si-elapsed{display:none}
+ #si-caption{padding:7px 10px;min-height:4.6em}
+}

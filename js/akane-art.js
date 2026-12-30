@@ -58,7 +58,7 @@ function round(x,y,w,h,r,fill,stroke,sw=2){g.beginPath();g.roundRect(x,y,w,h,r);
 function path(points,c,width=2,fill=false){g.beginPath();for(let [x,y] of points)g.lineTo(Math.round(x),Math.round(y));if(fill){g.closePath();g.fillStyle=c;g.fill()}else{g.strokeStyle=c;g.lineWidth=width;g.stroke()}}
 function txt(s,x,y,sz=18,col='#fff6db',align='center',stroke=0){g.font=sz+'px Dot, sans-serif';g.textAlign=align;g.textBaseline='middle';if(stroke){g.strokeStyle='#151529';g.lineWidth=stroke;g.strokeText(s,x,y)}g.fillStyle=col;g.fillText(s,x,y)}
 function ell(x,y,w,h,c){g.beginPath();g.ellipse(x,y,w,h,0,0,Math.PI*2);g.fillStyle=c;g.fill()}
-function sprite(key,x,y,h=88,flip=false,drop=true,angle=0,stride=0){
+function sprite(key,x,y,h=88,flip=false,drop=true,angle=0,stride=0,idle,child){
  const [k,r,anchor=.5]=directory[key];
  const src=['hero','akane','flee'].includes(key)?[stride*r[2],r[1],r[2],r[3]]:r;
  const w=Math.round(h*src[2]/src[3]);
@@ -67,7 +67,11 @@ function sprite(key,x,y,h=88,flip=false,drop=true,angle=0,stride=0){
    if(feet)for(const offset of feet)ell(x+w*offset,y-2,w*.16,7,'#1711266b');
    else ell(x,y-2,Math.min(w*.34,h*.31),Math.max(5,w*.053),'#1711266b');
  }
- g.save();g.translate(Math.round(x),Math.round(y));g.rotate(angle);g.scale(flip?-1:1,1);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(assets[k],...src,Math.round(-w*anchor),k==='grunt'||key==='flee'?-h*15/16:-h,w,h);g.restore();g.imageSmoothingEnabled=false;return w
+ g.save();g.translate(Math.round(x),Math.round(y));g.rotate(angle);g.scale(flip?-1:1,1);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ const dest=[Math.round(-w*anchor),k==='grunt'||key==='flee'?-h*15/16:-h,w,h];
+ if(key==='gripGirl'&&idle&&child)ScenarioGait.joined(g,assets[k],src,dest,118,[[114,child],[303,idle]]);
+ else{ScenarioMotion.breathe(g,idle);g.drawImage(assets[k],...src,...dest)}
+ g.restore();g.imageSmoothingEnabled=false;return w
 }
 function map(n,x=0,y=0,w=960,h=536){g.imageSmoothingEnabled=false;if(n==='G'){g.drawImage(assets.G,x,y,w,h);return}let k=n[0],i=+n[1];g.drawImage(assets[k],(i%2)*836+3,(i>>1)*470+3,830,463,x,y,w,h)}
 function scan(x,y,w,h){for(let i=y;i<y+h;i+=4)rect(x,i,w,1,'#0c143338')}
@@ -79,7 +83,7 @@ function medal(x,y){ell(x,y,18,10,'#141225');ell(x,y-3,15,7,'#383b53');ell(x,y-4
 function pole(x,y,w,angle){g.save();g.translate(x,y);g.rotate(angle);rect(-w/2,-8,w,16,'#552826');rect(-w/2+2,-6,w-4,12,'#ac592f');rect(-w/2+3,-6,w-5,3,'#ffce85');for(let q of [-1,1])rect(q*(w/2-14),-7,6,14,'#663736');g.restore()}
 
 function booth(){for(let k=0;k<2;k++){let x=k?841:134;round(x-60,138,120,40,1,'#1e3952','#cdded7');txt(k?'団地 →':'← 駅前',x,159,20,'#fffde2')}}
-function cage(x,y){rect(x-59,y-121,118,124,'#171833a8');sprite('mugi',x,y-4,69,true);for(let j=-58;j<=59;j+=19){rect(x+j,y-120,6,120,'#141426');rect(x+j+1,y-120,2,120,'#9ca6c7')}for(let j of [-126,-117,-8,0]){rect(x-64,y+j,132,8,'#1a1a32');rect(x-63,y+j,130,3,'#afacc8')}}
+function cage(x,y,idle){rect(x-59,y-121,118,124,'#171833a8');sprite('mugi',x,y-4,69,true,true,0,0,idle);for(let j=-58;j<=59;j+=19){rect(x+j,y-120,6,120,'#141426');rect(x+j+1,y-120,2,120,'#9ca6c7')}for(let j of [-126,-117,-8,0]){rect(x-64,y+j,132,8,'#1a1a32');rect(x-63,y+j,130,3,'#afacc8')}}
 function plate(x,y){ell(x,y+3,27,11,'#491d28');ell(x,y,27,11,'#fff8dc');ell(x,y-2,22,8,'#ad4523');for(let i=0;i<32;i++)rect(x-19+((i*73)%35),y-6+(i*53)%9,6,2,['#ecab4d','#87351d','#ffd76d','#62933c'][i%4]);}
 function flowers(x,y){for(let j=-3;j<=3;j++){let Y=y-22-14*Math.abs(Math.sin(j*2.1));path([[x,y],[x+j*5,Y]],'#116453',3);ell(x+j*5,Y,6,6,j%2?'#fff9e4':'#ffb8ba');ell(x+j*5,Y,2.5,2.5,'#ffb724')}}
 function tray(x,y){path([[x-35,y-10],[x+34,y-10],[x+26,y+9],[x-25,y+9]],'#63341e',3,true);path([[x-32,y-7],[x+31,y-7],[x+23,y+6],[x-22,y+6]],'#fff0bd',2,true);for(let i=0;i<4;i++){let b=x+i*13-19;ell(b,y-8,8,8,'#602921');ell(b,y-7,7,6,'#d07729');ell(b,y-10,6,4,'#813224');rect(b-3,y-12,3,2,'#ffefd7');rect(b+3,y-10,2,3,'#8cca63')}}
@@ -143,7 +147,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
     txt('0'+sec.toFixed(1)+' / 08',213,128,17);
     g.restore();
   }
-  function prop(k,x,y,h,a,t){
+  function prop(k,x,y,h,a,t,idle){
     const c='#fff0ca';
     switch(k){
       case 'marked':case 'box':crate(x,y,k==='box'?'':'平松弁当');break;
@@ -213,7 +217,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
         if(k==='tail'){sprite('boss',x,y+58,134);axle(x+28,y+18)}
         scan(x-106,y-70,212,138);break;
       case 'still':film(x,y,5.8);break;
-      case 'cage':cage(x,y);break;
+      case 'cage':cage(x,y,idle);break;
       case 'pillar':rect(x-31,y-310,62,306,'#211f38');rect(x-30,y-310,8,305,'#766889');break;
       case 'pair':label('同行　野中 茜',x,y,'#94ffdb');break;
       case 'bandage':rect(x-13,y-4,26,7,c);break;
@@ -260,11 +264,11 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
   }
   // Reunion is a paired drawing. The mother and daughter keep their
   // individual marks until the hands meet, then share a single exposure.
-  function reunion(frame,prev,step,id,k,p){
+  function reunion(frame,prev,step,id,k,p,idle,child){
     const t=reduced.matches?1:p;
     const col=Math.min(5,Math.floor(t*6));
     const pose=frame.cast[id],old=prev.cast[id];
-    const picture=(row,c,u=pose)=>ScenarioGait.meeting(g,assets.storyMeet,row,c,u.x,u.y,Math.abs(u.h));
+    const picture=(row,c,u=pose)=>ScenarioGait.meeting(g,assets.storyMeet,row,c,u.x,u.y,Math.abs(u.h),old?.k===k&&row!==3?idle:null,child);
     const rise=step.op==='stage'&&prev.cast.akane?.k==='relieved'&&frame.cast.akane?.k==='akane';
     if(rise&&t<1&&(id==='mugi'||id==='akane')){
       if(id==='akane')picture(0,5-col,old);
@@ -278,7 +282,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
     else return false;
     return true;
   }
-  function draw(ctx,frame,prev,step,p,time,seconds){
+  function draw(ctx,frame,prev,step,p,time,seconds,idleMs=time){
     g=ctx;
     const u=p*p*(3-2*p),pan=EpisodeStage.view(step.motion,p);
     const lerp=(a,b)=>a+(b-a)*pan*pan*(3-2*pan);
@@ -324,23 +328,27 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
         }
         const gait=at.gait||(!a&&at.stride?.gait);
         if(gait){ScenarioGait.draw(g,assets,gait);g.restore();return}
-        if(reunion(frame,prev,step,id,k,p)){g.restore();return}
         const line=step.reaction;
-        const still=step.op==='say'||step.op==='voice'||step.op==='pause'||!step.op&&!!step.body;
-        const elapsed=still&&!step.options&&!step.task&&!reduced.matches?step.op==='pause'?p*step.ms:
-          Math.max(0,time-(step.emotion?.ms||line?.ms||0)):0;
+        const clip=step.gesture?.id===id?step.gesture:line?.id===id&&p<1?line.clip:null;
+        const acting=clip||a||at.stride||walking||step.action?.id===id||
+          (strike&&id===step.action.target)||(id==='hero'&&step.reply)||
+          (target&&(step.reply||step.counter));
+        const idle=acting||reduced.matches||['down','fallen','bike','van','crest'].includes(k)?
+          null:ScenarioMotion.idleAt(id,idleMs);
+        const child=idle&&frame.world?.linked?.mugi===id?ScenarioMotion.idleAt('mugi',idleMs):null;
+        const group=k==='family'&&child?{mugi:child,hero:ScenarioMotion.idleAt('hero',idleMs),
+          akane:ScenarioMotion.idleAt('akane',idleMs)}:null;
+        if(reunion(frame,prev,step,id,k,p,idle,child)){g.restore();return}
         if(extra!==undefined&&!a&&pose===k&&!(target&&(step.reply||step.counter))){
           const nativeRight=['dad','boy','mother','man','fishSeller','flee','tRun','kRun','run','rose','beetle'].includes(k);
           const left=at.unit.dir?at.unit.dir==='left':nativeRight?flip:!flip;
-          const wait=ScenarioMotion.waitIndex(frame.cast,id,elapsed,step.actor);
           ScenarioGait.support(g,assets,extra,{x,y,h,left,
-            wait,transit:at.stride?.transit,running:at.stride?.running});
+            idle,transit:at.stride?.transit,running:at.stride?.running});
           g.restore();return;
         }
-        const clip=step.gesture?.id===id?step.gesture:line?.id===id?line.clip:null;
         const actor=clip?.slot??ScenarioMotion.poseSlot(k==='mugi'?'child':k==='emi'?'w10':k);
         const side=!['up','down'].includes(at.unit.dir);
-        if(actor!==undefined&&side&&!a&&!at.stride&&(clip||at.unit.stance||still||!step.op&&!step.reply&&!step.counter)){
+        if(actor!==undefined&&side&&!a&&!at.stride&&(clip||at.unit.stance||!acting)){
           let cel;
           if(clip){
             const index=ScenarioMotion.gestureIndex(clip,reduced.matches?1:p);
@@ -348,22 +356,22 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
           }else if(at.unit.stance){
             cel=4*ScenarioMotion.gestures[at.unit.stance].row+3;
           }else{
-            cel=ScenarioMotion.restCel(ScenarioMotion.waitIndex(frame.cast,id,elapsed,step.actor));
+            cel=ScenarioMotion.restCel(idle?.index||0);
           }
-          ScenarioGait.lead(g,assets,at.unit,actor,cel);
+          ScenarioGait.lead(g,assets,at.unit,actor,cel,idle);
           g.restore();return;
         }
         if(!a&&!at.stride&&!(id==='hero'&&step.reply)&&step.op&&
-          ScenarioGait.paintWalk(g,assets.storyWalk,k,ScenarioMotion.facing(at.unit),{x,y,h:Math.abs(h)})){
+          ScenarioGait.paintWalk(g,assets.storyWalk,k,ScenarioMotion.facing(at.unit),{x,y,h:Math.abs(h)},null,false,idle,group)){
           g.restore();return;
         }
         if(slot!==null&&!a&&(at.stride||at.unit.dir||k.startsWith('w'))){
-          ScenarioGait.cast(g,assets.people,slot,x,y,Math.abs(h),at.stride||{dir:ScenarioMotion.facing(at.unit)});
+          ScenarioGait.cast(g,assets.people,slot,x,y,Math.abs(h),at.stride||{dir:ScenarioMotion.facing(at.unit),idle});
           g.restore();return;
         }
         if(id==='hero'&&step.reply)counterattack(step,frame.cast,p);
-        else if(directory[k])sprite(pose,x,y,Math.abs(h),flip,!a&&k!=='kick'&&k!=='yKick'&&k!=='crest',a,at.stride?Math.floor(at.stride.n*2+.5)%4:0);
-        else prop(k,x,y,h,a,time);
+        else if(directory[k])sprite(pose,x,y,Math.abs(h),flip,!a&&k!=='kick'&&k!=='yKick'&&k!=='crest',a,at.stride?Math.floor(at.stride.n*2+.5)%4:0,idle,child);
+        else prop(k,x,y,h,a,time,idle);
         g.restore();
       }});
     }

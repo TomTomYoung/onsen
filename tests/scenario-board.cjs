@@ -35,9 +35,11 @@ const url='http://localhost:8173/';
       await document.fonts.load('23px Dot');
       const draw=ScenarioPlayer.draw;
       window.actual={};
+      window.liveIdle=[];
       ScenarioPlayer.draw=(ctx,beat,...rest)=>{
         draw(ctx,beat,...rest);
         const {frame,step}=beat;
+        liveIdle.push({cue:step.cue,time:rest[1],idle:rest[3]});
         if(!step.shot||actual[step.cue])return;
         const canvas=document.createElement('canvas');
         canvas.width=960;canvas.height=456;
@@ -60,6 +62,18 @@ const url='http://localhost:8173/';
     for(const ch of [0,1]){
       await p.click('.ak-grid [data-pick="'+ch+'"]');
       await p.waitForSelector('#akane .ak-foot');
+      if(ch===0){
+        await p.waitForFunction(()=>liveIdle.some(s=>s.idle>135));
+        const samples=await p.evaluate(()=>{
+          const press=key=>window.dispatchEvent(new KeyboardEvent('keydown',{key}));
+          const previous=liveIdle.at(-1);
+          for(let i=0;i<20&&liveIdle.at(-1).cue!=='help';i++)press('a');
+          return liveIdle.slice(liveIdle.indexOf(previous));
+        });
+        assert.ok(samples.length>4&&samples.at(-1).cue==='help');
+        assert.ok(samples.slice(1).every(s=>s.time===0&&s.idle===samples[0].idle));
+        await p.waitForFunction(ms=>liveIdle.at(-1).idle>ms+100,samples[0].idle);
+      }
       const actual=await p.evaluate(()=>{
         // At the end of a chapter another A would launch the next one.
         for(let i=0;i<180&&document.querySelector('#akane .ak-foot');i++){
