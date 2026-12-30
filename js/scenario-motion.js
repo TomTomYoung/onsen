@@ -3,9 +3,9 @@
 // sampled in either direction, with no per-sprite timers or playback history.
 const ScenarioMotion=(()=>{
   const profiles={
-    hero:  {idle:'hero', walk:.34,run:.54,stepBack:.43, directions:['side','up','down']},
-    akane: {idle:'akane',walk:.34,run:.54,stepBack:.51, directions:['side','up','down']},
-    child: {idle:'child',walk:.27,run:.46,directions:['side']},
+    hero:  {idle:'hero', walk:.30,run:.54,stepBack:.43, directions:['side','up','down']},
+    akane: {idle:'akane',walk:.30,run:.54,stepBack:.51, directions:['side','up','down']},
+    child: {idle:'child',walk:.29,run:.46,directions:['side']},
     family:{idle:'family',walk:.18,directions:['up']},
     grunt: {idle:'flee',run:.43,directions:['side']},
     worker:{idle:'retreat',run:.37,directions:['down']}
@@ -56,7 +56,7 @@ const ScenarioMotion=(()=>{
     const arc=arcTable(a,b,bend),distance=arc.at(-1);
     if(op==='stepBack'&&distance>h*.64)fail('stepBack exceeds one step '+id);
     const steps=op==='stepBack'?1:Math.max(1,Math.round(distance/(h*model[op])));
-    const duration=ms??(op==='stepBack'?470:steps*(op==='run'?176:285)+135);
+    const duration=ms??(op==='stepBack'?520:op==='run'?steps*176+135:steps*410+80);
     if(!Number.isFinite(duration)||duration<steps*80+60)fail('too little time for '+steps+' steps');
     const dir=face||(axis!=='side'&&castIndex(pose)!==null&&op!=='stepBack'?axis:null);
     return {pos:[x,y,left?-height:height,pose,0,dir],duration,
@@ -81,11 +81,24 @@ const ScenarioMotion=(()=>{
   }
   // Nonzero intervals for loading the leading foot and settling into the
   // authored final pose. Quadratic ramps around a constant cruise speed.
+  const ramp=.15;
   function travel(t){
-    const r=.15;
+    const r=ramp;
     if(t<r)return t*t/(2*r*(1-r));
     if(t>1-r)return 1-(1-t)*(1-t)/(2*r*(1-r));
     return (t-r/2)/(1-r);
+  }
+  // Invert travel() to step through drawings without assuming a constant
+  // speed during takeoff or braking. Camera time precedes the walk.
+  function stepFrame(motion,action,p,delta){
+    const {pan,duration}=motion,span=duration-pan;
+    const count=4*action.steps;
+    const u=clamp((p*duration-pan)/span);
+    const s=(Math.round(travel(u)*count)+delta)/count;
+    if(s<=0||s>=1)return clamp(s);
+    const d=Math.min(s,1-s)*(1-ramp);
+    const time=d<ramp/2?Math.sqrt(2*ramp*d):d+ramp/2;
+    return (pan+span*(s<.5?time:1-time))/duration;
   }
   function stride(track,u,s=travel(u)){
     const {action,a,b}=track,{steps,bend,op,sign}=action;
@@ -95,22 +108,34 @@ const ScenarioMotion=(()=>{
     const h=mix(Math.abs(a.h),Math.abs(b.h),f);
     // Each leg owns alternate ground marks. During stance the shoe's world
     // position is fixed. The other shoe swings between two such marks.
+    const at=i=>point(a,b,bend,fraction(action,i/steps));
     function foot(side){
       const index=2*Math.floor((n-side)/2)+side;
       const low=Math.max(0,index),high=Math.min(steps,index+2);
       const hold=running?.32:.51;
       const start=index<0?0:index+hold,end=index+2>steps?steps:index+2-hold;
       const v=clamp((n-start)/(end-start));
-      const at=i=>point(a,b,bend,fraction(action,i/steps));
       const l=at(low),r=at(high);
       const lift=Math.sin(Math.PI*v);
-      const x=mix(l.x,r.x,ease(v))-sign*h*(running?.082:.026)*Math.sin(2*Math.PI*v);
+      const x=mix(l.x,r.x,ease(v))-(running?sign*h*.082*Math.sin(2*Math.PI*v):0);
       const y=mix(l.y,r.y,ease(v));
       return {x,y,lift,phase:v,planted:v===0||v===1};
     }
     const feet=[foot(0),foot(1)];
     const cycle=Math.sin(n*Math.PI);
-    return {...p,h,n,feet,cycle,air:!feet.some(f=>f.planted),running,sign,
+    // The drawn feet and the root advance on the SAME exposure. Never
+    // translate a held cel between two footfalls. Keep the continuous
+    // coordinates for stage logic, path clearance and other attachments.
+    let drawing=null;
+    if(!running){
+      const tick=Math.round(n*4);
+      const sample=tick/4;
+      const size=mix(Math.abs(a.h),Math.abs(b.h),fraction(action,sample/steps));
+      drawing={...at(sample),h:size,plant:at(Math.round(sample)).x,
+        tick,rest:tick===0||tick===steps*4,
+        maxShift:Math.min(size*.03,Math.abs(b.x-a.x)/(steps*10))};
+    }
+    return {...p,h,n,drawing,dx:b.x-a.x,dy:b.y-a.y,feet,cycle,air:!feet.some(f=>f.planted),running,sign,
       strength:ease(clamp(Math.min(u,1-u)*6)),axis:action.axis,rig:action.rig,op};
   }
 
@@ -186,5 +211,5 @@ const ScenarioMotion=(()=>{
     return {x:pos.x,y:pos.y,p:u,unit:b,alpha:1,dx:b.x-a.x,
       walking:!!gait,gait};
   }
-  return {compile,plan,sample,castIndex,directions,facing,turn,stepsFor,sheetStride,strike};
+  return {compile,plan,sample,stepFrame,castIndex,directions,facing,turn,stepsFor,sheetStride,strike};
 })();

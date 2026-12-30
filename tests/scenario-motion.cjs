@@ -73,10 +73,42 @@ const root=path.resolve(__dirname,'..');
         if(snapshot!==JSON.stringify(sample(.63)))throw Error('unstable seek');
         results.push([step.cue,op,poses.size]);
       }
+      // Measure the supporting sole in the rendered alpha mask. Logical
+      // foot marks alone cannot detect a misregistered source drawing.
+      for(const rig of ['hero','akane','child']){
+        const scene=Scenario.define({stage:'shoes',title:'接地',actors:{a:'役'},rigs:{a:rig}},s=>{
+          s.cut('start','play','広場',{a:[160,330,180,rig]});
+          s.walk('out','a',{to:[700,330]});
+          s.walk('back','a',{to:[160,330]});
+        });
+        for(const {step} of ScenarioPlayer.rehearse(scene).beats.slice(1)){
+          const {action,motion}=step,track=motion.tracks.a;
+          let p=0;
+          for(let i=1;i<action.steps*4;i++){
+            p=ScenarioMotion.stepFrame(motion,action,p,1);
+            if(i%4===2)continue; // On heel strike both shoes can touch.
+            const m=ScenarioMotion.sample(track,p).gait;
+            const mark=track.a.x+Math.round(i/4)*(track.b.x-track.a.x)/action.steps;
+            ctx.clearRect(0,0,210,210);
+            ctx.save();ctx.translate(105-mark,180-m.y);
+            draw(ctx,art,m);ctx.restore();
+            const px=ctx.getImageData(0,176,210,5).data;
+            // The next heel may be just above ground already. Follow
+            // only the connected flat sole crossing the planted mark.
+            const mask=new Uint8Array(210);
+            for(let j=3;j<px.length;j+=4)if(px[j]>185)mask[(j>>2)%210]=1;
+            let l=105,r=105;
+            while(mask[l-1])l--;
+            while(mask[r+1])r++;
+            if(r-l<15||Math.abs((l+r)/2-105)>6)
+              throw Error([rig,step.cue,i,l,r,'planted sole offset'].join(' '));
+          }
+        }
+      }
       return results;
     });
     assert.deepEqual(errors,[]);
     assert.equal(checks.length,20);
-    console.log(checks.length,'routes, stance, airtime, normalized silhouettes, clearance and endpoints OK');
+    console.log(checks.length,'routes, stance, airtime, normalized silhouettes, rendered soles, clearance and endpoints OK');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
