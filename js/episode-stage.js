@@ -230,6 +230,7 @@ const EpisodeStage=(()=>{
     return linked;
   }
   function plan(id,step,before,after,reduced=false){
+    if(step.cue&&step.op)return ScenarioMotion.plan(step,before,after,reduced);
     const base=step.ms||step.effectMs||(step.attack?510:step.move?450:0);
     const normal={duration:base};
     if(step.cut||step.map||step.attack||step.fx||step.film||step.timer)return normal;
@@ -278,11 +279,12 @@ const EpisodeStage=(()=>{
   }
   function sample(motion,k,p,old,next,reduced){
     const track=motion?.tracks?.[k];
-    if(reduced)return next?{unit:next,x:next.x,y:next.y,p:1,walking:false,alpha:1}:null;
+    if(reduced||motion?.fixed&&!track)return next?{unit:next,x:next.x,y:next.y,p:1,walking:false,alpha:1}:null;
     if(!track&&!next)return null;
     const {a,b,beat,enter,leave}=track||{a:old||next,b:next};
     const u=beat?clamp((p*motion.duration-beat.start)/(beat.end-beat.start),0,1):p;
     if(enter&&u===0||leave&&u===1)return null;
+    if(track?.action)return ScenarioMotion.sample(track,u);
     const f=ease(u);
     let unit=u===0?a:b;
     if(u>0&&u<1&&a.h*b.h>0&&a.h!==b.h&&a.k===b.k)unit={...b,h:a.h+(b.h-a.h)*f};

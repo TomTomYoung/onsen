@@ -33,7 +33,7 @@ const ScenarioInspector=(()=>{
       text(ctx,s.options.map(([v],i)=>'ＡＳＤＦ'[i]+'　'+v).join('　　 '),28,550,900,20,'#fff6df');
     }
   }
-  // pose and pause have no individual calls in the first two chapters.
+  // Small isolated examples for stationary poses and a silent wait.
   function examples(){
     return Scenario.define({stage:'example',title:'練習用　ポーズと間',actors:{hero:'悠介'}},s=>{
       s.cut('exampleStart','west','噴水広場',{hero:[430,360,170]});
@@ -43,7 +43,7 @@ const ScenarioInspector=(()=>{
     });
   }
   const labels={
-    cut:'場面を切り替える',enter:'登場させる',move:'移動する',face:'向きを変える',
+    cut:'場面を切り替える',enter:'登場させる',walk:'歩く',run:'走る',stepBack:'一歩下がる',slide:'小物を動かす',act:'戦闘動作',face:'向きを変える',
     pose:'ポーズを変える',stage:'複数の配置を変える',exit:'退場させる',camera:'カメラを動かす',
     pause:'そのまま待つ',say:'画面内で話す',voice:'画面外から話す',
     offer:'差し出す',receive:'受け取る',give:'手渡す',put:'置く',open:'開ける',
@@ -52,7 +52,7 @@ const ScenarioInspector=(()=>{
   const items={pouch:'集金袋',shooting:'射的の封筒',goldfish:'金魚すくいの封筒',cotton:'綿あめの封筒',box:'箱',paper:'魚屋のメモ',envelope:'封筒',envelopes:'封筒三通'};
   const hand='品物、渡す人、受け取る人、時間、配置、設定';
   const signature={
-    cut:'背景、場所、配置、カメラ、合成絵',enter:'人物、位置、時間、設定',move:'対象、位置、時間、設定',
+    cut:'背景、場所、配置、カメラ、合成絵',enter:'人物、位置、時間、設定',walk:'人物、経路と停止姿勢',run:'人物、経路と停止姿勢',stepBack:'人物、退く位置と向き',slide:'小物、位置、時間、設定',act:'人物、動作、姿勢、時間、設定',
     face:'人物、方向、時間',pose:'人物、絵、時間、設定',stage:'時間、配置、設定',exit:'人物、時間',
     pause:'時間',camera:'カメラ、時間',say:'人物、台詞、設定',voice:'人物、台詞、設定',
     offer:hand,receive:hand,give:hand,open:'容器、所有者、時間、配置、設定',
@@ -116,15 +116,28 @@ const ScenarioInspector=(()=>{
     const line=step.who||name(step.actor);
     const {item,giver,recipient}=step;
     const obj=items[item]||item;
+    const route=()=>{
+      const {id,bend,rig}=step.action;
+      const label=rig==='family'?'手をつないだ三人':name(id);
+      const goal=to.cast[id],start=from.cast[id];
+      const verb={walk:'歩きます',run:'走ります',stepBack:'一歩下がります'}[op];
+      const way=typeof row.args[2].to==='string'?row.args[2].to+' ':'';
+      change('足元の位置',xy(start),way+xy(goal));
+      change('立ち姿',start.k+' ／ '+(start.h<0?'左':'右'),goal.k+' ／ '+(goal.h<0?'左':'右'));
+      const path=bend?'途中で'+Math.abs(bend)+' px '+(bend>0?'手前':'奥')+'を通ります。':'';
+      return label+'が'+xy(goal)+'まで'+verb+'。'+path+'停止してから次の命令に進みます。';
+    };
     const intro={
       cut:()=>step.place+'で人物と小物を配置し直します。',
-      enter:()=>name(row.args[1])+'を指定位置に配置します。画面外から歩かせるときは次の move で動かします。',
-      move:()=>name(row.args[1])+'を動かします。次の命令は移動が終わってから始まります。',
+      enter:()=>name(row.args[1])+'を指定位置に配置します。画面外から歩かせるときは次の walk か run で動かします。',
+      walk:route,run:route,stepBack:route,
+      slide:()=>name(row.args[1])+'だけを指定した位置まで動かします。',
+      act:()=>name(row.args[1])+'が'+({brace:'身構えます。',lunge:'踏み込んで攻撃します。',recoil:'反動で後ろに下がります。'})[step.action.op],
       pose:()=>name(row.args[1])+'の足元を固定して絵を替えます。',
       face:()=>name(row.args[1])+'を'+(row.args[2]==='left'?'左':'右')+'に向けます。高さの符号が反転方向を決めます。',
       pause:()=>step.ms+' ミリ秒、人物とカメラを動かさずに待ちます。',
       stage:()=>step.fx?.[0]==='flash'?'閃光に合わせて人物の絵と配置を切り替えます。':'一つの命令で指定した絵と配置を更新します。',
-      exit:()=>name(row.args[1])+'の配置を解除します。画面の外へ歩く動作は直前の move で指定します。',
+      exit:()=>name(row.args[1])+'の配置を解除します。画面の外へ歩く動作は直前の walk か run で指定します。',
       camera:()=>'人物の位置を保ち、カメラの中心と倍率を切り替えます。',
       say:()=>line+'の台詞を表示し、決定を待ちます。',
       voice:()=>step.who?'人物を配置せずに「'+step.who+'」の声を出せます。':'話者名を伏せ、画面外の声だけを聞かせます。',
@@ -176,6 +189,7 @@ const ScenarioInspector=(()=>{
     const old=from?.cast||{};
     for(const id of new Set([...Object.keys(to.cast),...Object.keys(old)])){
       const a=old[id],b=to.cast[id];
+      if(step.action?.steps&&step.action.id===id)continue;
       if(pose(a)!==pose(b))change(name(id),pose(a),pose(b));
     }
     for(const [id,parent] of Object.entries(world.linked)){
@@ -218,6 +232,16 @@ const ScenarioInspector=(()=>{
               <button id="si-after">実行後</button>
             </div>
             <div class="si-meta"><span id="si-state"></span><span id="si-duration"></span></div>
+            <div id="si-motion" hidden>
+              <div class="si-tools">
+                <button id="si-backframe" aria-label="1コマ戻す">−1コマ</button>
+                <button id="si-forwardframe" aria-label="1コマ進む">＋1コマ</button>
+                <select id="si-rate" aria-label="再生速度"><option value="1">等速</option><option value="0.5">½ 倍速</option><option value="0.25">¼ 倍速</option></select>
+                <button id="si-loop" aria-pressed="false">反復</button>
+              </div>
+              <output id="si-phase"></output>
+            </div>
+            <div id="si-picks" aria-label="動作を選ぶ"></div>
             <div id="si-rounds" aria-label="標準の戦闘手順"></div>
           </div>
           <div class="si-detail">
@@ -245,6 +269,8 @@ const ScenarioInspector=(()=>{
     }
     function render(beat,p,label){
       const screen=$('screen');
+      const height=beat?.step.ms?456:600;
+      if(screen.height!==height)screen.height=height;
       if(beat)paint(screen,beat,p);
       else{
         const g=screen.getContext('2d');
@@ -258,6 +284,16 @@ const ScenarioInspector=(()=>{
       $('time').value=Math.round(n*1000);
       render(r.beat||r.before,n,r.photo?'想定図 · '+r.photo.title:
         r.step.visit?'操作をフィールドに戻す':r.beat.step.motion.duration?'動作　'+Math.round(n*100)+'%':'命令の表示');
+      const action=r.step.action;
+      if(action?.steps){
+        const id=action.id;
+        const at=EpisodeStage.sample(r.beat.step.motion,id,n,r.beat.prev.cast[id],r.beat.frame.cast[id],reduced);
+        const g=at.gait;
+        const left=g?.sign<0?1:0;
+        const contact=g?.air?'空中':g?.feet.every(f=>f.planted)?'両足接地':g?.feet[left].planted?'左足接地':'右足接地';
+        const phase=g?Math.min(action.steps,1+Math.floor(g.n))+' / '+action.steps+' 歩　'+(action.axis==='side'&&['child','akane','hero'].includes(action.rig)?contact:''):at.p===0?'開始前':'停止';
+        $('phase').textContent=phase+'　足元 ('+Math.round(at.x)+', '+Math.round(at.y)+')';
+      }else $('phase').textContent='';
       if(r.beat?.step.motion.duration)$('duration').textContent=Math.round(n*r.beat.step.motion.duration)+' / '+Math.round(r.beat.step.motion.duration)+' ms';
     }
     function play(){
@@ -265,10 +301,15 @@ const ScenarioInspector=(()=>{
       const r=row(),ms=r.beat?.step.motion.duration;
       if(!ms)return;
       if(progress>=1)progress=0;
-      const start=performance.now()-ms*progress;
+      const span=ms/Number($('rate').value);
+      let start=performance.now()-span*progress;
       $('play').textContent='停止';
       const tick=t=>{
-        scrub(Math.max(0,Math.min(1,(t-start)/ms)));
+        scrub(Math.max(0,Math.min(1,(t-start)/span)));
+        if(progress===1&&$('loop').getAttribute('aria-pressed')==='true'){
+          if(t-start>=span+420)start=t;
+          raf=requestAnimationFrame(tick);return;
+        }
         if(progress<1)raf=requestAnimationFrame(tick);
         else stop();
       };
@@ -309,6 +350,9 @@ const ScenarioInspector=(()=>{
         };
         $('rounds').append(button);
       });
+      $('motion').hidden=!ms;
+      $('phase').hidden=!step.action?.steps;
+      for(const b of $('picks').children)b.setAttribute('aria-pressed',String(b.dataset.cue===step.cue&&Number(b.dataset.chapter)===r.ch));
       $('time').disabled=$('play').disabled=!ms;
       $('duration').textContent=ms?'':step.task?'標準の戦闘手順':step.visit?'フィールド移動':step.options?'決定待ち':'台詞送り';
       $('after').textContent=step.visit?'到着先':r.photo?'指定時点':step.task?'戦闘後':step.options?'決定後':'実行後';
@@ -326,7 +370,8 @@ const ScenarioInspector=(()=>{
         if(!group||group.label!==r.title){
           group=document.createElement('optgroup');group.label=r.title;$('cue').append(group);
         }
-        const detail=r.photo?.title||r.step.body||r.step.place||r.step.cue;
+        const detail=r.photo?.title||r.step.body||r.step.place||
+          (r.step.action?.steps?(r.step.world.names[r.step.action.id]||'三人')+' ／ '+r.step.cue:r.step.cue);
         group.append(new Option(String(r.pos+1).padStart(3,'0')+'  s.'+r.op+'　'+detail,String(i)));
       }
       select(Math.max(0,list.indexOf(keep)));
@@ -339,11 +384,25 @@ const ScenarioInspector=(()=>{
     $('next').onclick=()=>select(index+1);
     $('time').oninput=()=>{stop();scrub(Number($('time').value)/1000)};
     $('play').onclick=play;
+    $('rate').onchange=()=>{if(raf){stop();play()}};
+    $('loop').onclick=()=>{
+      const on=$('loop').getAttribute('aria-pressed')==='false';
+      $('loop').setAttribute('aria-pressed',String(on));
+      if(on&&!raf)play();
+    };
+    function frame(d){
+      const ms=row().beat?.step.motion.duration;
+      if(!ms)return;
+      stop();scrub(Math.min(1,Math.max(0,progress+d*1000/(30*ms))));
+    }
+    $('backframe').onclick=()=>frame(-1);
+    $('forwardframe').onclick=()=>frame(1);
     $('before').onclick=()=>{
       stop();progress=0;$('time').value=0;
       const r=row();
       if(r.photo&&r.beat.step.motion.duration){scrub(0);return}
       $('duration').textContent='';
+      if(r.step.action?.steps)$('phase').textContent='開始前';
       render(r.before,1,r.before?'命令の直前':'章の開始前');
     };
     $('after').onclick=()=>{
@@ -384,7 +443,15 @@ const ScenarioInspector=(()=>{
         if(count)$('op').add(new Option('s.'+op+'　'+label+' ('+count+')',op));
       }
       const current=all.find(r=>r.ch===ch&&r.step.cue===cue);
-      filter('',current||all.find(r=>r.op==='move'&&r.step.cue==='stepAside'));
+      for(const [chapter,key,title] of [[0,'walkWest','歩く'],[0,'stop','悠介の走り'],[0,'reach','母親の走り'],
+        [0,'stepAside','一歩下がる'],[0,'runToMother','麦の走り'],[0,'walkHome','三人で帰る'],[1,'runAway','男の逃走']]){
+        const b=document.createElement('button');
+        b.textContent=title;b.dataset.cue=key;b.dataset.chapter=chapter;
+        b.onclick=()=>filter('',all.find(r=>r.ch===chapter&&r.step.cue===key));
+        $('picks').append(b);
+      }
+      if(!current&&!reduced)$('loop').setAttribute('aria-pressed','true');
+      filter('',current||all.find(r=>r.op==='run'&&r.step.cue==='runToMother'));
       $('loading').hidden=true;$('body').hidden=false;
     }).catch(err=>{
       $('loading').textContent='命令を読み込めませんでした。'+err.message;

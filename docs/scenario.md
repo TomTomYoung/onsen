@@ -6,29 +6,37 @@
 
 ## ゲーム内で命令を試す
 
-「イベント確認 → シナリオAPI」から開く。茜編の序１・序２の再生中は画面上の「API · s.move」などを押すか、I キーで現在の命令を開く。確認中は元の再生が止まる。戻るボタンか Esc で元の場面を続けられる。想定図の「API 確認」からもそのコマに対応する命令を開ける。
+「イベント確認 → シナリオAPI」から開く。茜編の序１・序２の再生中は画面上の「API · s.run」などを押すか、I キーで現在の命令を開く。確認中は元の再生が止まる。戻るボタンか Esc で元の場面を続けられる。想定図の「API 確認」からもそのコマに対応する命令を開ける。
 
 左の選択欄では命令の種類を絞り込み、隣の選択欄では実行箇所を選ぶ。矢印で前後に送り、「台本順に戻す」で絞り込みを解除する。コード欄には実際の引数を表示する。たとえば変数で渡したカメラの設定は数値の配列に展開される。実行前と実行後を比較し、時間のある動作は再生、停止、スライダーで途中の位置を確認する。
 
-序１と序２の210命令と24か所の `shot` を台本の順に収録。単独の `pose` と `pause` は練習用の場面に分けている。`battle` は標準の操作例で各手の直前を確認できる。`visit` ではフィールドの移動を省略し、「到着先」で次の場面を表示する。
+序１と序２の210命令と24か所の `shot` を台本の順に収録。命令は全24種類。練習用の4件には `pause` を含む。`battle` は標準の操作例で各手の直前を確認できる。`visit` ではフィールドの移動を省略し、「到着先」で次の場面を表示する。
 
 例として `offer` の「offerBag」を選んで台本順に戻し、`receiveBag`、`gone`、`openBag` まで進める。集金袋を差し出してから手渡すまでの所有者と、開封時に三通の封筒が悠介の手元に移る様子を確認できる。
+
+## 人物の動作を指定する（API 第2版）
+
+人物の歩行は `walk`、駆け寄る動作は `run`、一歩退く動作は `stepBack` で書く。旧版の `move` は廃止した。絵の位置だけを動かす `slide` は小物専用。構えや反動は `act`、足元を動かさず電話を出すときは `pose` を使う。
+
+「シナリオAPI」を単独で開くと麦の走行を反復する。「一歩下がる」「麦の走り」の順に見れば、先に悠介が道を空けることを確認できる。等速、1/2速、1/4速を選べる。コマ送りは台本上の1/30秒。走行時の足の状態は横向きで関節を描く人物に表示する。端末の動きを減らす設定では自動再生を止め、終了状態を表示する。
 
 ## 一場面を書く
 
 ```js
 const square = Scenario.define({
   stage:'example.square',title:'遊び場',
-  actors:{hero:'悠介',mugi:'女の子',akane:'女の人'}
+  actors:{hero:'悠介',mugi:'女の子',akane:'女の人'},
+  rigs:{hero:'hero',mugi:'child',akane:'akane'},
+  marks:{mother:[568,365,155],clearPath:[274,275,140],besideMother:[480,374,108]}
 },s=>{
   s.cut('start','play','遊び場',{hero:[258,370,-152,'look'],mugi:[115,366,109,'child']});
   s.voice('call','akane','麦！',{as:'女の声',reveal:{mugi:'麦'}});
   s.shot('母親の声');
   s.enter('entrance','akane',[1070,351,161,'momRun'],210);
-  s.move('arrival','akane',[589,348,161],510);
+  s.run('arrival','akane',{to:'mother'});
   s.say('answer','mugi','お母さん！');
-  s.move('stepAside','hero',[274,309,145],350);
-  s.move('reunion','mugi',[466,378,108],710,{lanes:{mugi:22}});
+  s.stepBack('stepAside','hero',{to:'clearPath',face:'right',pose:'look'});
+  s.run('runToMother','mugi',{to:'besideMother',bend:38});
   s.shot('麦が駆け寄る',0.65);
 });
 ```
@@ -42,7 +50,12 @@ const square = Scenario.define({
 | 命令（先頭の合図名を省略） | 用途 |
 | --- | --- |
 | `cut(map,place,poses,cam,group)` | 場所と配置を切り替える。配置は人物IDや小物IDから位置への対応表。 |
-| `enter(id,pos,ms,opts)` / `move(id,pos,ms,opts)` | 登録と移動。歩いて登場する人物は画面外に登録し、次に画面内へ移動させる。 |
+| `enter(id,pos,ms,opts)` | 初期位置に置く。画面外から登場させるときは続けて `walk` または `run` を書く。 |
+| `walk(id,route)` | 歩幅から歩数を決める。必ずどちらかの足を地面に残す。 |
+| `run(id,route)` | 踏み切りと両足が浮く区間を含む走行。 |
+| `stepBack(id,route)` | 一歩だけ退く。始点と終点の平均身長の64％を超える経路はエラー。 |
+| `slide(id,to,ms,opts)` | 小物だけを指定位置に移す。受け渡しは所有者を更新する専用命令を使う。 |
+| `act(id,kind,pos,ms,opts)` | 構え `brace`、踏み込み `lunge`、反動 `recoil` の短い戦闘動作。 |
 | `face(id,'left' または 'right',ms)` / `pose(id,sprite,ms,opts)` | 向きや絵を足元の位置を変えずに更新する。 |
 | `exit(id,ms)` | 退場を確定する。歩いて去る場合は直前に画面外へ動かす。 |
 | `stage(ms,poses,opts)` | 変身、二人一組の絵、配置の一括変更。抱擁なら `remove:['mugi'],group:{mugi:'akane'}` で麦も話せる。 |
@@ -56,11 +69,25 @@ const square = Scenario.define({
 | `battle(config)` | 既存の対戦処理を呼ぶ。相手は `foe`、二人目は任意の `partner`。茜編では防御、反撃、敗北、再戦をゲーム側が処理する。 |
 | `shot(title,progress=1)` | 合図名の不要な注記。直前の命令の0〜1の時点を想定図にする。ゲームの命令数は変わらない。 |
 
-`opts` には `cam`、`lanes`（横切る際の縦方向の迂回量）、`order`、`sound`、`music`、`fx`、`remove`、`group` を指定できる。絵のIDと背景は既存の [AkaneArt](../js/akane-art.js) を使う。小物の描画用IDは `props`、所有者を追う物は `items` に宣言する。絵に描き込まれている小物を単独で動かすときは、持ち手を空手の絵に差し替える。
+`route.to` には章の `marks` に登録した名前、または `[x,y,身長]` を渡す。身長は正の値で、省略時は直前の身長を保つ。`bend` は経路の中央で手前へ迂回する量。奥へ回る場合は負にする。`face` と `pose` で停止時の向きと姿勢を指定する。`ms` を省くと歩数から時間を求める。カメラを同時に指定すると先に240ミリ秒で画角を決める。
+
+`rigs` は人物IDと動作可能な絵の対応表。未登録の動作や方向を指定すると、台本を読み込む時点で章と合図名を含むエラーになる。
+
+| 絵 | 対応する動作と方向 |
+| --- | --- |
+| `hero`、`akane` | 歩行、走行、一歩後退。横と奥行きの両方。 |
+| `child` | 横向きの歩行と走行。 |
+| `family` | 手をつないで奥へ歩く三人。 |
+| `grunt` | 横向きに走る戦闘員。 |
+| `worker` | 手前へ走る作業服の男。 |
+
+`opts` には命令ごとに `cam`、`sound`、`music`、`fx`、`remove`、`group` を指定できる。絵のIDと背景は既存の [AkaneArt](../js/akane-art.js) を使う。小物の描画用IDは `props`、所有者を追う物は `items` に宣言する。絵に描き込まれている小物を単独で動かすときは、持ち手を空手の絵に差し替える。
 
 ## 実行と検査
 
 [Scenario.define](../js/scenario.js) が宣言をプレーンデータに変換し、重複した合図、画面外の通常発話、未登場の相手、受け渡しの矛盾などを章名と合図名付きで報告する。演出の意味や絵同士の重なりは想定図と実機で確認する。
+
+[ScenarioMotion](../js/scenario-motion.js) は経路の長さと身長から足を置く位置を決める。歩行と走行で異なる接地時間を使い、同じ進行率では再生速度や再生順によらず同じ姿勢を返す。[ScenarioGait](../js/scenario-gait.js) は横向きの走行では腕と脚を別々に描き、奥行き方向の悠介と茜や逃走する戦闘員には方向別のコマを使う。別の絵への切り替えは `pose` や `stage` の担当で、しゃがみ込みやお辞儀の中間姿勢は自動生成しない。
 
 [ScenarioPlayer](../js/scenario-player.js) の `prepare` は現在のコマと移動計画を作る。`draw` と `dialogue` を両画面で共用する。`advance` に入力を渡すと戦闘や確認操作が進む。想定図は `rehearse` が独立した状態で同じ処理を実行し、戦闘では標準の操作例で決着させる。移動先までのフィールド操作と反撃中の入力演出は本編で確認する。
 
@@ -69,6 +96,7 @@ const square = Scenario.define({
 ```sh
 node tools/revision.cjs
 node tests/scenario.cjs
+node tests/scenario-motion.cjs
 node tests/episode-stage.cjs
 node tests/story-script.cjs
 node tests/scenario-board.cjs

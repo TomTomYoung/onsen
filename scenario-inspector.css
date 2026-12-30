@@ -77,3 +77,8 @@
 #si-code .si-fn{color:#a5bbfc}
 #si-args{font:13px/1.55 Dot,sans-serif;color:#afc1d5;margin:0 0 5px;overflow-wrap:anywhere}
 @media(min-width:921px){#scenarioApi .si-work{min-height:min(540px,69dvh)}}
+#scenarioApi .si-tools,#si-picks{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:9px}
+#scenarioApi .si-tools button,#scenarioApi .si-tools select,#scenarioApi #si-picks button{font-size:13px;padding:6px 9px;min-height:32px;width:auto}
+#scenarioApi button[aria-pressed="true"]{background:#194749;color:#a3fff0;border-color:var(--accent)}
+#si-phase:not([hidden]){display:block;margin-top:8px;font-size:14px;font-variant-numeric:tabular-nums;color:#ffce93}
+#si-picks{border-top:1px solid var(--line);padding-top:10px;margin-top:13px}
