@@ -17,7 +17,7 @@ const path=require('node:path');
       const canvas=document.createElement('canvas');
       canvas.width=960;canvas.height=456;
       const ctx=canvas.getContext('2d'),calls=[];
-      const image=ctx.drawImage.bind(ctx);
+      const image=ctx.drawImage.bind(ctx),cels=[];
       ctx.drawImage=(img,...args)=>{
         if(img.width===264&&img.height===10416)calls.push(['walk',...args]);
         if(img.width===1600&&img.height===1040){
@@ -29,10 +29,14 @@ const path=require('node:path');
           calls.push(['pose',Math.floor(args[0]/800),4*args[1]/208+(args[0]/200)%4,m.e,m.f]);
         }
         if(img.width===3200&&img.height===3920)calls.push(['attack',...args]);
+        if([2880,912,1568,1728].includes(img.width)){
+          const m=ctx.getTransform();
+          cels.push({sheet:img,width:img.width,col:args[0]/args[2],row:args[1]/args[3],x:m.e,y:m.f});
+        }
         image(img,...args);
       };
       const render=(beat,p)=>{
-        calls.length=0;ScenarioPlayer.draw(ctx,beat,p);
+        calls.length=cels.length=0;ScenarioPlayer.draw(ctx,beat,p);
         return calls.at(-1);
       };
       const verify=(ok,hint)=>{if(!ok)throw Error(hint)};
@@ -141,6 +145,64 @@ const path=require('node:path');
       const scream=reels[0].beats.find(b=>b.step.cue==='scream');
       for(const [clock,cel] of [[0,24],[720,25],[1540,26],[1600,27],[1790,24]]){
         verify(renderPose(scream,1,clock)[2]===cel,'missing idle animation');
+      }
+      const cel=(beat,p,w)=>{
+        render(beat,p);
+        const result=cels.find(a=>a.width===w);
+        verify(result,'missing sheet '+w+' at '+beat.step.cue+' '+p);
+        return result;
+      };
+      const residents=new Map(),costumes=new Map();
+      function checkRow(rows,slot,size,frame){
+        const index=Math.floor(slot/size);
+        if(!rows.has(index))rows.set(index,frame.sheet);
+        verify(rows.get(index)===frame.sheet&&slot%size===frame.row,'wrong row '+slot);
+      }
+      for(let i=0;i<29;i++){
+        const beats=ScenarioPlayer.rehearse(ScenarioInspector.basics(i+3)).beats.slice(1);
+        verify(beats.length===7,'resident motions '+i);
+        const used=new Set();
+        for(const beat of beats){
+          const clip=beat.step.gesture;
+          verify(clip.slot===i+3,'role '+i);
+          for(const f of clip.frames){
+            const a=cel(beat,(f.end-.5*f.ms)/clip.total,2880);
+            checkRow(residents,i,5,a);used.add(a.col);
+          }
+          verify(cel(beat,1,2880).col===0,'resident did not recover '+i);
+        }
+        verify(used.size===20,'resident missing cels '+i);
+      }
+      for(let i=0;i<72;i++){
+        const [,enter,wait,exit,off]=ScenarioPlayer.rehearse(ScenarioInspector.entrance(i)).beats;
+        const used=new Set();
+        for(const p of [.0,.31,.73]){
+          const a=cel(wait,p,912);
+          checkRow(costumes,i,24,a);
+          verify(a.x===488&&a.y===367,'idle drift '+i);used.add(a.col);
+        }
+        verify(used.has(4)&&used.has(5),'static wait '+i);
+        for(const beat of [enter,exit]){
+          const sprint=i===48&&beat===exit,frames=new Set();
+          for(let j=1;j<32;j++){
+            const a=cel(beat,j/32,sprint?1568:912);
+            if(sprint)verify(a.row===3,'wrong runner');
+            else checkRow(costumes,i,24,a);
+            frames.add(a.col);
+          }
+          verify(frames.size===(sprint?8:4),'incomplete '+beat.step.cue+' '+i);
+        }
+        verify(!off.frame.cast.actor,'actor still present '+i);
+      }
+      verify(new Set(residents.values()).size===6&&new Set(costumes.values()).size===3,'reused atlas');
+      for(const [cue,row,n] of [['embrace',0,6],['checkArms',1,4],['bow',2,6],['disbelief',3,6]]){
+        const beat=reels[0].beats.find(b=>b.step.cue===cue);
+        const count=new Set();
+        for(let i=0;i<24;i++){
+          const a=cel(beat,i/24,1728);
+          verify(a.row===row,'wrong reunion row '+cue);count.add(a.col);
+        }
+        verify(count.size===n,'reunion cels '+cue);
       }
       const original=ScenarioGait.emotion,moods=[];
       ScenarioGait.emotion=(g,a,name,p,reduced)=>{moods.push(name);original(g,a,name,p,reduced)};

@@ -511,12 +511,12 @@ const Akane = (() => {
     }
     if(book){
       const duration=step.motion.duration;
-      EpisodeArt.draw(ctx,book,chapters[run.ch],run.frame,prev,step,duration?Math.min(1,clock/duration):1,performance.now(),step.stats);
+      EpisodeArt.draw(ctx,book,chapters[run.ch],run.frame,prev,step,duration?Math.min(1,clock/duration):1,clock,step.stats);
       EpisodeGames.draw(ctx,step);return;
     }
     const p=step.motion.duration?Math.min(1,clock/step.motion.duration):1;
     if(chapters[run.ch].scripted)return ScenarioPlayer.draw(ctx,{frame:run.frame,prev,step},p,clock,seconds);
-    AkaneArt.draw(ctx,run.frame,prev,step,p,performance.now(),seconds);
+    AkaneArt.draw(ctx,run.frame,prev,step,p,clock,seconds);
   }
   let lastTime=0;
   function tick(t){

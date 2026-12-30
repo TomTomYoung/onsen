@@ -257,7 +257,7 @@ const AkaneStory = (() => {
   cue('battle');
   say("男|な、なんだあれは……！！　逃げろ！");
   go(800,'man -140 396,mother -55 339,friend 993 377,kid 908 366',[490,285,1.08]);
-  pass({man:86,mother:-122},['man','mother','friend','kid']);
+  pass({man:152,mother:-122},['man','mother','friend','kid']);
   cut('G',bridge,'friend:tRun 64 342 91,kid:kRun -16 359 89,baton 522 359,beetle 93 268 157,barrier 805 342',[303,279,1.22]);
   go(1000,'friend 633 361,kid 538 358,beetle 298 362',[540,284,1.28]);
   say("悠介|鉄平、そっち行ける？",

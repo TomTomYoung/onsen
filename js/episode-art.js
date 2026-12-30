@@ -59,7 +59,7 @@ function loadImage(key){
   return cache.get(key);
 }
 async function load(book){
-  const sheets=new Set(['walkCast','partyAttacks','battleCast','battleFoes','homeProps','fieldProps','ridgeFoes','extra','old','D','s0','s1','s2']);
+  const sheets=new Set([...Object.keys(ScenarioMotion.sheets()),'storyPoses','walkCast','partyAttacks','battleCast','battleFoes','homeProps','fieldProps','ridgeFoes','extra','old','D','s0','s1','s2']);
   const views=Object.values(layouts).filter(view=>view.n===book.k);
   if(book.k===23)sheets.add('residence');
   for(const shot of [...book.shots,...views]){
@@ -215,11 +215,34 @@ function drawKenji(x,y,h,flip,back){
  pixels(back?kenjiBare:kenjiFoot,-8,back?-7:-9);
  g.restore();
 }
-function setPiece(s,d,shot,stride){
+function setPiece(s,d,shot,stride,acting){
  if(!s)return;let [t,...extra]=s.split('~');let [m,sx,sy,sh,sz]=t.split(','),x=+sx,y=+sy,h=+sh||98,z=+sz||0;
  if(m==='tag'||m==='panel'||m==='note'||m==='card'){let str=extra.join(' ').replace(/_/g,' ');if(m==='tag')label(str,x,y,'#ffdf92',Math.min(20,+sh||17));else if(m==='card')box(x,y,h,+sz||52,str);else notice(x,y,str,m==='note');return}
  let key=m.replace(/[-*!^?+]/g,'');key=spriteId(key,d.k);
  if(d.k===5&&key==='dad'&&shot&&shot.stage!=='kaori.16')return drawKenji(x,y,h,m.includes('-'),shot.stage==='kaori.14');
+ const costume=ScenarioMotion.supportingSlot(key);
+ const role=ScenarioMotion.poseSlot(key);
+ const upright=!/[+^]/.test(m);
+ if(acting&&upright&&!(d.k===5&&key==='gh')&&
+   (costume!==undefined||role!==undefined&&!stride)){
+   g.save();
+   if(m.includes('?'))g.globalAlpha*=.45;
+   const flip=m.includes('-');
+   if(costume!==undefined){
+     const right=['mother','mugi','dad','boy','guest','matron'].includes(key);
+     ScenarioGait.support(g,assets,costume,{x,y,h,left:right?flip:!flip,wait:acting.wait,
+       transit:stride?.transit,running:stride?.running});
+   }else{
+     const clip=acting.clip;
+     const cel=clip?clip.frames[ScenarioMotion.gestureIndex(clip,acting.progress)].cel:
+       ScenarioMotion.restCel(acting.wait);
+     ScenarioGait.lead(g,assets,{x,y,h:flip?-h:h},role,cel);
+   }
+   g.restore();
+   if(m.includes('!'))pin(x,y-h-14);
+   if(m.includes('*'))ret(x,y-h*.50,Math.max(22,h*.48));
+   return;
+ }
  if(stride&&!m.includes('^')&&/^[wb]\d+$/.test(key)){
    g.save();if(m.includes('?'))g.globalAlpha*=.45;
    ScenarioGait.cast(g,assets.walkCast,Number(key.slice(1)),x,y,h,stride);
@@ -302,9 +325,15 @@ function frame(shot,prev,step){
   return {cast,cam,layout,cue:step.decor??(step.layout||step.cut?undefined:prev.cue),map:view?.map||shot.map,place:step.place||(!step.layout&&carry.place)||view?.head||shot.loc,music:step.music||prev.music||'town',
     hideInk:step.hideInk??carry.hideInk,shutter:step.shutter??carry.shutter,eggs:step.eggs??carry.eggs};
 }
+function actingAt(cast,step,id,p,time){
+  const clock=step.body&&!step.task&&!step.options&&!reduced.matches?
+    Math.max(0,time-(step.motion?.duration||0)):0;
+  return {wait:ScenarioMotion.waitIndex(cast,id,clock),
+    clip:step.reaction?.id===id?step.reaction.clip:null,progress:reduced.matches?1:p};
+}
 function draw(ctx,book,shot,current,prev,step,p,time,stats){
   g=ctx;
-  if(current.layout)return drawLayout(ctx,current,prev,step,p);
+  if(current.layout)return drawLayout(ctx,current,prev,step,p,time);
   const eased=p*p*(3-2*p),pan=EpisodeStage.view(step.motion,p);
   const lerp=(a,b)=>a+(b-a)*pan*pan*(3-2*pan);
   const [cx,cy,z]=current.cam.map((v,i)=>reduced.matches?v:lerp(prev.cam[i],v));
@@ -325,12 +354,11 @@ function draw(ctx,book,shot,current,prev,step,p,time,stats){
   for(const id of ids){
     const at=EpisodeStage.sample(step.motion,id,p,prev.cast[id],cast[id],reduced.matches);
     if(!at)continue;
-    const {unit,walking}=at,{k,h,z,extra}=unit;
+    const {unit}=at,{k,h,z,extra}=unit;
     const code=EpisodeStage.facing(at,cast,false);
     let {x,y}=at;
     if(strike&&unit===from){ScenarioGait.attack(g,assets.partyAttacks,strike);continue}
-    if(walking&&!at.stride&&(suits.includes(k)||/^[HFPBDWKJ]$/.test(k))&&!code.includes('^'))
-      y-=Math.abs(Math.sin(at.p*Math.PI*4))*2;
+    const acting=actingAt(cast,step,id,p,time);
     if(!reduced.matches&&step.attack&&unit===from&&to&&!step.block&&!step.ranged){
       const t=Math.min(1,p/.46,(1-p)/.4);
       const stop=Math.max(0,1-64/Math.max(1,Math.hypot(to.x-from.x,to.y-from.y)));
@@ -341,8 +369,8 @@ function draw(ctx,book,shot,current,prev,step,p,time,stats){
     const token=[code,x,y,h,z].join(',')+(extra?'~'+extra:'');
     if(k==='ink'&&current.hideInk)continue;
     if(k==='ink'&&prev.hideInk){g.save();g.globalAlpha=step.effectMs?clamp((p-.32)/.68,0,1):eased;setPiece(token,book,undefined,at.stride);g.restore()}
-    else if(at.alpha<1){g.save();g.globalAlpha=at.alpha;setPiece(token,book,undefined,at.stride);g.restore()}
-    else setPiece(token,book,undefined,at.stride);
+    else if(at.alpha<1){g.save();g.globalAlpha=at.alpha;setPiece(token,book,undefined,at.stride,acting);g.restore()}
+    else setPiece(token,book,undefined,at.stride,acting);
     if(k==='reel'&&(current.shutter||prev.shutter)){
       const closed=current.shutter?1:1-eased;
       for(const side of [-1,1]){
@@ -484,7 +512,7 @@ function stage(a){
     const rows=l?['..kkhhhaabbbk......','..khabbbbbbbbk.....','..kbbcbccbbcbkkk...','..kbbbbccbbbbbbbk..','..kbcbbbcbbbcccbbk.','..kbbbbccbbbccbbbk.','...kkabbbbbbbbabbk.','.....kkkaabbaaabbk.','.........kkkbbbbbk.','...........kbbccbk.','...........kbccbbk.','...........kbbbbbk.','...........kaaaabk.','...........kkkkkkk.','............kdkkdk.','...........keefkeef','...........kkkkkkkk']:['..kbbababbbbk......','..kaaaababbbbk.....','..kaaaaaaaaaakkk...','..kaaaabbbbbbbbbk..','..kaabbbbbbbabbabk.','..kbbbbbbbbbaaaabk.','...kkaaaaaaaaaaaak.','.....kkkkkkaakkabk.','..........kbbkabbk.','..........kbakabbk.','..........kaakaaak.','..........keekeeek.','.........keefkeeefk','.........kffkfffffk','.........kkkkkkkkkk'];
     const pal={k:'#1c1725',a:l?'#163a79':'#182032',b:l?'#2a519e':'#384565',c:'#f5cf71',d:'#f7cec0',e:'#613a27',f:'#a4663d',h:'#bf4534'};
     rows.forEach((row,j)=>[...row].forEach((c,i)=>{if(c!=='.')R(i*2-17,2*j,2,2,pal[c])}));G.restore()
-   }else A.setPiece(t,{k:n},{stage:a.half?'kaori.14':'kaori.'+(a.i===148?'16':'0')},a.strides[i])
+   }else A.setPiece(t,{k:n},{stage:a.half?'kaori.14':'kaori.'+(a.i===148?'16':'0')},a.strides[i],a.acting[i])
  }
  switch(cue){
  case 'ask':pinHere(372,123);break
@@ -535,20 +563,21 @@ function frame(a){
  Q(469,95,401,210,5,'#f1dcbc','#704738',3);R(481,107,377,186,'#776a57');G.save();G.filter='grayscale(1) sepia(.9)';for(let x of [604,730]){R(x-34,108,67,79,'#3e3542');R(x-36,147,71,21,'#463e46')}G.translate(601,190);G.scale(1.35,1);boot(0,8,1,3.13,true);boot(0+96,8,-1,2.35);G.restore();A.scan(482,108,375,182);miniMark('翌朝の写真',664,290);G.restore();break
  }
 }
-return (ctx,current,prev,step,p)=>{
+return (ctx,current,prev,step,p,time)=>{
   G=ctx;
   G.save();
   G.imageSmoothingEnabled=false;
   const view=layouts[current.layout];
-  const actors=[],strides=[];
+  const actors=[],strides=[],acting=[];
   for(const id of new Set([...Object.keys(prev.cast),...Object.keys(current.cast)])){
     const at=EpisodeStage.sample(step.motion,id,p,prev.cast[id],current.cast[id],reduced.matches);
     if(!at||at.alpha<.1)continue;
     const {code,h,z,extra}=at.unit;
     strides.push(at.stride);
+    acting.push(actingAt(current.cast,step,id,p,time));
     actors.push([code,at.x,at.y,h,z].join(',')+(extra?'~'+extra:''));
   }
-  stage({...view,strides,actors:actors.join(' '),cue:current.cue??view.cue});
+  stage({...view,strides,acting,actors:actors.join(' '),cue:current.cue??view.cue});
   frame({...view,cue:current.cue??view.cue});
   if(step.flash&&!reduced.matches){
     G.globalAlpha=.68*Math.sin(Math.PI*p);

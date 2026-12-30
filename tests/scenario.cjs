@@ -1,9 +1,9 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const files=['episode-stage','akane-art','scenario-motion','scenario','akane-prologue','scenario-player','akane-story','episode-games'];
-const {Scenario,player,story}=vm.runInNewContext(
+const {Scenario,player,story,motion}=vm.runInNewContext(
   files.map(f=>fs.readFileSync(path.join(__dirname,'../js/'+f+'.js'),'utf8')).join('\n')+
-  '\n;({Scenario,player:ScenarioPlayer,story:AkaneStory})',
+  '\n;({Scenario,player:ScenarioPlayer,story:AkaneStory,motion:ScenarioMotion})',
   {structuredClone,matchMedia:()=>({matches:false})});
 const test=write=>Scenario.define({
   stage:'test',title:'試験',actors:{hero:'悠介',kid:'女の子',mom:'女の人'},
@@ -16,6 +16,22 @@ const test=write=>Scenario.define({
 assert.throws(()=>test(s=>s.say('talk','mom','麦！')),/offstage actor/);
 assert.throws(()=>test(s=>s.walk('move','mom',{to:[10,12]})),/absent or linked actor/);
 assert.throws(()=>test(s=>s.pause('begin',200)),/duplicate cue/);
+const mob=write=>Scenario.define({stage:'crowd',title:'脇役',actors:{x:'組員'},rigs:{x:'yaku'}},s=>{
+  s.cut('start','play','遊び場',{x:[300,350,130]});write(s);
+});
+assert.throws(()=>mob(s=>s.pose('bad','x','scared')),/no pose sheet/);
+assert.throws(()=>mob(s=>s.say('bad','x','！',{reaction:'angry'})),/no reaction/);
+assert.throws(()=>test(s=>{s.say('line','hero','！',{reaction:'scared'});s.emote('hero','sweat')}),/one reaction/);
+const crowd={};
+for(const k of ['hero','w1','child','yaku','grunt','grunt'])crowd['a'+Object.keys(crowd).length]={x:300,y:302,k};
+crowd.absent={k:'child',x:-90,y:302};
+const active=new Set();
+for(let t=0;t<12000;t+=20){
+  const busy=Object.keys(crowd).filter(id=>motion.waitIndex(crowd,id,t,'a2'));
+  assert.ok(busy.length<=1);
+  if(busy.length)active.add(busy[0]);
+}
+assert.deepEqual([...active],['a2','a3','a4','a5','a0','a1']);
 assert.throws(()=>test(s=>s.walk('bad','hero',{to:[Infinity,0]})),/invalid destination/);
 assert.throws(()=>test(s=>s.camera('bad',[0,0,-1],30)),/invalid camera/);
 assert.throws(()=>test(s=>{s.enter('enter','mom',[1060,300],100);s.say('t','mom','麦！')}),/outside camera/);

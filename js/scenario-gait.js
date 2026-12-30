@@ -1,154 +1,12 @@
 'use strict';
 // Coordinates are at the feet. Walking uses complete, registered drawings.
-// The faster chase actions retain their own 232-unit running rig.
+// A sprint has separate drawings for contact, compression, drive and flight.
 const ScenarioGait=(()=>{
   const ink='#201322';
-  const skin=['#ae5b39','#f0ad70','#ffdaa3'];
-  const denim=['#171934','#343968','#5c6796'];
-  const tee=['#272744','#455789','#8092b6'];
-  const pants=['#261b29','#4a3246','#755366'];
-  const rose=['#8b2b48','#dc5873','#ff9b9e'];
-  const leather=['#391e1b','#80442c','#c28146'];
-  const red=['#61192e','#b82e51','#ee6274'];
-  const cloth=['#353b36','#787f68','#acb198'];
-  const black=['#15121a','#373035','#645860'];
-  const white=['#a59ab1','#ede6ec','#fffdfa'];
   const pi=Math.PI;
-  function line(g,points,color,w){
-    g.beginPath();
-    for(const p of points)g.lineTo(...p);
-    g.strokeStyle=color;g.lineWidth=w;g.stroke();
-  }
   function oval(g,x,y,w,h,color,edge=0){
     g.fillStyle=color;g.beginPath();g.ellipse(x,y,w,h,0,0,2*pi);g.fill();
     if(edge){g.strokeStyle=ink;g.lineWidth=edge;g.stroke()}
-  }
-  function limb(g,points,w,colors,far=false){
-    line(g,points,ink,w+5);
-    line(g,points,colors[0],w);
-    g.save();g.translate(-1,-w*.08);
-    line(g,points,colors[1],w*.78);
-    if(!far){
-      g.translate(0,-w*.13);
-      line(g,points,colors[2],w*.32);
-    }
-    g.restore();
-  }
-  function shoe(g,x,y,angle,pal,size,sneaker=false){
-    g.save();g.translate(x,y);g.rotate(angle);g.scale(size,size);
-    const shape=new Path2D('M-12 -19 Q-9 -25 4 -21 L12 -16 Q33 -17 34 -4 Q33 0 24 0 L-10 0 Q-15 -2 -12 -19Z');
-    g.fillStyle=pal[1];g.fill(shape);g.strokeStyle=ink;g.lineWidth=3;g.stroke(shape);
-    line(g,[[-10,-16],[-9,-6],[7,-5],[28,-6]],pal[0],5);
-    line(g,[[-10,-3],[20,-3],[31,-5]],sneaker?'#f7e4e5':'#311f21',4);
-    line(g,[[17,-13],[23,-13],[28,-10]],pal[2],4);
-    for(let i=0;i<3;i++)line(g,[[1+5*i,-17+i],[3+5*i,-13+i]],sneaker?'#fff1ee':pal[2],2);
-    g.restore();
-  }
-  function fist(g,x,y,r,pal,far){
-    oval(g,x,y,r,r*.97,pal[1],3);
-    oval(g,x-2,y+4,r*.78,r*.54,pal[0]);
-    if(!far)oval(g,x+1,y-3,r*.75,r*.59,pal[2]);
-    for(let i=-1;i<=1;i++)line(g,[[x+4*i,y+1],[x+4*i-1,y+5]],pal[0],1.6);
-  }
-  function arm(g,kind,shoulder,phase,far){
-    const small=kind==='child',hero=kind==='hero',mom=kind==='akane';
-    const len=small?28:32;
-    const a=-.48+phase*1.03;
-    const fore=a+1.34+phase*.13;
-    const elbow=[shoulder[0]+len*Math.sin(a),shoulder[1]+len*Math.cos(a)];
-    const hand=[elbow[0]+len*Math.sin(fore),elbow[1]+len*Math.cos(fore)];
-    const cuff=shoulder.map((x,i)=>x+(elbow[i]-x)*.43);
-    limb(g,[shoulder,elbow,hand],small?13:17,skin,far);
-    if(hero){
-      limb(g,[shoulder,elbow],26,tee,far);
-      line(g,[[elbow[0]-10*Math.cos(a),elbow[1]+10*Math.sin(a)],
-        [elbow[0]+10*Math.cos(a),elbow[1]-10*Math.sin(a)]],'#acaecb',6);
-    }
-    if(small)limb(g,[shoulder,cuff],20,rose,far);
-    if(mom)limb(g,[hand.map((x,i)=>x*.55+elbow[i]*.45),hand],21,red,far);
-    fist(g,...hand,small?9:12,mom?red:skin,far);
-  }
-  function leg(g,m,hip,side,scale){
-    const {x,y,feet,rig,sign}=m,foot=feet[side],far=side===0;
-    const small=rig==='child',mom=rig==='akane';
-    const lift=foot.lift,early=Math.sin(2*pi*foot.phase);
-    const ankleX=(foot.x-x)*sign*scale+(far?-5:5);
-    const ankleY=(foot.y-y)*scale-(far?4:1)-lift*34-Math.max(0,early)*13;
-    const start=[far?-5:4,hip],ankle=[ankleX,ankleY-(small?14:17)];
-    // Bend the knee forward. The heel recovers behind the hip while the
-    // knee passes underneath and then ahead of the body.
-    const mid=small?30:36;
-    const d=Math.hypot(ankle[0]-start[0],ankle[1]-hip);
-    const bend=Math.sqrt(Math.max(0,mid*mid-d*d/4));
-    const knee=[(start[0]+ankleX)*.5+bend+lift*7,(hip+ankle[1])*.5-
-      (ankleX-start[0])*bend/Math.max(10,d)-lift*4];
-    const width=small?17:26;
-    const palette=small?skin:mom?pants:denim;
-    limb(g,[start,knee,ankle],width,palette,far);
-    if(mom&&!far){
-      line(g,[start,knee,ankle],'#e090a3',6);
-      line(g,[start,knee,ankle],'#513044',2);
-    }
-    if(small)limb(g,[knee.map((v,i)=>v*.48+ankle[i]*.52),ankle],17,white,far);
-    const angle=lift*.33+early*.48;
-    shoe(g,ankleX,ankleY,angle,small||mom?red:leather,small?.78:.94,small||mom);
-  }
-  function dress(g,phase){
-    const skirt=new Path2D('M-20 -45 Q-19 -62 1 -63 Q22 -62 21 -38 L45 23 Q6 46 -49 23 Z');
-    g.save();g.rotate(.042*phase);
-    g.fillStyle=rose[1];g.fill(skirt);g.lineWidth=3;g.strokeStyle=ink;g.stroke(skirt);
-    line(g,[[-22,-28],[-34,17]],rose[0],5);
-    line(g,[[11,-26],[23,24]],rose[2],5);
-    line(g,[[-6,-25],[-10,11]],'#b33f63',3);
-    line(g,[[-41,17],[-20,23],[7,25],[29,21],[40,16]],'#fff1df',5);
-    line(g,[[-19,-29],[7,-27],[21,-30]],rose[0],4);
-    line(g,[[-13,-57],[6,-44],[17,-58]],'#fff8f4',6);
-    oval(g,8,-37,2,2,'#ffdc8d');g.restore();
-  }
-  function cut(g,img,x,y,w,h,dx,dy,polygon){
-    g.save();
-    g.translate(dx,dy);
-    if(polygon){
-      g.beginPath();for(const v of polygon)g.lineTo(...v);g.closePath();g.clip();
-    }
-    g.drawImage(img,x,y,w,h,0,0,w,h);
-    g.restore();
-  }
-  function runSide(g,img,m,scale){
-    const {rig,cycle,strength}=m,small=rig==='child',mom=rig==='akane';
-    const rise=13*cycle*cycle*strength;
-    const hip=-(small?80:86)-rise;
-    const swing=Math.cos(pi*m.n)*strength;
-    const near=small?[-11,-51]:mom?[8,-48]:[0,-53];
-    const far=small?[15,-48]:mom?[35,-42]:[42,-45];
-    g.save();g.translate(0,hip);
-    arm(g,rig,far,-swing,true);g.restore();
-    leg(g,m,hip,0,scale);
-    leg(g,m,hip,1,scale);
-    g.save();g.translate(0,hip);
-    g.rotate((small?.18:0)*strength+.028*swing);
-    if(small){
-      dress(g,swing);
-      cut(g,img,1118,238,113,92,-59,-150);
-    }else if(mom){
-      // The source drawing faces left. Use just the hair, face and vest.
-      g.save();g.scale(-1,1);
-      cut(g,img,2,474,201,141,-101,-141,
-        [[0,0],[201,0],[201,73],[119,80],[91,83],[97,110],[104,128],[73,141],[49,126],[55,106],[12,97],[0,90]]);
-      g.restore();
-    }else{
-      cut(g,img,2,238,189,151,-89,-145,
-        [[0,0],[189,0],[189,101],[126,102],[117,137],[81,143],[71,128],[80,112],[75,83],[0,75]]);
-    }
-    if(!small&&!mom){
-      line(g,[[-15,-11],[7,-5],[22,-5]],'#34202a',9);
-      oval(g,-13,-10,6,6,'#bfb7b4',2);
-      g.fillStyle='#895027';g.fillRect(-8,-9,18,20);
-      g.strokeStyle=ink;g.lineWidth=2;g.strokeRect(-8,-9,18,20);
-      line(g,[[-6,-4],[7,-4]],'#edac62',3);
-    }
-    arm(g,rig,near,swing,false);
-    g.restore();
   }
   // storyWalk.webp: 160 x 208 cells, planted sole on line 204.
   // Rows 0..2 are contact, loading, passing, reach, then the other leg.
@@ -209,26 +67,66 @@ const ScenarioGait=(()=>{
     g.drawImage(sheet,(slot*4+cel%4)*200,Math.floor(cel/4)*208,200,208,-100,-204,200,208);
     g.restore();
   }
-  function worker(g,img,m){
-    const cycle=m.cycle,hip=-92-11*cycle*cycle;
-    for(const side of [-1,1]){
-      const step=side*cycle,x=side*17,y=-15-26*Math.max(0,step);
-      limb(g,[[x,hip],[x-side*5,-53+Math.min(0,step)*21],[x-side*2,y]],32,cloth,step>0);
-      oval(g,x,y,17-3*step,13,black[1],3);
-      oval(g,x,y+5,15-3*step,6,black[0]);line(g,[[x-8,y-5],[x+8,y-5]],black[2],3);
+  // hero / akane / Mugi have the original four-column rows. Other leads
+  // share the same logical timeline. Their sheet stores the neutral cel
+  // and the bottom of the squat only once, plus dedicated in-betweens.
+  const leadCels=[
+    0,10,1,2, 2,11,11,3, 0,4,12,5, 0,13,14,6,
+    0,15,16,7, 0,17,18,8, 0,19,0,9
+  ];
+  function lead(g,assets,unit,slot,cel){
+    if(slot<3)return paintPose(g,assets.storyPoses,unit,slot,cel);
+    const row=slot-3;
+    const sheet=assets['storyLead'+Math.floor(row/5)];
+    const scale=Math.abs(unit.h)*.93/132;
+    const sign=ScenarioMotion.facing(unit)==='left'?-1:1;
+    g.save();g.translate(unit.x,unit.y);g.scale(scale*sign,scale);
+    oval(g,0,-1,29,5,'#17112669');
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.drawImage(sheet,leadCels[cel]*144,row%5*144,144,144,-72,-141,144,144);
+    g.restore();
+  }
+  function sprint(g,sheet,slot,{x,y,h,n,sign}){
+    const tick=Math.round(n*4)%8;
+    const scale=Math.abs(h)*.93/178;
+    g.save();g.translate(x,y);g.scale(scale*(slot===4?1:sign),scale);
+    const airborne=tick%4===3;
+    oval(g,0,-1,airborne?32:43,7,airborne?'#17112649':'#17112669');
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.drawImage(sheet,tick*196,slot*184,196,184,-98,-181-(airborne?14:0),196,184);
+    g.restore();
+  }
+  // A costume owns one four-cel cycle and a pair of resting drawings.
+  // The art faces left. During transit the travel direction wins over
+  // the authored facing, which is restored on the last planted foot.
+  function support(g,assets,slot,{x,y,h,left,wait=0,transit,running=false}){
+    if(transit){
+      ({x,y,h}=transit);
+      if(transit.dir)left=transit.dir==='left';
     }
-    g.save();g.translate(0,hip);
-    cut(g,img,100,363,139,144,-67,-139,[[0,0],[139,0],[139,65],[100,83],[98,144],[40,144],[38,64],[0,65]]);
-    for(const side of [-1,1]){
-      const swing=-cycle*side;
-      const elbow=[side*(47+8*swing),-19+8*swing],hand=[side*(39+17*swing),-26+24*swing];
-      limb(g,[[side*31,-58],elbow,hand],22,cloth,swing>0);
-      fist(g,...hand,12-3*swing,skin,swing>0);
-    }
+    const sheet=assets['storyCast'+Math.floor(slot/24)];
+    const masked=[16,18,19,22,23,24,26,27,28,29,30,31,35,38,39,45,47,48,56,57,58,59,60,61,63,66,67,68,69,70].includes(slot);
+    const col=transit?Math.round(transit.n*2)%4:wait===(masked?1:2)?5:4;
+    const scale=Math.abs(h)*.96/138;
+    g.save();g.translate(x,y);g.scale(left?scale:-scale,scale);
+    const fly=[19,29,30,31,47,60].includes(slot);
+    const lift=fly?(transit?[2,6,9,5][col]:wait===1?4:0):running&&col%2?5:0;
+    oval(g,0,-1,fly?26:34,6,fly?'#15152938':'#15152968');
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.drawImage(sheet,col*152,slot%24*144,152,144,-76,-141-lift,152,144);
+    g.restore();
+  }
+  function meeting(g,sheet,row,col,x,y,h){
+    const scale=h/194;
+    g.save();g.translate(x,y);g.scale(scale,scale);
+    for(const at of row<2?[-58,50]:[0])oval(g,at,-2,34,7,'#17112669');
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.drawImage(sheet,col*288,row*200,288,200,-144,-197,288,200);
     g.restore();
   }
   // Slots 0..30 of the game's walkCast sheet share the same row layout.
-  function cast(g,sheet,slot,x,y,h,{dir='right',n=0,running=false}={}){
+  function cast(g,sheet,slot,x,y,h,{dir='right',n=0,running=false,transit}={}){
+    if(transit)({x,y,h,n}=transit);
     const row=ScenarioMotion.directions.indexOf(dir),frame=Math.floor(n*2+.5)%4;
     const w=h*66/84,lift=running?h*.045*Math.sin(n*pi)**2:0;
     g.save();
@@ -268,7 +166,8 @@ const ScenarioGait=(()=>{
     if(kind==='sweat'){
       const drop=new Path2D('M0 -16 C-1 -8 -11 0 -10 6 C-9 19 10 18 10 5 Q10 -2 0 -16Z');
       g.strokeStyle=ink;g.lineWidth=4;g.stroke(drop);g.fillStyle=color;g.fill(drop);
-      line(g,[[-5,4],[-4,8]],'#e8fdff',3);
+      g.beginPath();g.moveTo(-5,4);g.lineTo(-4,8);
+      g.strokeStyle='#e8fdff';g.lineWidth=3;g.stroke();
     }else{
       g.rotate(.12);
       const stroke=new Path2D(kind==='surprise'?'M0 -15 L0 1':'M-9 -8 C-9 -19 10 -19 9 -9 Q9 -5 4 -3 Q0 -1 0 2');
@@ -287,38 +186,28 @@ const ScenarioGait=(()=>{
     return back?opposite[direction]:direction;
   }
   function exposure(m){
-    return m?.drawing&&walkCel(m.rig,walkDirection(m),m.drawing,m.op==='stepBack');
+    return !m?.running&&m?.drawing&&walkCel(m.rig,walkDirection(m),m.drawing,m.op==='stepBack');
   }
   function draw(g,assets,m){
     if(!m.running&&paintWalk(g,assets.storyWalk,m.rig,walkDirection(m),m,m.drawing,m.op==='stepBack'))return;
-    if(m.rig.startsWith('w')&&m.rig!=='worker'){
-      const dir=m.axis==='side'?m.sign>0?'right':'left':m.axis;
-      return cast(g,assets.people,ScenarioMotion.castIndex(m.rig),m.x,m.y,m.h,
-        {dir:m.op==='stepBack'?opposite[dir]:dir,n:m.n,running:m.running});
+    const {rig,axis,sign,n,drawing}=m;
+    const fast=axis==='side'?{hero:0,akane:1,child:2,grunt:3}[rig]:
+      axis==='down'&&rig==='worker'?4:undefined;
+    if(m.running&&Number.isInteger(fast)){
+      return sprint(g,assets.storyRun,fast,{...drawing,n,sign});
     }
-    const {rig,x,y,h,sign,axis,n,cycle,op}=m;
-    g.save();g.translate(x,y);g.lineCap='round';g.lineJoin='round';
-    const scale=232/h;
-    g.scale(1/scale,1/scale);
-    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    const shadow=m.air?'#17112649':'#17112669';
-    oval(g,0,-3,rig==='child'?48:55,10,shadow);
-    if(rig==='worker')worker(g,assets.exit,m);
-    else if(rig==='grunt'){
-      g.scale(sign,1);
-      g.drawImage(assets.intro,(Math.floor(n*2+.5)%4)*66,946,66,84,-91,-217-7*cycle*cycle,182,232);
-    }else if(axis==='side'&&op!=='stepBack'){
-      g.scale(sign,1);runSide(g,assets.intro,m,scale);
-    }else{
-      // Backpedal toward the camera-facing row. A normal ascent uses the
-      // rear view. The planted and passing poses come from the 4-way sheet.
-      const up=axis==='up',back=op==='stepBack';
-      const row=axis==='side'?(sign<0?1:3):(up!==back)?2:0;
-      const sheet=rig==='hero'?assets.P:assets.F;
-      const frame=Math.floor(n*2+.5)%4;
-      g.drawImage(sheet,frame*66,row*84,66,84,-95,-238-(m.running?10:4)*cycle*cycle,190,248);
+    const extra=ScenarioMotion.supportingSlot(rig,true);
+    if(extra!==undefined){
+      const contact=Math.round(n*2)/2;
+      return support(g,assets,extra,{...drawing,left:sign<0,running:m.running,
+        transit:{...drawing,n:contact}});
     }
-    g.restore();
+    const index=ScenarioMotion.castIndex(rig);
+    if(index!==null){
+      return cast(g,assets.people,index,drawing.x,drawing.y,drawing.h,
+        {dir:walkDirection(m),n:drawing.tick/4,running:m.running});
+    }
+    throw Error('Missing gait for '+rig+' '+axis);
   }
-  return {draw,cast,attack,emotion,paintWalk,paintPose,exposure};
+  return {draw,cast,attack,emotion,paintWalk,paintPose,exposure,lead,support,sprint,meeting};
 })();

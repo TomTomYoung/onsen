@@ -14,7 +14,61 @@ const ScenarioMotion=(()=>{
     idle:        {row:6,label:'待機',times:[610,740,560,55,90,55,1090]}
   };
   const poseActors={hero:0,w0:0,akane:1,w2:1,child:2};
-  const poseSlot=rig=>Object.hasOwn(poseActors,rig)?poseActors[rig]:undefined;
+  // Keep the first three slots stable for existing scripts and boards.
+  // The remaining side views are residents 1,3,4,...,30 in roster order.
+  function poseSlot(rig){
+    if(Object.hasOwn(poseActors,rig))return poseActors[rig];
+    const n=castIndex(rig);
+    if(n!==null)return n===1?3:n+1;
+  }
+  // Row order of the three supporting-cast atlases. Only these named
+  // costumes may play a transit or waiting cycle. No inference from text.
+  const supporting=[
+    'yaku suit zom big cop guy sword teen',
+    'gran oldm nurse tech school lil kid2 mourning',
+    'oni kappa teddy god thief knight vamp wolf',
+    'dog idol robot plant skel gh demon hag',
+    'wres sumo kabuki king sam monk ninja gor',
+    'doc ins chef gov star swat acto mer',
+    'grunt worker shout mother dad boy townGirl vendor',
+    'crab fish saw boss bat oct girl rose',
+    'kid tBat beetle yCrab yFish boar snake chainMan'
+  ].join(' ').split(' ');
+  const extraSlots=new Map(supporting.map((k,i)=>[k,i]));
+  function supportingSlot(key,festival=false){
+    const aliases=festival?
+      {collector:'worker',flee:'grunt',man:'dad',fishSeller:'mother',tRun:'tBat',kRun:'kid',run:'rose'}:
+      {red:'kabuki',J:'boy',K:'townGirl',W:'mother',D:'dad',mugi:'townGirl',guest:'dad',matron:'mother',q4:'boar',q9:'snake',q23:'chainMan'};
+    if(festival&&key==='red')return;
+    return extraSlots.get(aliases[key]||key);
+  }
+  function sheets(){
+    const names={};
+    for(let i=0;i<6;i++)names['storyLead'+i]='storyLead'+i;
+    for(let i=0;i<3;i++)names['storyCast'+i]='storyCast'+i;
+    return {...names,storyRun:'storyRun'};
+  }
+  // A single idle window is shared by the whole visible crowd. Different
+  // delays on duplicate costumes, no free-running timers between takes.
+  function waitIndex(cast,id,time,focus){
+    if(!Number.isFinite(time)||time<500)return 0;
+    const ids=Object.keys(cast).filter(k=>{
+      const a=cast[k];
+      return a.x>=0&&a.x<=960&&a.y>0&&a.y<=490&&!a.a&&!a.stance&&
+        !/[+^]/.test(a.code||'')&&!['up','down'].includes(a.dir)&&
+        (['H','F','mugi','emi'].includes(a.k)||poseSlot(a.k)!==undefined||
+          supportingSlot(a.k,!a.code)!==undefined);
+    });
+    // Let a short line reach its own speaker's waiting drawing first.
+    const pos=ids.indexOf(id);
+    if(pos<0)return 0;
+    const i=(pos+ids.length-Math.max(0,ids.indexOf(focus)))%ids.length;
+    const t=time%(Math.max(3,ids.length)*2000)-i*2000;
+    if(t>=500&&t<1160)return 1;
+    if(t>=1520&&t<1720)return t<1570||t>=1670?3:2;
+    return 0;
+  }
+  const restCel=wait=>[24,25,27,26][wait];
   function sequence(kind){
     const {row,times}=gestures[kind];
     return times.map((ms,i)=>({cel:row*4+(kind==='idle'?[0,1,0,2,3,2,0][i]:i),ms}));
@@ -48,22 +102,13 @@ const ScenarioMotion=(()=>{
     if(i>=g.frames.length-1)return 1;
     return (g.frames[i-1].end+g.frames[i].end)/(2*g.total);
   }
-  // Only one figure moves at a time while waiting for input. These short
-  // windows are staggered so nobody blinks in unison with another actor.
-  function idleCel(slot,time){
-    const t=((time+6000-slot*2000)%6000+6000)%6000;
-    if(t>=500&&t<1160)return 25;
-    if(t>=1520&&t<1720)return t<1570||t>=1670?26:27;
-    return 24;
-  }
-
   const profiles={
     hero:  {idle:'hero', walk:.30,run:.54,stepBack:.43, directions:['side','up','down']},
     akane: {idle:'akane',walk:.30,run:.54,stepBack:.51, directions:['side','up','down']},
     child: {idle:'child',walk:.29,run:.46,directions:['side']},
     family:{idle:'family',walk:.18,directions:['up']},
-    grunt: {idle:'flee',run:.43,directions:['side']},
-    worker:{idle:'retreat',run:.37,directions:['down']}
+    grunt: {idle:'grunt',run:.43,directions:['side']},
+    worker:{idle:'worker',run:.37,directions:['down']}
   };
   // w0 is the caretaker. w1..w30 are the same resident slots used by
   // EpisodeArt and the field. No dependency on character names or chapter.
@@ -87,8 +132,10 @@ const ScenarioMotion=(()=>{
   const length=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
 
   function compile(op,id,rig,from,mark,opts,fail){
-    const model=Object.hasOwn(profiles,rig)?profiles[rig]:
-      castIndex(rig)!==null?{...profiles.hero,idle:rig}:null;
+    const model=rig==='worker'&&op==='run'?{...profiles.worker,directions:['down','side']}:
+      Object.hasOwn(profiles,rig)&&profiles[rig][op]?profiles[rig]:
+      castIndex(rig)!==null?{...profiles.hero,idle:rig}:
+      extraSlots.has(rig)?{idle:rig,walk:.33,run:.48,directions:['side']}:null;
     if(!model||!model[op])fail('no '+op+' animation for '+id);
     const {bend=0,face,pose=model.idle,ms}=opts;
     if(pose!==model.idle&&!(rig==='hero'&&pose==='look'))fail('unsupported stop pose '+pose);
@@ -113,7 +160,8 @@ const ScenarioMotion=(()=>{
     const steps=op==='stepBack'?1:Math.max(1,Math.round(distance/(h*model[op])));
     const duration=ms??(op==='stepBack'?520:op==='run'?steps*176+135:steps*410+80);
     if(!Number.isFinite(duration)||duration<steps*80+60)fail('too little time for '+steps+' steps');
-    const dir=face||(axis!=='side'&&castIndex(pose)!==null&&op!=='stepBack'?axis:null);
+    const dir=face||(extraSlots.has(rig)&&axis==='side'?(left?'left':'right'):
+      axis!=='side'&&castIndex(pose)!==null&&op!=='stepBack'?axis:null);
     return {pos:[x,y,left?-height:height,pose,0,dir],duration,
       action:{op,id,rig,axis,sign,steps,distance,bend,arc}};
   }
@@ -147,13 +195,20 @@ const ScenarioMotion=(()=>{
   // speed during takeoff or braking. Camera time precedes the walk.
   function stepFrame(motion,action,p,delta){
     const {pan,duration}=motion,span=duration-pan;
-    const count=4*action.steps;
+    const count=exposures(action)*action.steps;
     const u=clamp((p*duration-pan)/span);
     const s=(Math.round(travel(u)*count)+delta)/count;
     if(s<=0||s>=1)return clamp(s);
     const d=Math.min(s,1-s)*(1-ramp);
     const time=d<ramp/2?Math.sqrt(2*ramp*d):d+ramp/2;
     return (pan+span*(s<.5?time:1-time))/duration;
+  }
+  function exposures({rig,op,axis}){
+    if(op==='run'&&(axis==='side'&&['hero','akane','child','grunt'].includes(rig)||
+       rig==='worker'&&axis==='down'))return 4;
+    if(op!=='run'&&(rig==='family'||['hero','w0'].includes(rig)||
+        axis==='side'&&['akane','w2','child'].includes(rig)))return 4;
+    return 2;
   }
   function stride(track,u,s=travel(u)){
     const {action,a,b}=track,{steps,bend,op,sign}=action;
@@ -181,15 +236,12 @@ const ScenarioMotion=(()=>{
     // The drawn feet and the root advance on the SAME exposure. Never
     // translate a held cel between two footfalls. Keep the continuous
     // coordinates for stage logic, path clearance and other attachments.
-    let drawing=null;
-    if(!running){
-      const tick=Math.round(n*4);
-      const sample=tick/4;
-      const size=mix(Math.abs(a.h),Math.abs(b.h),fraction(action,sample/steps));
-      drawing={...at(sample),h:size,plant:at(Math.round(sample)).x,
-        tick,rest:tick===0||tick===steps*4,
-        maxShift:Math.min(size*.03,Math.abs(b.x-a.x)/(steps*10))};
-    }
+    const rate=exposures(action);
+    const sample=Math.round(n*rate)/rate,tick=sample*4;
+    const size=mix(Math.abs(a.h),Math.abs(b.h),fraction(action,sample/steps));
+    const drawing={...at(sample),h:size,plant:at(Math.round(sample)).x,
+      tick,rest:tick===0||tick===steps*4,
+      maxShift:Math.min(size*.03,Math.abs(b.x-a.x)/(steps*10))};
     return {...p,h,n,drawing,dx:b.x-a.x,dy:b.y-a.y,feet,cycle,air:!feet.some(f=>f.planted),running,sign,
       strength:ease(clamp(Math.min(u,1-u)*6)),axis:action.axis,rig:action.rig,op};
   }
@@ -202,7 +254,7 @@ const ScenarioMotion=(()=>{
     const arc=arcTable(a,b,lane),distance=arc.at(-1);
     const run=distance*1000/(beat.end-beat.start)>h*2.25;
     const child=b.k==='mugi'||b.k==='child';
-    const profile=child?profiles.child:profiles.hero;
+    const profile=child?profiles.child:track.extra!==undefined?{run:.48,walk:.33}:profiles.hero;
     const op=run?'run':'walk';
     const steps=Math.max(1,Math.round(distance/(h*profile[op])));
     return {steps,op,arc,distance,bend:lane,sign:b.x<a.x?-1:1,
@@ -214,9 +266,13 @@ const ScenarioMotion=(()=>{
     const dir=Math.abs(dy)>Math.abs(dx)?dy>0?'down':'up':dx<0?'left':'right';
     const i=t*(arc.length-1),j=Math.min(arc.length-2,Math.floor(i));
     const s=mix(arc[j],arc[j+1],i-j)/distance;
-    const gait=strides.rig==='child'&&Math.abs(dx)>=Math.abs(dy)?
-      stride({a,b,action:strides},u,s):null;
-    return {dir,n:s*steps,running:op==='run',gait};
+    const horizontal=Math.abs(dx)>=Math.abs(dy);
+    const gait=strides.rig==='child'&&horizontal?stride({a,b,action:strides},u,s):null;
+    const n=Math.round(s*steps*2)/2;
+    const advance=fraction(strides,n/steps);
+    const transit={...point(a,b,track.lane,advance),n,dir:horizontal?dir:null,
+      h:mix(Math.abs(a.h||98),Math.abs(b.h||98),advance)};
+    return {dir,n:s*steps,running:op==='run',gait,transit};
   }
   // Resolve the same body drawing and contact tick as a party attack. The
   // target remains a stage actor. Rehearsals never consume HP or award XP.
@@ -240,7 +296,7 @@ const ScenarioMotion=(()=>{
   // Only a compiled action moves an actor. A stage or pose change is a new
   // drawing at a fixed mark. Item transfers interpolate only the prop.
   function plan(step,before,after,reduced){
-    const duration=step.ms||step.emotion?.ms||0;
+    const duration=step.ms||step.reaction?.ms||step.emotion?.ms||0;
     if(reduced||!step.action)return {duration,fixed:true};
     const {action}=step,id=action.id;
     const pan=step.cam?240:0;
@@ -266,6 +322,6 @@ const ScenarioMotion=(()=>{
     return {x:pos.x,y:pos.y,p:u,unit:b,alpha:1,dx:b.x-a.x,
       walking:!!gait,gait};
   }
-  return {gestures,poseSlot,gesture,gestureIndex,gestureFrame,idleCel,
+  return {supporting,supportingSlot,sheets,waitIndex,gestures,poseSlot,gesture,gestureIndex,gestureFrame,restCel,
     compile,plan,sample,stepFrame,castIndex,directions,facing,turn,stepsFor,sheetStride,strike};
 })();
