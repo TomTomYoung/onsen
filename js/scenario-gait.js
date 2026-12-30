@@ -192,7 +192,61 @@ const ScenarioGait=(()=>{
     }
     g.restore();
   }
+  // Slots 0..30 of the game's walkCast sheet share the same row layout.
+  function cast(g,sheet,slot,x,y,h,{dir='right',n=0,running=false}={}){
+    const row=ScenarioMotion.directions.indexOf(dir),frame=Math.floor(n*2+.5)%4;
+    const w=h*66/84,lift=running?h*.045*Math.sin(n*pi)**2:0;
+    g.save();
+    oval(g,x,y-2,w*.31,Math.max(4,h*.046),'#1711266b');
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.drawImage(sheet,frame*66,(slot*4+row)*84,66,84,Math.round(x-w/2),Math.round(y-h-lift),Math.round(w),Math.round(h));
+    g.restore();
+  }
+  function attack(g,sheet,m){
+    const {x,y,pose,frame,sign,scale}=m;
+    g.save();
+    g.translate(x,y);g.scale(sign*scale,scale);
+    oval(g,0,0,25,5,'#1711266b');
+    g.imageSmoothingEnabled=true;
+    g.drawImage(sheet,pose%5*640+frame%5*128,Math.floor(pose/5)*560+Math.floor(frame/5)*112,128,112,-61,-104,128,112);
+    g.restore();
+  }
+  // Draw in screen space so a camera zoom cannot enlarge a reaction or
+  // bury it under a dialogue box. Only the actor's head is in map space.
+  function emotion(g,unit,kind,p,reduced){
+    if(!unit||!reduced&&(p<=0||p>=1))return;
+    const matrix=g.getTransform();
+    const head=matrix.transformPoint({x:unit.x,y:unit.y-Math.abs(unit.h)});
+    if(head.x<0||head.x>960||head.y>456)return;
+    const t=reduced?.5:p;
+    const x=head.x+(head.x>904?-1:1)*Math.min(39,Math.abs(unit.h)*.24*matrix.a);
+    const y=Math.max(68,head.y-16);
+    g.save();g.resetTransform();
+    g.translate(Math.round(x),Math.round(y-6*Math.sin(pi*Math.min(1,3*t))));
+    g.globalAlpha*=Math.min(1,t*10,(1-t)*6);
+    g.lineCap=g.lineJoin='round';
+    const color={surprise:'#ffcc49',question:'#fef7d3',sweat:'#59d9ff'}[kind];
+    if(kind==='sweat'){
+      const drop=new Path2D('M0 -16 C-1 -8 -11 0 -10 6 C-9 19 10 18 10 5 Q10 -2 0 -16Z');
+      g.strokeStyle=ink;g.lineWidth=4;g.stroke(drop);g.fillStyle=color;g.fill(drop);
+      line(g,[[-5,4],[-4,8]],'#e8fdff',3);
+    }else{
+      g.rotate(.12);
+      const stroke=new Path2D(kind==='surprise'?'M0 -15 L0 1':'M-9 -8 C-9 -19 10 -19 9 -9 Q9 -5 4 -3 Q0 -1 0 2');
+      for(const [width,c] of [[13,ink],[6,color]]){
+        g.strokeStyle=c;g.lineWidth=width;g.stroke(stroke);
+        oval(g,0,14,width*.6,width*.6,c);
+      }
+    }
+    g.restore();
+  }
   function draw(g,assets,m){
+    if(m.rig.startsWith('w')&&m.rig!=='worker'){
+      const dir=m.axis==='side'?m.sign>0?'right':'left':m.axis;
+      const retreat={up:'down',down:'up',left:'right',right:'left'};
+      return cast(g,assets.people,ScenarioMotion.castIndex(m.rig),m.x,m.y,m.h,
+        {dir:m.op==='stepBack'?retreat[dir]:dir,n:m.n,running:m.running});
+    }
     const {rig,x,y,h,sign,axis,n,cycle,op}=m;
     g.save();g.translate(x,y);g.lineCap='round';g.lineJoin='round';
     const scale=232/h;
@@ -223,5 +277,5 @@ const ScenarioGait=(()=>{
     }
     g.restore();
   }
-  return {draw};
+  return {draw,cast,attack,emotion};
 })();

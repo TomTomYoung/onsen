@@ -273,6 +273,11 @@ const EpisodeStage=(()=>{
     for(const beat of beats){
       beat.start=t;
       beat.end=t+=(duration-overhead)*beat.weight/total;
+      for(const id of beat.keys){
+        const track=tracks[id];
+        if(track.distance>1&&/^(H|F|P|B|w\d+|hero|akane|mugi|child|flee)$/.test(track.b.k))
+          track.strides=ScenarioMotion.stepsFor(track);
+      }
       t+=gap;
     }
     return {duration,tracks,beats,pan};
@@ -291,7 +296,8 @@ const EpisodeStage=(()=>{
     const walking=u>0&&u<1&&(a.x!==b.x||a.y!==b.y);
     const alpha=enter?Math.min(1,4*u):leave?Math.min(1,4*(1-u)):1;
     const offset=(track?.lane||0)*4*f*(1-f);
-    return {unit,dx:b.x-a.x,x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f+offset,p:u,walking,alpha};
+    const stride=walking&&track?.strides?ScenarioMotion.sheetStride(track,f,u):null;
+    return {unit,stride,dx:b.x-a.x,x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f+offset,p:u,walking,alpha};
   }
   function view(motion,p){
     return motion?.pan?Math.min(1,p*motion.duration/motion.pan):p;

@@ -38,6 +38,17 @@ assert.throws(()=>test(s=>s.run('bad','hero',{to:[350,100],bend:80})),/reverses 
 assert.throws(()=>test(s=>s.run('bad','hero',{to:'west',pose:'bogus'})),/unsupported stop pose/);
 assert.throws(()=>test(s=>s.run('bad','hero',{to:'west',remove:['hero']})),/cannot remove walking/);
 assert.throws(()=>test(s=>s.run('bad','hero',null)),/route options/);
+assert.throws(()=>test(s=>s.strike('self','hero','hero')),/invalid strike/);
+assert.throws(()=>test(s=>s.strike('missing','hero','mom')),/offstage actor/);
+assert.throws(()=>test(s=>s.face('invalid','kid','up')),/invalid direction/);
+assert.throws(()=>test(s=>s.emote('kid','question')),/per line/);
+assert.throws(()=>test(s=>{s.say('line','hero','何？');s.emote('mom','question')}),/offstage actor/);
+assert.throws(()=>test(s=>{s.say('line','hero','何？');s.emote('hero','flash')}),/invalid reaction/);
+assert.throws(()=>test(s=>{s.say('line','hero','何？');s.emote('hero','sweat');s.emote('kid','sweat')}),/per line/);
+const reaction=test(s=>{s.say('line','hero','何？');s.emote('hero','question');s.shot('振り向く',.5)});
+assert.equal(reaction.steps.length,2);
+assert.equal(reaction.steps[1].body,'何？');
+assert.equal(reaction.steps[1].ms,undefined);
 const sample=insert=>test(s=>{
   s.voice('call','mom','麦！',{as:'女の声',reveal:{kid:'麦'}});
   if(insert)s.walk('insert','kid',{to:[415,320]});

@@ -42,7 +42,25 @@ const ScenarioInspector=(()=>{
       s.pose('takePhone','hero','cell',480);
     });
   }
+  function practice(slot){
+    const actor=AttackData[slot?slot-1:31].actor;
+    return Scenario.define({stage:'practice',title:'共通動作　'+actor,
+      actors:{actor,foe:'戦闘員'},rigs:{actor:'w'+slot}},s=>{
+      s.cut('place','play','遊び場',{actor:[518,372,170],foe:[710,360,170,'grunt']});
+      s.face('aboutFace','actor','left',420);
+      s.walk('walkOn','actor',{to:[318,372]});
+      s.run('runUp','actor',{to:[318,253,144]});
+      s.face('turnFront','actor','down',420);
+      s.run('runForward','actor',{to:[318,372,170]});
+      s.run('runAcross','actor',{to:[473,372]});
+      s.stepBack('withdraw','actor',{to:[390,372]});
+      s.strike('contact','actor','foe',1200);
+    });
+  }
+  const direction={up:'奥',down:'手前',left:'左',right:'右'};
+  const moods={surprise:'驚き',question:'疑問',sweat:'焦り'};
   const labels={
+    emote:'感情アイコン',strike:'攻撃して戻る',
     cut:'場面を切り替える',enter:'登場させる',walk:'歩く',run:'走る',stepBack:'一歩下がる',slide:'小物を動かす',act:'戦闘動作',face:'向きを変える',
     pose:'ポーズを変える',stage:'複数の配置を変える',exit:'退場させる',camera:'カメラを動かす',
     pause:'そのまま待つ',say:'画面内で話す',voice:'画面外から話す',
@@ -52,6 +70,7 @@ const ScenarioInspector=(()=>{
   const items={pouch:'集金袋',shooting:'射的の封筒',goldfish:'金魚すくいの封筒',cotton:'綿あめの封筒',box:'箱',paper:'魚屋のメモ',envelope:'封筒',envelopes:'封筒三通'};
   const hand='品物、渡す人、受け取る人、時間、配置、設定';
   const signature={
+    emote:'人物、反応、時間',strike:'攻撃する人、相手、時間',
     cut:'背景、場所、配置、カメラ、合成絵',enter:'人物、位置、時間、設定',walk:'人物、経路と停止姿勢',run:'人物、経路と停止姿勢',stepBack:'人物、退く位置と向き',slide:'小物、位置、時間、設定',act:'人物、動作、姿勢、時間、設定',
     face:'人物、方向、時間',pose:'人物、絵、時間、設定',stage:'時間、配置、設定',exit:'人物、時間',
     pause:'時間',camera:'カメラ、時間',say:'人物、台詞、設定',voice:'人物、台詞、設定',
@@ -105,7 +124,7 @@ const ScenarioInspector=(()=>{
   }
   const xy=v=>'('+v.x+', '+v.y+')';
   const angle=v=>v.a?'　回転 '+v.a:'';
-  const pose=v=>v?xy(v)+'　'+v.k+'　高さ '+v.h+angle(v):'配置なし';
+  const pose=v=>v?xy(v)+'　'+v.k+(v.dir?'　'+direction[v.dir]:'')+'　高さ '+v.h+angle(v):'配置なし';
   function describe(row){
     const {before,beat,step,op,photo,target,flags,afterFlags}=row;
     const from=before?.frame,to=beat?.frame;
@@ -123,7 +142,7 @@ const ScenarioInspector=(()=>{
       const verb={walk:'歩きます',run:'走ります',stepBack:'一歩下がります'}[op];
       const way=typeof row.args[2].to==='string'?row.args[2].to+' ':'';
       change('足元の位置',xy(start),way+xy(goal));
-      change('立ち姿',start.k+' ／ '+(start.h<0?'左':'右'),goal.k+' ／ '+(goal.h<0?'左':'右'));
+      change('立ち姿',start.k+' ／ '+direction[ScenarioMotion.facing(start)],goal.k+' ／ '+direction[ScenarioMotion.facing(goal)]);
       const path=bend?'途中で'+Math.abs(bend)+' px '+(bend>0?'手前':'奥')+'を通ります。':'';
       return label+'が'+xy(goal)+'まで'+verb+'。'+path+'停止してから次の命令に進みます。';
     };
@@ -131,10 +150,12 @@ const ScenarioInspector=(()=>{
       cut:()=>step.place+'で人物と小物を配置し直します。',
       enter:()=>name(row.args[1])+'を指定位置に配置します。画面外から歩かせるときは次の walk か run で動かします。',
       walk:route,run:route,stepBack:route,
+      emote:()=>name(step.emotion.id)+'の頭上に「'+moods[step.emotion.kind]+'」を'+step.emotion.ms+' ミリ秒表示します。台詞の送り方は変わりません。',
+      strike:()=>name(step.action.id)+'が'+name(step.action.target)+'に踏み込み、攻撃後に元の位置へ戻ります。HPと所持品は変わりません。',
       slide:()=>name(row.args[1])+'だけを指定した位置まで動かします。',
       act:()=>name(row.args[1])+'が'+({brace:'身構えます。',lunge:'踏み込んで攻撃します。',recoil:'反動で後ろに下がります。'})[step.action.op],
       pose:()=>name(row.args[1])+'の足元を固定して絵を替えます。',
-      face:()=>name(row.args[1])+'を'+(row.args[2]==='left'?'左':'右')+'に向けます。高さの符号が反転方向を決めます。',
+      face:()=>name(row.args[1])+'を'+direction[row.args[2]]+'に向けます。足元は動きません。',
       pause:()=>step.ms+' ミリ秒、人物とカメラを動かさずに待ちます。',
       stage:()=>step.fx?.[0]==='flash'?'閃光に合わせて人物の絵と配置を切り替えます。':'一つの命令で指定した絵と配置を更新します。',
       exit:()=>name(row.args[1])+'の配置を解除します。画面の外へ歩く動作は直前の walk か run で指定します。',
@@ -152,6 +173,11 @@ const ScenarioInspector=(()=>{
       shot:()=>'直前の '+step.cue+' を '+Math.round(photo.progress*100)+'% の時点で想定図にします。ゲームの進行は変わりません。'
     };
     let description=intro[op]();
+    if(op==='emote')change(name(step.emotion.id)+'の反応','なし',moods[step.emotion.kind]);
+    if(op==='strike'){
+      const clip=AttackData[step.action.slot?step.action.slot-1:31];
+      change('動作',clip.move,'接触 '+Math.round(step.ms*clip.contact/120)+' ms');
+    }
     if(photo){
       change('想定図','指定なし',photo.title);
       return {description,rows};
@@ -241,6 +267,11 @@ const ScenarioInspector=(()=>{
               </div>
               <output id="si-phase"></output>
             </div>
+            <div id="si-shared">
+              <select id="si-person" aria-label="共通動作の人物"></select>
+              <select id="si-action" aria-label="共通動作"></select>
+              <button id="si-test">試す</button>
+            </div>
             <div id="si-picks" aria-label="動作を選ぶ"></div>
             <div id="si-rounds" aria-label="標準の戦闘手順"></div>
           </div>
@@ -293,6 +324,12 @@ const ScenarioInspector=(()=>{
         const contact=g?.air?'空中':g?.feet.every(f=>f.planted)?'両足接地':g?.feet[left].planted?'左足接地':'右足接地';
         const phase=g?Math.min(action.steps,1+Math.floor(g.n))+' / '+action.steps+' 歩　'+(action.axis==='side'&&['child','akane','hero'].includes(action.rig)?contact:''):at.p===0?'開始前':'停止';
         $('phase').textContent=phase+'　足元 ('+Math.round(at.x)+', '+Math.round(at.y)+')';
+      }else if(r.op==='strike'){
+        const {slot,id,target}=action;
+        const cast=r.beat.frame.cast;
+        const hit=ScenarioMotion.strike(slot,cast[id],cast[target],n);
+        const label=n===0?'構え':n===1?'停止':n<hit.gate?'踏み込み':hit.impact>.01?'命中':'戻り';
+        $('phase').textContent=label+'　'+(hit.frame+1)+' / 25 コマ';
       }else $('phase').textContent='';
       if(r.beat?.step.motion.duration)$('duration').textContent=Math.round(n*r.beat.step.motion.duration)+' / '+Math.round(r.beat.step.motion.duration)+' ms';
     }
@@ -324,9 +361,10 @@ const ScenarioInspector=(()=>{
       $('next').disabled=i===list.length-1;
       $('prev').disabled=i===0;
       $('origin').textContent=r.title+'　/　'+step.cue;
+      if(r.ch===3)$('action').value=step.cue;
       $('method').textContent='s.'+op;
       $('label').textContent=labels[op];
-      const args=(op==='shot'?'':'合図名、')+signature[op];
+      const args=(['shot','emote'].includes(op)?'':'合図名、')+signature[op];
       $('args').textContent=args.split('、').slice(0,r.args.length).join(' ／ ');
       highlight($('code'),code(r));
       $('code').scrollTop=0;
@@ -351,7 +389,7 @@ const ScenarioInspector=(()=>{
         $('rounds').append(button);
       });
       $('motion').hidden=!ms;
-      $('phase').hidden=!step.action?.steps;
+      $('phase').hidden=!step.action?.steps&&op!=='strike';
       for(const b of $('picks').children)b.setAttribute('aria-pressed',String(b.dataset.cue===step.cue&&Number(b.dataset.chapter)===r.ch));
       $('time').disabled=$('play').disabled=!ms;
       $('duration').textContent=ms?'':step.task?'標準の戦闘手順':step.visit?'フィールド移動':step.options?'決定待ち':'台詞送り';
@@ -370,7 +408,7 @@ const ScenarioInspector=(()=>{
         if(!group||group.label!==r.title){
           group=document.createElement('optgroup');group.label=r.title;$('cue').append(group);
         }
-        const detail=r.photo?.title||r.step.body||r.step.place||
+        const detail=(r.op==='emote'?moods[r.step.emotion.kind]+' ／ '+r.step.cue:null)||r.photo?.title||r.step.body||r.step.place||
           (r.step.action?.steps?(r.step.world.names[r.step.action.id]||'三人')+' ／ '+r.step.cue:r.step.cue);
         group.append(new Option(String(r.pos+1).padStart(3,'0')+'  s.'+r.op+'　'+detail,String(i)));
       }
@@ -400,9 +438,9 @@ const ScenarioInspector=(()=>{
     $('before').onclick=()=>{
       stop();progress=0;$('time').value=0;
       const r=row();
-      if(r.photo&&r.beat.step.motion.duration){scrub(0);return}
+      if((r.photo||r.op==='emote')&&r.beat.step.motion.duration){scrub(0);return}
       $('duration').textContent='';
-      if(r.step.action?.steps)$('phase').textContent='開始前';
+      if(!$('phase').hidden)$('phase').textContent='開始前';
       render(r.before,1,r.before?'命令の直前':'章の開始前');
     };
     $('after').onclick=()=>{
@@ -436,18 +474,30 @@ const ScenarioInspector=(()=>{
     document.body.append(dlg);dlg.showModal();
     Promise.all([AkaneArt.load(),document.fonts.load('23px Dot')]).then(()=>{
       if(!dlg.open)return;
-      all=[...AkanePrologue,examples()].flatMap((scene,i)=>trace(scene,i,reduced));
+      const authored=[...AkanePrologue,examples()].flatMap((scene,i)=>trace(scene,i,reduced));
+      const trials=slot=>trace(practice(slot),3,reduced);
+      all=authored.concat(trials(0));
+      for(let i=0;i<=30;i++)$('person').add(new Option(AttackData[i?i-1:31].actor,i));
+      for(const [key,label] of Object.entries({place:'配置',aboutFace:'左を向く',walkOn:'左へ歩く',runUp:'奥へ走る',turnFront:'手前を向く',
+        runForward:'手前へ走る',runAcross:'右へ走る',withdraw:'一歩下がる',contact:'攻撃して戻る'}))$('action').add(new Option(label,key));
+      $('action').value='contact';
+      function tryAction(){
+        const key=$('action').value;
+        all=authored.concat(trials(Number($('person').value)));
+        filter('',all.find(r=>r.ch===3&&r.step.cue===key));
+      }
+      $('test').onclick=$('action').onchange=$('person').onchange=tryAction;
       $('op').add(new Option('全命令 · 台本順',''));
       for(const [op,label] of Object.entries(labels)){
         const count=all.filter(r=>r.op===op).length;
         if(count)$('op').add(new Option('s.'+op+'　'+label+' ('+count+')',op));
       }
-      const current=all.find(r=>r.ch===ch&&r.step.cue===cue);
+      const current=all.find(r=>r.ch===ch&&r.step.cue===cue&&(!r.step.emotion||r.op==='emote'));
       for(const [chapter,key,title] of [[0,'walkWest','歩く'],[0,'stop','悠介の走り'],[0,'reach','母親の走り'],
-        [0,'stepAside','一歩下がる'],[0,'runToMother','麦の走り'],[0,'walkHome','三人で帰る'],[1,'runAway','男の逃走']]){
+        [0,'stepAside','一歩下がる'],[0,'runToMother','麦の走り'],[0,'walkHome','三人で帰る'],[1,'runAway','男の逃走'],[0,'startled','驚き'],[1,'alone','疑問'],[1,'identity','焦り']]){
         const b=document.createElement('button');
         b.textContent=title;b.dataset.cue=key;b.dataset.chapter=chapter;
-        b.onclick=()=>filter('',all.find(r=>r.ch===chapter&&r.step.cue===key));
+        b.onclick=()=>filter('',all.find(r=>r.ch===chapter&&r.step.cue===key&&(!r.step.emotion||r.op==='emote')));
         $('picks').append(b);
       }
       if(!current&&!reduced)$('loop').setAttribute('aria-pressed','true');

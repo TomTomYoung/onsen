@@ -405,7 +405,7 @@ const Akane = (() => {
       }
     }
     const api=$('[data-cmd="inspect"]');
-    if(api)api.textContent='API · s.'+step.op;
+    if(api)api.textContent='API · s.'+(step.emotion?'emote':step.op);
     Music.scene(frame.music);
     clock=0;seconds=0;index=0;
     $('.ak-head span').textContent=pad(run.ch+1)+'　'+frame.place;

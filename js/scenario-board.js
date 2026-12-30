@@ -25,7 +25,7 @@ const ScenarioBoard=(()=>{
     $('count').textContent=pad(i+1)+' / '+pad(entries.length);
     $('prev').disabled=i===0;$('next').disabled=i===entries.length-1;
     $('position').disabled=$('reset').disabled=!step.motion.duration;
-    $('position').value=100*(step.shot?.progress??1);
+    $('position').value=100*(step.shot?.progress??(step.emotion?.45:1));
     for(const b of list.children)b.setAttribute('aria-current',String(b===list.children[i]));
     const b=list.children[i],top=b.offsetTop-list.offsetTop;
     if(top<list.scrollTop||top+b.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=top-12;

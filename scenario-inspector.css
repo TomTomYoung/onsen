@@ -82,3 +82,6 @@
 #scenarioApi button[aria-pressed="true"]{background:#194749;color:#a3fff0;border-color:var(--accent)}
 #si-phase:not([hidden]){display:block;margin-top:8px;font-size:14px;font-variant-numeric:tabular-nums;color:#ffce93}
 #si-picks{border-top:1px solid var(--line);padding-top:10px;margin-top:13px}
+#si-shared{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:6px;margin-top:12px}
+#scenarioApi #si-shared select,#scenarioApi #si-shared button{font-size:14px;padding:6px 8px;min-width:0}
+#scenarioApi #si-test{color:var(--accent)}
