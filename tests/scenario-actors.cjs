@@ -204,8 +204,33 @@ const path=require('node:path');
         }
         verify(count.size===n,'reunion cels '+cue);
       }
+      const surface=document.createElement('canvas');
+      surface.width=surface.height=200;
+      const pen=surface.getContext('2d');
+      const symbol=(name,p,reduced=false)=>{
+        pen.clearRect(0,0,200,200);
+        ScenarioGait.emotion(pen,{x:75,y:243,h:88},name,p,reduced);
+        const data=pen.getImageData(0,0,200,200).data;
+        let sum=0;
+        for(let i=0;i<data.length;i++)sum=(Math.imul(sum,31)+data[i])>>>0;
+        return sum;
+      };
+      const symbols=new Set();
+      for(const name of Object.keys(ScenarioMotion.emotions)){
+        verify(!symbol(name,0)&&!symbol(name,1),'leaking '+name);
+        const pose=symbol(name,.55);
+        symbols.add(pose);
+        verify(symbol(name,.17)!==pose,'no motion '+name);
+        verify(symbol(name,.55)===pose,'unstable seek '+name);
+        verify(symbol(name,0,true)===symbol(name,1,true)&&symbol(name,0,true),'reduced '+name);
+      }
+      verify(symbols.size===12,'duplicate mood');
       const original=ScenarioGait.emotion,moods=[];
-      ScenarioGait.emotion=(g,a,name,p,reduced)=>{moods.push(name);original(g,a,name,p,reduced)};
+      ScenarioGait.emotion=(g,a,name,p,reduced,cast)=>{
+        moods.push(name);
+        const box=original(g,a,name,p,reduced,cast);
+        verify(box&&box.cost<100&&box.y>90&&box.y<420,'placement '+name);
+      };
       for(const reel of reels)for(const beat of reel.beats.filter(b=>b.step.emotion)){
         const {step}=beat;
         verify(!step.ms&&step.motion.duration===step.emotion.ms,'blocking reaction');
@@ -214,7 +239,7 @@ const path=require('node:path');
       verify(JSON.stringify(localStorage)===saved,'save changed');
       return {directions,hits,moods};
     });
-    assert.deepEqual(result,{directions:124,hits:31,moods:['surprise','question','sweat']});
+    assert.deepEqual(result,{directions:124,hits:31,moods:['surprise','confusion','joy','question','sweat','fear','anger','exasperation','heart','idea','blush','sadness']});
     assert.deepEqual(errors,[]);
     console.log(result);
   }finally{await browser.close()}

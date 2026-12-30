@@ -84,6 +84,21 @@ const reaction=test(s=>{s.say('line','hero','何？');s.emote('hero','question')
 assert.equal(reaction.steps.length,2);
 assert.equal(reaction.steps[1].body,'何？');
 assert.equal(reaction.steps[1].ms,undefined);
+assert.equal(reaction.steps[1].emotion.ms,motion.emotions.question[1]);
+for(const key of [null,'constructor','toString',['heart'],'unknown']){
+  assert.throws(()=>test(s=>{s.say('line','hero','何？');s.emote('kid',key)}),/invalid reaction/);
+}
+for(const ms of [0,-1,Infinity,NaN,'900']){
+  assert.throws(()=>test(s=>{s.say('line','hero','何？');s.emote('kid','heart',ms)}),/invalid reaction/);
+}
+for(const kind of Object.keys(motion.emotions)){
+  const scene=test(s=>{s.say('line','hero','何？');s.emote('kid',kind,1200)});
+  const step=player.rehearse(scene).beats[1].step;
+  assert.equal(step.emotion.id,'kid');
+  assert.equal(step.motion.duration,1200);
+  assert.equal(step.ms,undefined);
+  assert.equal(step.actor,'hero');
+}
 const sample=insert=>test(s=>{
   s.voice('call','mom','麦！',{as:'女の声',reveal:{kid:'麦'}});
   if(insert)s.walk('insert','kid',{to:[415,320]});

@@ -13,6 +13,19 @@ const ScenarioMotion=(()=>{
     handsUp:     {row:5,label:'お手上げ',times:[180,155,175,440]},
     idle:        {row:6,label:'待機',times:[610,740,560,55,90,55,1090]}
   };
+  // Short punctuation is faster than a reaction that reads in several beats.
+  const emotions={
+    surprise:['驚き',900],question:['疑問',1120],sweat:['焦り',1060],
+    anger:['怒り',1080],joy:['喜び',1220],sadness:['悲しみ',1480],
+    confusion:['困惑',1260],exasperation:['呆れ',1460],blush:['照れ',1260],
+    fear:['恐怖',1100],idea:['ひらめき',1100],heart:['ハート',1320]
+  };
+  function emotion(id,kind,ms){
+    if(typeof kind!=='string'||!Object.hasOwn(emotions,kind))return null;
+    if(ms===undefined)ms=emotions[kind][1];
+    if(!Number.isFinite(ms)||ms<=0)return null;
+    return {id,kind,ms};
+  }
   const poseActors={hero:0,w0:0,akane:1,w2:1,child:2};
   // Keep the first three slots stable for existing scripts and boards.
   // The remaining side views are residents 1,3,4,...,30 in roster order.
@@ -322,6 +335,6 @@ const ScenarioMotion=(()=>{
     return {x:pos.x,y:pos.y,p:u,unit:b,alpha:1,dx:b.x-a.x,
       walking:!!gait,gait};
   }
-  return {supporting,supportingSlot,sheets,waitIndex,gestures,poseSlot,gesture,gestureIndex,gestureFrame,restCel,
+  return {emotions,emotion,supporting,supportingSlot,sheets,waitIndex,gestures,poseSlot,gesture,gestureIndex,gestureFrame,restCel,
     compile,plan,sample,stepFrame,castIndex,directions,facing,turn,stepsFor,sheetStride,strike};
 })();

@@ -100,9 +100,9 @@ const ScenarioInspector=(()=>{
     });
   }
   const direction={up:'奥',down:'手前',left:'左',right:'右'};
-  const moods={surprise:'驚き',question:'疑問',sweat:'焦り'};
+  const moods=Object.fromEntries(Object.entries(ScenarioMotion.emotions).map(([k,[name]])=>[k,name]));
   const labels={
-    emote:'感情アイコン',strike:'攻撃して戻る',
+    emote:'感情の吹き出し',strike:'攻撃して戻る',
     cut:'場面を切り替える',enter:'登場させる',walk:'歩く',run:'走る',stepBack:'一歩下がる',slide:'小物を動かす',act:'戦闘動作',face:'向きを変える',
     pose:'ポーズを変える',stage:'複数の配置を変える',exit:'退場させる',camera:'カメラを動かす',
     pause:'そのまま待つ',say:'画面内で話す',voice:'画面外から話す',
@@ -192,7 +192,7 @@ const ScenarioInspector=(()=>{
       cut:()=>step.place+'で人物と小物を配置し直します。',
       enter:()=>name(row.args[1])+'を指定位置に配置します。画面外から歩かせるときは次の walk か run で動かします。',
       walk:route,run:route,stepBack:route,
-      emote:()=>name(step.emotion.id)+'の頭上に「'+moods[step.emotion.kind]+'」を'+step.emotion.ms+' ミリ秒表示します。台詞の送り方は変わりません。',
+      emote:()=>name(step.emotion.id)+'の吹き出しに「'+moods[step.emotion.kind]+'」を'+step.emotion.ms+' ミリ秒表示します。台詞の送り方は変わりません。',
       strike:()=>name(step.action.id)+'が'+name(step.action.target)+'に踏み込み、攻撃後に元の位置へ戻ります。HPと所持品は変わりません。',
       slide:()=>name(row.args[1])+'だけを指定した位置まで動かします。',
       act:()=>name(row.args[1])+'が'+({brace:'身構えます。',lunge:'踏み込んで攻撃します。',recoil:'反動で後ろに下がります。'})[step.action.op],
@@ -339,6 +339,10 @@ const ScenarioInspector=(()=>{
             <div id="si-rounds" aria-label="標準の戦闘手順"></div>
           </div>
           <div class="si-detail">
+            <section id="si-bubbles" aria-label="感情の吹き出し">
+              <div>感情の吹き出し<span>茜編の場面を再生</span></div>
+              <div id="si-moods"></div>
+            </section>
             <section id="si-basics" aria-label="基本動作">
               <label>基本動作<select id="si-cast" aria-label="基本動作の人物"></select></label>
               <div id="si-poses"></div>
@@ -383,7 +387,11 @@ const ScenarioInspector=(()=>{
       render(r.beat||r.before,n,r.photo?'想定図 · '+r.photo.title:
         r.step.visit?'操作をフィールドに戻す':r.beat.step.motion.duration?'動作　'+Math.round(n*100)+'%':'命令の表示');
       const action=r.step.action;
-      if(r.step.gesture||r.step.reaction?.clip){
+      if(r.step.emotion){
+        const {kind,id}=r.step.emotion;
+        const phase=reduced?'静止':n===0?'表示前':n<.13?'出現':n===1?'終了':n>.88?'消える': '表示中';
+        $('phase').textContent=r.step.world.names[id]+'　'+moods[kind]+'　'+phase;
+      }else if(r.step.gesture||r.step.reaction?.clip){
         const clip=r.step.gesture||r.step.reaction.clip;
         const i=ScenarioMotion.gestureIndex(clip,reduced?1:n);
         const cel=clip.frames[i].cel;
@@ -472,7 +480,9 @@ const ScenarioInspector=(()=>{
         $('rounds').append(button);
       });
       $('motion').hidden=!ms;
-      $('phase').hidden=!step.gesture&&!step.reaction?.clip&&!step.action?.steps&&op!=='strike';
+      for(const button of $('moods').children)
+        button.setAttribute('aria-pressed',String(step.emotion?.kind===button.dataset.mood));
+      $('phase').hidden=!step.emotion&&!step.gesture&&!step.reaction?.clip&&!step.action?.steps&&op!=='strike';
       for(const b of $('picks').children)b.setAttribute('aria-pressed',String(b.dataset.cue===step.cue&&Number(b.dataset.chapter)===r.ch));
       $('time').disabled=$('play').disabled=!ms;
       $('duration').textContent=ms?'':step.task?'標準の戦闘手順':step.visit?'フィールド移動':step.options?'決定待ち':'台詞送り';
@@ -614,9 +624,23 @@ const ScenarioInspector=(()=>{
       }
       $('test').onclick=$('action').onchange=$('person').onchange=tryAction;
       chooseCast(false);
+      // A thumbnail and its in-game cue call the same glyph function.
+      for(const [kind,name] of Object.entries(moods)){
+        const sample=authored.find(r=>r.op==='emote'&&r.step.emotion.kind===kind);
+        if(!sample)continue;
+        const button=document.createElement('button'),icon=document.createElement('canvas');
+        button.type='button';button.dataset.mood=kind;
+        button.title=sample.step.world.names[sample.step.emotion.id]+'　'+sample.step.body;
+        icon.width=icon.height=56;icon.setAttribute('aria-hidden','true');
+        const pen=icon.getContext('2d');
+        pen.translate(28,28);ScenarioBubbles.glyph(pen,kind,.54);
+        button.append(icon,name);
+        button.onclick=()=>filter('emote',sample);
+        $('moods').append(button);
+      }
       const current=all.find(r=>r.ch===ch&&r.step.cue===cue&&(!r.step.emotion||r.op==='emote'));
       for(const [chapter,key,title] of [[0,'embrace','母娘の再会'],[0,'checkArms','腕を確かめる'],[0,'bow','茜のお辞儀'],[0,'disbelief','悠介の驚き'],[0,'follow','戦闘員の退場'],[3,'walkOn','歩く'],[0,'walkWest','広場の悠介'],[1,'help','麦の歩き'],[1,'clearDoor','茜の後退'],[0,'stop','悠介の走り'],[0,'reach','母親の走り'],
-        [0,'stepAside','一歩下がる'],[0,'runToMother','麦の走り'],[0,'walkHome','三人で帰る'],[1,'runAway','男の逃走'],[0,'startled','驚き'],[1,'alone','疑問'],[1,'identity','焦り']]){
+        [0,'stepAside','一歩下がる'],[0,'runToMother','麦の走り'],[0,'walkHome','三人で帰る'],[1,'runAway','男の逃走']]){
         const b=document.createElement('button');
         b.textContent=title;b.dataset.cue=key;b.dataset.chapter=chapter;
         b.onclick=()=>filter('',all.find(r=>r.ch===chapter&&r.step.cue===key&&(!r.step.emotion||r.op==='emote')));
@@ -626,7 +650,9 @@ const ScenarioInspector=(()=>{
       const first=window.ON_INSPECT==='reunion'?authored.find(r=>r.step.cue==='embrace'):
         window.ON_INSPECT==='poses'?poses.find(r=>r.step.cue==='idle'):
         all.find(r=>r.ch===3&&r.step.cue==='walkOn');
-      filter('',current||first);
+      if(!current&&window.ON_INSPECT==='emotes'){
+        filter('emote',authored.find(r=>r.op==='emote'&&r.step.emotion.kind==='anger'));
+      }else filter('',current||first);
       $('loading').hidden=true;$('body').hidden=false;
     }).catch(err=>{
       $('loading').textContent='命令を読み込めませんでした。'+err.message;

@@ -388,6 +388,7 @@ function draw(ctx,book,shot,current,prev,step,p,time,stats){
     const hitAt=step.impact?locate(cast,step.impact):to;
     if(hitAt)spark(hitAt.x,hitAt.y-46,pulse*84);
   }
+  if(step.emotion)ScenarioGait.emotion(g,cast[step.emotion.id],step.emotion.kind,p,reduced.matches,cast);
   g.restore();
   if(current.eggs){
     // This same plate appears on the morning of both outcomes.

@@ -76,7 +76,7 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
       }
       return {total,source:all.length,ops:ops.size};
     });
-    assert.deepEqual(stats,{total:258,source:237,ops:26});
+    assert.deepEqual(stats,{total:267,source:246,ops:26});
     assert.equal(await p.locator('#si-person option').count(),31);
     await p.selectOption('#si-action','contact');
     await p.selectOption('#si-person','30');
@@ -84,7 +84,16 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
     assert.match(await value('origin'),/黒田/);
     await p.selectOption('#si-action','runUp');
     assert.equal(await value('method'),'s.run');
-    await p.click('#si-picks [data-cue="startled"]');
+    const moods=p.locator('#si-moods button');
+    assert.equal(await moods.count(),12);
+    for(let i=0;i<12;i++){
+      const b=moods.nth(i);
+      await b.click();
+      assert.equal(await b.getAttribute('aria-pressed'),'true');
+      assert.ok((await value('summary')).includes(await b.textContent()));
+      assert.equal(await p.locator('#si-cue option').count(),12);
+    }
+    await p.click('#si-moods [data-mood="surprise"]');
     assert.equal(await value('method'),'s.emote');
     assert.match(await value('summary'),/驚き/);
     await filter('offer');assert.match(await value('diff'),/男（悠介に提示）/);
@@ -143,6 +152,6 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
     await p.click('#next');
     assert.match(await p.textContent('#count'),/02 \/ 16/);
     assert.deepEqual(errors,[]);
-    console.log('26 APIs, 237 chapter calls, 21 example calls and 440 cast samples, motion, battle, save isolation, mobile and return OK');
+    console.log('26 APIs, 246 chapter calls, 21 example calls and 440 cast samples, motion, battle, save isolation, mobile and return OK');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

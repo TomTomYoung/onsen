@@ -372,7 +372,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
       const target=frame.cast[step.action.target];
       spark(target.x-strike.sign*Math.abs(target.h)*.16,target.y-Math.abs(target.h)*.5,45*strike.impact);
     }
-    if(step.emotion)ScenarioGait.emotion(g,frame.cast[step.emotion.id],step.emotion.kind,p,reduced.matches);
+    if(step.emotion)ScenarioGait.emotion(g,frame.cast[step.emotion.id],step.emotion.kind,p,reduced.matches,frame.cast);
     if(fx==='speed')for(let j=0;j<10;j++){
       const r=frame.cast.rider;
       path([[r.x-265,r.y-12*j],[r.x-65,r.y-12*j]],'#ffe59aad',3);
