@@ -127,7 +127,7 @@ const Akane = (() => {
     Music.scene('town');
     mode='list';
     const note=['場面を選んで再生',isMio()?'クリア想定の編成で戦闘　勝つと続きを再生':'戦闘のある場面を再生','実際のマップを歩いてイベントを開始'][viewMode];
-    root.innerHTML=`<section class="ak-list"><header><div><small>イベント確認　／　${book?.full||'野中 茜'}</small> ${motionLink(true)}
+    root.innerHTML=`<section class="ak-list"><header><div><small>イベント確認　／　${book?.full||'野中 茜'}</small> ${motionLink(true)}${book?'':'<a class="ak-motion" target="_blank" rel="noopener" href="scenario.html">想定図 ↗</a>'}
       ${tabs()}</div><div>${viewMode?'':pageControls(chapters.length+1,24)}${fromCatalogue?'<button data-cmd="catalogue">人物一覧</button> ':''}<button data-cmd="exit">${StartMenu.open()?"タイトルへ":"団地へ"}</button></div></header>
       ${entries()}
       <div class="ak-note">${proofButton()}${isMio()&&!viewMode?'<button data-cmd="proof">電話の旧稿</button> ':''}${note}　／　${modes.length>1?'Ｑ・Ｅ 切替　／　':''}セーブなし　／　Ｓ 戻る</div></section>`;
@@ -168,6 +168,7 @@ const Akane = (() => {
       const shift=Number(p>=69)+Number(p>=74)+Number(p>=96)+(p>=97?2:0);
       run={...state,version:7,pos:p+shift};
     }else run=state;
+    if(chapters[ch]?.scripted)run=ScenarioPlayer.resume(chapters[ch],run);
     root.innerHTML='<div class="ak-loading">' + sceneName() + '　　読み込み中…</div>';
     try{if(!isMio())await (book?EpisodeArt.load(book):AkaneArt.load())}catch(err){
       if(key===token) root.innerHTML='<div class="ak-loading">画像を読み込めませんでした。 <button data-cmd="retry">再試行</button> <button data-cmd="back">戻る</button></div>';
@@ -255,7 +256,7 @@ const Akane = (() => {
     if(book){
       const progress=(S.episodes??={})[book.k]??={};
       progress.run=structuredClone(run);
-    }else S.akane={reserved:true,run:structuredClone(run)};
+    }else S.akane={reserved:true,run:ScenarioPlayer.snapshot(chapters[run.ch],run)};
     save();
   }
   function nextChapter(){
@@ -353,7 +354,8 @@ const Akane = (() => {
       step=script()[run.pos];
       if(!step)return finish();
       if(step.visit){
-        run.pos++;
+        if(chapters[run.ch].scripted)ScenarioPlayer.advance(chapters[run.ch],run,step);
+        else run.pos++;
         if(!watching&&!book&&S.stage[1]<3)return fieldBreak(step.visit,run);
         continue;
       }
@@ -372,29 +374,35 @@ const Akane = (() => {
       if(!f||(f[0]==='!'?!run.flags[f.slice(1)]:run.flags[f]))locate(step.to);
       else run.pos++;
     }
-    if(step.task)step=EpisodeGames.view(step,run);
-    if(step.task==='witnesses'&&step.who)delete step.options;
-    if(step.stats&&!step.task&&step.takeDown!==undefined&&run.flags.lastLife!=null)
-      step={...step,stats:{...step.stats,life:run.flags.lastLife}};
-    if(step.duel)return interactive(EventPlay.battles.find(p=>p.key===step.duel));
-    const stage=chapters[run.ch].stage||'2.'+(run.ch+1);
-    if(!isMio()){
-      // Resolve word-anchored staging on the unedited line. A text edit must
-      // neither remove the original cue nor accidentally trigger a new one.
-      const raw=proofReturn&&proofOriginal[run.ch].steps[run.pos];
-      step=raw?.body!=null?{...EpisodeStage.direct(stage,raw),body:step.body,who:step.who,options:step.options}:
-        EpisodeStage.direct(stage,step);
+    const scene=chapters[run.ch];
+    let frame;
+    if(scene.scripted){
+      ({step,prev,frame}=ScenarioPlayer.prepare(scene,run,matchMedia('(prefers-reduced-motion: reduce)').matches));
+    }else{
+      if(step.task)step=EpisodeGames.view(step,run);
+      if(step.task==='witnesses'&&step.who)delete step.options;
+      if(step.stats&&!step.task&&step.takeDown!==undefined&&run.flags.lastLife!=null)
+        step={...step,stats:{...step.stats,life:run.flags.lastLife}};
+      if(step.duel)return interactive(EventPlay.battles.find(p=>p.key===step.duel));
+      const stage=chapters[run.ch].stage||'2.'+(run.ch+1);
+      if(!isMio()){
+        // Resolve word-anchored staging on the unedited line. A text edit must
+        // neither remove the original cue nor accidentally trigger a new one.
+        const raw=proofReturn&&proofOriginal[run.ch].steps[run.pos];
+        step=raw?.body!=null?{...EpisodeStage.direct(stage,raw),body:step.body,who:step.who,options:step.options}:
+          EpisodeStage.direct(stage,step);
+      }
+      prev=run.frame;
+      frame=run.frame=isMio()?book.frame(prev,step):book?EpisodeArt.frame(chapters[run.ch],prev,step):
+        AkaneArt.frame(run.ch,prev,step);
+      if(step.place)frame.place=step.place;
+      if(step.map||step.cut)prev=frame;
+      if(!isMio()){
+        const motion=EpisodeStage.plan(stage,step,prev,frame,matchMedia('(prefers-reduced-motion: reduce)').matches);
+        step={...step,motion,ms:step.ms?motion.duration:step.ms};
+      }
     }
-    prev=run.frame;
-    const frame=run.frame=isMio()?book.frame(prev,step):book?EpisodeArt.frame(chapters[run.ch],prev,step):
-      AkaneArt.frame(run.ch,prev,step);
-    if(step.place)frame.place=step.place;
     Music.scene(frame.music);
-    if(step.map||step.cut)prev=frame;
-    if(!isMio()){
-      const motion=EpisodeStage.plan(stage,step,prev,frame,matchMedia('(prefers-reduced-motion: reduce)').matches);
-      step={...step,motion,ms:step.ms?motion.duration:step.ms};
-    }
     clock=0;seconds=0;index=0;
     $('.ak-head span').textContent=pad(run.ch+1)+'　'+frame.place;
     if(book&&frame.place.length>17)$('.ak-head span').style.fontSize='15px';
@@ -425,8 +433,9 @@ const Akane = (() => {
       foot.innerHTML='<button class="ak-line" data-cmd="advance">'+portrait+'<span><b></b><span class="ak-text"></span></span><em>Ａ ▼</em></button>';
       if(masked)$('.ak-face').style.backgroundImage='url("'+asset('akRose')+'")';
       const named=s=>s.replaceAll(isMio()?'＠':'悠介',Commands.heroName());
-      $('.ak-line b').textContent=named(step.who);
-      $('.ak-text').textContent=named(step.body);
+      const line=scene.scripted?ScenarioPlayer.dialogue(step,Commands.heroName()):{who:named(step.who),body:named(step.body)};
+      $('.ak-line b').textContent=line.who;
+      $('.ak-text').textContent=line.body;
     }
     if(!step.ms||step.cut||step.map)checkpoint();
     draw();
@@ -460,11 +469,12 @@ const Akane = (() => {
     }
     if(step.task){
       const old=step;
-      step.act(n);
+      if(chapters[run.ch].scripted)ScenarioPlayer.advance(chapters[run.ch],run,step,n);
+      else step.act(n);
       // The decision is final even if the user exits during the following pan.
       if(!book&&old.task==='duel'&&old.stats.energy&&n===0){
         checkpoint();
-        const weapon=old.id==='2.rescue'?'wrench':'bare';
+        const weapon=old.weapon||'bare';
         const pose=AttackArt.lookup({role:'hero'},weapon),ms=weapon==='wrench'?870:630;
         const contact=AttackData[pose].contact/120;
         step={foe:old.foe,ms,motion:{duration:ms},reply:{pose,weapon,contact,hold:0,back:ms*(1-contact),sign:1}};
@@ -479,6 +489,10 @@ const Akane = (() => {
         const hurt=run.task.life<old.stats.life;
         BattleSound.effect(hurt?'heavy':run.task.energy?'guard':'sweep',.29);
       }else if(run.task)BattleSound.effect(['prints','wide','seats','camera'].includes(step.task)?'snap':'wood',.25);
+      return play();
+    }
+    if(chapters[run.ch].scripted){
+      ScenarioPlayer.advance(chapters[run.ch],run,step,n);
       return play();
     }
     if(flag)run.flags[flag]=true;
@@ -496,7 +510,9 @@ const Akane = (() => {
       EpisodeArt.draw(ctx,book,chapters[run.ch],run.frame,prev,step,duration?Math.min(1,clock/duration):1,performance.now(),step.stats);
       EpisodeGames.draw(ctx,step);return;
     }
-    AkaneArt.draw(ctx,run.frame,prev,step,step.motion.duration?Math.min(1,clock/step.motion.duration):1,performance.now(),seconds);
+    const p=step.motion.duration?Math.min(1,clock/step.motion.duration):1;
+    if(chapters[run.ch].scripted)return ScenarioPlayer.draw(ctx,{frame:run.frame,prev,step},p,performance.now(),seconds);
+    AkaneArt.draw(ctx,run.frame,prev,step,p,performance.now(),seconds);
   }
   let lastTime=0;
   function tick(t){
@@ -683,7 +699,7 @@ const Akane = (() => {
   // Do not advance the script until the player has reached the next set.
   // Both waypoints are ordinary, saveable locations in the daily-life field.
   function fieldBreak(pending,state,at){
-    S.akane={reserved:true,pending,at,run:structuredClone(state)};
+    S.akane={reserved:true,pending,at,run:ScenarioPlayer.snapshot(chapters[state.ch],state)};
     close();refresh();directions();
   }
   function phoneDue(){

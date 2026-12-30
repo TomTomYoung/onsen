@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>野中 茜 ｜ 想定図 ｜ 湯けむり団地</title>
+<style>
+@font-face{font-family:Dot;src:url('vendor/font.woff2') format('woff2');font-display:swap}
+:root{color-scheme:dark;--ink:#f6f1de;--muted:#afbeca;--border:#3d4754;--red:#fb987f;--base:#121c29}
+*{box-sizing:border-box}
+body{margin:0;background:#0c141f;color:var(--ink);font:15px/1.5 "Yu Gothic",sans-serif}
+main{max-width:1320px;margin:auto;padding:24px 32px}
+header,.toolbar,.pager,.legend,.tools,.tabs{display:flex;align-items:center;gap:10px}
+header,.toolbar,.legend{justify-content:space-between;flex-wrap:wrap}
+header{border-bottom:1px solid var(--border);padding-bottom:18px}
+h1,h2,p{margin:0}
+h1{font:23px Dot,sans-serif;letter-spacing:.07em}
+h1 small{font-size:16px;color:#ffbd90;margin-right:20px}
+h1 small::before{content:'♨';font:22px serif;margin-right:10px}
+h2{font-size:22px;letter-spacing:.03em}
+button{cursor:pointer;font:inherit;font-weight:600;background:#1a283a;color:inherit;border-radius:7px;border:1px solid var(--border);padding:8px 14px}
+button:disabled{opacity:.4;cursor:default}
+button:enabled:hover{background:#2c4256}
+button:focus-visible{outline:3px solid #98e6db;outline-offset:2px}
+.tabs button[aria-pressed=true]{background:#f9c79a;color:#281c1b;border-color:transparent}
+.toolbar{margin:22px 0 15px}
+#count{color:var(--red);font:16px monospace;min-width:74px;text-align:center}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:24px;align-items:start}
+#stage{width:100%;display:block;border-radius:8px;background:var(--base)}
+#list{display:grid;gap:6px;overflow:auto;max-height:min(69vh,620px);scrollbar-color:#496076 #141e29;padding:2px 9px 4px 2px}
+#list button{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:12px;text-align:left;font-size:14px;background:transparent;border-color:transparent;padding:7px}
+#list button:hover{background:var(--base)}
+#list button[aria-current=true]{background:#3b2c30;border-color:var(--red)}
+#list small{display:block;color:var(--muted);font:13px monospace;margin-bottom:4px}
+#list button[aria-current=true] small{color:var(--red)}
+#list canvas{width:92px;border-radius:3px;display:block}
+#list.all button{grid-template-columns:1fr;padding:9px;white-space:nowrap;overflow:hidden}
+#list.all span{overflow:hidden;text-overflow:ellipsis}
+.legend{margin-top:14px;color:var(--muted);font-size:14px}
+#cue{font:14px monospace;color:#8ed8ca}
+#position{min-width:0;flex:1;accent-color:var(--red)}
+.tools{margin-top:14px}
+#status{color:#ffc9a8}
+#all[aria-pressed=true]{color:#8ed8ca;border-color:#8ed8ca}
+@media(max-width:950px){main{padding:16px}.work{grid-template-columns:1fr;gap:14px}#list{grid-template-columns:repeat(auto-fill,minmax(207px,1fr));max-height:42vh}.toolbar{margin-top:14px}h2{font-size:18px}.tools button{font-size:13px;white-space:nowrap;padding:9px}.tools{gap:6px}.tabs{width:100%}.tabs button{flex:1;font-size:14px;padding:8px 4px}}
+@media print{body{background:white;color:black}main{padding:0}header,.pager,.tools,#list,.legend{display:none}.work{display:block}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><small>湯けむり団地</small>野中 茜　想定図</h1>
+    <div class="tabs" id="chapters" aria-label="章"></div>
+  </header>
+  <div class="toolbar">
+    <h2 id="title" aria-live="polite">読み込み中…</h2>
+    <div class="pager">
+      <button id="prev" aria-label="前のコマ">←</button>
+      <span id="count"></span>
+      <button id="next" aria-label="次のコマ">→</button>
+      <button id="all" aria-pressed="false">全場面</button>
+    </div>
+  </div>
+  <div class="work">
+    <section>
+      <canvas id="stage" width="960" height="600" aria-label="本編の場面"></canvas>
+      <div class="tools">
+        <input id="position" type="range" min="0" max="100" aria-label="動作の進行率">
+        <button id="reset">指定の瞬間へ</button>
+        <button id="save">PNG 保存</button>
+      </div>
+      <div class="legend"><span id="place"></span><span id="cue"></span></div>
+      <p id="status" role="status"></p>
+    </section>
+    <nav id="list" aria-label="コマ一覧"></nav>
+  </div>
+</main>
+<script src="js/episode-stage.js?v=5c6d676fe16b"></script>
+<script src="js/akane-art.js?v=88b18224614d"></script>
+<script src="js/episode-games.js?v=cf1190ce620f"></script>
+<script src="js/scenario.js?v=5fa3701ff28c"></script>
+<script src="js/scenario-player.js?v=080f088bd320"></script>
+<script src="js/akane-prologue.js?v=416112475839"></script>
+<script src="js/scenario-board.js?v=41a9892f9910"></script>
+</body>
+</html>

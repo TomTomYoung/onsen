@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),path=require('path');
 const dir=path.resolve(__dirname,'..');
-const list=['data','mio-lines','mio','mio-theatre','akane-story','episodes','episode-trials','episode-games','episode-scenes','episode-visits','episode-director']
+const list=['data','mio-lines','mio','mio-theatre','scenario','akane-prologue','akane-story','episodes','episode-trials','episode-games','episode-scenes','episode-visits','episode-director']
 let root=fs.readFileSync(dir+'/index.html','utf8')
 let files=[...root.matchAll(/src="js\/([\w-]+)\.js/g)].map(m=>m[1]).filter(n=>list.includes(n)||/^episode-/.test(n)&&n!=='episode-art')
 let {books,g,res,preview}=vm.runInNewContext(files.map(x=>fs.readFileSync(dir+'/js/'+x+'.js','utf8')).join('\n')+'\n;({books:{1:MioTheatre.prepare(true),2:AkaneStory,...Object.fromEntries(Object.values(EpisodeBooks).map(b=>[b.k,EpisodeDirector.prepare(b)]))},g:EpisodeGames,res:residents,preview:MioTheatre.prepare(false)})',{Office:{start:{x:0,y:0}},structuredClone,midnight:t=>Math.floor(t/1440)*1440});
