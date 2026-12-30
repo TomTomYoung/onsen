@@ -1,21 +1,22 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const files=['episode-stage','akane-art','scenario','akane-prologue','scenario-player','akane-story','episode-games'];
+const files=['episode-stage','akane-art','scenario-motion','scenario','akane-prologue','scenario-player','akane-story','episode-games'];
 const {Scenario,player,story}=vm.runInNewContext(
   files.map(f=>fs.readFileSync(path.join(__dirname,'../js/'+f+'.js'),'utf8')).join('\n')+
   '\n;({Scenario,player:ScenarioPlayer,story:AkaneStory})',
   {structuredClone,matchMedia:()=>({matches:false})});
 const test=write=>Scenario.define({
   stage:'test',title:'試験',actors:{hero:'悠介',kid:'女の子',mom:'女の人'},
+  rigs:{hero:'hero',kid:'child'},marks:{west:[190,300]},props:['case'],
   items:{bag:{owner:'hero'},letter:{inside:'bag'}}
 },s=>{
   s.cut('begin','play','遊び場',{hero:[350,300,110],kid:[500,300,90]});
   write(s);
 });
 assert.throws(()=>test(s=>s.say('talk','mom','麦！')),/offstage actor/);
-assert.throws(()=>test(s=>s.move('move','mom',[10,12],200)),/absent track/);
+assert.throws(()=>test(s=>s.walk('move','mom',{to:[10,12]})),/absent or linked actor/);
 assert.throws(()=>test(s=>s.pause('begin',200)),/duplicate cue/);
-assert.throws(()=>test(s=>s.move('bad','hero',[Infinity,0],500)),/invalid pose/);
+assert.throws(()=>test(s=>s.walk('bad','hero',{to:[Infinity,0]})),/invalid destination/);
 assert.throws(()=>test(s=>s.camera('bad',[0,0,-1],30)),/invalid camera/);
 assert.throws(()=>test(s=>{s.enter('enter','mom',[1060,300],100);s.say('t','mom','麦！')}),/outside camera/);
 assert.throws(()=>test(s=>s.voice('call','mom','待って！',{reveal:{kid:'麦'}})),/introduced aloud/);
@@ -24,9 +25,22 @@ assert.throws(()=>test(s=>s.open('open','bag','hero',200,{},{afterExit:'kid'})),
 assert.throws(()=>test(s=>s.receive('take','bag','hero','kid',100,{})),/invalid recipient/);
 assert.throws(()=>test(s=>s.offer('offer','bag','hero','kid',100,{})),/unresolved offer/);
 assert.throws(()=>test(s=>{s.give('a','bag','hero','kid',100,{});s.give('b','bag','hero','kid',100,{})}),/wrong owner/);
+assert.throws(()=>test(s=>s.run('bad','hero',{to:'unknown'})),/unknown mark/);
+assert.throws(()=>test(s=>s.walk('bad','kid',{to:[500,220]})),/no up animation/);
+assert.throws(()=>test(s=>s.stepBack('bad','hero',{to:'west'})),/exceeds one step/);
+assert.throws(()=>test(s=>s.run('bad','hero',{to:'west',ms:12})),/too little time/);
+assert.throws(()=>test(s=>s.run('bad','hero',{to:'west',speed:2})),/unknown run option/);
+assert.throws(()=>test(s=>s.stage('bad',400,{hero:[370,300]})),/movement command/);
+assert.throws(()=>test(s=>s.slide('bad','hero',[370,300],400)),/visible prop/);
+assert.throws(()=>test(s=>{s.stage('bag',100,{case:[370,300]});s.walk('bad','case',{to:'west'})}),/walk a prop/);
+assert.throws(()=>test(s=>s.walk('bad','hero',{to:[350,300]})),/empty route/);
+assert.throws(()=>test(s=>s.run('bad','hero',{to:[350,100],bend:80})),/reverses direction/);
+assert.throws(()=>test(s=>s.run('bad','hero',{to:'west',pose:'bogus'})),/unsupported stop pose/);
+assert.throws(()=>test(s=>s.run('bad','hero',{to:'west',remove:['hero']})),/cannot remove walking/);
+assert.throws(()=>test(s=>s.run('bad','hero',null)),/route options/);
 const sample=insert=>test(s=>{
   s.voice('call','mom','麦！',{as:'女の声',reveal:{kid:'麦'}});
-  if(insert)s.move('insert','kid',[415,320],200);
+  if(insert)s.walk('insert','kid',{to:[415,320]});
   s.say('answer','kid',insert?'お母さん！':'うん！');
   s.shot('返事');
 });

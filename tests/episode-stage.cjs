@@ -1,7 +1,7 @@
 // Audit the same cast, timing and camera as the theatre, including alternate
 // static cues. The separate branch/play tests operate the interactive boards.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const files=['episode-stage','akane-art','scenario','akane-prologue','akane-story','episodes','episode-games','episode-trials','episode-scenes','episode-director','episode-art'];
+const files=['episode-stage','akane-art','scenario-motion','scenario','akane-prologue','akane-story','episodes','episode-games','episode-trials','episode-scenes','episode-director','episode-art'];
 const [stage,festival,akane,books,director,art,games]=vm.runInNewContext(
   files.map(f=>fs.readFileSync(path.join(__dirname,'../js/'+f+'.js'),'utf8')).join('\n')+
   '\n;[EpisodeStage,AkaneArt,AkaneStory,EpisodeBooks,EpisodeDirector,EpisodeArt,EpisodeGames]',

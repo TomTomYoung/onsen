@@ -7,7 +7,7 @@ const Scenario = (()=>{
   const calls=new WeakMap();
   const valid=id=>typeof id==='string'&&/^[a-zA-Z][\w.-]*$/.test(id);
   const copy=o=>JSON.parse(JSON.stringify(o));
-  function define({stage,title,actors,props=[],items={}},write){
+  function define({stage,title,actors,props=[],items={},rigs={},marks={}},write){
     const steps=[],keys=new Set(),names={...actors},objects=copy(items),exited=new Set();
     const known=id=>Object.hasOwn(actors,id);
     let cast={},linked={},camera,at='setup';
@@ -26,6 +26,7 @@ const Scenario = (()=>{
       if(x<left||x>left+960/z||y<top||y-Math.abs(h)>top+456/z)fail('speaker outside camera '+id);
     }
     if(!stage||!title)fail('missing scene identity');
+    for(const id of props)if(known(id))fail('actor used as prop '+id);
     for(const [id,o] of Object.entries(objects)){
       if(o.inside){
         if(o.owner||!Object.hasOwn(objects,o.inside)||objects[o.inside].inside)fail('bad container '+id);
@@ -52,18 +53,28 @@ const Scenario = (()=>{
       return id+(sprite?':'+sprite:'')+' '+[x,y,h,angle].filter(n=>n!=null).join(' ');
     }
     function stageChange(op,ms,poses,options={}){
-      const {cam,remove=[],group={},lanes,order,sound,fx,music,map,place}=options;
+      const {cam,remove=[],group={},sound,fx,music,map,place}=options;
       if(!Number.isFinite(ms)||ms<=0)fail('invalid duration');
       if(cam&&(!Array.isArray(cam)||cam.length!==3||!cam.every(Number.isFinite)||cam[2]<1))fail('invalid camera');
       if(cam)camera=cam;
-      const tracks=[];
+      const tracks={},slides=[];
+      const grouped=new Set(Object.values(linked));
+      if(Object.hasOwn(options,'lanes')||Object.hasOwn(options,'order'))fail('use bend and separate movement commands');
       for(const id of remove){
         if(!Object.hasOwn(cast,id))fail('missing track '+id);
-        delete cast[id];exited.add(id);tracks.push('-'+id);
+        delete cast[id];exited.add(id);tracks[id]=null;
       }
       for(const [id,pos] of Object.entries(poses)){
         delete linked[id];
-        tracks.push(position(id,pos));
+        const prev=cast[id];
+        position(id,pos);
+        const [x,y,h,k,a]=cast[id];
+        tracks[id]={x,y,h,k,a};
+        if(prev&&(prev[0]!==x||prev[1]!==y)){
+          if(!known(id)&&!grouped.has(id))slides.push(id);
+          else if(!['walk','run','stepBack','act'].includes(op)&&!fx&&!grouped.has(id)&&!Object.values(group).includes(id))
+            fail('actor needs a movement command '+id);
+        }
       }
       for(const [id,parent] of Object.entries({...linked,...group})){
         actor(id);
@@ -72,7 +83,9 @@ const Scenario = (()=>{
         else linked[id]=parent;
       }
       for(const id of Object.keys(group))present(id);
-      return emit(op,{ms,cast:tracks.join(','),...copy({cam,lanes,order,sound,fx,music,map,place})});
+      if(slides.length>1)fail('move one prop at a time');
+      const action=slides.length?{op:'slide',id:slides[0]}:undefined;
+      return emit(op,{ms,cast:tracks,...copy({cam,action,sound,fx,music,map,place})});
     }
     function speak(op,key,id,body,{as,reveal={}}={}){
       start(key);
@@ -107,6 +120,18 @@ const Scenario = (()=>{
       const step=stageChange(op,ms,poses,opts);
       Object.assign(step,{item,giver:from,recipient:to});present(from);present(to);
     }
+    function travel(op,key,id,opts={}){
+      start(key);
+      if(!cast[id])fail('absent or linked actor '+id);
+      if(!known(id)&&!Object.values(linked).includes(id))fail('cannot walk a prop '+id);
+      if(!opts||typeof opts!=='object'||Array.isArray(opts))fail('expected route options '+id);
+      if(opts.remove?.includes(id))fail('cannot remove walking actor '+id);
+      const to=opts.to;
+      if(typeof to==='string'&&!Object.hasOwn(marks,to))fail('unknown mark '+to);
+      const route=ScenarioMotion.compile(op,id,rigs[id],cast[id],typeof to==='string'?marks[to]:to,opts,fail);
+      const step=stageChange(op,route.duration,{[id]:route.pos},opts);
+      step.action=route.action;
+    }
     const api={
       cut(key,map,place,poses,cam=[480,228,1],group={}){
         start(key);
@@ -123,10 +148,22 @@ const Scenario = (()=>{
         start(key);present(id);
         stageChange('exit',ms,{},{remove:[id]});
       },
-      move(key,id,pos,ms,opts){
+      walk:(...args)=>travel('walk',...args),
+      run:(...args)=>travel('run',...args),
+      stepBack:(...args)=>travel('stepBack',...args),
+      slide(key,id,to,ms,opts){
         start(key);
-        if(!cast[id])fail('cannot move absent track '+id);
-        stageChange('move',ms,{[id]:pos},opts);
+        if(!cast[id]||known(id)||Object.values(linked).includes(id))fail('expected visible prop '+id);
+        stageChange('slide',ms,{[id]:to},opts);
+      },
+      act(key,id,kind,pos,ms,opts){
+        start(key);
+        actor(id);
+        const from=cast[id];
+        if(!from||!['brace','lunge','recoil'].includes(kind))fail('invalid combat action '+id);
+        if(Math.hypot(pos[0]-from[0],pos[1]-from[1])>Math.abs(from[2])*.66)
+          fail('combat action out of range '+id);
+        stageChange('act',ms,{[id]:pos},opts).action={id,op:kind};
       },
       face(key,id,direction,ms=180){
         start(key);
@@ -137,7 +174,8 @@ const Scenario = (()=>{
       pose(key,id,sprite,ms,opts){
         start(key);const pos=cast[id];
         if(!pos)fail('cannot pose '+id);
-        stageChange('pose',ms,{[id]:[...pos.slice(0,3),sprite]},opts);
+        const {height=pos[2],angle=0}=opts??{};
+        stageChange('pose',ms,{[id]:[pos[0],pos[1],height,sprite,angle]},opts);
       },
       stage(key,ms,poses,opts){start(key);stageChange('stage',ms,poses,opts)},
       pause(key,ms){start(key);stageChange('pause',ms,{})},
@@ -197,7 +235,7 @@ const Scenario = (()=>{
     write(Object.fromEntries(Object.entries(api).map(record)));
     if(steps[0]?.op!=='cut')fail('first command must be a cut');
     for(const [id,item] of Object.entries(objects))if(item.offered)fail('unresolved offer '+id);
-    const scene={title,stage,scripted:true,steps};
+    const scene={title,stage,scripted:true,version:2,steps};
     calls.set(scene,source);
     return scene;
   }

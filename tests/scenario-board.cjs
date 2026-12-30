@@ -53,6 +53,10 @@ const url='http://localhost:8173/';
     if(process.argv[2])await board.route(url+'scenario.html',r=>r.fulfill({path:path.resolve(process.argv[2])}));
     await board.goto(url+'scenario.html');
     await board.evaluate(()=>ScenarioBoard.ready.then(()=>true));
+    if(await board.evaluate(()=>!!window.ON_INSPECT)){
+      await board.click('#si-close');
+      await board.waitForSelector('#scenarioApi',{state:'detached'});
+    }
     for(const ch of [0,1]){
       await p.click('.ak-grid [data-pick="'+ch+'"]');
       await p.waitForSelector('#akane .ak-foot');

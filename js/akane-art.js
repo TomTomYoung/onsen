@@ -228,6 +228,12 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
   }
   function pose(cast,spec=''){
     const out={...cast};
+    if(typeof spec==='object'){
+      for(const [id,v] of Object.entries(spec)){
+        if(v)out[id]={...v};else delete out[id];
+      }
+      return out;
+    }
     for(const part of spec.split(',')){
       if(!part)continue;
       if(part.startsWith('-')){delete out[part.slice(1)];continue}
@@ -270,7 +276,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
       if(!at)continue;
       const {x,y,unit:{h,k}}=at;
       const a=before.a+(obj.a-before.a)*at.p*at.p*(3-2*at.p);
-      const walking=at.walking&&['akane','hero','boy','mugi','kid','man','dad','mother','run','tRun','kRun','flee','dash','child','family','momRun','retreat'].includes(k);
+      const walking=!step.op&&at.walking&&['akane','hero','boy','mugi','kid','man','dad','mother','run','tRun','kRun','flee','dash','child','family','momRun','retreat'].includes(k);
       const bob=walking?Math.abs(Math.sin(at.p*4*Math.PI))*4:0;
 
       const flip=k==='retreat'?Math.floor(at.p*10)%2===1:
@@ -285,6 +291,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
           if(step.counter&&target)g.translate(-Math.max(18,x-frame.cast.hero.x-146)*intensity,0);
           if(struck)g.translate(28*intensity,0);
         }
+        if(at.gait){ScenarioGait.draw(g,assets,at.gait);g.restore();return}
         if(id==='hero'&&step.reply)counterattack(step,frame.cast,p);
         else if(directory[k])sprite(pose,x,y-bob,Math.abs(h),flip,!a&&k!=='kick'&&k!=='yKick'&&k!=='crest',a,walking?Math.floor(at.p*12)%4:0);
         else prop(k,x,y,h,a,time);
