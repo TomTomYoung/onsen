@@ -261,6 +261,58 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
     else return false;
     return true;
   }
+  // Each exposure is a complete, individually registered actor. The ground
+  // line and scale come from the existing combat, idle and reaction sheets.
+  function combatAct(action,at,p,idle,prior){
+    const {row,op,dir}=action,{x,y}=at,h=Math.abs(at.unit.h);
+    const {index:i}=ScenarioMotion.combatFrame(op,p);
+    const left=dir==='left',rear=dir==='up';
+    const rest=idle||{phase:0,fightPhase:0};
+    function guard(column){
+      const shift=[0,.16,.29,.4,.5][column];
+      return IdleSprites.draw(g,assets,row,{...rest,fightPhase:shift},x,y,h,left,true,rear);
+    }
+    if(i===0)return IdleSprites.draw(g,assets,row,rest,x,y,h,left,!!prior?.guarding,rear);
+    if(op==='brace'){
+      if(i===1)return IdleSprites.draw(g,assets,row,{...rest,phase:.5},x,y,h,left,false,rear);
+      return guard([0,0,0,1,2,3,4,3][i]);
+    }
+    if(op==='lunge'){
+      if(!rear&&row<=30){
+        const pose=row===0?31:row-1;
+        const frame=[0,0,2,4,5,6,8,9,10,11,13,14][i];
+        ScenarioGait.attack(g,assets.attacks,{x,y,pose,frame,sign:left?-1:1,scale:h/96});
+        return true;
+      }
+      if(i<4)return guard(i);
+      if(!rear&&row===IdleSprites.resolve('grunt')){
+        sprite(i<8?'rush':'punch',x,y,h,!left);return true;
+      }
+      if(!rear&&row===IdleSprites.resolve('worker')&&i>=8){
+        sprite('swing',x,y,h,!left);return true;
+      }
+      if(i>=9)return guard(13-i);
+      return GaitSprites.draw(g,assets,row,[1,2,3,4,5][i-4],x,y,h,left,true,rear);
+    }
+    if(!rear&&row===0){
+      g.save();g.translate(x,y);if(left)g.scale(-1,1);
+      ScenarioGait.meeting(g,assets.storyMeet,3,[0,1,2,3,4,5,5,4][i],0,0,h);
+      g.restore();return true;
+    }
+    if(i<3)return guard(i===1?4:1);
+    if(!rear&&row===IdleSprites.resolve('grunt')){
+      sprite('recoil',x,y,h,!left);return true;
+    }
+    if(rear)return GaitSprites.draw(g,assets,row,10-i,x,y,h,left,false,true);
+    // Pull the hands back, then catch the balance with arms spread.
+    // Stop before the kneeling and prone drawings of the fall.
+    if(row<=31&&i<6){
+      const slot=ScenarioMotion.poseSlot(row===31?'child':'w'+row);
+      ScenarioGait.lead(g,assets,{x,y,h,dir},slot,14+i,null);
+      return true;
+    }
+    return ActorPoses.draw(g,assets,row,'fall',.23,rest,x,y,h,left);
+  }
   function draw(ctx,frame,prev,step,p,time,seconds,idleMs=time,overlay=false){
     g=ctx;
     const u=p*p*(3-2*p),pan=EpisodeStage.view(step.motion,p);
@@ -300,7 +352,11 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
         }
         // Older festival chapters still use string marks. Sample the actor's
         // own turn in a sequence, so another actor leaving cannot restart a fall.
-        const row=IdleSprites.resolve(k,true);
+        const row=at.unit.combatRow??IdleSprites.resolve(k,true);
+        const combat=step.op==='act'&&(step.actions||[step.action]).find(action=>action.id===id);
+        if(combat&&combatAct(combat,at,reduced.matches?1:p,ScenarioMotion.idleAt(id,idleMs),before)){
+          g.restore();return;
+        }
         const beforePose=prev.cast[id]?.posture;
         if(!step.posture&&(obj?.posture||beforePose)){
           const kind=beforePose===obj?.posture||step.map?obj?.posture:obj?.posture?'fall':'rise';
@@ -312,8 +368,13 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
           }
         }
         const gait=at.gait||(!a&&at.stride?.gait);
-        const battle=!!step.fighters?.includes(id)||
+        const battle=!!step.fighters?.includes(id)||(!step.fighters&&!!at.unit.guarding)||
           (step.op==='strike'&&[step.action.id,step.action.target].includes(id));
+        if(at.unit.combatRow!=null&&!gait&&!at.stride&&step.reaction?.id!==id&&IdleSprites.draw(g,assets,row,
+          ScenarioMotion.idleAt(id,idleMs)||{phase:0,fightPhase:0},x,y,Math.abs(h),
+          ScenarioMotion.facing(at.unit)==='left',battle,at.unit.dir==='up')){
+          g.restore();return;
+        }
         if(gait){ScenarioGait.draw(g,assets,gait,ScenarioMotion.idleAt(id,idleMs),battle);g.restore();return}
         if(!a&&ScenarioGait.transit(g,assets,row,at.stride)){
           g.restore();return;
@@ -419,12 +480,18 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
     c.restore();
   }
   function frame(ch,prev,step){
+    const cast=pose(step.map?{}:prev.cast,step.cast);
+    // An encounter has its own roster. Never carry a staged guard into
+    // the result, or let bystanders join somebody else's strike.
+    if(step.encounter||step.op==='strike'){
+      for(const [id,v] of Object.entries(cast))if(v.guarding)cast[id]={...v,guarding:false};
+    }
     return {
       map:step.map||prev.map,place:step.place||prev.place,
       cam:step.cam||(step.map?[480,260,1.02]:prev.cam),
       music:step.music || prev.music || ([7,8,9,12,14,15,19,20].includes(ch-2)?'battle':
           [10,11,13,16,17,18,21,23].includes(ch-2)?'quiet':'town'),
-      cast:pose(step.map?{}:prev.cast,step.cast)
+      cast
     };
   }
   function compareIdle(ctx,row,ms,back=false){

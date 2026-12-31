@@ -261,9 +261,23 @@ const Scenario = (()=>{
           if(opts.remove?.includes(who)||from[7]||!Array.isArray(to))fail('invalid combat action '+who);
           if(Math.hypot(to[0]-from[0],to[1]-from[1])>Math.abs(from[2])*.66)
             fail('combat action out of range '+who);
-          actions.push({id:who,op:kind});
+          // The costume owns the animation. 'pro', 'rush', 'swing' and
+          // 'recoil' in older manuscripts are poses, not different actors.
+          const rig=[from[3],rigs[who],to[3]].find(IdleSprites.canFace);
+          if(!rig)fail('no combat sprites for '+who);
+          const row=IdleSprites.resolve(rig,true);
+          const dir=to[5]||(['rush','swing','recoil','punch'].includes(to[3])?'left':
+            to[2]==null?from[5]|| (from[2]<0?'left':'right'):to[2]<0?'left':'right');
+          actions.push({id:who,op:kind,row,dir});
         }
         const step=stageChange('act',ms,positions,opts);
+        for(const {id,row,dir} of actions){
+          const v=step.cast[id];
+          v.combatRow=row;
+          v.dir=dir;
+          cast[id][5]=dir;
+          if(kind==='brace')v.guarding=true;
+        }
         step.action=actions[0];
         if(actions.length>1)step.actions=actions;
       },

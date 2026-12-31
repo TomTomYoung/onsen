@@ -556,6 +556,7 @@ const ScenarioEditor=(()=>{
       const {step}=row.beat;
       const clip=step.gesture||step.reaction?.clip,p=Math.min(1,t/duration);
       const n=where==='after'?1:clip?ScenarioMotion.gestureFrame(clip,p,where):
+        step.op==='act'?ScenarioMotion.advanceCombat(step.action.op,p,where):
         step.action?.steps?ScenarioMotion.stepFrame(step.motion,step.action,p,where):p+where*1000/(30*duration);
       time=Math.max(0,Math.min(1,n))*duration;
       paint();$('mode').textContent=where==='after'?'実行後':'コマ送り';
