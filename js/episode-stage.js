@@ -246,23 +246,7 @@ const EpisodeStage=(()=>{
       if(step.body?.startsWith('悠介に戻す'))step={...step,hideInk:true};
       if(step.body?.startsWith('一拍おいて'))step={...step,hideInk:false,effectMs:790};
     }
-    if(id==='16.7'&&step.focus==='orb')step={...step,focus:'wide'};
     return step;
-  }
-
-  // Hold one composition throughout an exchange. Leave room for the header.
-  // Exclude captions, points of light, offstage figures and the subject of a photo.
-  function conversation(cast,person){
-    const group=Object.values(cast).filter(a=>person(a.k)&&a.x>=0&&a.x<=960&&a.y>0&&a.y<=480);
-    if(!group.length)return wide;
-    const left=Math.min(...group.map(a=>a.x-(a.h||98)*.55));
-    const right=Math.max(...group.map(a=>a.x+(a.h||98)*.55));
-    const top=Math.min(...group.map(a=>a.y-(a.h||98)));
-    const feet=Math.max(...group.map(a=>a.y));
-    const z=clamp(Math.min(1.27,906/(right-left),361/(feet-top)),1,1.27);
-    const middle=(left+right)/2;
-    const y=(feet+top)/2-24/z;
-    return [clamp(middle,480/z,960-480/z),clamp(y,228/z,536-228/z),z];
   }
 
   // Face the direction of travel, then turn to a visible partner. Keep
@@ -297,7 +281,7 @@ const EpisodeStage=(()=>{
     '3.1':{H:-113},'4.13':{H:-87},'6.1':{teen:-65,bag:-65},'layout.23.9':{oldm:-110},'6.4':{H:-122},
     '10.3':{guy:-157},'14.1':{W:-41},'15.3':{swat:-181},
     '15.4':{H:-174},'17.7':{thief:-109},
-    '18.6':{H:-105},'21.10':{H:-101},'28.10':{F:90},
+    '18.6':{H:-105},'21.10':{H:-101},'28.10':{F:108},
     '28.13':{wres_3:-123}
   };
   // A person leaves along a route. Props removed by a puzzle do not walk away.
@@ -343,6 +327,8 @@ const EpisodeStage=(()=>{
       falling&&!step.attack?ActorPoses.duration.fall:0);
     const normal={duration:base};
     if(step.cut||step.map||step.attack||step.fx||step.film||step.timer)return normal;
+    // Turn toward the speaker during the bubble, without delaying its onset.
+    if(step.talk&&step.emotion&&!step.move&&!step.perform)return normal;
     // Photographs, displays and board pieces are single image changes.
     if(step.task&&(!step.move?.length||['negative','photo','screen','mirrors'].includes(step.trial)))return normal;
     const camera=after.cam.some((x,i)=>x!==before.cam[i]);
@@ -429,5 +415,5 @@ const EpisodeStage=(()=>{
   function view(motion,p){
     return motion?.pan?Math.min(1,p*motion.duration/motion.pan):p;
   }
-  return {direct,conversation,plan,sample,view,facing,marks,bubbles};
+  return {direct,wide,plan,sample,view,facing,marks,bubbles};
 })();

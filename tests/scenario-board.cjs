@@ -102,7 +102,7 @@ const url='http://localhost:8173/';
     }
     await board.setViewportSize({width:375,height:820});
     await board.click('#all');
-    assert.equal(await board.locator('#list button').count(),129);
+    assert.equal(await board.locator('#list button').count(),127);
     assert.equal(await board.evaluate(()=>document.documentElement.scrollWidth),375);
     assert.equal(await board.evaluate(()=>JSON.stringify(localStorage)),saved);
     assert.deepEqual(errors,[]);

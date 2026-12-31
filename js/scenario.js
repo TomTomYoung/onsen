@@ -66,6 +66,7 @@ const Scenario = (()=>{
     function stageChange(op,ms,poses,options={}){
       const {cam,remove=[],sound,fx,music,map,place}=options;
       if(!Number.isFinite(ms)||ms<=0)fail('invalid duration');
+      if(cam&&op!=='cut'&&op!=='camera')fail('use a separate camera cue');
       if(cam&&(!Array.isArray(cam)||cam.length!==3||!cam.every(Number.isFinite)||cam[2]<1))fail('invalid camera');
       if(cam)camera=cam;
       const tracks={},slides=[];

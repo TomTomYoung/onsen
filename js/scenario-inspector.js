@@ -130,7 +130,9 @@ const ScenarioInspector=(()=>{
       s.run('runUp','actor',{to:[172,253]});
       s.face('turnFront','actor','down',420);
       s.run('runForward','actor',{to:[172,372]});
-      s.run('runAcross','actor',{to:[473,372],cam:[480,228,1]});
+      // The second actor starts outside the practice close-up.
+      s.camera('showOpponent',[480,228,1],420);
+      s.run('runAcross','actor',{to:[473,372]});
       s.stepBack('withdraw','actor',{to:[390,372]});
       s.strike('contact','actor','foe',1200);
     });

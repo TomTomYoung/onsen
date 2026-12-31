@@ -76,7 +76,7 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
       }
       return {total,source:all.length,ops:ops.size};
     });
-    assert.deepEqual(stats,{total:271,source:250,ops:26});
+    assert.deepEqual(stats,{total:266,source:244,ops:26});
     assert.equal(await p.locator('#si-person option').count(),31);
     await p.selectOption('#si-action','contact');
     await p.selectOption('#si-person','30');
@@ -152,6 +152,6 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
     await p.click('#next');
     assert.match(await p.textContent('#count'),/02 \/ 16/);
     assert.deepEqual(errors,[]);
-    console.log('26 APIs, 250 chapter calls, 21 example calls and 440 cast samples, motion, battle, save isolation, mobile and return OK');
+    console.log('26 APIs, 244 chapter calls, 22 example calls and 440 cast samples, motion, battle, save isolation, mobile and return OK');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -22,15 +22,10 @@ const EpisodeDirector=(()=>{
     '30.30':['sword','伏せる','空振りに反撃'],
     '30.31':['sword','防御','刀を落とす']
   };
+  // The player is asked to inspect a small clue in these shots.
   const closeups={
-    '3.3':'ping','3.4':'plate','3.5':'chain','3.8':'van','3.9':'door','3.18':'coffin','3.25':'yaku',
-    '4.1':'o20','4.4':'o18','4.10':'ret','4.12':'wheel','4.15':'rabbit','4.16':'camera','4.19':'cop','4.27':'o15',
-    '5.1':'gh','5.2':'o11','5.3':'K','5.4':'card','5.8':'oni','6.3':'ret','6.4':'bike','7.3':'panel','7.4':'note',
-    '8.2':'o23','8.6':'K','8.13':'K','9.1':'rabbit','9.4':'teddy','10.1':'o9','10.7':'plate','10.9':'F_2',
-    '11.1':'orb','11.5':'van','11.6':'glow','12.1':'cloth','12.4':'pic','13.3':'spark','14.1':'W','15.4':'mirror',
-    '16.4':'glow','16.7':'orb','17.12':'thief','18.3':'sign','19.5':'mic','19.6':'photo','20.7':'ring','20.9':'q20',
-    '21.8':'vbox','22.1':'o21','23.1':'o23','23.6':'o22','24.5':'chain','25.7':'clock','26.6':'drum',
-    '27.5':'F','28.3':'stroller','28.10':'F','29.1':'ret','29.11':'ret','30.13':'sleeve','30.14':'ink','30.29':'ink'
+    '4.10':'ret','4.12':'wheel','4.19':'cop','7.3':'panel','11.1':'orb',
+    '12.1':'cloth','19.5':'mic','23.1':'o23','29.1':'ret','29.11':'ret','30.13':'sleeve'
   };
   const acting={
     '3.3':[['H',298,349]],'3.4':[['plate',513,341]],'3.5':[['door',509,172],['yaku',640,389],['guy',497,390]],
@@ -58,14 +53,26 @@ const EpisodeDirector=(()=>{
     '30.29':[['sword_2',605,367]],'30.32':[['sword',477,369,'sword^']]
   };
   const voices={'登':'yaku','大庭':'cop','母':'W','ヨシオ':'sword','父':'D','娘':'school','千夏':'K','美代':'lil','誠一':'guy','犬養':'suit','会長':'big','祖母':'gran','凛':'school','浩':'vamp','千代':'school','杏':'K','七海':'school','白井':'ins','長':'kappa','純':'D','老人':'oldm','重吉':'oldm','俊':'guy','剛':'guy','航平':'kid2'};
+  // v5 saved an absolute index. Record discarded camera positions during
+  // compilation so old saves keep their place without scheduling empty waits.
+  const retired=new WeakMap();
+  function resumeV5(scene,state){
+    const pos=state.pos-retired.get(scene).filter(i=>i<state.pos).length;
+    // A save at an inspection prompt already has its authored close-up.
+    const detail=scene.steps[pos-1]?.zoom;
+    const cam=detail&&state.frame?.cam?.[2]===detail?state.frame.cam:EpisodeStage.wide;
+    return {...state,version:6,pos,frame:{...state.frame,cam}};
+  }
   function compile(book,shot,i){
     const id=book.k+'.'+(i+1),date=shot.date;
     shot=EpisodeScenes.amend(id,shot);
     const steps=[],add=(...args)=>steps.push(...args);
+    const removed=[];
+    const skipCamera=()=>removed.push(steps.length+removed.length);
     const exists=key=>shot.actors.split(' ').some(x=>x.split(',')[0].replace(/[-!?*^+]/g,'')===key.split('_')[0]);
-    const obj=closeups[id]&&exists(closeups[id])?closeups[id]:'object';
+    const detail=closeups[id];
     let music=date||/過去|昔|朝日|夜明け|回想|翌日|霊|病室|告白|母と娘|夕|取調|庭|写真|自宅|再会|明け方|葬|空席/.test(shot.loc+shot.map)||i>=book.shots.length-3?'quiet':'town';
-    const pan=(focus,ms=460,extra={})=>add({focus,ms,...extra});
+    const beat=(focus,ms,extra={})=>add({focus,ms,...extra});
     const opening={...shot.opening};
     if(['30.3','30.14','30.28','30.29'].includes(id))opening.hideInk=true;
     if(id==='29.14')opening.shutter=true;
@@ -78,7 +85,7 @@ const EpisodeDirector=(()=>{
       if(!body)return;
       const focus=who===book.name?'partner':who==='悠介'?'lead':voices[who];
       if(focus && (focus==='lead'||focus==='partner'||exists(focus)) && before!==focus){
-        pan(focus,280,{talk:true});
+        skipCamera();
         before=focus;
       }
       body=body.replace(/\s+/g,' ').trim();
@@ -104,7 +111,7 @@ const EpisodeDirector=(()=>{
       wrongs.splice(solution,0,[right,'yes']);
       choice(body,wrongs,{solution});
       add({label:'no'});
-      pan('wide',400,{sound:'wood'});
+      beat('wide',400,{sound:'wood'});
       say('',hint);
       add({to:'ask'},{label:'yes'});
     }
@@ -115,22 +122,22 @@ const EpisodeDirector=(()=>{
       const last=id==='30.31',first=id==='30.30',hp=last?50:100;
       const stats={enemy,hp,max:100,life:90,energy:0};
       const action={foe,music:'battle'};
-      pan(foe,620,{...action,stats,zoom:1.24,sound:'sweep'});
+      beat('wide',620,{...action,stats,sound:'sweep'});
       const tell=first||last||id==='30.6'?'ヨシオは　おおきく　ふりかぶった！':enemy+'　／　'+move;
       add({task:'duel',id,...action,stats,defend,strike,tell,ranged,part});
       const defeated=!first&&!['9.10','21.9','24.13','30.31'].includes(id);
       add({label:'hit'},{...action,ms:650,attack:true,impact:part||foe,sound:'heavy',flash:true});
-      pan(foe,590,{...action,stats:{...stats,hp:first?50:0},takeDown:defeated,zoom:1.17,
+      beat('wide',590,{...action,stats:{...stats,hp:first?50:0},takeDown:defeated,
         move:part&&exists(part)&&!['o15','speaker'].includes(part)?[[part,null]]:undefined});
-      pan('wide',550,{music});
+      beat('wide',550,{music});
       if(!first)choice('戦闘結果　'+enemy+'　HP 0 ／ 100',[['リザルトを閉じる']]);
     }
     function cue(){
       if(date){
         const [love,yes,no]=date;
         choice('どう答える？',[[love,'love','love'],['友人として過ごす','friends','friends']]);
-        add({label:'love'});pan('partner',660,{zoom:1.52,sound:'bell'});
-        say('',yes);add({to:'end'},{label:'friends'});pan('wide');say('',no);add({label:'end'});return;
+        add({label:'love'});beat('wide',660,{sound:'bell'});
+        say('',yes);add({to:'end'},{label:'friends'});skipCamera();say('',no);add({label:'end'});return;
       }
       if(shot.game){
         add({task:shot.game,trial:shot.trial,...(id==='27.8'||id==='6.6'||shot.trial&&!['studio','negative','breaker','count','ticket','escort'].includes(shot.trial)?{music:'battle'}:{})});
@@ -142,53 +149,57 @@ const EpisodeDirector=(()=>{
           bikes:'予選　１勝',counterkick:'予選　２勝',qualifier:'予選　３勝'
         }[shot.trial];
         if(outcome)choice('戦闘結果　'+outcome,[['リザルトを閉じる']]);
-        if(id==='17.10')for(let j=1;j<=3;j++)pan('wide',340,{sound:'wood',caption:'拍手　'+j});
-        else pan('wide',460,{sound:['4.15','25.9'].includes(id)?'snap':'bell',flash:id==='4.15'});
+        if(id==='17.10')for(let j=1;j<=3;j++)beat('wide',340,{sound:'wood',caption:'拍手　'+j});
+        else beat('wide',460,{sound:['4.15','25.9'].includes(id)?'snap':'bell',flash:id==='4.15'});
         return;
       }
       if(battles[id])return fight();
       if(id==='30.14'||id==='30.28'||id==='30.29'){
         const who=id==='30.14'?'teen':id==='30.28'?'H':'sword';
         if(shot.cue)choice(shot.cue[1],[[shot.cue[0]]]);
-        pan(who,600,{zoom:1.56});
-        pan(who,890,{zoom:1.56,hideInk:false,sound:'sweep'});
+        beat(who,600,{zoom:1.56});
+        beat(who,890,{zoom:1.56,hideInk:false,sound:'sweep'});
         if(id==='30.14')add({ms:310,flash:true,sound:'slash',caption:'　'});
         return;
       }
       if(id==='29.14'){
         choice(shot.cue[1],[[shot.cue[0]]]);
-        pan('wide',1240,{shutter:false,sound:'snap'});
-        pan('reel',400,{zoom:1.07});
+        beat('wide',1240,{shutter:false,sound:'snap'});
+        skipCamera();
         return;
       }
       if(opening.eggs){
-        pan('wide',380);
+        skipCamera();
         choice(shot.cue[1],[[shot.cue[0]]]);
-        if(id==='10.8')pan('wide',660,{eggs:5,sound:'wood'});
+        if(id==='10.8')beat('wide',660,{eggs:5,sound:'wood'});
         else{
-          pan('wide',620,{eggs:6,sound:'wood'});
+          beat('wide',620,{eggs:6,sound:'wood'});
           if(id==='10.7')say('','焼き目の濃い端を一つ食べる。');
-          pan('wide',670,{eggs:2,sound:'wood'});
+          beat('wide',670,{eggs:2,sound:'wood'});
         }
         return;
       }
       if(id==='10.9'){
-        pan('gran',800,{flash:true,move:[['gran',668,362,'F-',99]],zoom:1.29,sound:'sweep'});
+        beat('wide',800,{flash:true,move:[['gran',668,362,'F-',99]],sound:'sweep'});
         return;
       }
       if(id==='19.1'){
         choice('栞の立ち位置を決める',[['掲示板','poster'],['ベンチ','bench'],['すべり台','slide']]);
         for(const [label,x] of [['poster',683],['bench',395],['slide',251]]){
-          add({label});pan('wide',680,{move:[['star',x,326],['pic',x,293]]});
-          choice('栞がこちらを向いた。',[['撮る']]);pan('wide',340,{flash:true,sound:'snap'});
+          add({label});beat('wide',680,{move:[['star',x,326],['pic',x,293]]});
+          choice('栞がこちらを向いた。',[['撮る']]);beat('wide',340,{flash:true,sound:'snap'});
           say('栞',label==='poster'?'あ、私のライブのビラ、一緒に入ってる。':'写真にこれ、添えてくれる？　私のライブのビラ。');
           add({to:'print'});
         }
         add({label:'print'});
         return;
       }
-      const focus=obj==='object'&&!shot.actors.match(/[!*]|o\d|tag|panel|photo|note|card|ret|door|mirror|path|p\d|camera/)?'wide':obj;
-      if(shot.cue||shot.puzzle||acting[id])pan(id==='4.15'?'wide':focus,510,{zoom:1.36});
+      if(shot.cue||shot.puzzle||acting[id]){
+        // Only a named detail for an interaction warrants a close-up.
+        if((shot.cue||shot.puzzle)&&detail&&exists(detail)){
+          beat(detail,510,{zoom:1.36});
+        }else skipCamera();
+      }
       if(shot.puzzle)puzzle(shot.puzzle);
       else if(shot.cue){
         const [verb,goal]=shot.cue;
@@ -199,11 +210,11 @@ const EpisodeDirector=(()=>{
       let sound=/撮|再生|止める|押|確認|照合|録音|調べ|見る/.test(shot.cue?.[0])?'snap':/扉|鎖|鍵|格子/.test(shot.loc+shot.cue)?'metal':/手渡|受け取|拾|読む/.test(shot.cue?.[0])?'bell':'wood';
       if(id==='6.4')sound='engine';
       if(id==='3.25'){
-        pan('yaku',1090,{move,zoom:1.34});
+        beat('wide',1090,{move});
         add({ms:1150,sound:'slash',dark:true,caption:'夜明けの庭'});
         add({ms:1410,dark:true,caption:'　'});
       }else if(shot.cue||shot.puzzle||move?.length){
-        pan('wide',move?.length?790:460,{sound,move,flash:/撮影|撮る|祓う|カメラ/.test(shot.cue?.[0])});
+        beat('wide',move?.length?790:460,{sound,move,flash:/撮影|撮る|祓う|カメラ/.test(shot.cue?.[0])});
       }
       before='';
     }
@@ -227,15 +238,17 @@ const EpisodeDirector=(()=>{
       add({label:'finish'});
     }
     if(id==='8.13'){
-      pan('kappa',640,{attack:true,foe:'kappa',ranged:true,sound:'fire',flash:true});
-      pan('wide',940,{takeDown:true,foe:'kappa'});
+      beat('kappa',640,{attack:true,foe:'kappa',ranged:true,sound:'fire',flash:true});
+      beat('wide',940,{takeDown:true,foe:'kappa'});
     }
     if(Array.isArray(shot.route)){
       const [body,...options]=shot.route;
       choice(body,options);
     }
     add({ms:540,focus:'wide',out:true,caption:'　'});
-    return {...shot,stage:shot.layout?"layout."+id:id,steps};
+    const scene={...shot,stage:shot.layout?"layout."+id:id,steps};
+    retired.set(scene,removed);
+    return scene;
   }
   const cache=new Map();
   function prepare(book){
@@ -250,5 +263,5 @@ const EpisodeDirector=(()=>{
     }
     return i+1;
   }
-  return {prepare,next};
+  return {prepare,next,resumeV5};
 })();
