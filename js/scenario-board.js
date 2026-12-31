@@ -66,6 +66,8 @@ const ScenarioBoard=(()=>{
       return ScenarioPlayer.rehearse(scene,i,reduced);
     });
     $('inspect').onclick=()=>ScenarioInspector.open(chapter,entries[index].step.cue);
+    $('edit').onclick=()=>ScenarioEditor.open(AkanePrologue[chapter],entries[index].step.cue);
+    $('edit').disabled=false;
     $('prev').onclick=()=>select(index-1);
     $('next').onclick=()=>select(index+1);
     $('reset').onclick=()=>select(index);
@@ -90,7 +92,8 @@ const ScenarioBoard=(()=>{
     if(location.hash==='#rear')window.ON_INSPECT='rear';
     if(location.hash==='#gait')window.ON_INSPECT='gait';
     if(location.hash==='#reunion')window.ON_INSPECT='reunion';
-    if(location.hash==='#api'||window.ON_INSPECT)ScenarioInspector.open();
+    if(location.hash==='#edit'||window.ON_INSPECT==='edit')ScenarioEditor.open(AkanePrologue[0],'recoil','gone');
+    else if(location.hash==='#api'||window.ON_INSPECT)ScenarioInspector.open();
     return reels;
   }
   const ready=init();

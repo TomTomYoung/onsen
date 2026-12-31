@@ -122,6 +122,12 @@
 
 #scenarioApi #si-switch{margin-left:auto;color:var(--accent)}
 #scenarioApi #si-close{margin-left:0}
+#scenarioApi #si-edit{border-color:#659c9b;color:#92e8d6}
+@media(max-width:525px){
+ #scenarioApi .si-bar{display:grid;grid-template-columns:1fr auto auto}
+ #scenarioApi #si-title{grid-column:1/-1;font-size:18px}
+ #scenarioApi #si-switch{margin-left:0}
+}
 #si-group{max-width:960px;margin:auto;padding:12px 16px 8px}
 #si-ensemble{display:block;width:100%;height:auto;border-radius:8px 8px 0 0}
 #si-caption{min-height:3.4em;background:#19263a;border-top:2px solid #ffc485;padding:5px 16px 9px;

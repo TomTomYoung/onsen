@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const read=n=>readFileSync(path.join(__dirname,'../js/'+n+'.js'),'utf8');
 const [books,director,games,scenes]=vm.runInNewContext(
- ['episodes','episode-scenes','episode-trials','episode-games','episode-director'].map(read).join('\n')+
+ ['scenario','episodes','episode-scenes','episode-trials','episode-games','episode-director'].map(read).join('\n')+
  '\n;[EpisodeBooks,EpisodeDirector,EpisodeGames,EpisodeScenes]',{structuredClone});
 let total=0,paths=0,fights=0;
 for(const b of Object.values(books)){
