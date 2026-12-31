@@ -24,7 +24,6 @@ const ScenarioInspector=(()=>{
       stage.width=960;stage.height=456;
     }
     const scene=stage.getContext('2d');
-    scene.clearRect(0,0,960,456);
     ScenarioPlayer.draw(scene,beat,progress,undefined,0,idleMs);
     ctx.drawImage(stage,0,0);
     const bg=ctx.createLinearGradient(0,456,960,600);
@@ -128,9 +127,9 @@ const ScenarioInspector=(()=>{
       s.cut('place','play','遊び場',{actor:[682,372,170],foe:[840,360,170,'grunt']},[427,258,1.42]);
       s.face('aboutFace','actor','left',420);
       s.walk('walkOn','actor',{to:[172,372]});
-      s.run('runUp','actor',{to:[172,253,144]});
+      s.run('runUp','actor',{to:[172,253]});
       s.face('turnFront','actor','down',420);
-      s.run('runForward','actor',{to:[172,372,170]});
+      s.run('runForward','actor',{to:[172,372]});
       s.run('runAcross','actor',{to:[473,372],cam:[480,228,1]});
       s.stepBack('withdraw','actor',{to:[390,372]});
       s.strike('contact','actor','foe',1200);

@@ -175,9 +175,10 @@ const ScenarioMotion=(()=>{
       fail('unknown '+op+' option '+k);
     if(!Array.isArray(mark)||![2,3].includes(mark.length)||!mark.every(Number.isFinite)||
       mark[2]<=0||!Number.isFinite(bend))fail('invalid destination '+id);
-    const [x,y,height=Math.abs(from[2])]=mark;
+    const [x,y]=mark,h=Math.abs(from[2]);
+    if(mark.length===3&&mark[2]!==h)fail('actor height changed '+id);
     const a={x:from[0],y:from[1]},b={x,y};
-    const dx=x-a.x,dy=y-a.y,h=(height+Math.abs(from[2]))/2;
+    const dx=x-a.x,dy=y-a.y;
     if(!length(a,b))fail('empty route '+id);
     const axis=Math.abs(dy)>=Math.abs(dx)*.95?dy>0?'down':'up':'side';
     if(!model.directions.includes(axis))fail('no '+axis+' animation for '+id);
@@ -194,7 +195,7 @@ const ScenarioMotion=(()=>{
     if(!Number.isFinite(duration)||duration<steps*80+60)fail('too little time for '+steps+' steps');
     const dir=face||(extraSlots.has(rig)&&axis==='side'?(left?'left':'right'):
       axis!=='side'&&IdleSprites.canFace(pose)&&op!=='stepBack'?axis:null);
-    return {pos:[x,y,left?-height:height,pose,0,dir],duration,
+    return {pos:[x,y,left?-h:h,pose,0,dir],duration,
       action:{op,id,rig,axis,sign,steps,distance,bend,arc}};
   }
 
@@ -240,7 +241,7 @@ const ScenarioMotion=(()=>{
     const running=op==='run';
     const n=s*steps;
     const f=fraction(action,s),p=point(a,b,bend,f);
-    const h=mix(Math.abs(a.h),Math.abs(b.h),f);
+    const h=Math.abs(a.h);
     // Each leg owns alternate ground marks. During stance the shoe's world
     // position is fixed. The other shoe swings between two such marks.
     const at=i=>point(a,b,bend,fraction(action,i/steps));
@@ -263,10 +264,9 @@ const ScenarioMotion=(()=>{
     // coordinates for stage logic, path clearance and other attachments.
     const rate=4;
     const sample=Math.round(n*rate)/rate,tick=sample*4;
-    const size=mix(Math.abs(a.h),Math.abs(b.h),fraction(action,sample/steps));
-    const drawing={...at(sample),h:size,plant:at(Math.round(sample)).x,
+    const drawing={...at(sample),h,plant:at(Math.round(sample)).x,
       tick,rest:tick===0||tick===steps*4,
-      maxShift:Math.min(size*.03,Math.abs(b.x-a.x)/(steps*10))};
+      maxShift:Math.min(h*.03,Math.abs(b.x-a.x)/(steps*10))};
     return {...p,h,n,drawing,dx:b.x-a.x,dy:b.y-a.y,feet,cycle,air:!feet.some(f=>f.planted),running,sign,
       strength:ease(clamp(Math.min(u,1-u)*6)),axis:action.axis,rig:action.rig,op};
   }
@@ -301,8 +301,8 @@ const ScenarioMotion=(()=>{
   }
   // Resolve the same body drawing and contact tick as a party attack. The
   // target remains a stage actor. Rehearsals never consume HP or award XP.
-  function strike(index,a,b,p,contact){
-    const pose=index===0?31:index-1,clip=AttackData[pose];
+  function strike(index,a,b,p,contact,pose=index===0?31:index-1){
+    const clip=AttackData[pose];
     const gate=contact??clip.contact/120;
     const tick=Math.min(119,Math.floor(p<gate?clip.contact*p/gate:
       clip.contact+(120-clip.contact)*(p-gate)/(1-gate)));
@@ -404,6 +404,9 @@ const IdleSprites=(()=>{
   }
   // Slots 142..144 were combined drawings. Never select those cells.
   const held={bow:145,phone:146};
+  // storyMeet shows 194 source pixels standing, 155 at the end of the
+  // bow. Its matching held cel is packed at 129 pixels, already bent over.
+  const bowExtent=129*194/155;
   // Only these front-facing cels have an open mouth in the base drawing.
   // The patches share their column and transform, with a local origin of (52,32).
   const mouthRows=new Map([
@@ -437,7 +440,7 @@ const IdleSprites=(()=>{
   function draw(g,assets,row,idle,x,y,h,left=false,battle=false,back=false,shadow=true){
     const cell=source(row,idle,battle,back);
     if(!cell||!assets[cell.key])return false;
-    const size=Math.abs(h)/extent;
+    const size=Math.abs(h)/(row===held.bow?bowExtent:extent);
     g.save();
     g.translate(Math.round(x),Math.round(y));
     const nativeLeft=(row>=128&&row<=130)||(row>=137&&row<=139);
@@ -460,7 +463,6 @@ const IdleSprites=(()=>{
 const GaitSprites=(()=>{
   const rear=Array.from({length:14},(_,i)=>'rearGait'+i);
   const names=Array.from({length:22},(_,i)=>'gaitCast'+i).concat(rear);
-  const stageScale=row=>row<31?.93:row===31?1:.96;
   const sheetKeys=()=>Object.fromEntries(names.map(name=>[name,name]));
   function source(row,tick,running=false,back=false){
     if(!Number.isInteger(row)||row<0||row>=142)return;
@@ -491,7 +493,7 @@ const GaitSprites=(()=>{
     g.restore();
     return true;
   }
-  return {names,sheetKeys,stageScale,source,advance,draw};
+  return {names,sheetKeys,source,advance,draw};
 })();
 
 // The same roster index is used for standing, walking and changing posture.

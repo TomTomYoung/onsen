@@ -244,13 +244,13 @@ function setPiece(s,d,shot,stride,acting){
  if(!upright||acting?.posture){
    g.save();if(m.includes('?'))g.globalAlpha*=.45;
    const done=ActorPoses.draw(g,assets,row,acting?.posture||'down',acting?.progress??1,
-     acting?.idle,x,y,h*(row<31?.93:.96),left);
+     acting?.idle,x,y,h,left);
    g.restore();
    if(done)return;
  }
  if(stride&&upright){
    g.save();if(m.includes('?'))g.globalAlpha*=.45;
-   const done=ScenarioGait.transit(g,assets,row,stride,row<31?.93:.96);
+   const done=ScenarioGait.transit(g,assets,row,stride);
    g.restore();
    if(done){
      if(m.includes('!'))pin(x,y-h-14);
@@ -260,7 +260,7 @@ function setPiece(s,d,shot,stride,acting){
  }
  if((acting?.idle||m.includes('+'))&&!stride&&upright&&!acting?.clip){
    g.save();if(m.includes('?'))g.globalAlpha*=.45;
-   const done=IdleSprites.draw(g,assets,row,acting?.idle||{phase:0,fightPhase:0},x,y,h*(row<31?.93:.96),left,combat,m.includes('+'));
+   const done=IdleSprites.draw(g,assets,row,acting?.idle||{phase:0,fightPhase:0},x,y,h,left,combat,m.includes('+'));
    g.restore();
    if(done){
      if(m.includes('!'))pin(x,y-h-14);

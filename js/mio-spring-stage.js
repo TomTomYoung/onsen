@@ -217,7 +217,7 @@ const SpringStage = (() => {
         }
         if(p.duck){
           const slot=ScenarioMotion.poseSlot('w'+(id+1));
-          ScenarioGait.lead(c,art,{x:0,y:0,h:26*1.62/.93,dir:p.dir===3?'left':'right',stance:'crouch'},
+          ScenarioGait.lead(c,art,{x:0,y:0,h:26*1.62,dir:p.dir===3?'left':'right',stance:'crouch'},
             slot,Math.round(p.duck*3),null);
           return;
         }

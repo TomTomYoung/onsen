@@ -35,7 +35,7 @@ const ScenarioGait=(()=>{
     const cel=walkCel(rig,dir,drawing,back);
     if(!cel)return false;
     const {x,y,h}=drawing||position,{row,col,width}=cel;
-    const size=h*(row===2?1:.93)/200;
+    const size=h/200;
     const flip=dir==='left'?-1:1;
     let origin=x;
     if(row<3&&col<8&&!back){
@@ -55,7 +55,7 @@ const ScenarioGait=(()=>{
     return true;
   }
   function paintPose(g,sheet,unit,slot,cel,idle){
-    const size=Math.abs(unit.h)*(slot===2?1:.93)/200;
+    const size=Math.abs(unit.h)/200;
     g.save();
     g.translate(unit.x,unit.y);
     g.scale(ScenarioMotion.facing(unit)==='left'?-size:size,size);
@@ -73,13 +73,13 @@ const ScenarioGait=(()=>{
   ];
   function lead(g,assets,unit,slot,cel,idle,battle=false){
     if(idle&&slot===0&&unit.stance==='takeOut'&&IdleSprites.draw(g,assets,IdleSprites.held.phone,
-      idle,unit.x,unit.y,Math.abs(unit.h)*.93,ScenarioMotion.facing(unit)==='left'))return;
+      idle,unit.x,unit.y,Math.abs(unit.h),ScenarioMotion.facing(unit)==='left'))return;
     if(!unit.stance&&IdleSprites.draw(g,assets,IdleSprites.leadRow(slot),idle,unit.x,unit.y,
-      Math.abs(unit.h)*(slot===2?1:.93),ScenarioMotion.facing(unit)==='left',battle,unit.dir==='up'))return;
+      Math.abs(unit.h),ScenarioMotion.facing(unit)==='left',battle,unit.dir==='up'))return;
     if(slot<3)return paintPose(g,assets.storyPoses,unit,slot,cel,idle);
     const row=slot-3;
     const sheet=assets['storyLead'+Math.floor(row/5)];
-    const scale=Math.abs(unit.h)*.93/132;
+    const scale=Math.abs(unit.h)/132;
     const sign=ScenarioMotion.facing(unit)==='left'?-1:1;
     g.save();g.translate(unit.x,unit.y);g.scale(scale*sign,scale);
     oval(g,0,-1,29,5,'#17112669');
@@ -91,17 +91,17 @@ const ScenarioGait=(()=>{
   // The art faces left. During transit the travel direction wins over
   // the authored facing, which is restored on the last planted foot.
   function support(g,assets,slot,{x,y,h,left,idle,transit,running=false,battle=false,back=false}){
-    if(!transit&&IdleSprites.draw(g,assets,32+slot,idle,x,y,Math.abs(h)*.96,left,battle,back))return;
+    if(!transit&&IdleSprites.draw(g,assets,32+slot,idle,x,y,Math.abs(h),left,battle,back))return;
     if(transit){
       ({x,y,h}=transit);
       if(transit.dir)left=transit.dir==='left';
-      if(GaitSprites.draw(g,assets,32+slot,Math.round(transit.n*4)+6,x,y,h*.96,left,running,transit.dir==='up'))return;
+      if(GaitSprites.draw(g,assets,32+slot,Math.round(transit.n*4)+6,x,y,h,left,running,transit.dir==='up'))return;
     }
     const sheet=assets['storyCast'+Math.floor(slot/24)];
     const masked=[16,18,19,22,23,24,26,27,28,29,30,31,35,38,39,45,47,48,56,57,58,59,60,61,63,66,67,68,69,70].includes(slot);
     const wait=idle?.index||0;
     const col=transit?Math.round(transit.n*2)%4:wait===(masked?1:2)?5:4;
-    const scale=Math.abs(h)*.96/138;
+    const scale=Math.abs(h)/138;
     g.save();g.translate(x,y);g.scale(left?scale:-scale,scale);
     const fly=[19,29,30,31,47,60].includes(slot);
     const lift=fly?(transit?[2,6,9,5][col]:2+2*(idle?.breath||0)):running&&col%2?5:0;
@@ -130,13 +130,14 @@ const ScenarioGait=(()=>{
     g.drawImage(sheet,frame*66,(slot*4+row)*84,66,84,Math.round(x-w/2),Math.round(y-h-lift),Math.round(w),Math.round(h));
     g.restore();
   }
-  function attack(g,sheet,m){
+  function attack(g,sheet,m,weapon){
     const {x,y,pose,frame,sign,scale}=m;
     g.save();
     g.translate(x,y);g.scale(sign*scale,scale);
     oval(g,0,0,25,5,'#1711266b');
     g.imageSmoothingEnabled=true;
-    g.drawImage(sheet,pose%5*640+frame%5*128,Math.floor(pose/5)*560+Math.floor(frame/5)*112,128,112,-61,-104,128,112);
+    if(weapon)AttackArt.cell(g,pose,frame,-61,-104,128,112,weapon);
+    else g.drawImage(sheet,pose%5*640+frame%5*128,Math.floor(pose/5)*560+Math.floor(frame/5)*112,128,112,-61,-104,128,112);
     g.restore();
   }
   function emotion(g,unit,kind,p,reduced,cast){
@@ -156,19 +157,18 @@ const ScenarioGait=(()=>{
     const index=m.running?tick:6+(m.op==='stepBack'?-tick:tick);
     return rest?{row,col:8}:GaitSprites.source(row,index,m.running,walkDirection(m)==='up');
   }
-  function transit(g,assets,row,stride,scale){
+  function transit(g,assets,row,stride){
     const t=stride?.transit;
     if(!t)return false;
-    return GaitSprites.draw(g,assets,row,Math.round(t.n*4)+(stride.running?0:6),t.x,t.y,t.h*scale,
+    return GaitSprites.draw(g,assets,row,Math.round(t.n*4)+(stride.running?0:6),t.x,t.y,t.h,
       stride.dir==='left',stride.running,stride.dir==='up');
   }
   function draw(g,assets,m,idle,battle=false){
     const dir=walkDirection(m);
     const {row,col}=exposure(m),{x,y,h,rest}=m.drawing;
-    const height=h*GaitSprites.stageScale(row);
     const left=dir==='left',back=dir==='up';
-    if(rest&&IdleSprites.draw(g,assets,row,idle||{phase:0,fightPhase:0},x,y,height,left,battle,back))return;
-    if(!GaitSprites.draw(g,assets,row,col,x,y,height,left,m.running,back))throw Error('Missing gait for '+m.rig);
+    if(rest&&IdleSprites.draw(g,assets,row,idle||{phase:0,fightPhase:0},x,y,h,left,battle,back))return;
+    if(!GaitSprites.draw(g,assets,row,col,x,y,h,left,m.running,back))throw Error('Missing gait for '+m.rig);
   }
   return {draw,transit,cast,attack,emotion,paintWalk,paintPose,exposure,lead,support,meeting};
 })();

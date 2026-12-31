@@ -151,7 +151,11 @@ assert.equal(intro.find(row=>row.step.body==='麦！').frame.cast.akane,undefine
 const family=intro.find(row=>row.step.body?.includes('行政の力')).frame.cast;
 assert.equal(family.akane.k,'akane');assert.equal(family.mugi.k,'child');
 const cue=key=>intro.find(row=>row.step.cue===key);
-assert.equal(cue('blockWay').frame.cast.man.h,160);
+assert.equal(cue('blockWay').frame.cast.man.h,144);
+for(const key of ['stop','challenge','noticeHero','clickTongue','approach','excuse']){
+  const {hero,man,second}=cue(key).frame.cast;
+  assert.deepEqual([hero,man,second].map(u=>Math.abs(u.h)),[144,144,144],key);
+}
 assert.equal(cue('blockWay').frame.cast.mugi.h,-109);
 assert.deepEqual(Object.keys(cue('walkHome').motion.tracks).sort(),['akane','hero','mugi']);
 assert.equal(rehearsal.get('3.15')[0].frame.cast.F.posture,'sleep');

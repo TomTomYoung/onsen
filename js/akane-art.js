@@ -251,20 +251,17 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
   // contact frames. Approach and return stay local to this story shot.
   function counterattack(step,cast,p){
     const {hero}=cast,enemy=cast[step.foe],a=step.reply;
-    const pose=AttackArt.sample({...a,contact:a.contact*step.ms,elapsed:p*step.ms});
-    const travel=reduced.matches?0:pose.progress;
-    const x=hero.x+(enemy.x-hero.x-104)*travel;
-    const y=hero.y+(enemy.y-hero.y)*travel;
-    ell(x,y,46,9,'#1711266b');
-    AttackArt.cell(g,a.pose,pose.frame,x-108,y-185+pose.lift*2,228,200,a.weapon);
-    if(p>=a.contact&&p<a.contact+.24)spark(enemy.x-18,enemy.y-84,48*Math.sin((p-a.contact)*Math.PI/.24));
+    const strike=ScenarioMotion.strike(0,hero,enemy,p,a.contact,a.pose);
+    if(reduced.matches){strike.x=hero.x;strike.y=hero.y}
+    ScenarioGait.attack(g,assets.attacks,strike,a.weapon);
+    if(strike.impact>0)spark(enemy.x-strike.sign*Math.abs(enemy.h)*.16,enemy.y-Math.abs(enemy.h)*.5,45*strike.impact);
   }
   function soloAction(frame,prev,step,id,k,p,idle){
     const t=reduced.matches?1:p,pose=frame.cast[id],old=prev.cast[id];
     const picture=(row,col)=>ScenarioGait.meeting(g,assets.storyMeet,row,col,pose.x,pose.y,Math.abs(pose.h));
     const col=Math.min(5,Math.floor(t*6));
     if(k==='bow'&&old?.k==='bow'&&idle)
-      return IdleSprites.draw(g,assets,IdleSprites.held.bow,idle,pose.x,pose.y,Math.abs(pose.h)*.69);
+      return IdleSprites.draw(g,assets,IdleSprites.held.bow,idle,pose.x,pose.y,Math.abs(pose.h));
     if(k==='bow')picture(2,old?.k==='bow'?5:col);
     else if(old?.k==='bow'&&k==='akane'&&t<1)picture(2,5-col);
     else if(step.reaction?.kind==='startled'&&step.reaction.id===id&&t<1)
@@ -325,14 +322,14 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
           const progress=reduced.matches?1:at.postureProgress??(step.motion?.tracks?.[id]?at.p:p);
           const facing=at.unit.dir?at.unit.dir==='left':h<0;
           if(ActorPoses.draw(g,assets,row??IdleSprites.resolve(before.k,true),kind,progress,
-            ScenarioMotion.idleAt(id,idleMs),x,y,Math.abs(h)*GaitSprites.stageScale(row),facing)){
+            ScenarioMotion.idleAt(id,idleMs),x,y,Math.abs(h),facing)){
             g.restore();return;
           }
         }
         const gait=at.gait||(!a&&at.stride?.gait);
         const battle=frame.music==='battle'||step.op==='strike'||step.op==='battle'||!!step.reply;
         if(gait){ScenarioGait.draw(g,assets,gait,ScenarioMotion.idleAt(id,idleMs),battle);g.restore();return}
-        if(!a&&ScenarioGait.transit(g,assets,row,at.stride,GaitSprites.stageScale(row))){
+        if(!a&&ScenarioGait.transit(g,assets,row,at.stride)){
           g.restore();return;
         }
         const line=step.reaction;
@@ -347,14 +344,14 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
           null:ScenarioMotion.idleAt(id,idleMs);
         const posture=step.posture?.id===id?step.posture.kind:at.unit.posture;
         if(posture&&ActorPoses.draw(g,assets,row,posture,reduced.matches?1:p,idle,x,y,
-          Math.abs(h)*GaitSprites.stageScale(row),ScenarioMotion.facing(at.unit)==='left')){
+          Math.abs(h),ScenarioMotion.facing(at.unit)==='left')){
           g.restore();return;
         }
         if(soloAction(frame,prev,step,id,k,p,idle)){g.restore();return}
         // Keep the authored direction even on a still board, a cut or a reduced-motion frame.
         if(!a&&!at.stride&&!clip&&!at.unit.stance&&at.unit.dir==='up'&&row<142&&
           IdleSprites.draw(g,assets,row,idle||{phase:0,fightPhase:0},x,y,
-            Math.abs(h)*GaitSprites.stageScale(row),false,battle,true)){
+            Math.abs(h),false,battle,true)){
           g.restore();return;
         }
         if(extra!==undefined&&!a&&pose===k&&!(p<1&&target&&(step.reply||step.counter))){
@@ -382,7 +379,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
         }
         if(!a&&!at.stride&&!clip&&!at.unit.stance&&!step.reply&&!step.counter&&
           row<142&&(step.action?.id===id||idle||!directory[k])&&IdleSprites.draw(g,assets,row,idle||{phase:0,fightPhase:0},
-          x,y,Math.abs(h)*GaitSprites.stageScale(row),ScenarioMotion.facing(at.unit)==='left',battle,at.unit.dir==='up')){
+          x,y,Math.abs(h),ScenarioMotion.facing(at.unit)==='left',battle,at.unit.dir==='up')){
           g.restore();return;
         }
         if(!a&&!at.stride&&!(id==='hero'&&step.reply)&&step.op&&
