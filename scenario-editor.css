@@ -1,0 +1,118 @@
+/* Shared by the event inspector and the standalone storyboard. */
+#scenarioEditor{
+  --bg:#101923;--paper:#162331;--border:#314353;--weak:#acbecd;--mint:#81e1c5;--amber:#ffca87;
+  color-scheme:dark;position:fixed;inset:0;margin:auto;width:min(1540px,98vw);height:min(94vh,980px);height:min(96dvh,980px);
+  padding:0;max-width:none;max-height:none;background:var(--bg);color:#f5f2e9;
+  border:1px solid #495966;border-radius:12px;overflow:auto;overscroll-behavior:contain;
+  font:14px/1.55 'Yu Gothic','Noto Sans JP',sans-serif;text-align:left;user-select:text;
+  box-shadow:0 20px 80px #0009;scrollbar-color:#506479 #111c29;letter-spacing:normal;
+}
+#scenarioEditor::backdrop{background:#050c16ed}
+#scenarioEditor[open]{display:flex;flex-direction:column}
+#scenarioEditor [hidden]{display:none!important}
+#scenarioEditor *{box-sizing:border-box}
+#scenarioEditor :is(button,select){
+  font:inherit;line-height:1.4;letter-spacing:normal;border-radius:6px;min-width:0;
+  padding:8px 11px;background:#1e3041;border:1px solid #3a4e60;color:inherit;cursor:pointer;white-space:nowrap;
+}
+#scenarioEditor button{font-weight:600}
+#scenarioEditor button:enabled:hover,#scenarioEditor select:hover{background:#283e50;border-color:#74d3ba}
+#scenarioEditor button:disabled{opacity:.42;cursor:default}
+#scenarioEditor :is(button,select,input):focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+#scenarioEditor input{accent-color:var(--mint);cursor:pointer}
+#scenarioEditor :is(.se-top,.se-nav,.se-progress,.se-controls,.se-tools,.se-status,.se-sub){display:flex;align-items:center;gap:9px}
+#scenarioEditor .se-top{padding:13px 20px;gap:18px;border-bottom:1px solid var(--border);background:var(--paper)}
+#scenarioEditor h2{margin:0;display:flex;align-items:center;gap:10px;font:600 19px/1.3 'Yu Gothic',sans-serif;white-space:nowrap;letter-spacing:.04em}
+#scenarioEditor h2 svg,#se-info{color:var(--mint)}
+#scenarioEditor.se-drop{outline:3px solid var(--mint);outline-offset:-4px}
+#se-person{width:165px}
+#se-scene{width:min(26vw,292px)}
+#scenarioEditor .se-top button{white-space:nowrap}
+#scenarioEditor .se-hint{font-size:13px;color:var(--weak)}
+#se-close{margin-left:auto}
+#scenarioEditor .se-work{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);flex:1;min-height:540px}
+#scenarioEditor .se-preview,#scenarioEditor .se-panel{min-width:0;min-height:0;padding:16px 20px 18px}
+#scenarioEditor .se-preview{overflow:auto}
+#scenarioEditor .se-nav{gap:6px}
+#scenarioEditor :is(#se-prev,#se-next,#se-restart){font:22px/1 system-ui,sans-serif;height:37px;padding:0;width:38px}
+#se-cue{flex:1}
+#scenarioEditor .se-film{margin-top:14px;overflow:hidden;border-radius:7px;border:1px solid var(--border);background:#111b2f}
+#se-stage{width:100%;height:auto;display:block;cursor:crosshair}
+#scenarioEditor .se-caption{background:#1b2b40;box-shadow:inset 0 2px #dda96b;display:flex;align-items:baseline;gap:14px;min-height:62px;padding:15px 17px;overflow-wrap:anywhere;font:16px/1.6 Dot,sans-serif}
+#se-speaker{color:var(--amber);flex-shrink:0;max-width:42%}
+#scenarioEditor .se-progress{margin:16px 0 10px}
+#se-time{flex:1;min-width:0;margin:0}
+#se-clock,#se-pos,#se-pointer,#se-cast code{font:13px/1.45 ui-monospace,Consolas,monospace;color:var(--weak);white-space:nowrap}
+#scenarioEditor .se-controls{flex-wrap:wrap;gap:7px}
+#scenarioEditor :is(#se-play,#se-full){background:var(--mint);border-color:var(--mint);color:#102d29}
+#scenarioEditor :is(#se-play,#se-full):hover{background:#a7f3d8}
+#scenarioEditor #se-play{min-width:78px}
+#scenarioEditor .se-controls label{display:flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}
+#scenarioEditor input[type=checkbox]{width:16px;height:16px}
+#scenarioEditor .se-positions{border-top:1px solid var(--border);margin-top:18px;padding-top:14px}
+#scenarioEditor .se-sub{justify-content:space-between}
+#se-cast{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin-top:7px;color:var(--weak)}
+#se-cast code{color:var(--mint)}
+#scenarioEditor .se-panel{display:flex;flex-direction:column;border-left:1px solid var(--border);background:#14202d}
+#scenarioEditor .se-tools{margin-bottom:14px;flex-wrap:wrap;gap:7px}
+#se-title{margin-right:auto;font-size:15px}
+#scenarioEditor .se-tools button{padding:8px 10px}
+#scenarioEditor #se-restore{background:transparent;border-color:transparent;color:var(--weak);font-weight:400}
+#scenarioEditor #se-restore:hover{color:var(--amber)}
+#scenarioEditor .se-pad{flex:1;position:relative;min-height:210px;background:#0c1520;overflow:hidden;border:1px solid var(--border);border-radius:7px;isolation:isolate}
+#scenarioEditor .se-pad:focus-within{border-color:var(--mint)}
+#scenarioEditor :is(#se-gutter,#se-ink,#se-script){
+  position:absolute;inset:0;resize:none;outline:none;margin:0;padding:10px 12px;border:0;
+  font:14px/24px ui-monospace,Consolas,'Noto Sans Mono','Yu Gothic',monospace;letter-spacing:0;
+  white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;overflow:hidden;background:transparent;tab-size:2;direction:ltr;
+  font-variant-ligatures:none;text-align:left;text-indent:0;text-transform:none;
+}
+#scenarioEditor #se-gutter{width:46px;text-align:right;pointer-events:none;user-select:none;color:#8ea4bb;border-right:1px solid #233545;background:#101c29;padding:10px 8px 44px 0;font-size:13px;white-space:nowrap}
+#scenarioEditor #se-ink,#scenarioEditor #se-script{left:46px;width:calc(100% - 46px);height:100%}
+#scenarioEditor #se-ink{pointer-events:none;color:#deebfb;user-select:none;padding-bottom:44px}
+#se-ink>div{min-height:24px}
+#scenarioEditor #se-script{overflow:auto;color:transparent;caret-color:white;scrollbar-color:#415870 #0c1520;user-select:text}
+#se-script::selection{background:#5297ea66;color:transparent}
+#se-ink .se-comment{color:#8fa3b1}
+#se-ink .se-string{color:#ffcc91}
+#se-ink .se-fn{color:#87e8d3}
+#se-ink .se-num{color:#c5b1ff}
+#se-marker{position:absolute;top:0;left:46px;right:0;border-left:3px solid var(--mint);background:#18403c99;pointer-events:none}
+#scenarioEditor .se-status{flex-wrap:wrap;justify-content:space-between;gap:3px;font-size:13px;padding-top:9px}
+#scenarioEditor.se-invalid :is(.se-pad,#se-marker){border-color:#ff9079}
+#scenarioEditor.se-invalid #se-marker{background:#541e23}
+#scenarioEditor #se-error{width:100%;border:0;background:#45252a;text-align:left;color:#ffb7a4;white-space:normal;overflow-wrap:anywhere;max-height:82px;overflow:auto}
+#scenarioEditor.se-invalid #se-info{color:var(--weak)}
+#scenarioEditor .se-note{margin:10px 0 0;color:var(--weak);font-size:13px;line-height:1.7}
+@media(forced-colors:active){#se-ink{display:none}#scenarioEditor #se-script{color:CanvasText;caret-color:CanvasText}}
+@media(max-width:1080px){
+  #scenarioEditor .se-hint{display:none}
+  #scenarioEditor :is(.se-panel,.se-preview){padding:13px}
+  #scenarioEditor .se-tools button{padding:8px}
+  #scenarioEditor :is(.se-top,.se-controls){gap:6px}
+  #scenarioEditor #se-scene{width:min(46vw,300px);margin-left:10px}
+}
+@media(max-width:850px){
+  #scenarioEditor{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;font-size:13px}
+  #scenarioEditor .se-top{padding:8px 10px;gap:6px;display:grid;grid-template-columns:1fr auto auto}
+  #scenarioEditor #se-person{grid-area:2/1/3/2;min-width:0;width:100%}
+  #scenarioEditor #se-open{padding:7px 8px}
+  #scenarioEditor #se-close{grid-column:3}
+  #scenarioEditor h2{font-size:15px}
+  #scenarioEditor h2 svg,#se-title,#scenarioEditor .se-positions,#scenarioEditor .se-note{display:none}
+  #scenarioEditor #se-scene{grid-area:2/2/3/4;min-width:0;width:100%;margin-left:0}
+  #scenarioEditor .se-work{display:flex;flex-direction:column;min-height:0}
+  #scenarioEditor :is(.se-panel,.se-preview){padding:9px 11px}
+  #scenarioEditor .se-preview{flex:none}
+  #scenarioEditor .se-panel{flex:1;border:0;border-top:1px solid var(--border);min-height:290px}
+  #scenarioEditor .se-film{margin:8px auto 0;max-width:calc(58dvh)}
+  #scenarioEditor .se-caption{min-height:41px;font-size:14px;padding:8px 10px;gap:8px}
+  #scenarioEditor .se-progress{margin:9px 0}
+  #scenarioEditor .se-tools{justify-content:space-between;margin-bottom:8px;gap:2px}
+  #scenarioEditor .se-controls{gap:4px;justify-content:space-between}
+  #scenarioEditor .se-controls :is(button,select),#scenarioEditor .se-tools button,#scenarioEditor #se-close{padding:7px 6px}
+  #scenarioEditor .se-controls #se-play{min-width:0;width:auto}
+  #scenarioEditor .se-controls #se-restart{width:32px;padding:0;height:34px}
+  #scenarioEditor #se-scope{max-width:28vw}
+  #scenarioEditor .se-pad{min-height:150px}
+}

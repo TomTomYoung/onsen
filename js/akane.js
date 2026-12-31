@@ -185,7 +185,8 @@ const Akane = (() => {
     root.innerHTML=`<canvas width="960" height="456"></canvas>
       <div class="ak-head"><span></span><div>
       ${watching?(proofReturn?'':'<button data-cmd="chain"></button>')+'<button data-cmd="start">最初へ</button>':''}
-      ${chapters[run.ch].scripted&&!proofReturn?inspectButton:''}
+      ${proofReturn?'':chapters[run.ch].scripted?inspectButton:
+        watching&&!viewMode&&!proofOriginal?'<button data-cmd="edit" title="この場面の台本を編集（I）">台本を編集</button>':''}
       <button data-cmd="rate"></button><button data-cmd="auto"></button><button data-cmd="pause"></button>
       <button data-cmd="back">${proofReturn?'照合に戻る':watching?'場面一覧':'中断'}</button></div></div>
       <div class="ak-dark" hidden>一時停止</div><section class="ak-foot" aria-live="polite"></section>`;
@@ -436,11 +437,7 @@ const Akane = (() => {
       if(step.duel)return interactive(EventPlay.battles.find(p=>p.key===step.duel));
       const stage=chapters[run.ch].stage||'2.'+(run.ch+1);
       if(!isMio()){
-        // Resolve word-anchored staging on the unedited line. A text edit must
-        // neither remove the original cue nor accidentally trigger a new one.
-        const raw=proofReturn&&proofOriginal[run.ch].steps[run.pos];
-        step=raw?.body!=null?{...EpisodeStage.direct(stage,raw),body:step.body,who:step.who,options:step.options}:
-          EpisodeStage.direct(stage,step);
+        step=EpisodeStage.direct(stage,step);
       }
       prev=run.frame;
       frame=run.frame=isMio()?book.frame(prev,step):book?EpisodeArt.frame(chapters[run.ch],prev,step):
@@ -640,6 +637,14 @@ const Akane = (() => {
         grid.scrollTop=c==='up'?0:grid.scrollHeight;
         return;
       }
+      case 'edit':{
+        if(paused)return;
+        paused=true;
+        ScenarioEditor.open(chapters[run.ch],run.pos,null,()=>{
+          paused=false;lastTime=performance.now();
+        });
+        return;
+      }
       case 'inspect':{
         if(paused)return;
         const story=mode==='story',live=story?step.cue:null;
@@ -684,7 +689,7 @@ const Akane = (() => {
     if(!paused&&b&&(e.movementX||e.movementY))select([...root.querySelectorAll('[data-pick]')].indexOf(b));
   });
   addEventListener('keydown',e=>{
-    if(document.querySelector("#phoneProof[open],#storyProof[open],#scenarioApi[open]"))return;
+    if(document.querySelector("#phoneProof[open],#storyProof[open],#scenarioApi[open],#scenarioEditor[open]"))return;
     if(!open()||e.metaKey||e.ctrlKey||e.altKey)return;
     if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('#controls > button'))return;
     e.stopImmediatePropagation();e.preventDefault();
@@ -694,6 +699,7 @@ const Akane = (() => {
       if(k==='backspace')return back();
       return document.querySelector('.ak-play iframe')?.focus();
     }
+    if(k==='i'&&$('[data-cmd="edit"]'))return cmd('edit');
     if(k==='i'&&$('[data-cmd="inspect"]'))return cmd('inspect');
     if((mode==='list'||mode==='catalogue')&&k==='m')return $('.ak-motion')?.click();
     if((mode==='list'||mode==='catalogue')&&k==='p')return manuscript();

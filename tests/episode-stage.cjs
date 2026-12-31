@@ -68,9 +68,9 @@ function inspect(id,scene,book){
   counts.scenes++;
   const rows=[];
   rehearsal.set(id,rows);
-  for(const [anchor] of stage.marks[id]||[]){
-    const matches=scene.steps.filter(s=>anchor?s.body?.startsWith(anchor):s.cut);
-    assert.equal(matches.length,1,id+' missing or ambiguous cue '+anchor);
+  for(const row of scene.steps.filter(s=>s.direction&&s.body)){
+    const before=stage.direct(id,row),after=stage.direct(id,{...row,body:'変更した台詞'});
+    assert.deepEqual({...after},{...before,body:'変更した台詞'},id+' lost a direction after text edit');
   }
   let frame={cam:[480,259,1],cast:{}};
   for(const raw of scene.steps){
@@ -119,8 +119,7 @@ for(const [scene,id,direction] of [['2.9','sister','enter'],['2.9','sister','lea
   assert.ok(track?.strides,scene+' '+id+' '+direction);
   assert.ok(!visible(direction==='enter'?track.a:track.b));
 }
-// Test the same screen-space bubble placement as the renderer. A renamed
-// line, a duplicate anchor or an off-camera listener should fail this audit.
+// Check every scripted bubble for missing, duplicate or off-camera listeners.
 const scripted=new Set(),placed=new Map();
 for(const [stageId,rows] of rehearsal){
   for(const {frame,step,motion} of rows){
@@ -143,8 +142,8 @@ for(const [stageId,rows] of rehearsal){
   }
 }
 assert.deepEqual([...scripted].sort(),Object.keys(motionLibrary.emotions).sort());
-assert.equal(placed.size,Object.keys(stage.bubbles).length);
-for(const id of Object.keys(stage.bubbles))assert.equal(placed.get(id),1,'missing or duplicate emotion '+id);
+assert.deepEqual([...placed.keys()].sort(),'10.1 11.3 12.8 13.1 14.1 15.3 16.6 17.2 18.3 19.4 2.1 2.12 2.19 2.23 2.7 2.intro2 20.3 21.2 22.2 24.5 25.2 26.6 27.11 28.5 29.12 3.2 30.7 4.3 6.1 7.1 8.4 9.1'.split(' '));
+for(const [id,count] of placed)assert.equal(count,1,'duplicate emotion '+id);
 const matrix={a:1,transformPoint:v=>v};
 assert.equal(bubbles.place(matrix,{x:-2,y:260,h:80}),null);
 for(const x of [3,44,500,924,959])for(const y of [174,316]){
@@ -192,7 +191,9 @@ assert.equal(landing.find(r=>r.step.body?.includes('この三軒')).frame.cast.m
 assert.equal(landing.find(r=>r.step.body?.includes('看板より')).frame.cast.box.k,'marked');
 assert.equal(counts.scenes,442);
 assert.equal(people.size,29);
-for(const id of Object.keys(stage.marks))assert.ok(rehearsal.has(id),id);
+const moveStages=[...akane,...Object.values(books).flatMap(b=>director.prepare(b))]
+  .flatMap(s=>s.steps.filter(row=>row.direction?.move).map(()=>s.stage)).sort();
+assert.deepEqual(Array.from(moveStages),'10.3 10.3 10.3 10.3 10.3 11.5 11.5 11.5 11.5 11.6 15.3 15.6 15.6 15.6 15.6 17.1 17.10 17.7 18.6 19.2 19.2 19.2 19.2 20.1 20.1 20.3 20.3 21.1 21.1 21.1 22.2 22.2 22.2 22.2 22.2 24.2 24.2 24.2 26.1 26.1 26.1 27.3 28.10 28.13 28.13 28.9 29.16 29.16 29.16 3.1 3.1 3.1 3.15 3.15 3.18 3.21 3.21 3.21 3.24 3.5 3.5 30.12 30.12 30.12 30.13 30.14 30.3 30.3 30.32 30.32 30.32 4.27 4.6 6.4 6.4 6.4 6.4 6.7 7.2 7.2 7.2 8.6 8.6 9.2 9.7 9.7 9.7'.split(' '));
 const at=(id,prefix)=>rehearsal.get(id).find(r=>r.step.body?.startsWith(prefix));
 const order=(id,key)=>rehearsal.get(id).find(r=>r.motion.tracks?.[key])?.motion.beats.map(b=>b.keys.join('+')).join(' ');
 assert.equal(order('2.15','child'),'woman child man');

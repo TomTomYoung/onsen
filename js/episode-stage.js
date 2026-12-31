@@ -5,246 +5,31 @@ const EpisodeStage=(()=>{
   const clamp=(x,l,h)=>Math.max(l,Math.min(x,h));
   const ease=x=>x*x*(3-2*x);
   const wide=[480,254,1];
-  // A mark is tied to the words on screen, never to an index in a branch.
-  // null removes a figure. An off-stage mark is also a real entrance/exit point.
-  const marks={
-    '3.1':[
-      ['', ['H',-75,404]],
-      ['通してあげて',['H',393,395]],
-      ['女性は八百屋',['teen',1040,410],['suit',1040,310]]
-    ],
-    '3.5':[
-      ['', ['yaku',1040,366],['guy',null]],
-      ['倉庫街で追いつく',['yaku',757,365]]
-    ],
-    '3.15':[
-      ['', ['F',392,367,'F',110],['H',540,372,'H-',110]],
-      ['堤組。',['F',244,372],['H',665,366]]
-    ],
-    '3.18':[['榊が今度は',['suit',1080,370]]],
-    '3.21':[
-      ['', ['H',367,422]],
-      ['直美が内側へ戻る',['mourning',644,382]],
-      ['鉄扉が落ちる',['door',484,326]]
-    ],
-    '3.24':[['',['H',150,393]]],
-    '4.27':[
-      ['応援の警察官に大庭を引き渡し',['F',320,429,'F-']]
-    ],
-    '11.6':[['',['F',468,408,'F'],['H',292,415],['glow',509,409],['pin',509,409]]],
-    '4.6':[['巡査が駆け寄って',['cop',598,366]]],
-    '6.4':[
-      ['', ['bike',-122,412],['teen',132,299],['H',737,385]],
-      ['購買の隣の倉庫',['bike',392,413]],
-      ['吉乃が予備の',['F',458,361]],
-      ['顎紐を引いて',['H',356,347]]
-    ],
-    '6.7':[['',['H',690,248]]],
-    '7.2':[
-      ['', ['guy',null]],
-      ['運転席に恭平',['guy',703,290,'guy',109]],
-      ['夏帆が恭平を',['guy',507,383]]
-    ],
-    '8.6':[
-      ['', ['H',293,406],['guy',132,393],['K',638,380]],
-      ['千夏は萩乃の',['K',550,321]]
-    ],
-    '9.2':[
-      ['奥から飛び出し',['teddy',null],['F',579,432,'F']]
-    ],
-    '9.7':[
-      ['', ['robot',1080,362],['K',-70,309,'K',74],['kid2',-70,403,'kid2',74],
-        ['J_2',-70,350,'J',74],['lil',-70,420],['J',-70,266],['P',350,382],['F',254,379]],
-      ['玄関が閉まり',['robot',740,362]],
-      ['背後から五人',['J',362,247],['K',258,252],['J_2',166,303],['kid2',166,418],['lil',80,378]]
-    ],
-    '10.3':[
-      ['',['swat',496,386],['guy',1030,416],['gran',1040,353],['tag',1040,204]],
-      ['追いついた警備員',['guy',258,417]],
-      ['追手だった警備員',['swat',421,386]],
-      ['次に現れるのは',['gran',698,353],['tag',698,204]],
-      ['二人とも倒れる',['swat',447,401,'swat^'],['guy',258,417,'guy^']]
-    ],
-    '11.5':[
-      ['', ['van',1110,304]],
-      ['軽トラの音',['van',822,304]],
-      ['猫を追わず',['F',395,444],['H',284,438]],
-      ['環「この子',['F',438,368],['H',313,375]]
-    ],
-    '15.3':[['見張りが控室',['swat',1040,402]]],
-    '15.6':[
-      ['', ['nurse',1040,405]],
-      ['大臣が鍵を開ける',['guard',null],['gov',609,361]],
-      ['メイク室の扉が開いた',['nurse',860,405]],
-      ['大臣を送り出し',['nurse',1030,398],['gov',1040,384]]],
-    '17.1':[['楽屋口が開き',['ins',830,383,'ins',108]]],
-    '17.7':[['廊下に一頭',['dog',440,407]]],
-    '17.10':[['',['guy',433,243],['school',547,243],['acto',661,243],
-      ['F',174,390],['star',292,400],['W',409,391],['suit',525,390],['gran',654,395]]],
-    '18.6':[['',['kid2',682,374]]],
-    '19.2':[
-      ['', ['demon',762,-60],['B',null],['P',-86,405,'P',111]],
-      ['悠介が空いた',['P',123,400]],
-      ['天井から大口',['demon',762,397]],
-      ['二人が出口',['W',587,659],['guy',474,659]]
-    ],
-    '20.1':[
-      ['', ['F',1030,362]],
-      ['仕切りの向こうから紬',['F',671,363]]
-    ],
-    '20.3':[
-      ['', ['robot_2',1060,383],['robot_3',1060,231],['F',399,389],['robot',535,390]],
-      ['悠介が仕切り',['robot_2',817,388],['robot_3',684,238]]
-    ],
-    '21.1':[
-      ['', ['mer',1080,304]],
-      ['深海魚の顔',['mer',819,304]],
-      ['魚男が飛び出し',['mer',645,393]]
-    ],
-    '22.2':[
-      ['', ['F',1030,362],['panel',480,-140]],
-      ['面会室のガラス',['F',674,362]],
-      ['今の図書室',['F',1040,362]],
-      ['受験、初恋',['panel',480,166]],
-      ['そこへふみが',['F',674,362]]
-    ],
-    '24.2':[
-      ['', ['knight',172,404,'knight',85]],
-      ['使者が立ち上がる',['knight',173,379,'knight',122]],
-      ['使者が膝をつく',['knight',173,403,'knight',87]]
-    ],
-    '26.1':[
-      ['', ['ninja',-75,369],['red',478,-44],['ninja_2',1050,366],['gor',1080,368]],
-      ['黒装束の三人',['ninja',292,369],['red',480,354],['ninja_2',668,362]],
-      ['裏口の戸が',['gor',856,366]]
-    ],
-    '27.3':[['握手に来た',['P',128,216],['wres',246,396,'wres',129]]],
-    '28.9':[['',['oldm',674,195,'oldm',81]]],
-    '28.10':[['',['oldm',674,195,'oldm',81]]],
-    '28.13':[
-      ['', ['oldm',421,210]],
-      ['重吉が息子側',['wres_3',858,360],['wres_2',649,397],['wres',752,259]]
-    ],
-    '29.16':[
-      ['', ['kid2',-76,398],['camera',-12,323],['pic',574,-160]],
-      ['廊下で待って',['kid2',198,398],['camera',274,323]],
-      ['六十枚目の端',['pic',574,313]]
-    ],
-    '30.3':[
-      ['', ['sleeve',292,407]],
-      ['手が袋へ',['sleeve',346,358]]
-    ],
-    '30.12':[
-      ['', ['school',506,399],['teen',1040,399],['bag',1103,394]],
-      ['集会所へ鉄平',['teen',633,403],['bag',696,398]],
-      ['凛が手を',['school',523,403]]
-    ],
-    '30.13':[['',['school',523,403]]],
-    '30.14':[['',['school',523,403]]],
-    '30.32':[
-      ['', ['cop',1040,365],['blade',686,352]],
-      ['刀が足元',['blade',320,419]],
-      ['駆けつけた警官に',['cop',608,377]]
-    ]
-  };
-  // Deliberate beats on the original line. A reference to an object in
-  // conversation does not by itself mean that someone picks it up.
-  const performances={
-    '3.18':['傷に響いて悠介が','H','crouch'],
-    '4.15':['悠介が代わりに拾う','H','inspectGround'],
-    '4.20':['ふざけんな……','F','angry'],
-    '4.27':['紫乃が悠介の足元を確かめる','F','inspectGround'],
-    '11.6':['門で環が十円を拾おうと','F','inspectGround'],
-    '18.7':['泉はそのたび、しゃがんで','F','crouch'],
-    '29.3':['翠が印画紙を取り出し','F','takeOut']
-  };
-  // Key reactions to particular authored lines. Do not infer them from
-  // punctuation, speaker names, or a later proofreader's text substitution.
-  const bubbles={
-    '2.intro2':['ああ、そういうことかい。おーい','man','idea'],
-    '2.1':['来た！　お母さん、お兄ちゃん来た！','mugi','joy'],
-    '2.7':['助けてくれ！　……助けてくれ！','hero','surprise'],
-    '2.12':['撃たれてからじゃ間に合わない。砲口を','hero','idea'],
-    '2.19':['放送を切れ！','boss','anger'],
-    '2.23':['えーっ、さっきもやったじゃん！','girl','anger'],
-    '3.2':['えっ','H','surprise'],
-    '4.3':['……えっ？','H','confusion'],
-    '6.1':['陸、あんたの鞄は？','F','question'],
-    '7.1':['今来たところだけど？','tech','question'],
-    '8.4':['……美代ちゃん？','F','surprise'],
-    '9.1':['あれ？ もう戻ってきたんですか？','D','question'],
-    '10.1':['両方？','school','question'],
-    '11.3':['じゃあ今、何が流れてるの','school','confusion'],
-    '12.8':['これで帰せるんだけど……もう一か所','F','blush'],
-    '13.1':['そちらこそ、どなた？','H','confusion'],
-    '14.1':['どちらさま？','F','surprise'],
-    '15.3':['用務員さん、どこ？','F','sweat'],
-    '16.6':['なんでお皿まで持って歩いたのよ','F','exasperation'],
-    '17.2':['ご主人、あの怪盗なんですか','H','surprise'],
-    '18.3':['そっちは抜かないで！','F','sweat'],
-    '19.4':['栞！','F','surprise'],
-    '20.3':['創、係の人と先に出て！','F','sweat'],
-    '21.2':['この箱、あの城の紋が入ってる。','F','fear'],
-    '22.2':['じゃあ、ふみさんは一度も','H','sadness'],
-    '24.5':['集会室だ！','F','idea'],
-    '25.2':['好きだよ','F','heart'],
-    '26.6':['次は牢を投げる気だ。','F','idea'],
-    '27.11':['勝ったとこじゃなくて？','school','question'],
-    '28.5':['下ろしな！','F','anger'],
-    '29.12':['お母さん、これ、私が撮ったの？','F','confusion'],
-    '30.7':['初めて会ったんですよね。','H','question']
-  };
-  // Only explicit cues change posture. References to a fall in a memory,
-  // a conversation or a description of scenery do not move anyone.
-  const poses={
-    '3.1':[['女性は八百屋',{F:'bow'}]],
-    '3.12':[['悠介が崩れ落ちる',{P:'fall'}]],
-    '3.15':[['',{H:'sleep',F:'sleep'}],['悠介が起きようと',{H:'wake',F:'wake'}]],
-    '4.7':[['紫乃がうなずく',{F:'nod'}]],
-    '8.5':[['水車小屋の見張りたちが',{kappa:'bow'}]],
-    '12.4':[['千代がうなずいた',{W_2:'nod'}]],
-    '17.6':[['番犬が二頭とも倒れた',{dog:'fall',dog_2:'fall'}]],
-    '24.6':[['使者を庇って富子が倒れる',{gran:'fall'}]],
-    '25.4':[['帰宅した俊が撮影隊に',{guy:'bow'}]],
-    '26.6':[['大膳が倒れ',{gor:'fall'}]],
-    '27.1':[['先に耕が倒れる',{teen:'fall'}],['立ち上がった耕が',{teen:'rise',wres:'fall'}]],
-    '28.15':[['悠介が座ったところで',{parade:'bow'}]],
-    '30.33':[['悠介がうなずく',{H:'nod'}]],
-    '30.34':[['その場で聞いた悠介が',{H:'nod'}]]
-  };
-  function direct(id,step){
-    const cue=poses[id]?.find(([line])=>line?step.body?.startsWith(line):step.cut);
-    if(cue){
-      const perform={};
-      let effectMs=0;
-      for(const [actor,kind] of Object.entries(cue[1])){
-        perform[actor]={kind,start:effectMs};
-        effectMs+=ActorPoses.duration[kind];
+  // Directions travel with the command, even if its words or position change.
+  function direct(id,raw){
+    if(!raw.direction)return raw;
+    const {direction,...base}=raw;
+    const {pose,bubble,gesture,move,...scenery}=direction;
+    const step={...base,...scenery};
+    if(pose){
+      step.perform={};
+      step.effectMs=0;
+      for(const [actor,kind] of Object.entries(pose)){
+        if(!Object.hasOwn(ActorPoses.duration,kind))throw Error('不明な姿勢です。 '+kind);
+        step.perform[actor]={kind,start:step.effectMs};
+        step.effectMs+=ActorPoses.duration[kind];
       }
-      step={...step,perform,effectMs};
     }
-    const bubble=bubbles[id];
-    if(bubble&&step.body?.startsWith(bubble[0])&&step.who&&!step.task&&!step.options){
-      const [,actor,kind]=bubble;
-      step={...step,emotion:ScenarioMotion.emotion(actor,kind)};
-    }
-    const acting=performances[id];
-    if(acting&&step.body?.startsWith(acting[0])){
-      const [,actor,kind]=acting;
+    if(bubble)step.emotion=ScenarioMotion.emotion(...bubble);
+    if(gesture){
+      const [actor,kind]=gesture;
       const rig=actor==='H'?'hero':'w'+id.split('.')[0];
       const clip=ScenarioMotion.gesture(actor,rig,kind,'idle',false);
-      step={...step,reaction:{id:actor,kind,ms:clip.total,clip}};
+      step.reaction={id:actor,kind,ms:clip.total,clip};
     }
-    const hit=marks[id]?.find(([line])=>line?step.body?.startsWith(line):step.cut);
-    if(hit)step={...step,move:[...(step.move||[]),...hit.slice(1)],focus:'wide'};
-    if(id==='3.15'){
-      if(step.cut)step={...step,decor:'resting',place:'療養中'};
-      if(step.body==='堤組。')step={...step,decor:'hall',map:'m3',place:'堤組　座敷'};
-      if(step.body?.startsWith('今朝、御本家'))step={...step,decor:'letter',place:'堤組　封書'};
-    }
-    if(id==='30.3'){
-      if(step.body?.startsWith('悠介に戻す'))step={...step,hideInk:true};
-      if(step.body?.startsWith('一拍おいて'))step={...step,hideInk:false,effectMs:790};
+    if(move){
+      step.move=[...(base.move||[]),...move];
+      step.focus='wide';
     }
     return step;
   }
@@ -415,5 +200,5 @@ const EpisodeStage=(()=>{
   function view(motion,p){
     return motion?.pan?Math.min(1,p*motion.duration/motion.pan):p;
   }
-  return {direct,wide,plan,sample,view,facing,marks,bubbles};
+  return {direct,wide,plan,sample,view,facing};
 })();

@@ -7,7 +7,56 @@ const Scenario = (()=>{
   const calls=new WeakMap();
   const valid=id=>typeof id==='string'&&/^[a-zA-Z][\w.-]*$/.test(id);
   const copy=o=>JSON.parse(JSON.stringify(o));
-  function define({stage,title,actors,props=[],items={},rigs={},marks={}},write){
+  // The three established theatre renderers have different coordinate systems.
+  // Keep those native values and the order of checkpoints in a common script.
+  function sequence(spec,write){
+    const {person,chapter,history,...header}=spec;
+    if(!Number.isInteger(person)||person<1||person>30||!Number.isInteger(chapter)||chapter<1||
+       !header.title||!header.stage)throw Error('person、chapter、stage、title を確認してください。');
+    const steps=[],source=[];
+    const ops={
+      say:(who,body,options)=>({who,body,...options}),
+      choice:(body,options,params)=>({body,options,...params}),
+      label:label=>({label}),jump:(to,when)=>({to,...(when?{when}:{})}),
+      record:record=>({record}),battle:encounter=>({encounter}),
+      task:(task,params)=>({task,...params}),
+      cut:params=>({...params}),move:(ms,params)=>({ms,...params}),
+      pause:ms=>({ms}),screen:params=>({...params}),
+      field:(who,body,q,params)=>({who,body,q:{...q},...params})
+    };
+    const api={};
+    for(const [op,fn] of Object.entries(ops))api[op]=(...args)=>{
+      const step=fn(...args);
+      if('ms' in step&&(!Number.isFinite(step.ms)||step.ms<=0))throw Error('invalid duration');
+      if('body' in step&&typeof step.body!=='string')throw Error('台詞は文字列で指定してください。');
+      if(step.options&&(!Array.isArray(step.options)||!step.options.length||step.options.some(a=>!Array.isArray(a))))
+        throw Error('選択肢を確認してください。');
+      if(step.q&&(!Number.isInteger(step.q.remaining)||step.q.remaining<1))throw Error('会話の残り行数を確認してください。');
+      source.push({op,args,pos:steps.length});steps.push(step);
+    };
+    write(api);
+    if(!steps.length)throw Error('空の場面です。');
+    const labels=new Set(steps.map(x=>x.label).filter(Boolean));
+    for(const [i,step] of steps.entries()){
+      if(step.q){
+        const {remaining,...q}=step.q;
+        const lines=steps.slice(i,i+remaining);
+        if(lines.length!==remaining||lines.some((s,n)=>s.q?.remaining!==remaining-n))
+          throw Error('会話の残り行数が合いません。 '+(i+1));
+        q.talk=lines.map(s=>s.focus==null?[s.who,s.body]:[s.who,s.body,s.focus]);
+        step.q=q;
+      }
+      for(const dest of [step.to,...(step.options||[]).map(o=>o[1])]){
+        if(typeof dest==='string'&&dest&&!labels.has(dest))throw Error('移動先がありません。 '+dest);
+      }
+    }
+    const scene={...header,steps};
+    calls.set(scene,{source,definition:spec,history});
+    return scene;
+  }
+  function define(spec,write){
+    if(spec.person!=null)return sequence(spec,write);
+    const {stage,title,actors,props=[],items={},rigs={},marks={}}=spec;
     const steps=[],keys=new Set(),names={...actors},objects=copy(items),exited=new Set();
     const known=id=>Object.hasOwn(actors,id);
     // A cut clears the stage, never the registered stature of an actor.
@@ -333,8 +382,9 @@ const Scenario = (()=>{
     if(steps[0]?.op!=='cut')fail('first command must be a cut');
     for(const [id,item] of Object.entries(objects))if(item.offered)fail('unresolved offer '+id);
     const scene={title,stage,scripted:true,version:2,steps};
-    calls.set(scene,source);
+    calls.set(scene,{source,definition:copy({stage,title,actors,props,items,rigs,marks})});
     return scene;
   }
-  return {define,calls:scene=>copy(calls.get(scene)||[])};
+  return {define,history:scene=>calls.get(scene)?.history,calls:scene=>copy(calls.get(scene)?.source||[]),
+    definition:scene=>copy(calls.get(scene)?.definition||{})};
 })();

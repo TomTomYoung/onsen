@@ -10,11 +10,13 @@ async function build(){
   if(!target)throw Error('Specify a new .html output path');
   const images={};
   // Ask the real loader which source files to pack, without starting a game.
-  await vm.runInNewContext(read('js/scenario-motion.js')+'\n'+read('js/akane-art.js')+'\nAkaneArt.load()',{
-    matchMedia:()=>({matches:false}),art:{},
+  const modules=['scenario-motion','episode-stage','scenario','akane-art','episode-art','episodes','scenario-preview'];
+  await vm.runInNewContext(modules.map(name=>read('js/'+name+'.js')).join('\n')+
+    '\n;(async()=>{for(let k=1;k<=30;k++)await ScenarioPreview.load(k)})()',{
+    structuredClone,matchMedia:()=>({matches:false}),art:{},
     Image:class {async decode(){}},
     asset(name){
-      images[name]=data('assets/'+name+'.webp','image/webp');
+      images[name]??=data('assets/'+name+'.webp','image/webp');
       return name;
     }
   });
@@ -25,7 +27,7 @@ async function build(){
     .replace('vendor/font.woff2',data('vendor/font.woff2','font/woff2'))
     .replace(/<script src="([\w./-]+\.js)(?:\?v=\w+)?"><\/script>/g,
       (_,file)=>'<script>\n'+read(file).toString().replace(/<\/script/gi,'<\\/script')+'\n</script>')
-    .replace('</head>',()=>'<script>window.ON_INSPECT='+JSON.stringify(process.argv.includes('--posture')?'posture':process.argv.includes('--rear')?'rear':process.argv.includes('--gait')?'gait':process.argv.includes('--idle')?'idle':process.argv.includes('--emotes')?'emotes':process.argv.includes('--reunion')?'reunion':process.argv.includes('--poses')?'poses':process.argv.includes('--api'))+';window.ON_ART='+JSON.stringify(images)+'</script>\n</head>')
+    .replace('</head>',()=>'<script>window.ON_INSPECT='+JSON.stringify(process.argv.includes('--edit')?'edit':process.argv.includes('--posture')?'posture':process.argv.includes('--rear')?'rear':process.argv.includes('--gait')?'gait':process.argv.includes('--idle')?'idle':process.argv.includes('--emotes')?'emotes':process.argv.includes('--reunion')?'reunion':process.argv.includes('--poses')?'poses':process.argv.includes('--api'))+';window.ON_ART='+JSON.stringify(images)+'</script>\n</head>')
     .replace('</body>',()=>'<!--\n'+credits.replaceAll('--','—')+'\n-->\n</body>');
   if(/<script src=|url\('vendor/.test(html))throw Error('Unpacked dependency');
   fs.writeFileSync(target,html,{flag:'wx'});

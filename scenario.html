@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>野中 茜 ｜ 想定図 ｜ 湯けむり団地</title>
+<title>台本エディター・想定図 ｜ 湯けむり団地</title>
 <style>
 @font-face{font-family:Dot;src:url('vendor/font.woff2') format('woff2');font-display:swap}
 :root{color-scheme:dark;--ink:#f6f1de;--muted:#afbeca;--border:#3d4754;--red:#fb987f;--base:#121c29}
@@ -43,9 +43,11 @@ button:focus-visible{outline:3px solid #98e6db;outline-offset:2px}
 #status{color:#ffc9a8}
 #all[aria-pressed=true]{color:#8ed8ca;border-color:#8ed8ca}
 @media(max-width:950px){main{padding:16px}.work{grid-template-columns:1fr;gap:14px}#list{grid-template-columns:repeat(auto-fill,minmax(207px,1fr));max-height:42vh}.toolbar{margin-top:14px}h2{font-size:18px}.pager{gap:6px}.pager button{font-size:14px;padding:8px}.tools button{font-size:13px;white-space:nowrap;padding:9px}.tools{gap:6px}.tabs{width:100%}.tabs button{flex:1;font-size:14px;padding:8px 4px}}
+@media(max-width:540px){.pager{width:100%;flex-wrap:wrap}.pager button{padding:7px 6px;white-space:nowrap;font-size:13px}#count{min-width:60px;font-size:14px}#inspect{margin-left:auto}h1 small{display:block;margin:0 0 5px}}
 @media print{body{background:white;color:black}main{padding:0}header,.pager,.tools,#list,.legend{display:none}.work{display:block}}
 </style>
-<link rel="stylesheet" href="scenario-inspector.css?v=4685f4194482">
+<link rel="stylesheet" href="scenario-inspector.css?v=63bad7aee4e3">
+<link rel="stylesheet" href="scenario-editor.css?v=d8ee0ec5d686">
 </head>
 <body>
 <main>
@@ -60,6 +62,7 @@ button:focus-visible{outline:3px solid #98e6db;outline-offset:2px}
       <span id="count"></span>
       <button id="next" aria-label="次のコマ">→</button>
       <button id="inspect" disabled>API 確認</button>
+      <button id="edit" disabled>台本を編集</button>
       <button id="all" aria-pressed="false">全場面</button>
     </div>
   </div>
@@ -77,17 +80,45 @@ button:focus-visible{outline:3px solid #98e6db;outline-offset:2px}
     <nav id="list" aria-label="コマ一覧"></nav>
   </div>
 </main>
+<script src="js/data.js?v=23a5eb544b57"></script>
+<script src="js/ridges.js?v=cf4c2cf0aa5e"></script>
+<script src="js/mountain.js?v=e73b6b4d3bfe"></script>
+<script src="js/mountain-art.js?v=87ee599995a3"></script>
+<script src="js/field-art.js?v=3882ee830974"></script>
+<script src="js/office.js?v=556e07726c0e"></script>
+<script src="js/bathhouse.js?v=7029440e0e42"></script>
+<script src="js/world.js?v=fb158ddd75c2"></script>
+<script src="js/art.js?v=81eb73772b66"></script>
+<script src="js/battle-art.js?v=b20f59300d9d"></script>
+<script src="js/mio-art.js?v=137ee7f56d79"></script>
+<script src="js/attack-line.js?v=69206f35102f"></script>
+<script src="js/mio-spring-stage.js?v=247df450696d"></script>
+<script src="js/mio-scenes.js?v=6620ee0d2f6a"></script>
+<script src="js/mio-map-art.js?v=821f1cb9c5c9"></script>
+<script src="js/mio-lines.js?v=34f978662872"></script>
+<script src="js/mio-field.js?v=19cf6e9b37eb"></script>
+<script src="js/mio.js?v=3e74c1b59aa4"></script>
 <script src="js/attack-data.js?v=0dfc883030e2"></script>
-<script src="js/episode-stage.js?v=1e514dfbf81c"></script>
+<script src="js/episode-stage.js?v=af7744a9458c"></script>
 <script src="js/scenario-bubbles.js?v=25b14d4b1799"></script>
 <script src="js/scenario-gait.js?v=145119b89fa4"></script>
 <script src="js/akane-art.js?v=fe18da9ba939"></script>
+<script src="js/episode-trials.js?v=ea65da746c0e"></script>
 <script src="js/episode-games.js?v=bac823784251"></script>
 <script src="js/scenario-motion.js?v=ac4414a66c40"></script>
-<script src="js/scenario.js?v=2ffb0b77c948"></script>
+<script src="js/scenario.js?v=723b5888f600"></script>
 <script src="js/scenario-player.js?v=2d37ac7312cd"></script>
 <script src="js/akane-prologue.js?v=4e074d661d4e"></script>
-<script src="js/scenario-inspector.js?v=3877f4e63f3a"></script>
-<script src="js/scenario-board.js?v=e50ebb234b04"></script>
+<script src="js/akane-story.js?v=ff760651f801"></script>
+<script src="js/episode-art.js?v=ff8771dace2e"></script>
+<script src="js/episodes.js?v=8857e21398ff"></script>
+<script src="js/episode-scenes.js?v=100b54fe1bac"></script>
+<script src="js/episode-director.js?v=023ac1668d39"></script>
+<script src="js/mio-theatre.js?v=1ae241ffd45b"></script>
+<script src="js/scenario-preview.js?v=8bfef82a9013"></script>
+<script src="js/scenario-inspector.js?v=3a086c9634f9"></script>
+<script src="js/scenario-draft.js?v=faeb1da35710"></script>
+<script src="js/scenario-editor.js?v=2f992e418825"></script>
+<script src="js/scenario-board.js?v=23c83add838f"></script>
 </body>
 </html>

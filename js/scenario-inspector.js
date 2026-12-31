@@ -113,7 +113,7 @@ const ScenarioInspector=(()=>{
       duration+=step.body?Math.max(1300,step.body.length*85+840):step.motion.duration;
       return {beat,start,end:duration};
     });
-    return {actors,cuts,duration};
+    return {scene,actors,cuts,duration};
   }
   function ensembleAt(reel,ms){
     const cut=reel.cuts.find(c=>ms<c.end)||reel.cuts.at(-1);
@@ -195,7 +195,7 @@ const ScenarioInspector=(()=>{
     return Scenario.calls(scene).map(call=>{
       const step=scene.steps[call.pos],state=states.get(step);
       const next=states.get(scene.steps[call.pos+1]);
-      return {...state,...call,step,ch,title:scene.title,
+      return {...state,...call,step,ch,scene,title:scene.title,
         target:step.visit?next?.beat:null,
         photo:call.op==='shot'?step.shot:null};
     });
@@ -339,6 +339,7 @@ const ScenarioInspector=(()=>{
       <div class="si-bar">
         <strong id="si-title">シナリオAPI</strong><span class="si-safe">確認用 · セーブなし</span>
         <button id="si-switch" disabled>全員の待機・移動</button>
+        <button id="si-edit" disabled>台本を編集</button>
         <button id="si-close" aria-label="確認を閉じて戻る">戻る　×</button>
       </div>
       <div id="si-loading" role="status">場面を準備しています…</div>
@@ -737,7 +738,7 @@ const ScenarioInspector=(()=>{
     // A filter or a navigation button can disable itself and drop focus.
     // Keep input out of the game even while the document owns focus.
     function keydown(e){
-      if(!dlg.open)return;
+      if(!dlg.open||document.getElementById('scenarioEditor')?.open)return;
       e.stopImmediatePropagation();
       if(e.key==='Escape'){e.preventDefault();dlg.close();return}
       if(!$('group').hidden){
@@ -845,6 +846,12 @@ const ScenarioInspector=(()=>{
       }else filter('',current||first);
       $('loading').hidden=true;$('body').hidden=false;
       $('switch').disabled=false;
+      $('edit').disabled=false;
+      $('edit').onclick=()=>{
+        stop();runGroup(false);
+        if(!$('group').hidden)ScenarioEditor.open(reel.scene,ensembleAt(reel,position).beat.step.cue);
+        else ScenarioEditor.open(row().scene,row().step.cue);
+      };
       if(!current&&window.ON_INSPECT==='posture'){
         picker.value='0';posture=true;stageMs=0;choose(0);switchGroup(true);
       }
@@ -858,5 +865,5 @@ const ScenarioInspector=(()=>{
       console.error(err);
     });
   }
-  return {open,paint,basics,entrance,ensemble,ensembleAt};
+  return {open,paint,basics,entrance,ensemble,ensembleAt,practice,labels};
 })();
