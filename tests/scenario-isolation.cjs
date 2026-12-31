@@ -95,7 +95,7 @@ const assert=require('node:assert/strict');
           const selectPerson=get('se-person');selectPerson.value=k;
           await selectPerson.onchange({target:selectPerson});
           for(let i=0;i<360&&!get('api-list')?.children.length;i++)await new Promise(requestAnimationFrame);
-          check(get('api-list')?.children.length===33,'list '+k);
+          check(get('api-list')?.querySelectorAll('[data-op]').length===33,'list '+k);
           const raw=get('se-script').value;
           const order=Object.keys(cast);
           // Recreate the reported leak before repeating with a new order.

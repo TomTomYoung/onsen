@@ -52,6 +52,10 @@ const ScenarioInspector=(()=>{
     'カニ怪人 魚怪人 ノコギリ怪人 首領 コウモリ怪人 タコ怪人 黄色い服の子 仮面の女',
     '少年 バットの少年 カブトムシ怪人 カニ変身 魚変身 イノシシ ヘビ 鎖の男'
   ].join(' ').split(' ');
+  const enemies=[...'野良犬 凶暴カラス ニホンザル スズメバチの群れ イノシシ 不良中学生 不法投棄業者 巨大サワガニ ヤマビル 毒マムシ オオサンショウウオ ツキノワグマ 密漁団 円盤の偵察機 温泉ザル 大ムカデ 硫黄スライム 暴走した猿 円盤の警備機 円盤の修理機 円盤の重警備機 山の大将 滝壺の主 半グレ'.split(' '),
+    ...'巨人 操られた巨人 大王 史郎 宇宙人 チンピラ 手ぬぐいタヌキ 円盤 偵察機 巨人・負傷 巨人・小型 巨人・仲間 スライム スライム・膨張'.split(' ')];
+  const enemyRigs=[...Array.from({length:24},(_,i)=>'q'+i),
+    ...Array.from({length:19},(_,i)=>'e'+i).filter(IdleSprites.canFace)];
   // Rehearsal only. Six actors, two of them in the same costume.
   function ensemble(){
     const actors={dad:'通行人',mugi:'麦',hero:'悠介',akane:'茜',grunt:'戦闘員Ａ',gruntB:'戦闘員Ｂ'};
@@ -140,7 +144,6 @@ const ScenarioInspector=(()=>{
       return placement+'{ heroine: [480, 362, '+(from==='left'?-144:144)+', "w'+person+'", 0, "'+from+'"] });\n'+
         code({op,args:['turn','heroine',kind,360]})+';';
     }
-    if(op==='emote')return solo+'\ns.say("ask", "heroine", "あれ？");\n'+code({op,args:['heroine',kind??'question']})+';';
     if(op==='pose'){
       kind??='inspectGround';
       const rest={rise:'down',wake:'sleep'}[kind];
@@ -167,7 +170,45 @@ const ScenarioInspector=(()=>{
   }
   const combatLabels={brace:'構える',lunge:'踏み込む',recoil:'のけぞる'};
   const direction={up:'奥',down:'手前',left:'左',right:'右'};
+  const idleKinds={normal:'通常待機',battle:'戦闘待機',back:'通常待機・背面',battleBack:'戦闘待機・背面'};
+  const movements=Object.fromEntries(['angry','scared','handsUp','nod','bow'].map(key=>
+    [key,ScenarioMotion.gestures[key]?.label||ActorPoses.labels[key]]));
+  const reactions={...movements,startled:'驚いてのけぞる'};
   const moods=Object.fromEntries(Object.entries(ScenarioMotion.emotions).map(([k,[name]])=>[k,name]));
+  // These buttons write ordinary, editable calls. Run and copy always use
+  // the entire visible field, including the setup and any preceding speech.
+  const quick={idle:'待機モーション',emotion:'感情動作',emote:'フキダシ'};
+  function actionKinds(key,id){
+    if(key==='idle')return idleKinds;
+    if(key==='emote')return moods;
+    const lines=id==='hero'?reactions:movements;
+    return {...movements,...Object.fromEntries(Object.entries(lines).map(([k,v])=>['say.'+k,'台詞中・'+v]))};
+  }
+  function actionText(person,key,kind,[id,name,rig]){
+    const back=kind==='back'||kind==='battleBack';
+    const height=id==='hero'?144:id==='child'?-109:-144;
+    const pos=[480,362,height];
+    if(rig||back)pos.push(rig||(id==='hero'?'hero':'w'+person));
+    if(back)pos.push(0,'up');
+    const line=(op,...args)=>code({op,args})+';';
+    const cut=line('cut','start','play','遊び場',{[id]:pos});
+    if(key==='idle'){
+      const battle=kind==='battle'||kind==='battleBack';
+      const brace=battle?line('act','ready',id,'brace',pos,640)+'\n':'';
+      return cut+'\n'+brace+line('pause','idle',4200);
+    }
+    if(key==='emotion'&&!kind.startsWith('say.'))
+      return cut+'\n'+line('pose','react',id,kind,1200,{hold:false});
+    const bubble=key==='emote';
+    const words=bubble&&kind==='question'?'あれ？':'…';
+    const body=cut+'\n'+(bubble?
+      line('say','ask',id,words)+'\n'+line('emote',id,kind):
+      line('say','react',id,words,{reaction:kind.slice(4)}));
+    if(!rig)return body;
+    // Give the speaker a visible name and rig when the scene has no built-in role.
+    return 'Scenario.define({ stage: "api", title: "API", mode: "cues", person: '+person+', chapter: 1,\n'+
+      '  actors: { '+id+': '+JSON.stringify(name)+' }, rigs: { '+id+': "'+rig+'" } }, s => {\n'+body+'\n});';
+  }
   const labels={
     field:'探索の会話',move:'配置を移動する',screen:'画面演出',task:'課題を開始する',
     label:'分岐先の目印',jump:'条件で分岐する',record:'進行を記録する',
@@ -237,11 +278,23 @@ const ScenarioInspector=(()=>{
   const xy=v=>'('+v.x+', '+v.y+')';
   const angle=v=>v.a?'　回転 '+v.a:'';
   const pose=v=>v?xy(v)+'　'+v.k+(v.dir?'　'+direction[v.dir]:'')+'　高さ '+v.h+angle(v):'配置なし';
+  // An unlabelled track uses its identifier as the speaker name. For the
+  // inspector captions, look up the displayed costume without changing the scene.
+  const castNames=new Map([['child','麦'],...extras.map((name,i)=>[ScenarioMotion.supporting[i],name]),
+    ...enemies.map((name,i)=>[enemyRigs[i],name])]);
+  function actorName(row,id){
+    const name=row.step.world.names[id];
+    if(name===id){
+      const rig=(row.beat?.frame.cast[id]||row.before?.frame.cast[id])?.k;
+      return castNames.get(rig)||id;
+    }
+    return name||items[id]||id;
+  }
   function describe(row){
     const {before,beat,step,op,photo,flags,afterFlags}=row;
     const from=before?.frame,to=beat?.frame;
     const world=step.world,prior=from?.world||{names:{},items:{}};
-    const name=id=>world.names[id]||items[id]||id;
+    const name=id=>actorName(row,id);
     const rows=[];
     const change=(label,a,b)=>rows.push([label,String(a),String(b)]);
     const line=step.who||name(step.actor);
@@ -401,15 +454,17 @@ const ScenarioInspector=(()=>{
       </div>`;
     const get=id=>pane.querySelector('#api-'+id),input=get('input'),items=get('list');
     const variant=get('variant'),actor=get('actor');
-    const roles=[['hero','悠介'],['heroine',residents[person-1].name],['child','麦']];
+    const roles=[['hero','悠介'],['heroine',residents[person-1].name],['child','麦','child']];
+    const walkers=roles.concat(extras.map((name,i)=>['extra'+i,name,ScenarioMotion.supporting[i]]));
+    const cast=walkers.concat(enemies.map((name,i)=>['enemy'+i,name,enemyRigs[i]]));
+    const actorsFor=key=>key==='emotion'?roles:cast;
     const variants={
       face:[2,{left:'左',right:'右',up:'奥',down:'手前'}],
-      emote:[1,moods],
       act:[2,combatLabels],
       pose:[2,{...Object.fromEntries(Object.entries(ScenarioMotion.gestures).map(([k,v])=>[k,v.label])),...ActorPoses.labels}]
     };
     const msg=get('message'),buttons=new Map(),counts=new Map();
-    let active,preset,stopTrial;
+    let active,preset,stopTrial,action;
     const trial=document.createElement('div');
     trial.className='api-trial';trial.hidden=true;
     trial.innerHTML='<button>← 入力欄に戻る</button><div class="api-frame"></div><p role="status"></p>';
@@ -432,16 +487,17 @@ const ScenarioInspector=(()=>{
     for(const {op} of calls||[])counts.set(op,(counts.get(op)||0)+1);
     unused.disabled=!calls;
     function search(){
-      const q=find.value.trim().toLowerCase();
+      const q=find.value.trim().toLowerCase(),onlyUnused=unused.getAttribute('aria-pressed')==='true';
       let n=0;
-      for(const [op,b] of buttons){
-        b.hidden=!b.textContent.toLowerCase().includes(q)||
-          (unused.getAttribute('aria-pressed')==='true'&&counts.has(op));
+      for(const [key,b] of buttons){
+        const alias=key==='emote'?'感情の吹き出し ふきだし 吹き出し':key==='idle'?'通常 戦闘 背面':'';
+        const names=quick[key]?Object.values(actionKinds(key,'hero')).join(' '):'';
+        b.hidden=!(b.textContent+' '+alias+' '+names).toLowerCase().includes(q)||
+          (onlyUnused&&(!b.dataset.op||counts.has(key)));
         if(!b.hidden)n++;
       }
-      get('total').textContent=n===buttons.size?'全 '+n+' 件':n+' / '+buttons.size+' 件';
+      get('total').textContent=q||onlyUnused?n+' 件':'全 '+Scenario.commands.length+' 命令';
       items.classList.toggle('empty',!n);
-      items.classList.toggle('filtered',n<buttons.size);
       items.scrollTop=0;
     }
     find.oninput=search;
@@ -449,34 +505,49 @@ const ScenarioInspector=(()=>{
       unused.setAttribute('aria-pressed',String(unused.getAttribute('aria-pressed')!=='true'));
       search();
     };
-    const order='cut stage camera enter exit face walk run stepBack act pose strike say voice emote offer receive give open put slide move pause screen field visit shot choice task battle label jump record'.split(' ');
-    for(const op of [...Scenario.commands].sort((a,b)=>order.indexOf(a)-order.indexOf(b))){
+    const order='emote cut stage camera enter exit face walk run stepBack act pose strike say voice pause offer receive give open put slide move screen shot field visit choice task battle label jump record'.split(' ');
+    const ops=[...Scenario.commands].sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+    for(const key of ['idle','emotion',...ops]){
       const b=document.createElement('button');
-      b.dataset.op=op;
-      const title=document.createElement('span'),id=document.createElement('code');
-      title.textContent=labels[op];id.textContent='s.'+op;
-      b.setAttribute('aria-label',labels[op]+' s.'+op);
-      b.append(title,id);
-      b.onclick=()=>op===active&&input.value!==preset?run():pick(op);
-      items.append(b);buttons.set(op,b);
+      const title=document.createElement('span');
+      title.textContent=quick[key]||labels[key];
+      b.append(title);
+      if(quick[key])b.dataset.action=key;
+      if(labels[key]){
+        b.dataset.op=key;
+        const id=document.createElement('code');
+        id.textContent='s.'+key;b.append(id);
+        b.setAttribute('aria-label',title.textContent+' s.'+key);
+      }
+      b.onclick=()=>key===active&&(action||input.value!==preset)?run():pick(key);
+      items.append(b);buttons.set(key,b);
     }
     search();
     function message(text,error=false){
       msg.textContent=text;msg.classList.toggle('error',error);
     }
     function show(r,args){
-      for(const [op,b] of buttons)b.setAttribute('aria-pressed',String(r.op===op));
+      const selected=action&&input.value===preset&&r.op===action.op;
+      for(const [key,b] of buttons)b.setAttribute('aria-pressed',String(key===(selected?active:r.op)));
       pane.querySelector('#si-op').value=r.op;
       get('usage').textContent=!calls?'':counts.has(r.op)?'台本で '+counts.get(r.op)+' 件使用':'この台本では未使用';
       get('params').textContent=args;
+      if(selected){
+        actor.hidden=variant.hidden=false;
+        actor.replaceChildren(...actorsFor(active).map(([id,name])=>new Option(name,id)));
+        actor.value=action.id;
+        variant.replaceChildren(...Object.entries(actionKinds(active,action.id)).map(([key,title])=>new Option(title,key)));
+        variant.value=action.kind;
+        actor.onchange=variant.onchange=()=>pick(active,true,variant.value,actor.value);
+        return;
+      }
       const options=variants[r.op];
       // Preset controls rewrite the field only while it is unmodified.
       variant.hidden=!options||input.value!==preset||r.op!==active;
       const travel=['walk','run'].includes(r.op);
       actor.hidden=input.value!==preset||r.op!==active||(!travel&&!['act','pose'].includes(r.op));
       if(!actor.hidden){
-        const names=r.op==='act'?roles.slice(0,2):travel?
-          roles.concat(extras.map((name,i)=>['extra'+i,name])):roles;
+        const names=r.op==='act'?roles.slice(0,2):travel?walkers:roles;
         actor.replaceChildren(...names.map(([id,name])=>new Option(name,id)));
         actor.value=r.args[1];
         actor.onchange=()=>pick(r.op,true,undefined,actor.value);
@@ -518,9 +589,20 @@ const ScenarioInspector=(()=>{
     }
     function pick(op,interact=true,kind,id){
       active=op;
-      input.value=preset=fillText(person,op,kind,id);
+      action=null;
+      if(quick[op]){
+        id??='heroine';
+        const types=actionKinds(op,id);
+        if(!Object.hasOwn(types,kind))kind=op==='emote'?'question':Object.keys(types)[0];
+        action={id,kind,op:op==='idle'?'pause':op==='emote'?'emote':kind.startsWith('say.')?'say':'pose'};
+        preset=actionText(person,op,kind,actorsFor(op).find(role=>role[0]===id));
+      }else preset=fillText(person,op,kind,id);
+      input.value=preset;
       run(interact);
-      input.scrollTop=input.scrollLeft=0;
+      input.scrollLeft=0;
+      // Keep the selected call in view even when a long speaker declaration
+      // or a narrow pane wraps the lines above it.
+      input.scrollTop=action?input.scrollHeight:0;
     }
     get('run').onclick=()=>run();
     get('reset').onclick=()=>pick(active,false);
@@ -639,9 +721,7 @@ const ScenarioInspector=(()=>{
       }
     }
     const picker=$('costume');
-    const roster=['悠介',...AttackData.slice(0,30).map(a=>a.actor),'麦',...extras,
-      ...'野良犬 凶暴カラス ニホンザル スズメバチの群れ イノシシ 不良中学生 不法投棄業者 巨大サワガニ ヤマビル 毒マムシ オオサンショウウオ ツキノワグマ 密漁団 円盤の偵察機 温泉ザル 大ムカデ 硫黄スライム 暴走した猿 円盤の警備機 円盤の修理機 円盤の重警備機 山の大将 滝壺の主 半グレ'.split(' '),
-      ...'巨人 操られた巨人 大王 史郎 宇宙人 チンピラ 手ぬぐいタヌキ 円盤 偵察機 巨人・負傷 巨人・小型 巨人・仲間 スライム スライム・膨張'.split(' ')];
+    const roster=['悠介',...AttackData.slice(0,30).map(a=>a.actor),'麦',...extras,...enemies];
     roster.forEach((name,i)=>picker.add(new Option(String(i+1).padStart(3,'0')+'　'+name,String(i))));
     let compare=false,rear=false,posture=false;
     $('posture').onclick=()=>{
@@ -801,7 +881,7 @@ const ScenarioInspector=(()=>{
         $('phase').textContent=phase+'　足元 ('+Math.round(foot.x)+', '+Math.round(foot.y)+')';
       }else if(r.op==='act'){
         const {index,count}=ScenarioMotion.combatFrame(action.op,reduced?1:n);
-        $('phase').textContent=r.step.world.names[action.id]+'　'+combatLabels[action.op]+'　'+(index+1)+' / '+count+' コマ';
+        $('phase').textContent=actorName(r,action.id)+'　'+combatLabels[action.op]+'　'+(index+1)+' / '+count+' コマ';
       }else if(r.op==='strike'){
         const {slot,id,target}=action;
         const cast=r.beat.frame.cast;
@@ -1000,9 +1080,9 @@ const ScenarioInspector=(()=>{
       $('switch').disabled=false;
       const mode=window.ON_INSPECT;
       const focus=cue&&calls?.find(c=>c.page===ch&&c.args[0]===cue);
-      const op=operation||focus?.op||(mode==='emotes'?'emote':
+      const op=operation?.key||operation||focus?.op||(mode==='emotes'?'emote':
         mode==='poses'||mode==='api'?'pose':'walk');
-      menu.pick(op,!['choice','task','battle'].includes(op));
+      menu.pick(op,!['choice','task','battle'].includes(op),operation?.kind,operation?.id);
       if(window.ON_INSPECT==='posture'){
         picker.value='0';posture=true;stageMs=0;choose(0);switchGroup(true);
       }
