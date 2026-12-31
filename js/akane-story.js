@@ -188,8 +188,8 @@ const AkaneStory = (() => {
   go(510,'bucket 696 417,red 800 295',[727,300,1.75],'metal');
   go(610,'hero 656 388,oct 746 392,red 746 287',[551,310,1.29],'sweep');
   pass({hero:-136});
-  hit(610,339,'hero 281 365 105 -1.33');
-  go(540,'hero 266 380 105 -1.57',[461,309,1.11]);
+  hit(610,339,'hero 281 365 105 down','heavy',630);
+  go(540,'hero 281 365 105 down',[461,309,1.11]);
   say("男の子|おかあさああん！");
   cut('A1','祭り会場の隣　荷捌き場','bike 749 341 -102,dad 279 360 104,mugi 470 366 72,akane 534 356 -107',[397,301,1.57]);
   cue('quiet');
@@ -209,9 +209,9 @@ const AkaneStory = (() => {
   go(480,'-bike',null,'engine');
 
   chapter("赤いバイク");
-  cut('A0',festival,'hero 248 319 106 -1.55,boy 357 326 -78,tray 378 345,oct 615 423 186,arm 551 341,red 615 318',[366,277,1.7]);
+  cut('A0',festival,'hero 248 319 106 down,boy 357 326 -78,tray 378 345,oct 615 423 186,arm 551 341,red 615 318',[366,277,1.7]);
   go(590,'arm 368 219,boy 342 325',[442,275,1.58]);
-  go(480,'hero 406 327 106 0',[457,267,1.45],'sweep');
+  go(1280,'hero 406 327 106 0',[457,267,1.45],'sweep');
   pass({hero:121});
   hit(406,263,'arm 414 287','guard');
   go(700,'hero 510 222 -106 0.28,arm 501 207,boy 312 313 78',[474,241,1.39]);
@@ -220,10 +220,10 @@ const AkaneStory = (() => {
   go(1000,'rider -175 429 170,mother 80 301 95',[445,261,1.01],'engine');
   cue('battle');
   go(640,'rider 478 429',[511,284,1.13],'engine',['speed',445,367]);
-  hit(608,364,'rider 614 429,oct 659 387 177 1.22,-red,-arm','heavy',175);
+  hit(608,364,'rider 614 429,oct 659 387 177 down,-red,-arm','heavy',440);
   go(160,'-oct,rider 703 429,hero 510 247 -106 0.52',null,'metal',['flash',630,363]);
-  go(370,'rider 835 420,hero 510 323 -106 1.51',[620,286,1.3],'brake');
-  hit(492,324,'hero 510 334 -106 1.56','wood',280);
+  go(370,'rider 835 420,hero 510 334 -106 down',[620,286,1.3],'brake');
+  hit(492,324,'hero 510 334 -106 down','wood',280);
   go(620,'-rider,bike 836 419 -104,rose 747 333 -121',[630,281,1.42]);
   cue('town');
   go(630,'rose 587 329 -121,hero 475 336 106 0',[486,267,1.5]);
@@ -271,13 +271,13 @@ const AkaneStory = (() => {
   go(490,'red 383 269,rider 1116 420 -151',[534,265,1.14],'engine');
   go(630,'rider 476 417,friend:tRun 564 295 -90,kid 654 291,beetle 366 407,red 380 314',null,'sweep');
   pass({},['kid','friend','rider']);
-  hit(382,347,'-red,rider 321 417,beetle 117 421 156 -1.18');
-  go(700,'-rider,bike 330 389 90,rose 432 363 119,beetle:down 126 393 65',[500,282,1.39]);
+  hit(382,347,'-red,rider 321 417,beetle 126 393 156 down');
+  go(700,'-rider,bike 330 389 90,rose 432 363 119,beetle 126 393 156 down',[500,282,1.39]);
   say("仮面の女|二人とも、大丈夫！？");
   go(790,'beetle:beetle 154 391 166 0,rose 387 382 -119',[303,294,1.5]);
   go(250,'rose:run 355 371 -122',null,'wood');
   go(310,'rose:kick 259 322 -86',null,'sweep');
-  hit(181,309,'beetle:down 121 386 65');
+  hit(181,309,'beetle 121 386 166 down');
   go(680,'rose:rose 300 373 -117,kid 462 350 -98',[385,298,1.3]);
   pass({kid:91});
   say("悠介|すっげえ……",
@@ -305,7 +305,7 @@ const AkaneStory = (() => {
   put({film:true,body:'左右で送り、Ａで止める。'});
   say('鉄平|なあ、こいつさ……','悠介|見てろよ。右、左、で、こっから両足！');
   go(420,'kid:yKick 684 301 86',[567,299,1.32],'sweep');
-  go(410,'kid:kid 774 351 -93 1.51',null,'wood');
+  go(410,'kid:kid 774 351 -93 down',null,'wood');
   say("悠介|え、もういいの？","鉄平|……もう一回。今度、俺が止める");
   say("現在の悠介の声|夏休みの間、毎日のように二人で見た。二学期に鉄平は引っ越した。連絡は少しずつ途絶えた");
   cut('A0',festival,'hero 439 348 103,rose 580 346 -117,bike 783 386 -94',[506,285,1.69]);
@@ -427,7 +427,7 @@ const AkaneStory = (() => {
   go(820,'hero 738 315 96,bat 633 330,red 638 256,rose:run 488 349 102',[650,264,1.42]);
   pass({hero:-125});
   go(280,'rose:kick 550 286 79',null,'sweep');
-  hit(624,259,'-red,bat 634 387 119 1.29,ring 673 360','metal');
+  hit(624,259,'-red,bat 634 387 119 down,ring 673 360','metal');
   go(580,'rose:rose 729 345 102,man 829 346 -87,hero 503 354 99');
   pass({rose:-106},['man','hero','rose']);
   say('コウモリ男|俺の声、外には出なかったろ。向こうには全部聞こえてる。会長、しくじったとこの録音をみんなに聞かせるんだ');
@@ -497,7 +497,7 @@ const AkaneStory = (() => {
   say("鉄平|俺の親父、いなくなったろ。中二の、夏休みのちょっと前に",
       "悠介|……うん。一緒に駅でビラ配った",
       "鉄平|あの夏、見つかったんだよ");
-  cut('G',bridge,'kid:kRun 293 337 -92,friend:tRun 405 338 94,beetle:down 704 365 74,stick 604 371',[462,283,1.22]);
+  cut('G',bridge,'kid:kRun 293 337 -92,friend:tRun 405 338 94,beetle 704 365 156 down,stick 604 371',[462,283,1.22]);
   go(710,'kid -79 337',[544,284,1.3]);
   pick('鉄平　中学二年','倒れた怪人に近づく');
   go(1000,'friend 583 357',[614,293,1.77]);
@@ -538,7 +538,7 @@ const AkaneStory = (() => {
   say("鉄平|……ガキの前だぞ");
   go(540,'',[527,287,1.22]);
   shot(725,311,413,323);
-  hit(415,320,'-face,crab 510 402 -143 -1.56');
+  hit(415,320,'-face,crab 510 402 -143 down');
   go(730,'hero 335 405 101,akane 238 319 93,face 389 355',[405,303,1.37]);
   pass({hero:46},['akane','hero','face']);
   say("鉄平|悠介",
@@ -588,14 +588,14 @@ const AkaneStory = (() => {
   go(720,'hero 904 382 -148,rose:rose 472 377 112,fish 692 392 -152 0',[660,295,1.38]);
   say('悠介|……そっちは通しません');
   go(280,'rose:kick 567 313 78',null,'sweep');
-  hit(656,313,'fish 761 409 -137 -1.43,blue 646 391');
+  hit(656,313,'fish 761 409 -137 down,blue 646 391');
   go(570,'rose:rose 486 376 109,blue 851 316');
   pick('外れた砲身から青いコアが転がり出た。','拾う||blueFound');
   go(300,'-blue',null,'snap');
   say('通りの声|達也さん！');
 
   chapter('片方の靴');
-  cut('A2','向かいの食堂','hero:yCrab 205 397 154,rose 368 370 109,dad 572 398 -95 -1.55,shoe 733 374,medic:man 101 304 77',[426,300,1.26]);
+  cut('A2','向かいの食堂','hero:yCrab 205 397 154,rose 368 370 109,dad 572 398 -95 down,shoe 733 374,medic:man 101 304 77',[426,300,1.26]);
   cue('quiet');
   pan(611,333,1.55);
   pick('路地に麦の靴が片方だけ落ちている。','達也に声を掛ける');
@@ -620,7 +620,7 @@ const AkaneStory = (() => {
       "茜|悪いね。あたし、今日は運転する方");
   pick('運転席を押さえる','戦闘員を退ける');
   go(410,'rose:run 603 371 117,hero 404 406',null,'sweep');
-  hit(488,308,'man:fallen 777 420 -123');
+  hit(488,308,'man:grunt 777 420 -123 down');
   say('車載端末|行先　本部・収容口');
   go(920,'-hero,-rose,van -217 390',null,'engine');
   cut('B0','地下搬入路','van -148 429 -173,chain 480 236,gun 160 215,other:gun 805 215',[479,246,1.04]);
@@ -675,7 +675,7 @@ const AkaneStory = (() => {
   go(600,'live 717 192',[657,236,1.42],'snap');
   say("茜|麦！");
   go(600,'rose:run 1044 348 113,man:grunt 213 397 114',[419,302,1.34]);
-  hit(284,343,'man:fallen 183 407 114,remote 298 399','wood');
+  hit(284,343,'man:grunt 183 407 114 down,remote 298 399','wood');
   pick('放送係が落とした切替器に「場内」「全支部」の文字。','拾って実演場へ||remote');
 
   chapter("生放送");
@@ -811,7 +811,7 @@ const AkaneStory = (() => {
   pick('悠介　＋　ロゼ・マスカラス','ツバメキック');
   go(350,'hero:yKick 359 325 109,rose:kick 632 324 -97',[495,291,1.42],'sweep');
   go(350,'',null,'heavy',['double',414,282,580,282]);
-  go(630,'boss 485 218 142 1.56,hero:yCrab 320 402 157,rose:rose 663 391 -121',[485,243,1.11],'heavy',['shake']);
+  go(630,'boss 485 318 255 down,hero:yCrab 320 402 157,rose:rose 663 391 -121',[485,243,1.11],'heavy',['shake']);
   go(1060,'-boss,-shard',[481,306,1.43]);
   cue('quiet');
   say("放送室から、麦|……お母さん、もう出ていい？",
@@ -898,7 +898,7 @@ const AkaneStory = (() => {
   mark('play');
   pick('怪人　用務員','やられる');
   go(420,'mugi 510 402,akane 439 377',[496,315,1.45],'sweep');
-  go(540,'hero 743 419 -101 -1.57,boy 598 428,girl 638 331',[458,296,1.14],'wood');
+  go(540,'hero 743 419 -101 down,boy 598 428,girl 638 331',[458,296,1.14],'wood');
   pass({girl:-130,boy:-135},['hero','girl','boy']);
   say("子供たち|もう一回！");
   go(860,'hero 618 408 -101 0,mugi 334 401,akane 271 373,boy 115 391,girl 189 383',[436,316,1.29]);

@@ -59,7 +59,7 @@ const ScenarioMotion=(()=>{
     const names={};
     for(let i=0;i<6;i++)names['storyLead'+i]='storyLead'+i;
     for(let i=0;i<3;i++)names['storyCast'+i]='storyCast'+i;
-    return {...names,...IdleSprites.sheetKeys(),...GaitSprites.sheetKeys()};
+    return {...names,...IdleSprites.sheetKeys(),...GaitSprites.sheetKeys(),...ActorPoses.sheetKeys()};
   }
   // Identity belongs to the actor, even when two actors share a costume.
   // All tracks sample the same playthrough clock. No cue or roster state.
@@ -137,7 +137,6 @@ const ScenarioMotion=(()=>{
     hero:  {idle:'hero', walk:.30,run:.54,stepBack:.43, directions:['side','up','down']},
     akane: {idle:'akane',walk:.30,run:.54,stepBack:.51, directions:['side','up','down']},
     child: {idle:'child',walk:.29,run:.46,directions:['side','up','down']},
-    family:{idle:'family',walk:.18,directions:['up']},
     grunt: {idle:'grunt',walk:.33,run:.43,directions:['side','up','down']},
     worker:{idle:'worker',walk:.33,run:.37,directions:['side','up','down']}
   };
@@ -320,13 +319,16 @@ const ScenarioMotion=(()=>{
   // Only a compiled action moves an actor. A stage or pose change is a new
   // drawing at a fixed mark. Item transfers interpolate only the prop.
   function plan(step,before,after,reduced){
-    const duration=step.ms||step.reaction?.ms||step.emotion?.ms||0;
+    const duration=step.ms||step.effectMs||step.reaction?.ms||step.emotion?.ms||0;
     if(reduced||!step.action)return {duration,fixed:true};
-    const {action}=step,id=action.id;
+    const actions=step.actions||[step.action],tracks={};
     const pan=step.cam?240:0;
-    const beat={keys:[id],start:pan,end:pan+duration};
-    const track={beat,action,a:before.cast[id],b:after.cast[id]};
-    return {fixed:true,duration:pan+duration,pan,beats:[beat],tracks:{[id]:track}};
+    const beat={keys:actions.map(a=>a.id),start:pan,end:pan+duration};
+    for(const action of actions){
+      const {id}=action;
+      tracks[id]={beat,action,a:before.cast[id],b:after.cast[id]};
+    }
+    return {fixed:true,duration:pan+duration,pan,beats:[beat],tracks};
   }
   function sample(track,u){
     const {a,b,action}=track;
@@ -377,7 +379,6 @@ const IdleSprites=(()=>{
   }
   function resolve(key,festival=false){
     if(['hero','pro','guard','look','question','westStep'].includes(key))return 0;
-    if(key==='gripGirl')return 142;
     if(key==='cell'||key==='handset')return 146;
     if(key==='akane')return 2;
     if(key==='emi')return 10;
@@ -399,12 +400,11 @@ const IdleSprites=(()=>{
     const half=u<.5?0:4,t=u*2%1;
     return sequence[half+(t<.31?0:t<.56?1:t<.77?2:3)];
   }
-  // 142 full rows (5 idle + 5 ready), then 31 rear and 5 linked/prop
-  // sequences in half rows. Two hands in contact share a complete drawing.
-  const held={gripGirl:142,embrace:143,relieved:144,bow:145,phone:146};
+  // Slots 142..144 were combined drawings. Never select those cells.
+  const held={bow:145,phone:146};
   function source(row,idle,battle=false,back=false){
-    if(!idle||!Number.isInteger(row)||row<0||row>146)return;
-    // The original 31 normal backs share space with the linked poses.
+    if(!idle||!Number.isInteger(row)||row<0||row>146||row>=142&&row<=144)return;
+    // The original 31 normal backs share space with the prop poses.
     // Their new battle backs occupy two half-rows per line on pages 14–15.
     // For the rest, each line holds normal and battle backs side by side.
     if(back&&row<142&&(row>=31||battle)){
@@ -476,4 +476,42 @@ const GaitSprites=(()=>{
     return true;
   }
   return {names,sheetKeys,stageScale,source,advance,draw};
+})();
+
+// The same roster index is used for standing, walking and changing posture.
+// Columns are whole figures registered to a common ground line. A horizontal
+// figure keeps its own proportions. Its bounding box never sets the scale.
+const ActorPoses=(()=>{
+  const names=Array.from({length:18},(_,i)=>'poseCast'+i);
+  const sheetKeys=()=>Object.fromEntries(names.map(k=>[k,k]));
+  const duration={nod:440,bow:930,fall:780,down:1,sleep:1,rise:950,wake:1170};
+  const labels={nod:'うなずく',bow:'お辞儀',fall:'倒れる',down:'倒れている',sleep:'眠っている',rise:'立ち上がる',wake:'起きる'};
+  const held={fall:'down',down:'down',sleep:'sleep'};
+  const clips={
+    nod:[0,1,1,0],bow:[0,1,2,2,2,2,1,0],
+    fall:[0,3,3,4,4,5,6,6,7],down:[7],
+    rise:[7,6,5,5,4,4,3,0],wake:[8,8,7,6,5,5,4,4,3,0]
+  };
+  function source(row,kind,p,idle){
+    if(!Number.isInteger(row)||row<0||row>=142||!Object.hasOwn(duration,kind))return;
+    if(p>=1&&!held[kind])return; // resume the existing live clock
+    const sequence=clips[kind];
+    const col=kind==='sleep'?8+Number(!!idle&&IdleSprites.frame(idle)>=3):
+      sequence[Math.min(sequence.length-1,Math.floor(Math.max(0,p)*sequence.length))];
+    return {key:names[row>>3],x:col*144,y:(row%8)*144,col,row};
+  }
+  function draw(g,assets,row,kind,p,idle,x,y,h,left){
+    const cell=source(row,kind,p,idle);
+    if(!cell||!assets[cell.key])return false;
+    const size=Math.abs(h)/134;
+    g.save();g.translate(Math.round(x),Math.round(y));
+    g.scale(left?-size:size,size);
+    g.fillStyle='#17112659';g.beginPath();
+    g.ellipse(0,-1,cell.col>=6?59:cell.col>=4?40:31,6,0,0,Math.PI*2);g.fill();
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.drawImage(assets[cell.key],cell.x,cell.y,144,144,-72,-140,144,144);
+    g.restore();
+    return true;
+  }
+  return {names,sheetKeys,duration,labels,held,source,draw};
 })();

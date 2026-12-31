@@ -10,16 +10,16 @@ const Scenario = (()=>{
   function define({stage,title,actors,props=[],items={},rigs={},marks={}},write){
     const steps=[],keys=new Set(),names={...actors},objects=copy(items),exited=new Set();
     const known=id=>Object.hasOwn(actors,id);
-    let cast={},linked={},camera,at='setup';
+    let cast={},camera,at='setup';
     const fail=msg=>{throw Error(stage+'/'+at+' '+msg)};
     const actor=id=>{if(!known(id))fail('unknown actor '+id)};
     const present=id=>{
       actor(id);
-      if(!Object.hasOwn(cast,linked[id]||id))fail('offstage actor '+id);
+      if(!Object.hasOwn(cast,id))fail('offstage actor '+id);
     };
     function visible(id){
       present(id);
-      const [x,y,h]=cast[linked[id]||id];
+      const [x,y,h]=cast[id];
       const [cx,cy,z]=camera;
       const left=Math.max(0,Math.min(960-960/z,cx-480/z));
       const top=Math.max(0,Math.min(536-456/z,cy-228/z));
@@ -38,7 +38,7 @@ const Scenario = (()=>{
       keys.add(key);
     }
     function emit(op,attrs){
-      const command={cue:at,op,...attrs,world:copy({names,items:objects,linked})};
+      const command={cue:at,op,...attrs,world:copy({names,items:objects})};
       steps.push(command);
       return command;
     }
@@ -57,36 +57,28 @@ const Scenario = (()=>{
       return id+(sprite?':'+sprite:'')+' '+[x,y,h,angle].filter(n=>n!=null).join(' ');
     }
     function stageChange(op,ms,poses,options={}){
-      const {cam,remove=[],group={},sound,fx,music,map,place}=options;
+      const {cam,remove=[],sound,fx,music,map,place}=options;
       if(!Number.isFinite(ms)||ms<=0)fail('invalid duration');
       if(cam&&(!Array.isArray(cam)||cam.length!==3||!cam.every(Number.isFinite)||cam[2]<1))fail('invalid camera');
       if(cam)camera=cam;
       const tracks={},slides=[];
-      const grouped=new Set(Object.values(linked));
+      if('group' in options)fail('give each actor an individual position');
       if(Object.hasOwn(options,'lanes')||Object.hasOwn(options,'order'))fail('use bend and separate movement commands');
       for(const id of remove){
         if(!Object.hasOwn(cast,id))fail('missing track '+id);
         delete cast[id];exited.add(id);tracks[id]=null;
       }
       for(const [id,pos] of Object.entries(poses)){
-        delete linked[id];
         const prev=cast[id];
         position(id,pos);
         const [x,y,h,k,a,dir]=cast[id];
         tracks[id]={x,y,h,k,a,...(dir?{dir}:{})};
         if(prev&&(prev[0]!==x||prev[1]!==y)){
-          if(!known(id)&&!grouped.has(id))slides.push(id);
-          else if(!['walk','run','stepBack','act'].includes(op)&&!fx&&!grouped.has(id)&&!Object.values(group).includes(id))
+          if(!known(id))slides.push(id);
+          else if(!['walk','run','stepBack','act'].includes(op)&&!fx)
             fail('actor needs a movement command '+id);
         }
       }
-      for(const [id,parent] of Object.entries({...linked,...group})){
-        actor(id);
-        if(!Object.hasOwn(cast,parent))delete linked[id];
-        else if(cast[id])fail('duplicate actor in composite '+id);
-        else linked[id]=parent;
-      }
-      for(const id of Object.keys(group))present(id);
       if(slides.length>1)fail('move one prop at a time');
       const action=slides.length?{op:'slide',id:slides[0]}:undefined;
       return emit(op,{ms,cast:tracks,...copy({cam,action,sound,fx,music,map,place})});
@@ -106,9 +98,12 @@ const Scenario = (()=>{
       // or a checkpoint. A statement on the phone cannot move the listener.
       if(reaction){
         const v=cast[id],rig=rigs[id]||v?.[3];
-        if(op!=='say'||!v||!(v[3]==='look'&&rig==='hero'||Number.isInteger(ScenarioMotion.poseSlot(v[3])))||v[4]||v[6]||['up','down'].includes(v[5])||
+        if(op!=='say'||!v||!(v[3]==='look'&&rig==='hero'||Number.isInteger(ScenarioMotion.poseSlot(v[3])))||v[4]||v[6]||v[7]||['up','down'].includes(v[5])||
           !Number.isInteger(ScenarioMotion.poseSlot(rig)))fail('no reaction for '+id);
-        if(reaction==='startled'&&rig==='hero'&&v[2]>0){
+        if(reaction==='nod'||reaction==='bow'){
+          step.posture={id,kind:reaction};
+          step.reaction={id,kind:reaction,ms:ActorPoses.duration[reaction]};
+        }else if(reaction==='startled'&&rig==='hero'&&v[2]>0){
           step.reaction={id,kind:reaction,ms:640};
         }else{
           if(!['angry','handsUp','scared'].includes(reaction))fail('invalid reaction '+reaction);
@@ -140,26 +135,41 @@ const Scenario = (()=>{
     }
     function travel(op,key,id,opts={}){
       start(key);
-      if(!cast[id])fail('absent or linked actor '+id);
-      if(!known(id)&&!Object.values(linked).includes(id))fail('cannot walk a prop '+id);
+      if(!cast[id])fail('absent actor '+id);
+      if(!known(id))fail('cannot walk a prop '+id);
+      if(cast[id][7])fail('stand up before moving '+id);
       if(!opts||typeof opts!=='object'||Array.isArray(opts))fail('expected route options '+id);
       if(opts.remove?.includes(id))fail('cannot remove walking actor '+id);
       const to=opts.to;
       if(typeof to==='string'&&!Object.hasOwn(marks,to))fail('unknown mark '+to);
-      const route=ScenarioMotion.compile(op,id,rigs[id],cast[id],typeof to==='string'?marks[to]:to,opts,fail);
-      const step=stageChange(op,route.duration,{[id]:route.pos},opts);
+      const {alongside,...options}=opts;
+      const route=ScenarioMotion.compile(op,id,rigs[id],cast[id],typeof to==='string'?marks[to]:to,options,fail);
+      const positions={[id]:route.pos},actions=[route.action];
+      if(alongside!==undefined){
+        if(op!=='walk'||!alongside||typeof alongside!=='object'||Array.isArray(alongside))fail('invalid walking partners');
+        for(const [other,dest] of Object.entries(alongside)){
+          present(other);
+          if(cast[other][7]||id===other||opts.remove?.includes(other))fail('invalid walking partner '+other);
+          const companion=ScenarioMotion.compile(op,other,rigs[other],cast[other],dest,{ms:route.duration},fail);
+          positions[other]=companion.pos;
+          actions.push(companion.action);
+        }
+      }
+      const step=stageChange(op,route.duration,positions,options);
       step.action=route.action;
+      if(actions.length>1)step.actions=actions;
     }
     const api={
-      cut(key,map,place,poses,cam=[480,228,1],group={}){
+      cut(key,map,place,poses,cam=[480,228,1]){
+        if(arguments.length>5)fail('give each actor an individual position');
         start(key);
         if(!map||!place)fail('missing location');
-        cast={};linked={};
-        stageChange('cut',420,poses,{map,place,cam,group});
+        cast={};
+        stageChange('cut',420,poses,{map,place,cam});
       },
       enter(key,id,pos,ms,opts){
         start(key);actor(id);
-        if(cast[id]||linked[id])fail('already present '+id);
+        if(cast[id])fail('already present '+id);
         stageChange('enter',ms,{[id]:pos},opts);
       },
       exit(key,id,ms){
@@ -171,7 +181,7 @@ const Scenario = (()=>{
       stepBack:(...args)=>travel('stepBack',...args),
       slide(key,id,to,ms,opts){
         start(key);
-        if(!cast[id]||known(id)||Object.values(linked).includes(id))fail('expected visible prop '+id);
+        if(!cast[id]||known(id))fail('expected visible prop '+id);
         stageChange('slide',ms,{[id]:to},opts);
       },
       act(key,id,kind,pos,ms,opts){
@@ -186,7 +196,7 @@ const Scenario = (()=>{
       face(key,id,direction,ms=180){
         start(key);actor(id);
         const v=cast[id];
-        if(!v||!ScenarioMotion.directions.includes(direction))fail('invalid facing '+id);
+        if(!v||v[7]||!ScenarioMotion.directions.includes(direction))fail('invalid facing '+id);
         const [x,y,h,k,a]=v;
         const pos=[x,y,direction==='left'?-Math.abs(h):Math.abs(h),k,a,direction];
         stageChange('face',ms,{[id]:pos}).action={id,op:'face'};
@@ -204,7 +214,7 @@ const Scenario = (()=>{
         const step=steps.at(-1);
         if(!['say','voice'].includes(step?.op)||step.emotion||step.reaction)fail('one reaction per line');
         visible(id);
-        if(!cast[id]||Object.values(linked).includes(id))fail('reaction needs a single actor '+id);
+        if(!cast[id])fail('reaction needs a single actor '+id);
         const mood=ScenarioMotion.emotion(id,kind,ms);
         if(!mood)fail('invalid reaction');
         step.emotion=mood;
@@ -213,6 +223,25 @@ const Scenario = (()=>{
         start(key);const pos=cast[id];
         if(!pos)fail('cannot pose '+id);
         const {height=pos[2],angle=0}=opts??{};
+        // Akane's sustained thank-you has an authored six-cel bow.
+        const sustained=sprite==='bow'&&pos[3]==='akane'&&opts?.hold===true;
+        if(Object.hasOwn(ActorPoses.duration,sprite)&&!sustained){
+          const rig=rigs[id]||pos[3];
+          if(!known(id)||!IdleSprites.canFace(rig)||angle||pos[4]||height!==pos[2]||opts?.remove?.includes(id))
+            fail('invalid posture '+id);
+          if(['rise','wake'].includes(sprite)&&!pos[7]||pos[7]&&['nod','bow','fall'].includes(sprite))
+            fail('invalid posture transition '+id);
+          const step=stageChange('pose',ms??ActorPoses.duration[sprite],
+            {[id]:[pos[0],pos[1],height,rig,0,pos[5]]},opts);
+          step.posture={id,kind:sprite};
+          const held=ActorPoses.held[sprite];
+          if(held){
+            cast[id][7]=held;
+            step.cast[id].posture=held;
+          }
+          return;
+        }
+        if(pos[7])fail('stand up before posing '+id);
         if(Object.hasOwn(ScenarioMotion.gestures,sprite)){
           const rig=rigs[id]||pos[3],hold=opts?.hold??true;
           if(!known(id)||!Number.isInteger(ScenarioMotion.poseSlot(rig)))fail('no pose sheet for '+id);
@@ -248,7 +277,7 @@ const Scenario = (()=>{
       open(key,item,owner,ms,poses,{afterExit,...opts}={}){
         start(key);const obj=owned(item,owner);
         if(obj.open||obj.offered)fail('cannot open '+item);
-        if(afterExit&&(!exited.has(afterExit)||linked[afterExit]))fail('must exit first '+afterExit);
+        if(afterExit&&!exited.has(afterExit))fail('must exit first '+afterExit);
         obj.open=true;
         for(const child of Object.values(objects))if(child.inside===item){
           delete child.inside;child.owner=owner;

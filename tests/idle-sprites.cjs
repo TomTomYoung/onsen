@@ -16,7 +16,7 @@ const origin='http://localhost:8173';
     });
     await p.goto(origin+'/index.html');
     await p.waitForSelector('.ak-entry');
-    const result=await p.evaluate(()=>{
+    const result=await p.evaluate(async()=>{
       const check=(ok,why)=>{if(!ok)throw Error(why)};
       field.game.loop.sleep();
       el('restart').hidden=true;
@@ -52,6 +52,47 @@ const origin='http://localhost:8173';
         const profile=ScenarioMotion.idleProfile('actor'+row);
         periods.add(profile.period);fights.add(profile.fightPeriod);
       }
+      const postures=new Set();
+      for(let page=0;page<ActorPoses.names.length;page++){
+        const key=ActorPoses.names[page],image=art[key]||new Image();
+        if(!art[key])await IdleSprites.loadSheet(image,asset(key));
+        check(image.width===1440&&image.height===1152,'posture page '+key);
+        for(let row=8*page;row<8*page+8&&row<142;row++){
+          const cols=new Map();
+          for(let i=0;i<48;i++){
+            for(const kind of ['bow','fall','wake','rise','sleep']){
+              const cell=ActorPoses.source(row,kind,i/48,{phase:i/48});
+              check(cell.key===key&&cell.y===(row%8)*144,'wrong actor '+row);
+              cols.set(cell.col,cell);
+            }
+          }
+          check(cols.size===10,'unreachable posture '+row);
+          check(ActorPoses.source(row,'fall',1).col===ActorPoses.source(row,'down',0).col,'unstable hold '+row);
+          check(!ActorPoses.source(row,'wake',1)&&!ActorPoses.source(row,'rise',1),'failed recovery '+row);
+          for(const cell of cols.values()){
+            c.clearRect(0,0,144,144);
+            c.drawImage(image,cell.x,cell.y,144,144,0,0,144,144);
+            const px=new Uint32Array(c.getImageData(0,0,144,144).data.buffer);
+            let count=0,hash=0;
+            for(const n of px){
+              if(n>>>24>128)count++;
+              hash=(Math.imul(hash,31)+n)>>>0;
+            }
+            check(count>500&&count<18000,'posture transparency '+row+'/'+cell.col);
+            check(!postures.has(hash),'duplicate posture '+row+'/'+cell.col);
+            postures.add(hash);
+          }
+        }
+      }
+      for(let id=0;id<30;id++){
+        const n={id,state:{k:'bed',x:0,y:0},sprite:field.player.sprite,shadow:field.player.shadow};
+        const keys=new Set(),marks=new Set();
+        for(let ms=0;ms<2600;ms+=120){
+          poseResident(field,n,ms);keys.add(n.sprite.texture.key);marks.add([n.sprite.x,n.sprite.y].join());
+        }
+        check(keys.size===2&&marks.size===1,'sleep cycle '+id);
+      }
+      for(const row of [142,143,144])check(!source(row,{phase:0}),'paired idle drawing '+row);
       for(const row of Object.values(IdleSprites.held))sample(row,false,false);
       check(periods.size===142&&fights.size===142,'clock collision');
       for(let i=0;i<=30;i++){
@@ -98,10 +139,11 @@ const origin='http://localhost:8173';
       check(new Set(enemies.map(a=>a.join(''))).size===3,'synchronized escorts');
       check(during.size>=3,'stopped during action');
       for(let i=0;i<4;i++)check(new Set(streams.get(i)).size===5,'party '+i);
-      return {sheets:names.length,cells:cells.size,field:tracks.length,battle:streams.size};
+      return {sheets:names.length,cells:cells.size,postures:postures.size,field:tracks.length,battle:streams.size};
     });
     assert.deepEqual(errors,[]);
-    assert.equal(result.cells,2865);
+    assert.equal(result.cells,2850);
+    assert.equal(result.postures,1420);
     console.log('Idle atlas, map and battle OK',result);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

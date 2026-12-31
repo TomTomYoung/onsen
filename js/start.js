@@ -255,7 +255,7 @@ async function run() {
   resize();
   if (!EventPlay.current && !WeaponCatalog.request()) restore();
   addEventListener('resize', resize);
-  const sheets = [...IdleSprites.names,...GaitSprites.names,'town', 'rooms', 'office', 'baths', 'bandai', 'faces', 'enemies', 'residence', 'utility', 'atelier', 'interests', 'foyers', 'battleFoes', 'battleCast', 'battleReady', 'partyAttacks', ...WeaponAttacks.map(clip=>clip.sheet),...MotionClips.assets];
+  const sheets = [...IdleSprites.names,...GaitSprites.names,...ActorPoses.names.slice(0,4),'storyPoses','storyLead0','town', 'rooms', 'office', 'baths', 'bandai', 'faces', 'enemies', 'residence', 'utility', 'atelier', 'interests', 'foyers', 'battleFoes', 'battleCast', 'battleReady', 'partyAttacks', ...WeaponAttacks.map(clip=>clip.sheet),...MotionClips.assets];
   sheets.push('stageMap', 'hallMap', 'ridgeSoil','ridgeFlora','ridgeTransit','ridgeLand0','ridgeLand1','ridgeLand2','ridgeRooms','ridgeHide0','ridgeHide1','ridgeHide2','ridgeTools','ridgeFoes', 'akD', 'springMap', 'dryPool', 'fieldProps', 'homeProps', 'castExtras');
   const sprites = new URLSearchParams(location.search).get('sprites');
   if (sprites !== 'classic') sheets.push(sprites === 'dot' ? 'walk' : 'walkCast');

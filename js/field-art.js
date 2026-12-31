@@ -161,40 +161,15 @@ const FieldArt = (() => {
     for (let i=0;i<2;i++) for(let j=0;j<5;j++) rect(c,471+j*2,507+i*8+j,18-j*4,2,'#fff1ba');
     return a;
   }
-  function sleeper(c,id) {
-    const t = flats[id].parts.find(part => part.type === 'B');
-    const px = [61,232,53][t.index];
-    ellipse(c,11,16,7,3.6,'#69455460');
-    c.save();
-    c.translate(0,6);
-    drawActor(c,id,0,0);
-    // Eye centres are measured in the 66 x 84 portraits. Their heights vary
-    // with hairstyle. Only cover the iris and lash, keeping bangs and blush.
-    if (art.walkCast) {
-      const [l,r,y] = [
-        [29,38,23],[29,38,26],[28,38,26],[28,38,23],[28,38,22],[28,38,24],
-        [29,38,24],[27,38,23],[28,38,23],[28,38,23],[28,38,23],[28,38,23],
-        [29,38,23],[28,37,23],[28,37,23],[29,37,24],[28,37,23],[28,38,23],
-        [27,36,24],[28,37,26],[29,38,25],[29,38,22],[28,37,22],[29,37,22],
-        [29,37,25],[28,37,24],[28,37,25],[29,38,21],[29,38,21],[29,37,20],
-      ][id];
-      c.scale(1/3,1/3);
-      for (const x of [l,r]) {
-        rect(c,x-3,y-2,6,5,'#ffdbb2');
-        rect(c,x-2,y-3,4,7,'#ffdbb2');
-        rect(c,x-3,y,6,1,'#d98c70');
-        rect(c,x-2,y+1,4,1,ink);
-        rect(c,x-3,y,1,1,ink);
-        rect(c,x+2,y,1,1,ink);
-      }
-    } else {
-      rect(c,6,9,10,4,'#ffce90');
-      for (const x of [7,12]) rect(c,x,11,3,1,ink);
-    }
-    c.restore();
-    // Restore the original quilt over the shoulders instead of drawing another bed.
-    const scale = 512/320, top = [101,100,99][t.index];
-    c.drawImage(art.residence,t.index*512+(px-33)*scale,top*scale,66*scale,27*scale,0,19,22,9);
+  function sleeper(c,id,idle,size) {
+    // Use the same registered body size and ground line as the walking actor.
+    const t=flats[id].parts.find(part=>part.type==='B');
+    ActorPoses.draw(c,art,id+1,'sleep',1,idle,size/2,size*.95,size*.92,t.index===1);
+    // Paint the near edge of the original blanket over the bottom of the cel.
+    const px=[61,232,53][t.index],top=[101,100,99][t.index],scale=512/320;
+    const unit=size/84;
+    c.drawImage(art.residence,t.index*512+(px-33)*scale,top*scale,66*scale,10*scale,
+      size/2-33*unit,size*.95-7*unit,66*unit,10*unit);
   }
   function action(c,k,beat) {
     const box = (x,y,w,h,col) => rect(c,x,y,w,h,col);

@@ -14,8 +14,19 @@ const test=write=>Scenario.define({
   write(s);
 });
 assert.throws(()=>test(s=>s.say('talk','mom','麦！')),/offstage actor/);
-assert.throws(()=>test(s=>s.walk('move','mom',{to:[10,12]})),/absent or linked actor/);
+assert.throws(()=>test(s=>s.walk('move','mom',{to:[10,12]})),/absent actor/);
 assert.throws(()=>test(s=>s.pause('begin',200)),/duplicate cue/);
+assert.throws(()=>test(s=>s.stage('merge',400,{},{group:{kid:'hero'}})),/individual position/);
+assert.throws(()=>test(s=>s.pose('up','hero','rise')),/transition/);
+assert.throws(()=>test(s=>{s.pose('drop','hero','fall');s.walk('move','hero',{to:'west'})}),/stand up/);
+const prone=player.rehearse(test(s=>{
+  s.pose('drop','hero','fall');s.say('wait','kid','大丈夫？');s.pose('up','hero','rise');
+  s.pose('night','kid','sleep');s.say('morning','hero','朝だよ');s.pose('awake','kid','wake');
+})).beats;
+assert.equal(prone[2].frame.cast.hero.posture,'down');
+assert.equal(prone[3].frame.cast.hero.posture,undefined);
+assert.equal(prone[5].frame.cast.kid.posture,'sleep');
+assert.equal(prone[6].frame.cast.kid.posture,undefined);
 const mob=write=>Scenario.define({stage:'crowd',title:'脇役',actors:{x:'組員'},rigs:{x:'yaku'}},s=>{
   s.cut('start','play','遊び場',{x:[300,350,130]});write(s);
 });
@@ -136,7 +147,7 @@ for(const reduced of [false,true]){
     const before=JSON.stringify(scene),reel=player.rehearse(scene,ch,reduced);
     assert.equal(JSON.stringify(scene),before);
     assert.equal(reel.shots.length,ch===0?16:8);
-    assert.equal(reel.beats.length,ch===0?80:129);
+    assert.equal(reel.beats.length,ch===0?84:129);
     assert.equal(reel.run.pos,scene.steps.length);
     for(const beat of reel.beats){
       const {step,frame}=beat;
@@ -169,4 +180,4 @@ for(const reduced of [false,true]){
   assert.equal(items('returnCandy').cotton.owner,'candy');
   assert.equal(items('promise').paper.owner,'hero');
 }
-console.log('Scenario API, stable saves, item ownership, all 209 visual cues and reduced motion OK');
+console.log('Scenario API, stable saves, item ownership, all 213 visual cues and reduced motion OK');

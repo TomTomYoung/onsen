@@ -5,13 +5,12 @@ const AkanePrologue = [
   Scenario.define({
     stage:'2.intro0',title:'序１　噴水広場',
     actors:{hero:'悠介',mugi:'女の子',man:'男Ａ',second:'男Ｂ',grunt:'戦闘員',other:'戦闘員',akane:'女の人'},
-    rigs:{hero:'hero',akane:'akane',mugi:'child',grunt:'grunt',other:'grunt',family:'family'},
+    rigs:{hero:'hero',akane:'akane',mugi:'child',grunt:'grunt',other:'grunt',man:'tech',second:'shout'},
     marks:{
-      west:[198,340],challenge:[217,379],front:[324,369,166],behindHero:[115,366,111],
+      west:[198,340],challenge:[217,379],front:[306,329,161],behindHero:[115,366,111],
       nearGirl:[258,370,163],entrance:[780,351],mother:[568,365,155],
-      clearPath:[274,275,140],besideMother:[480,374,108],home:[480,388,148]
-    },
-    props:['family']
+      clearPath:[274,275,140],besideMother:[476,374,108],home:[480,349]
+    }
   },s=>{
     const wide=[480,228,1];
     s.cut('square','west','噴水広場',{hero:[258,340,-121]},wide);
@@ -21,19 +20,25 @@ const AkanePrologue = [
     s.say('startled','hero','なんだ！？');
     s.emote('hero','surprise');
 
-    s.cut('playground','play','遊び場',{man:[556,361,161,'gripGirl'],second:[758,323,154,'shout']},[611,277,1.39],{mugi:'man'});
-    s.say('letGo','mugi','離して！！');
+    // Mugi heads left. A closes the gap from upstage. B stays behind her.
+    s.cut('playground','play','遊び場',{
+      man:[351,249,160,'tech',0,'right'],mugi:[680,350,-109],second:[795,319,158,'shout',0,'left']
+    },[559,226,1.45]);
+    s.run('escapeLeft','mugi',{to:[563,350],ms:495});
+    s.run('blockWay','man',{to:[440,331],face:'right',ms:465});
+    s.say('letGo','mugi','そこ、どいて！！');
     s.shot('遊び場');
     s.say('quiet','man','おとなしくしやがれ、このガキ！');
     s.enter('runIn','hero',[-100,379,149,'dash'],400,{cam:wide});
     s.run('stop','hero',{to:'challenge'});
     s.say('challenge','hero','なにやってんだ、あんたら！',{reaction:'angry'});
     s.shot('悠介が駆けつける',.52);
+    s.face('noticeHero','man','left',220);
     s.say('clickTongue','second','ちっ');
     s.walk('approach','hero',{to:'front'});
     s.say('excuse','man','いやー、なんでもありませんよ。ちょっとウチの娘が反抗期でね');
     s.say('help','mugi','いやー！　助けて！　殺されるー！');
-    s.pose('phone','hero','takeOut',700,{cam:[555,254,1.17]});
+    s.pose('phone','hero','takeOut',700,{cam:[555,254,1.2]});
     s.say('call','hero','こんな状況で放っておけるか！　児相に電話するからちょっと待ってろ！');
     s.shot('児童相談所');
     s.camera('focusMen',[578,271,1.47],350);
@@ -41,10 +46,11 @@ const AkanePrologue = [
     s.shot('男Ｂの反応');
     s.camera('pullBack',wide,320);
     s.stage('transform',460,{
-      hero:[324,369,166,'hero'],mugi:[450,369,-109],grunt:[610,361,182,'grunt'],other:[758,323,175,'grunt']
-    },{remove:['man','second'],sound:'metal',fx:['flash',655,261]});
+      hero:[306,329,161,'hero'],grunt:[440,331,176,'grunt'],other:[795,319,175,'grunt']
+    },{remove:['man','second'],sound:'metal',fx:['flash',613,254]});
     s.shot('戦闘員の正体');
-    s.run('takeCover','mugi',{to:'behindHero',bend:62});
+    s.run('takeCover','mugi',{to:'behindHero',bend:87});
+    s.walk('regroup','grunt',{to:[610,361],face:'left',ms:740});
     s.act('guard','hero','brace',[345,379,182,'pro'],370);
     s.act('rush','other','lunge',[790,322,181,'rush'],300);
     s.battle('rescue',{id:'2.rescue',weapon:'wrench',foe:'grunt',enemy:'戦闘員Ａ',tell:'戦闘員Ａが飛びかかってきた！',
@@ -80,7 +86,7 @@ const AkanePrologue = [
     s.run('reach','akane',{to:'mother'});
     s.stepBack('stepAside','hero',{to:'clearPath',face:'right',pose:'look'});
     s.run('runToMother','mugi',{to:'besideMother',bend:38});
-    s.stage('embrace',630,{akane:[522,373,155,'embrace']},{remove:['mugi'],group:{mugi:'akane'},cam:[419,263,1.3]});
+    s.pose('embrace','akane','crouch',1050,{hold:false,cam:[419,263,1.3]});
     s.say('worried','akane','麦ぃ……。探したよ、急にいなくなっちゃうから……');
     s.say('lure','mugi','ごめんね、お母さん。あたしね、おもちゃにつられて悪の組織にかどわかされそうになっちゃった');
     s.say('what','akane','えっ');
@@ -88,20 +94,20 @@ const AkanePrologue = [
     s.say('objection','hero','（ちょっと待ってくれ！　説明の最初と最後がいろいろとおかしい！）');
     s.say('remember','mugi','あっ、そうだった');
     s.say('administration','mugi','最初は児童相談所に電話して行政の力で解決しようとしてくれたんだよ');
-    s.say('nod','akane','うんうん');
+    s.say('nod','akane','うんうん',{reaction:'nod'});
     s.say('blunt','mugi','そしたら男の人が二人とも戦闘員になっちゃったから、仕方なく鈍器で頭をぶん殴ったの！');
     s.say('admit','hero','……たしかにその通りなんだけど！',{reaction:'handsUp'});
     s.say('startledMother','akane','そ、そう……');
     s.say('explain','hero','いや、あの、いきなり悪の組織だの戦闘員だの言われても、');
     s.say('unbelievable','hero','信じてもらえないとは思うんですけど……');
-    s.pose('checkArms','akane','checkArms',630);
-    s.pose('relax','akane','relieved',420);
+    s.pose('checkArms','mugi','nod',450);
+    s.pose('relax','akane','nod',420);
     s.say('relieved','akane','よかったぁ、麦……');
     s.shot('母娘の再会');
     s.say('cyborg','akane','危うく改造人間にされるところだったねぇ……');
     s.say('disbelief','hero','ええーーっ！？',{reaction:'startled'});
-    s.stage('stand',620,{akane:[568,365,-155,'akane'],mugi:[480,374,108,'child']},{cam:[413,267,1.25]});
-    s.pose('bow','akane','bow',520);
+    s.camera('stand',[413,267,1.25],450);
+    s.pose('bow','akane','bow',520,{hold:true});
     s.say('thanks','akane','……この子を助けてくださって、本当に、ありがとうございました');
     s.say('introduce','akane','一号棟の一〇二に住んでます。野中茜です',{reveal:{akane:'茜'}});
     s.shot('野中茜の名乗り');
@@ -111,11 +117,13 @@ const AkanePrologue = [
     s.say('answerName','hero','悠介。ここの団地の用務員だよ');
     s.say('childThanks','mugi','悠介お兄ちゃん、ありがとう');
     s.say('welcome','hero','どういたしまして');
-    s.say('holdHands','akane','さ、帰ろうか。手、つないで帰ろ');
+    s.say('holdHands','akane','さ、帰ろうか。麦は真ん中ね');
     s.walk('turnHome','mugi',{to:[425,366]});
     s.say('escort','hero','……じゃあ、一号棟まで');
-    s.cut('homeward','homeward','一号棟前',{family:[480,448,166]},wide,{hero:'family',akane:'family',mugi:'family'});
-    s.walk('walkHome','family',{to:'home',ms:1100});
+    s.cut('homeward','homeward','一号棟前',{
+      hero:[366,436,162,'hero',0,'up'],mugi:[480,444,109,'child',0,'up'],akane:[592,436,155,'akane',0,'up']
+    },wide);
+    s.walk('walkHome','mugi',{to:'home',ms:1260,alongside:{hero:[366,341],akane:[592,341]}});
     s.shot('一号棟へ',0.5);
   }),
 

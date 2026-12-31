@@ -221,11 +221,13 @@ function poseResident(scene, n, time) {
   const sprite = n.sprite.setDepth(y);
   if (n.task) n.task.setVisible(false);
   if (atRest) {
-    const key = 'sleep' + n.id;
-    const bed = flats[n.id].parts.find(t => t.type === 'B');
-    makeActorTexture(scene, key, c => FieldArt.sleeper(c, n.id));
-    const pillow = [[61, 124], [232, 123], [53, 122]][bed.index];
-    sprite.setTexture(key).setPosition(bed.x + pillow[0], bed.y + pillow[1] + Math.round(Math.cos(phase)));
+    const idle=ScenarioMotion.idleAt(n.id,time);
+    const frame=ActorPoses.source(n.id+1,'sleep',1,idle);
+    const key='sleep-'+n.id+'-'+frame.col;
+    const bed=flats[n.id].parts.find(t=>t.type==='B');
+    const size=28*actorDensity();
+    makeTexture(scene,key,c=>FieldArt.sleeper(c,n.id,idle,size),size,size);
+    sprite.setTexture(key).setPosition(bed.x+[61,232,53][bed.index],bed.y+[108,107,106][bed.index]);
     return;
   }
   let dir = a.moving ? a.dir : dist(S, n) < 75 ? direction(S.x - x, S.y - y) : flat ? 2 : 0;

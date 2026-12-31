@@ -62,7 +62,7 @@ function loadImage(key){
 async function load(book){
   const sheets=new Set([...Object.keys(ScenarioMotion.sheets()),'storyPoses','walkCast','partyAttacks','battleCast','battleFoes','homeProps','fieldProps','ridgeFoes','extra','old','D','s0','s1','s2']);
   const views=Object.values(layouts).filter(view=>view.n===book.k);
-  if(book.k===23)sheets.add('residence');
+  if(book.k===3||book.k===23)sheets.add('residence');
   for(const shot of [...book.shots,...views]){
     const key=shot.map.split('.')[0];
     sheets.add(locals[key]?.[0]||key[0]);
@@ -89,7 +89,7 @@ function notice(x,y,words,active=false){
 }
 function chain(x,y,x1,y1){let count=Math.hypot(x1-x,y1-y)/9;for(let j=0;j<=count;j++){let x2=x+(x1-x)*j/count,y2=y+(y1-y)*j/count;ell(x2,y2,8,j%2?3:6,'#1c1630');ell(x2,y2,7,j%2?2:4,'#dfe8ef');if(j%2===0)ell(x2,y2,4,2,'#392931')}}
 function box(x,y,w,h,txt1){round(x-w/2,y-h/2,w,h,3,'#f6e7c2','#6b3d2e',4);txt(txt1,x,y,18,'#58392d')}
-function trick(key,x,y,h,z,idleMs){
+function trick(key,x,y,h,z,idleMs,acting){
  switch(key){case 'vbox':round(x-63,y-77,126,97,8,'#291732','#110d22',5);round(x-63,y-96,126,83,8,'#681c3c','#deb571',4);round(x-55,y-88,110,67,3,'#401833','#a36247',2);rect(x-4,y-78,8,47,'#fbd784');rect(x-23,y-66,46,8,'#fbd784');rect(x-11,y-18,22,15,'#c69250');break;
 case 'clock':ell(x,y,40,40,'#321a1d');ell(x,y,38,38,'#af753e');ell(x,y,33,33,'#ffedcb');for(let n=0;n<12;n++)ell(x+27*Math.cos(Math.PI*n/6),y+27*Math.sin(Math.PI*n/6),2,2,'#70482d');path([[x+2,y-25],[x,y],[x-19,y-3]],'#31253c',5);path([[x,y],[x+16,y+21]],'#c33423',3);break;
 case 'can':ell(x,y-5,46,18,'#171829');rect(x-45,y-24,90,20,'#525679');ell(x,y-24,46,22,'#222442');ell(x,y-26,43,20,'#c7cae1');ell(x,y-27,38,15,'#707392');for(let i=-2;i<=2;i++)ell(x+i*13,y-27,5,6,'#282c49');rect(x-25,y-5,50,11,'#f8dc96');break;
@@ -109,7 +109,17 @@ case 'ink':ell(x,y,h,h*1.10,'#080715e8');for(let i=0;i<14;i++){let a=i*Math.PI/7
 case 'cup':rect(x-16,y-29,32,33,'#443441');rect(x-13,y-23,26,25,'#eadcc5');ell(x,y-26,19,10,'#fff0d7');ell(x,y-26,15,7,'#502834');break;
 case 'sleeve':path([[x,y],[x+80,y-96]],'#161222',21);path([[x,y],[x+80,y-96]],'#5a4840',11);path([[x+43,y-63],[x+56,y-53]],'#ffcd79',6);break;
 case 'reel':{let im=assets['exhibit'],num=h-1,wide=z===0;let sw=im.width/2,sh=im.height/2;round(x-367,y-210,734,422,4,'#f7ecdc','#1e1728',7);g.drawImage(im,num%2*sw+4,Math.floor(num/2)*sh+4,sw-8,sh-8,x-356,y-200,712,400);if(!wide){for(let i of [-1,1]){rect(x+(i===-1?-358:126),y-202,232,404,'#0f1224');rect(x+i*125-2,y-202,4,404,'#b3a384');for(let t=-166;t<=166;t+=33)rect(x+i*152-7,y+t,14,17,'#554d4d')}}break}
-case 'parade':for(let j=9;j>=0;j--){let w=201+(9-j)*18,h1=260+(9-j)*22;for(let a of [-1,1])sprite('wres',x+a*w,h1,92,a===-1,true,0,ScenarioMotion.idleAt('parade'+a+'_'+j,idleMs))}break;
+case 'parade':
+ for(let j=9;j>=0;j--){
+   const w=201+(9-j)*18,foot=260+(9-j)*22;
+   for(const side of [-1,1]){
+     const idle=ScenarioMotion.idleAt('parade'+side+'_'+j,idleMs),at=x+side*w;
+     if(acting?.posture&&ActorPoses.draw(g,assets,IdleSprites.resolve('wres'),acting.posture,
+        acting.progress,idle,at,foot,92,side===1))continue;
+     sprite('wres',at,foot,92,side===-1,true,0,idle);
+   }
+ }
+ break;
 case 'plates':for(let i=-1;i<2;i++)box(x+135*i,y,126,45,'残り'+['六','四','二'][i+1]+'万円');break;
 
 case 'coin':ell(x,y,18,12,'#542232');ell(x,y-2,16,11,'#f2b24c');txt('10',x,y-2,14,'#8b4122');break;
@@ -227,9 +237,18 @@ function setPiece(s,d,shot,stride,acting){
  const combat=acting?.battle||/^b\d+$/.test(key);
  const costume=ScenarioMotion.supportingSlot(key);
  const role=ScenarioMotion.poseSlot(key);
- const upright=!m.includes('^');
+ const upright=acting?.waiting||!m.includes('^');
+ const row=IdleSprites.resolve(key);
+ const nativeRight=/^(?:[bw]\d+|dad|mother|boy|mugi|guest|matron)$/.test(key);
+ const left=nativeRight?m.includes('-'):!m.includes('-');
+ if(!upright||acting?.posture){
+   g.save();if(m.includes('?'))g.globalAlpha*=.45;
+   const done=ActorPoses.draw(g,assets,row,acting?.posture||'down',acting?.progress??1,
+     acting?.idle,x,y,h*(row<31?.93:.96),left);
+   g.restore();
+   if(done)return;
+ }
  if(stride&&upright){
-   const row=IdleSprites.resolve(key);
    g.save();if(m.includes('?'))g.globalAlpha*=.45;
    const done=ScenarioGait.transit(g,assets,row,stride,row<31?.93:.96);
    g.restore();
@@ -240,8 +259,6 @@ function setPiece(s,d,shot,stride,acting){
    }
  }
  if((acting?.idle||m.includes('+'))&&!stride&&upright&&!acting?.clip){
-   const row=IdleSprites.resolve(key),right=/^(?:[bw]\d+|dad|mother|boy|mugi|guest|matron)$/.test(key);
-   const left=right?m.includes('-'):!m.includes('-');
    g.save();if(m.includes('?'))g.globalAlpha*=.45;
    const done=IdleSprites.draw(g,assets,row,acting?.idle||{phase:0,fightPhase:0},x,y,h*(row<31?.93:.96),left,combat,m.includes('+'));
    g.restore();
@@ -279,12 +296,11 @@ function setPiece(s,d,shot,stride,acting){
    if(m.includes('*'))ret(x,y-h*.50,Math.max(22,h*.48));
    return;
  }
- if(directory[key]){let flip=m.includes('-');let down=m.includes('^');let orig=directory[key];if(d.k===5&&key==='gh')directory[key]=[orig[0],[317,944,280,309]];if(m.includes('+')&&key.startsWith('w')){directory[key]=['walkCast',[0,parseInt(key.slice(1))*336+168,66,84]]}
+ if(directory[key]){let flip=m.includes('-');let orig=directory[key];if(d.k===5&&key==='gh')directory[key]=[orig[0],[317,944,280,309]];if(m.includes('+')&&key.startsWith('w')){directory[key]=['walkCast',[0,parseInt(key.slice(1))*336+168,66,84]]}
  g.save();if(m.includes('?'))g.globalAlpha*=.45;
- if(down){ell(x,y,Math.floor(h*.5),9,'#16132970');sprite(key,x+h/2,y,h,flip,false,-Math.PI/2)}
- else sprite(key,x,y,h,flip,true,0,acting?.idle);g.restore();directory[key]=orig;
+ sprite(key,x,y,h,flip,true,0,acting?.idle);g.restore();directory[key]=orig;
  if(m.includes('!'))pin(x,y-h-14);if(m.includes('*'))ret(x,y-h*.50,Math.max(22,h*.48));
- }else if(key==='pin')pin(x,y);else if(key==='ret')ret(x,y,h);else trick(key,x,y,h,z,acting?.idleMs)
+ }else if(key==='pin')pin(x,y);else if(key==='ret')ret(x,y,h);else trick(key,x,y,h,z,acting?.idleMs,acting)
 }
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -348,18 +364,43 @@ function frame(shot,prev,step){
     :step.body&&!step.move&&!step.task&&!step.options?prev.cam
     :focus?camera(cast,focus,step.zoom):prev.cam;
   if(step.takeDown&&enemy)enemy.code=enemy.code.replace(/[*!]/g,'')+'^';
+  for(const [id,{kind}] of Object.entries(step.perform||{})){
+    const v=cast[id];
+    if(!v)throw Error('Missing actor '+id+' for '+kind+' in '+shot.stage);
+    if(ActorPoses.held[kind]){
+      v.posture=ActorPoses.held[kind];
+      if(!v.code.includes('^'))v.code=v.code.replace(/[*!]/g,'')+'^';
+    }else if(kind==='rise'||kind==='wake'){
+      delete v.posture;
+      v.code=v.code.replaceAll('^','');
+    }
+  }
   if(step.attack&&lead&&enemy)cam[0]=(lead.x+enemy.x)/2;
   const carry=step.cut?{}:prev;
   return {cast,cam,layout,cue:step.decor??(step.layout||step.cut?undefined:prev.cue),map:view?.map||shot.map,place:step.place||(!step.layout&&carry.place)||view?.head||shot.loc,music:step.music||prev.music||'town',
     hideInk:step.hideInk??carry.hideInk,shutter:step.shutter??carry.shutter,eggs:step.eggs??carry.eggs};
 }
-function actingAt(at,step,id,p,idleMs,busy=false){
+function actingAt(at,step,id,p,idleMs,previous,busy=false){
   const clip=step.reaction?.id===id&&p<1?step.reaction.clip:null;
   const unit=at.unit;
   if(reduced.matches)idleMs=null;
-  const idle=busy||clip||at.stride||at.walking||unit.code.includes('^')||isProp(unit.k)?
-    null:ScenarioMotion.idleAt(id,idleMs);
-  return {idle,idleMs,clip,progress:reduced.matches?1:p};
+  const cue=step.perform?.[id];
+  const wasDown=previous?.code.includes('^');
+  const down=unit.code.includes('^');
+  let posture=unit.posture,progress=p;
+  if(cue){
+    const local=p*(step.motion?.duration||step.effectMs)-(step.motion?.poseStart||0)-cue.start;
+    if(local<0)posture=previous?.posture||(wasDown?'down':null);
+    else{
+      posture=cue.kind;
+      progress=p===1?1:clamp(local/ActorPoses.duration[cue.kind],0,1);
+    }
+  }else if(down&&!wasDown&&previous&&!step.cut&&!step.layout){
+    posture='fall';
+    progress=step.attack?clamp((p-.46)/.54,0,1):at.p;
+  }else if(!down&&wasDown&&!step.cut&&!step.layout&&!at.walking)posture='rise';
+  const idle=busy||clip||at.stride||at.walking||isProp(unit.k)?null:ScenarioMotion.idleAt(id,idleMs);
+  return {idle,idleMs,clip,posture,waiting:!!cue&&!posture,progress:reduced.matches?1:progress};
 }
 function draw(ctx,book,shot,current,prev,step,p,time,stats,idleMs=time){
   g=ctx;
@@ -379,16 +420,23 @@ function draw(ctx,book,shot,current,prev,step,p,time,stats,idleMs=time){
   g.translate(480+(shake?6*Math.sin(100*p):0),228+(shake?4*Math.sin(88*p):0));
   g.scale(z,z);
   g.translate(-clamp(cx,480/z,960-480/z),-clamp(cy,228/z,536-228/z));
-  background(shot,false);
+  background(current.cue==='resting'?{map:'r2'}:shot,false);
+  if(current.cue==='resting'){
+    // Use the actual apartment futon. Keep the sleeper and bedding independent.
+    g.save();g.translate(540,353);g.rotate(-Math.PI/2);
+    g.drawImage(assets.residence,43,130,104,140,-42,-57,84,114);
+    g.restore();
+  }
   const ids=new Set([...Object.keys(cast),...Object.keys(step.motion?.tracks||{})]);
   for(const id of ids){
     const at=EpisodeStage.sample(step.motion,id,p,prev.cast[id],cast[id],reduced.matches);
     if(!at)continue;
     const {unit}=at,{k,h,z,extra}=unit;
+    if(['resting','hall'].includes(current.cue)&&['panel','o21'].includes(k))continue;
     const code=EpisodeStage.facing(at,cast,false);
     let {x,y}=at;
     if(strike&&unit===from){ScenarioGait.attack(g,assets.partyAttacks,strike);continue}
-    const acting=actingAt(at,step,id,p,idleMs,step.attack&&p<1&&(unit===from||unit===to));
+    const acting=actingAt(at,step,id,p,idleMs,prev.cast[id],step.attack&&p<1&&(unit===from||unit===to));
     acting.battle=!!(current.music==='battle'||cast.P||cast.B);
     if(!reduced.matches&&step.attack&&unit===from&&to&&!step.block&&!step.ranged){
       const t=Math.min(1,p/.46,(1-p)/.4);
@@ -606,7 +654,7 @@ return (ctx,current,prev,step,p,idleMs)=>{
     if(!at||at.alpha<.1)continue;
     const {code,h,z,extra}=at.unit;
     strides.push(at.stride);
-    const state=actingAt(at,step,id,p,idleMs);
+    const state=actingAt(at,step,id,p,idleMs,prev.cast[id]);
     state.battle=!!(current.music==='battle'||current.cast.P||current.cast.B);
     acting.push(state);
     actors.push([code,at.x,at.y,h,z].join(',')+(extra?'~'+extra:''));

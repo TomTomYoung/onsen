@@ -44,7 +44,7 @@ const path=require('node:path'),fs=require('node:fs');
           calls.push(['pose',Math.floor(args[0]/800),4*args[1]/208+(args[0]/200)%4,m.e,m.f]);
         }
         if(img.width===3200&&img.height===3920)calls.push(['attack',...args]);
-        if(img.width===1440&&img.height===1440){
+        if(img.width===1440&&[1440,1152].includes(img.height)){
           const m=ctx.getTransform();
           calls.push(['rest',args[1]/144,args[0]/144,m.e,m.f,Math.sign(m.a)]);
         }
@@ -56,6 +56,8 @@ const path=require('node:path'),fs=require('node:fs');
       };
       const render=(beat,p,time)=>{
         calls.length=cels.length=0;ScenarioPlayer.draw(ctx,beat,p,time);
+        // A stationary opponent also has an idle cel. Inspect the active figure.
+        if(beat.frame.cast.foe&&beat.frame.cast.a)return calls.find(c=>c[0]!=='rest'||c[3]!==686);
         return calls.at(-1);
       };
       const verify=(ok,hint)=>{if(!ok)throw Error(hint)};
@@ -246,7 +248,16 @@ const path=require('node:path'),fs=require('node:fs');
         verify(!off.frame.cast.actor,'actor still present '+i);
       }
       verify(new Set(residents.values()).size===6&&new Set(costumes.values()).size===9,'reused atlas');
-      for(const [cue,row,n] of [['embrace',0,6],['checkArms',1,4],['bow',2,6],['disbelief',3,6]]){
+      for(const cue of ['letGo','quiet','worried','administration','relieved','homeward']){
+        const beat=reels[0].beats.find(b=>b.step.cue===cue);
+        render(beat,1,1280);
+        verify(calls.filter(([name])=>name==='rest').length===3,'expected three solo drawings '+cue);
+        verify(!cels.some(a=>a.width===1728&&a.row<2),'combined drawing '+cue);
+      }
+      const home=reels[0].beats.find(b=>b.step.cue==='walkHome');
+      render(home,.49,2320);
+      verify(calls.filter(([kind])=>kind==='gait').length===3,'three walking tracks');
+      for(const [cue,row,n] of [['bow',2,6],['disbelief',3,6]]){
         const beat=reels[0].beats.find(b=>b.step.cue===cue);
         const count=new Set();
         for(let i=0;i<24;i++){

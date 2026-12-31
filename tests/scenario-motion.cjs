@@ -108,7 +108,7 @@ const root=path.resolve(__dirname,'..');
       return results;
     });
     assert.deepEqual(errors,[]);
-    assert.equal(checks.length,20);
+    assert.equal(checks.length,23);
     console.log(checks.length,'routes, stance, airtime, normalized silhouettes, rendered soles, clearance and endpoints OK');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
