@@ -100,11 +100,11 @@ body:has(#akane:not([hidden])) #tips {display:none}
 #akane .ak-list header.ak-catalogue>[data-cmd=manuscript]{margin:0}
 #akane .ak-list header.ak-catalogue>div:last-child{display:flex;gap:5px}
 #akane .ak-list header.ak-catalogue>.ak-motion{display:inline-flex;align-items:center;min-height:43px}
-/* Keep the API entry on the same line as the other review tools. */
-#akane .ak-list header:has([data-cmd="inspect"]) {white-space:nowrap}
-#akane .ak-list header:has([data-cmd="inspect"]) .ak-motion {font-size:16px;padding:4px 7px;margin-left:0}
-#akane .ak-list header:has([data-cmd="inspect"]) button {padding:5px 8px;font-size:16px}
-#akane .ak-list header:has([data-cmd="inspect"]) small {letter-spacing:1px}
+/* Keep both review toolbars compact regardless of which actions they offer. */
+#akane .ak-list header:is(.ak-catalogue,:has([data-cmd="inspect"])) {white-space:nowrap}
+#akane .ak-list header:is(.ak-catalogue,:has([data-cmd="inspect"])) .ak-motion {font-size:16px;padding:4px 7px;margin-left:0}
+#akane .ak-list header:is(.ak-catalogue,:has([data-cmd="inspect"])) button {padding:5px 8px;font-size:16px}
+#akane .ak-list header:is(.ak-catalogue,:has([data-cmd="inspect"])) small {letter-spacing:1px}
 #akane .ak-list header [data-cmd="inspect"] {color:#80f0db;border-color:#60cdb9}
 #akane .ak-list header>div [data-cmd="inspect"] {min-height:0;background:none;border:0;text-decoration:underline;text-underline-offset:4px;box-shadow:none}
 #akane .ak-list header>div [data-cmd="inspect"]:hover {color:#ffdf96}

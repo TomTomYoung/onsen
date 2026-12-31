@@ -112,7 +112,7 @@ const Akane = (() => {
     Music.scene('town');
     mode='catalogue';
     root.innerHTML=`<section class="ak-list"><header class="ak-catalogue"><div><small>イベント確認　全${residents.length}人</small>
-      <h2>人物を選ぶ</h2></div>${motionLink(false)}<button data-cmd="editor">台本エディター</button>${inspectButton}${proofButton()}<div>${pageControls(residents.length,18)}<button data-cmd="exit">${StartMenu.open()?words.catalogue.text:'団地へ'}</button></div></header>
+      <h2>人物を選ぶ</h2></div>${motionLink(false)}<button data-cmd="editor">台本エディター</button>${proofButton()}<div>${pageControls(residents.length,18)}<button data-cmd="exit">${StartMenu.open()?words.catalogue.text:'団地へ'}</button></div></header>
       <div class="ak-grid ak-people">${residents.map((r,i)=>{
         const k=i+1, b=person(k);
         return `<button data-pick="${i}">${face(i,48)}<span><b>${pad(k)}　${r.name}</b><small>${b?.title||GameStory.book(2).title}</small></span></button>`
@@ -723,8 +723,7 @@ const Akane = (() => {
         if(paused)return;
         const story=mode==='story',live=story?step.cue:null;
         if(story)paused=true;
-        const scene=mode==='catalogue'?ScenarioPreview.scenes(index+1)[0]:
-          story?chapters[run.ch]:chapters[index]||chapters[0];
+        const scene=story?chapters[run.ch]:chapters[index]||chapters[0];
         ScenarioInspector.open(scene,live,()=>{
           if(story){paused=false;lastTime=performance.now()}
         });
