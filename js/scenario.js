@@ -10,6 +10,8 @@ const Scenario = (()=>{
   function define({stage,title,actors,props=[],items={},rigs={},marks={}},write){
     const steps=[],keys=new Set(),names={...actors},objects=copy(items),exited=new Set();
     const known=id=>Object.hasOwn(actors,id);
+    // A cut clears the stage, never the registered stature of an actor.
+    const heights=new Map();
     let cast={},camera,at='setup';
     const fail=msg=>{throw Error(stage+'/'+at+' '+msg)};
     const actor=id=>{if(!known(id))fail('unknown actor '+id)};
@@ -46,8 +48,13 @@ const Scenario = (()=>{
     function position(id,pos){
       if(!valid(id)||(!known(id)&&!props.includes(id)))fail('unknown track '+id);
       if(!Array.isArray(pos))fail('missing position '+id);
-      const [x,y,h=cast[id]?.[2]??88,sprite,angle,dir]=pos;
+      const [x,y,h=cast[id]?.[2]??heights.get(id)??88,sprite,angle,dir]=pos;
       if(![x,y,h,angle??0].every(Number.isFinite)||!h||sprite!=null&&!valid(sprite))fail('invalid pose '+id);
+      if(known(id)){
+        const height=Math.abs(h);
+        if(heights.has(id)&&heights.get(id)!==height)fail('actor height changed '+id);
+        heights.set(id,height);
+      }
       const key=sprite||cast[id]?.[3]||rigs[id]||id;
       if(/^w\d+$/.test(key)&&ScenarioMotion.castIndex(key)===null)fail('invalid cast slot '+key);
       if(dir!=null&&(!ScenarioMotion.directions.includes(dir)||!IdleSprites.canFace(key)&&['up','down'].includes(dir)))fail('invalid direction '+id);

@@ -17,6 +17,18 @@ assert.throws(()=>test(s=>s.say('talk','mom','麦！')),/offstage actor/);
 assert.throws(()=>test(s=>s.walk('move','mom',{to:[10,12]})),/absent actor/);
 assert.throws(()=>test(s=>s.pause('begin',200)),/duplicate cue/);
 assert.throws(()=>test(s=>s.stage('merge',400,{},{group:{kid:'hero'}})),/individual position/);
+assert.throws(()=>test(s=>s.walk('grow','hero',{to:[390,300,125]})),/actor height changed/);
+assert.throws(()=>test(s=>s.run('grow','hero',{to:[390,300,125]})),/actor height changed/);
+assert.throws(()=>test(s=>s.pose('shrink','hero','look',300,{height:90})),/actor height changed/);
+assert.throws(()=>test(s=>s.cut('next','west','広場',{hero:[200,290,150]})),/actor height changed/);
+assert.throws(()=>test(s=>{s.exit('leave','hero',300);s.enter('return','hero',[90,250,80],400)}),/actor height changed/);
+const turn=test(s=>{
+  s.face('left','hero','left');
+  s.camera('zoom',[430,270,1.5],250);
+  s.cut('next','west','広場',{hero:[200,290]});
+});
+assert.equal(turn.steps[1].cast.hero.h,-110);
+assert.equal(turn.steps.at(-1).cast.hero.h,110);
 assert.throws(()=>test(s=>s.pose('up','hero','rise')),/transition/);
 assert.throws(()=>test(s=>{s.pose('drop','hero','fall');s.walk('move','hero',{to:'west'})}),/stand up/);
 const prone=player.rehearse(test(s=>{
@@ -151,6 +163,10 @@ for(const reduced of [false,true]){
     assert.equal(reel.run.pos,scene.steps.length);
     for(const beat of reel.beats){
       const {step,frame}=beat;
+      for(const [id,actor] of Object.entries(frame.cast)){
+        if(Object.hasOwn(frame.world.names,id))
+          assert.equal(Math.abs(actor.h),id==='mugi'?109:144,step.cue+' '+id);
+      }
       assert.equal(!!player.dialogue(step,'勇太'),['say','voice'].includes(step.op));
       const pos=scene.steps.findIndex(s=>s.cue===step.cue);
       const resumed=player.resume(scene,{...player.start(ch),pos});

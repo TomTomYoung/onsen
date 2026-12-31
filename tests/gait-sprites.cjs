@@ -59,11 +59,13 @@ const origin='http://localhost:8173';
       const watching=[],idleDraw=IdleSprites.draw,moveDraw=GaitSprites.draw;
       IdleSprites.draw=function(ctx,assets,row,idle,...args){
         const ok=idleDraw(ctx,assets,row,idle,...args);
+        if(ok)check(args[2]===142,'idle stature '+row);
         if(ok)watching.push(['idle',row,idle.phase,args[5],args[4]]);
         return ok;
       };
       GaitSprites.draw=function(ctx,assets,row,tick,x,y,h,left,run,...args){
         const ok=moveDraw(ctx,assets,row,tick,x,y,h,left,run,...args);
+        if(ok)check(h===142,'moving stature '+row);
         if(ok)watching.push([run?'run':'walk',row,left,args[0]]);
         return ok;
       };

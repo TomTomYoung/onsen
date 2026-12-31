@@ -85,6 +85,8 @@ const ScenarioPlayer=(()=>{
   }
   // A board shot has no running clock. Its neutral exposure is repeatable.
   function draw(ctx,{prev,frame,step},progress,time,seconds=0,idleMs=time??null){
+    // Begin a frame identically on the live stage and the storyboard.
+    ctx.clearRect(0,0,960,456);
     AkaneArt.draw(ctx,frame,prev,step,progress,time??0,seconds,idleMs);
   }
   return {start,prepare,advance,snapshot,resume,rehearse,dialogue,draw};

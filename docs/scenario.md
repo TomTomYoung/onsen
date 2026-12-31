@@ -70,8 +70,8 @@ const rehearsal = Scenario.define({
 },s=>{
   s.cut('place','play','遊び場',{actor:[390,372,170],foe:[710,360,170,'grunt']});
   s.face('turn','actor','up',320);
-  s.walk('leave','actor',{to:[390,258,148]});
-  s.run('return','actor',{to:[390,372,170],face:'right'});
+  s.walk('leave','actor',{to:[390,258]});
+  s.run('return','actor',{to:[390,372],face:'right'});
   s.strike('contact','actor','foe',1200);
 });
 ```
@@ -87,12 +87,12 @@ const square = Scenario.define({
   stage:'example.square',title:'遊び場',
   actors:{hero:'悠介',mugi:'女の子',akane:'女の人'},
   rigs:{hero:'hero',mugi:'child',akane:'akane'},
-  marks:{mother:[568,365,155],clearPath:[274,275,140],besideMother:[480,374,108]}
+  marks:{mother:[568,365],clearPath:[258,278],besideMother:[476,374]}
 },s=>{
-  s.cut('start','play','遊び場',{hero:[258,370,163,'hero'],mugi:[115,366,109,'child']});
+  s.cut('start','play','遊び場',{hero:[258,370,144,'hero'],mugi:[115,366,109,'child']});
   s.voice('call','akane','麦！',{as:'女の声',reveal:{mugi:'麦'}});
   s.shot('母親の声');
-  s.enter('entrance','akane',[1070,351,161,'momRun'],210);
+  s.enter('entrance','akane',[1070,351,144,'momRun'],210);
   s.run('arrival','akane',{to:'mother'});
   s.say('answer','mugi','お母さん！');
   s.stepBack('stepAside','hero',{to:'clearPath',face:'right',pose:'look'});
@@ -105,7 +105,11 @@ const square = Scenario.define({
 
 ## 命令
 
-座標は横960、縦536の舞台上の足元。表示範囲は960×456。位置は `[x,y,高さ,絵のID,回転角]`。負の高さは左右反転。高さ以降を省略すると直前の値を引き継ぐ。カメラは `[中心x,中心y,倍率]`。時間の単位はミリ秒で、移動距離とカメラ移動に必要な時間を再生側が確保する。
+座標は横960、縦536の舞台上の足元。表示範囲は960×456。位置は `[x,y,高さ,絵のID,回転角]`。負の高さは左右反転。
+
+`Scenario.define` は人物IDごとに初登場時の身長を記録する。移動、構え、再登場、場面転換で同じ人物の身長を変えると読み込み時にエラーになる。茜編の序１・序２は大人144、麦109の舞台座標で統一する。姿勢による見かけの高さの違いは各コマの原画に含める。寄り引きにはカメラを使う。
+
+カメラは `[中心x,中心y,倍率]`。時間の単位はミリ秒で、移動距離とカメラ移動に必要な時間を再生側が確保する。
 
 | 命令（先頭の合図名を省略） | 用途 |
 | --- | --- |
@@ -113,7 +117,7 @@ const square = Scenario.define({
 | `enter(id,pos,ms,opts)` | 初期位置に置く。画面外から登場させるときは続けて `walk` または `run` を書く。 |
 | `walk(id,route)` | 歩幅から歩数を決める。必ずどちらかの足を地面に残す。 |
 | `run(id,route)` | 踏み切りと両足が浮く区間を含む走行。 |
-| `stepBack(id,route)` | 一歩だけ退く。始点と終点の平均身長の64％を超える経路はエラー。 |
+| `stepBack(id,route)` | 一歩だけ退く。人物の身長の64％を超える経路はエラー。 |
 | `slide(id,to,ms,opts)` | 小物だけを指定位置に移す。受け渡しは所有者を更新する専用命令を使う。 |
 | `strike(id,target,ms)` | 相手に向かって攻撃し、元の位置へ戻る。省略時900ミリ秒。 |
 | `emote(id,kind,ms)` | 合図名なし。直前の `say` または `voice` に一人の反応を付ける。吹き出しは12種類。時間を省略すると種類ごとの標準時間を使う。 |
@@ -131,7 +135,7 @@ const square = Scenario.define({
 | `battle(config)` | 既存の対戦処理を呼ぶ。相手は `foe`、二人目は任意の `partner`。茜編では防御、反撃、敗北、再戦をゲーム側が処理する。 |
 | `shot(title,progress=1)` | 合図名の不要な注記。直前の命令の0〜1の時点を想定図にする。ゲームの命令数は変わらない。 |
 
-`route.to` には章の `marks` に登録した名前、または `[x,y,身長]` を渡す。身長は正の値で、省略時は直前の身長を保つ。`bend` は経路の中央で手前へ迂回する量。奥へ回る場合は負にする。`face` と `pose` で停止時の向きと姿勢を指定する。`ms` を省くと歩数から時間を求める。カメラを同時に指定すると先に240ミリ秒で画角を決める。
+`route.to` には章の `marks` に登録した名前、または `[x,y]` を渡す。`bend` は経路の中央で手前へ迂回する量。奥へ回る場合は負にする。`face` と `pose` で停止時の向きと姿勢を指定する。`ms` を省くと歩数から時間を求める。カメラを同時に指定すると先に240ミリ秒で画角を決める。
 
 `rigs` は人物IDと動作可能な絵の対応表。未登録の動作や方向を指定すると、台本を読み込む時点で章と合図名を含むエラーになる。
 
