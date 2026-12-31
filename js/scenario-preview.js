@@ -26,26 +26,26 @@ const ScenarioPreview=(()=>{
       await IdleSprites.loadSheet(img,asset(name));art[name]=img;
     }));
   }
-  function reel(scene,calls,spec){
+  function reel(scene,calls,spec,settings=GameStory.settings){
     const {person:k,chapter}=spec,run={ch:chapter-1,pos:0,flags:{}};
     let frame={cast:{},cam:[480,259,1]},last=null;
     return scene.steps.map((raw,i)=>{
       const {op,from,end}=calls[i];
       try{
         const meta=raw.label||raw.to||raw.record||raw.restart;
-        let step=raw.task?EpisodeGames.view(raw,{...run,pos:i}):raw;
+        let step=raw.task?EpisodeGames.view(raw,{...run,pos:i},settings):raw;
         const previous=frame;
         if(!meta){
           if(k===1)frame={...MioTheatre.frame(previous,step),cast:{},cam:previous.cam};
           else{
             step=EpisodeStage.direct(scene.stage,step);
-            frame=k===2?AkaneArt.frame(chapter-1,previous,step):EpisodeArt.frame(scene,previous,step);
+            frame=k===2?AkaneArt.frame(chapter-1,previous,step):EpisodeArt.frame(scene,previous,step,settings.layouts);
           }
         }
         const prev=step.cut||step.map?frame:previous;
-        const motion=k===1?{duration:step.ms||MioTheatre.hold(step)}:
-          EpisodeStage.plan(scene.stage,step,prev,frame,false,scene.staging||{});
-        const beat=meta&&last?last:{frame,prev,step:{...step,motion},scene,person:k};
+        const motion=k===1?{duration:step.ms||MioTheatre.hold(step,settings.holds)}:
+          EpisodeStage.plan(scene.stage,step,prev,frame,false,scene.staging||{},settings.staging);
+        const beat=meta&&last?last:{frame,prev,step:{...step,motion},scene,person:k,settings};
         last=beat;
         const title=step.body||step.caption||step.label||step.to||step.record||step.trial||step.task||step.place||'';
         const cue=String(i+1).padStart(3,'0')+' '+op;
@@ -55,12 +55,12 @@ const ScenarioPreview=(()=>{
       }catch(e){throw Object.assign(e,{at:from})}
     });
   }
-  function draw(ctx,{step,prev,frame,scene,person:k},p,ms,idle){
+  function draw(ctx,{step,prev,frame,scene,person:k,settings},p,ms,idle){
     if(k===1){
       if(frame.scene)MioTheatre.preview(ctx,frame.scene,step,ms,idle);
     }else if(k>=3){
-      EpisodeArt.draw(ctx,EpisodeBooks[k],scene,frame,prev,step,p,ms,null,idle);
-      EpisodeGames.draw(ctx,step);
+      EpisodeArt.draw(ctx,EpisodeBooks[k],scene,frame,prev,step,p,ms,null,idle,settings?.layouts);
+      EpisodeGames.draw(ctx,step,settings);
     }else ScenarioPlayer.draw(ctx,{step,prev,frame},p,ms,step.film?p*8:0,idle);
   }
   return {reel,draw,load,scenes};

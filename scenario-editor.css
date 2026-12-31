@@ -116,3 +116,82 @@
   #scenarioEditor #se-scope{max-width:28vw}
   #scenarioEditor .se-pad{min-height:150px}
 }
+
+/* One document, one workspace. Only the left pane changes during API trials. */
+#scenarioEditor .se-left{min-width:0;min-height:0;display:flex;flex-direction:column}
+#scenarioEditor .se-tabs{display:flex;align-items:center;gap:5px;padding:10px 18px 0}
+#scenarioEditor .se-tabs button{font-size:14px;background:transparent;border-color:transparent;color:var(--weak);padding:7px 12px}
+#scenarioEditor .se-tabs button[aria-pressed=true]{background:#1d4143;border-color:#387173;color:#a1f7dc}
+#se-mode{margin-left:auto;color:var(--weak);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#se-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 88px;color:#dbe9f5;font-size:14px}
+#scenarioEditor .se-preview{padding-top:10px}
+#scenarioEditor .se-step{display:flex;align-items:center;gap:5px;margin-top:10px}
+#scenarioEditor .se-step button{padding:6px 9px;font-size:13px}
+#scenarioEditor #se-filter{width:min(26%,142px);padding-left:8px}
+#se-method{color:var(--mint);font-size:14px;margin-right:auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scenarioEditor #se-scope{max-width:145px}
+#scenarioEditor #se-paste{color:var(--mint);border-color:#476c6e}
+#scenarioEditor #se-ink,#scenarioEditor #se-script{word-break:break-all}
+#scenarioEditor .se-note{font-size:12px}
+#scenarioEditor .se-panel{padding:12px 14px}
+#scenarioEditor .se-tools{gap:5px;margin-bottom:10px}
+#scenarioEditor .se-tools button{padding:7px 9px;font-size:13px}
+#scenarioEditor #se-examples{min-height:0;flex:1;overflow:hidden}
+#scenarioEditor #scenarioApi{position:static;margin:0;width:100%;height:100%;max-height:none;border:0;background:transparent;box-shadow:none;border-radius:0;font:inherit;overflow:auto}
+#scenarioEditor #scenarioApi .si-safe{display:none}
+#scenarioEditor #scenarioApi .si-bar{display:flex;align-items:center;gap:6px;padding:9px 14px;background:transparent;position:static}
+#scenarioEditor #scenarioApi button,#scenarioEditor #scenarioApi select{padding:6px 8px;font-size:13px}
+#scenarioEditor #si-title{display:none}
+#scenarioEditor #scenarioApi #si-switch{margin-left:0;margin-right:auto}
+#scenarioEditor #scenarioApi #si-body,#scenarioEditor #scenarioApi #si-group{padding:10px 14px}
+#scenarioEditor #scenarioApi .si-filter{grid-template-columns:minmax(0,1fr) auto;gap:7px;margin-bottom:8px}
+#scenarioEditor #si-cue{grid-area:2/1/3/3;width:100%}
+#scenarioEditor #si-op{width:100%}
+#scenarioEditor #scenarioApi .si-work{display:flex;flex-direction:column;gap:10px;min-height:0;align-items:stretch}
+#scenarioEditor #scenarioApi .si-work>div{min-width:0}
+#scenarioEditor #si-moods{grid-template-columns:repeat(4,minmax(0,1fr))}
+#scenarioEditor #scenarioApi #si-moods button{font-size:12px;min-width:0;padding:4px 1px}
+#scenarioEditor #si-ensemble{max-width:100%}
+#scenarioEditor #si-group .si-roster{flex-wrap:wrap}
+#scenarioEditor #si-costume{min-width:135px}
+#scenarioEditor #si-shared{margin-top:9px}
+#scenarioEditor .se-top{gap:10px;padding:10px 16px}
+@media(max-width:1130px){
+  #scenarioEditor .se-hint{display:none}
+  #scenarioEditor .se-tabs{padding:9px 12px 0}
+  #scenarioEditor .se-tools button{padding:6px;font-size:12px}
+  #scenarioEditor .se-controls :is(button,select){padding:6px}
+  #scenarioEditor .se-step button{padding:6px;font-size:12px}
+  #scenarioEditor #si-moods{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:850px){
+  #scenarioEditor .se-left{flex:none}
+  #scenarioEditor .se-top{padding:7px 10px;gap:5px}
+  #scenarioEditor #se-examples{flex:0 0 min(61dvh,565px)}
+  #scenarioEditor .se-tabs{padding:5px 10px 0}
+  #scenarioEditor .se-tabs button{font-size:13px;padding:5px 8px}
+  #scenarioEditor .se-preview{padding:6px 10px}
+  #scenarioEditor #se-scope{max-width:28vw}
+  #scenarioEditor .se-step{margin-top:5px}
+  #scenarioEditor .se-step button{padding:5px;font-size:12px}
+  #scenarioEditor .se-controls{gap:3px}
+  #scenarioEditor .se-panel{padding:7px 10px}
+  #scenarioEditor .se-tools{gap:3px;margin-bottom:6px}
+  #scenarioEditor .se-tools button{padding:6px 4px;font-size:12px}
+  #scenarioEditor .se-status{font-size:11px}
+  #scenarioEditor #se-return{grid-area:3/1/4/4}
+  #scenarioEditor #scenarioApi .si-bar{gap:4px;flex-wrap:wrap}
+  #scenarioEditor #scenarioApi .si-bar button{padding:6px 5px;font-size:12px}
+  #scenarioEditor #scenarioApi .si-work>div{display:block}
+}
+/* Keep the stage visible as the examples and arguments scroll. */
+@media(min-width:851px) and (min-height:640px){
+  #scenarioEditor #scenarioApi{display:flex;flex-direction:column;overflow:hidden}
+  #scenarioEditor #scenarioApi #si-body{min-height:0;flex:1;display:flex;flex-direction:column}
+  #scenarioEditor #scenarioApi #si-screen{max-height:min(38dvh,405px);object-fit:contain}
+  #scenarioEditor #scenarioApi .si-controls{margin:6px 0 3px}
+  #scenarioEditor #scenarioApi .si-work{flex:1;overflow-y:auto;scrollbar-gutter:stable;padding-right:4px}
+  #scenarioEditor #scenarioApi .si-bottom{padding-top:4px;margin-top:5px;gap:6px;font-size:12px}
+  #scenarioEditor #scenarioApi #si-group{overflow-y:auto}
+  #scenarioEditor #scenarioApi #si-shared{margin-top:5px}
+}

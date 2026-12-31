@@ -147,11 +147,11 @@ const ScenarioDraft=(()=>{
       fail((hint?hint[1]+' ':'')+msg,msg.includes('first command')?calls[0].from:loc);
     }
   }
-  function compile(input,fallback,ch=0){
+  function compile(input,fallback,ch=0,settings){
       const {scene,calls,spec}=parse(input,fallback);
       if(!scene.scripted){
         calls.forEach((c,i)=>c.pos=i);
-        return {scene,calls,rows:ScenarioPreview.reel(scene,calls,spec),person:spec.person};
+        return {scene,calls,rows:ScenarioPreview.reel(scene,calls,spec,settings),person:spec.person};
       }
       const steps=Scenario.calls(scene),beats=new Map();
       let last=null;

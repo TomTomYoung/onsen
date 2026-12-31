@@ -45,7 +45,7 @@ const EpisodeStage=(()=>{
     return other.x<at.x?k+'-':k;
   }
   // The game uses the chapter's staging. The editor can rehearse a modified copy.
-  function plan(id,step,before,after,reduced=false,staging=GameStory.staging(id)||{}){
+  function plan(id,step,before,after,reduced=false,staging=GameStory.staging(id)||{},defaults=GameStory.settings.staging){
     if(step.cue&&step.op)return ScenarioMotion.plan(step,before,after,reduced);
     const falling=Object.entries(after.cast).some(([id,v])=>v.code?.includes('^')&&
       before.cast[id]&&!before.cast[id].code?.includes('^'));
@@ -77,7 +77,7 @@ const EpisodeStage=(()=>{
     }
     if(reduced||!Object.keys(changed).length)return {duration:base||(camera?320:0)};
     if(step.task&&Object.keys(changed).length<2)return normal;
-    const groups=[...(staging.groups||[]),...(festivalScene?GameStory.settings.staging.paired:[]),
+    const groups=[...(staging.groups||[]),...(festivalScene?defaults.paired:[]),
       ...(step.together||[])];
     const order=step.order||staging.order?.find(([actor])=>ids.includes(actor))?.[1]||[];
     for(const k of [...order,...ids]){

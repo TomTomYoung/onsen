@@ -2,10 +2,10 @@
 // Interactive beats in resident stories. Only plain data lives in run. Each
 // render rebuilds the input handlers so saves, rewinds and previews are isolated.
 const EpisodeGames=(()=>{
-  const words=GameStory.settings.messages.games;
-  const forts=[words.common.forts,words.common.forts2,words.common.forts3,words.common.forts4];
   const count=x=>x.toString(2).split('1').length-1;
-  function view(step,run){
+  function view(step,run,settings=GameStory.settings){
+    const words=settings.messages.games;
+    const forts=[words.common.forts,words.common.forts2,words.common.forts3,words.common.forts4];
     const f=run.flags, t=run.task??={phase:0}, p=t.phase;
     const v={...step,options:[],solution:0,focus:'wide',badges:[]};
     const answer=[];
@@ -239,14 +239,14 @@ const EpisodeGames=(()=>{
         break;
       }
       case 'fortEntry':{
-        const i=run.ch+1-GameStory.settings.records.fort.first;
+        const i=run.ch+1-settings.records.fort.first;
         ask(forts[i]+words.fortEntry.ask, words.fortEntry.ask2+count(f.forts||0)+' / 4');
         opt(words.fortEntry.opt,()=>{f.paths|=1<<i;done()});
         opt(words.fortEntry.opt2,()=>{f.paths|=1<<i;go(step.dest.hall)});
         break;
       }
       case 'trial':
-        EpisodeTrials.play(step,run,v,ask,opt,done,go);
+        EpisodeTrials.play(step,run,v,ask,opt,done,go,settings.messages.trials);
         break;
       case 'slope':{
         const y=[420,346,272][p];
@@ -330,10 +330,11 @@ const EpisodeGames=(()=>{
     v.act=i=>{answer[i]();v.afterAction?.()};
     return v;
   }
-  function draw(ctx,step){
+  function draw(ctx,step,settings=GameStory.settings){
+    const words=settings.messages.games;
     const {badges,detail,ceiling}=step;
     if(!badges)return;
-    if(step.trial)EpisodeTrials.draw(ctx,step);
+    if(step.trial)EpisodeTrials.draw(ctx,step,settings.messages.trials);
     ctx.save();
     if(ceiling!=null){
       const y=82+ceiling*57;

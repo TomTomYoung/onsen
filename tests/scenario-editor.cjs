@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
 const path=require('node:path');
+const fs=require('node:fs');
 const {manuscript}=require('../tools/scenario-export.cjs');
 const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
 (async()=>{
@@ -28,6 +29,10 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
     assert.equal(await get('person').inputValue(),'2');
     assert.match(await text('scope'),/5命令/);
     const original=await get('script').inputValue();
+    assert.equal(original,fs.readFileSync(path.resolve(__dirname,'../scenarios/02-野中茜.txt'),'utf8').replace(/\r\n?/g,'\n'));
+    assert.equal(await get('scene').locator('option').count(),26);
+    const stage=await get('stage').boundingBox(),script=await get('script').boundingBox();
+    assert.ok(stage.x+stage.width<script.x&&stage.y<script.y+script.height);
     const clip=()=>page.evaluate(()=>navigator.clipboard.readText());
     await page.mouse.move(0,0);
     await page.evaluate(()=>{
@@ -41,8 +46,12 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
     await get('full').click();
     await wait('コピーしました');
     const travel=await page.evaluate(()=>window.travel);
-    console.log('Open editor to copy scene:',travel.n,'clicks',Math.round(travel.d),'CSS px');
+    console.log('Open editor to copy whole file:',travel.n,'clicks',Math.round(travel.d),'CSS px');
     assert.equal(await clip(),original);
+    await get('scene').selectOption({index:25});
+    assert.equal(await get('script').inputValue(),original);
+    assert.ok(await get('script').evaluate(el=>el.selectionStart>el.value.indexOf('// @scene 02.26')));
+    await get('scene').selectOption({index:0});
     const select=async(a,b)=>get('script').evaluate((el,[a,b])=>{
       el.focus();el.setSelectionRange(a,b);el.click();
     },[a,b]);
@@ -59,6 +68,21 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
     assert.equal(await text('line'),'台詞を変更しました');
     await get('copy').click();
     await page.waitForFunction(async()=>(await navigator.clipboard.readText()).startsWith("s.say('threat'"));
+    const changed=await get('script').inputValue();
+    await get('api').click();
+    await page.waitForSelector('#scenarioEditor #scenarioApi[open] #si-body');
+    assert.match(await page.locator('#si-code').textContent(),/台詞を変更しました/);
+    await page.selectOption('#si-action','runUp');
+    await page.click('#si-copy');
+    await page.waitForFunction(async()=>(await navigator.clipboard.readText()).startsWith('s.run('));
+    assert.equal(await get('script').inputValue(),changed);
+    await page.click('#si-edit');
+    await wait('原稿');
+    assert.match(await get('script').inputValue(),/runUp/);
+    await get('return').click();
+    await wait('編集中');
+    assert.equal(await get('script').inputValue(),changed);
+    assert.equal(await text('line'),'台詞を変更しました');
     await get('script').focus();
     await page.keyboard.press('Control+a');
     await page.keyboard.insertText('window.unwanted=true;');
@@ -69,6 +93,14 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
     await page.keyboard.press('Control+a');
     await page.evaluate(s=>navigator.clipboard.writeText(s),original);
     await page.keyboard.press('Control+v');
+    await wait('原稿');
+    assert.equal(await get('script').inputValue(),original);
+    await page.evaluate(s=>navigator.clipboard.writeText(s),changed);
+    await get('paste').click();await wait('編集中');
+    assert.equal(await get('script').inputValue(),changed);
+    await get('full').click();await wait('コピーしました');
+    assert.equal(await clip(),changed);
+    await get('script').focus();await page.keyboard.press('Control+z');
     await wait('原稿');
     assert.equal(await get('script').inputValue(),original);
     await get('person').selectOption('3');
@@ -97,6 +129,13 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
     await get('restore').click();await get('restore').click();
     await wait('原稿');
     assert.equal(await get('script').inputValue(),book);
+    await get('file').setInputFiles({name:'茜編.txt',mimeType:'text/plain',buffer:Buffer.from(changed)});
+    await wait('26 場面を読み込みました');
+    assert.equal(await get('scene').locator('option').count(),26);
+    await get('scene').selectOption({index:25});
+    assert.equal(await get('script').inputValue(),changed);
+    await get('person').selectOption('2');await wait('原稿');
+    assert.equal(await get('script').inputValue(),original);
     await page.setViewportSize({width:375,height:812});
     assert.ok(await page.evaluate(()=>['scenarioEditor','se-script'].every(id=>{
       const el=document.getElementById(id);
@@ -111,9 +150,16 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
       let scenes=0,steps=0;
       for(let k=1;k<=30;k++){
         await ScenarioPreview.load(k);
-        for(const source of ScenarioPreview.scenes(k)){
+        const input=ScenarioDocument.original(k),doc=ScenarioDocument.compile(input,k);
+        if(doc.pages.length!==ScenarioPreview.scenes(k).length)throw Error('Missing scene '+k);
+        for(const c of doc.calls){
+          if(!input.slice(c.from,c.end).startsWith('s.'+c.op+'(')||doc.rows[c.pos]?.page!==c.page)
+            throw Error('Wrong command offset '+k+' / '+c.op+' at '+c.from);
+        }
+        for(const [i,source] of ScenarioPreview.scenes(k).entries()){
           const code=pages[scenes++].trim();
-          const {rows,scene}=ScenarioDraft.compile(code);
+          const {rows,scene}=doc.pages[i].result;
+          if(code!==doc.pages[i].text)throw Error('Scene text '+k+' / '+i);
           if(JSON.stringify(source)!==JSON.stringify(scene))throw Error(source.title);
           for(const {beat} of rows){
             ctx.reset();ScenarioPreview.draw(ctx,beat,.49,460,1325);steps++;
@@ -133,10 +179,12 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
     await page.click('.ak-entry');
     const savedGame=await saved();
     await page.click('[data-cmd=inspect]');
+    await page.waitForSelector('#scenarioEditor #scenarioApi[open] #si-body');
+    assert.equal(await page.locator('dialog[open] #scenarioApi').count(),1);
     await page.click('#si-edit');
     await wait('原稿');
+    assert.match(await get('script').inputValue(),/walkOn/);
     await close();
-    await page.click('#si-close');
     await page.click('.ak-people [data-pick="2"]');
     await page.click('.ak-grid [data-pick="0"]');
     await page.waitForSelector('#akane .ak-text');
