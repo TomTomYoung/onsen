@@ -86,11 +86,12 @@ const {files}=require('../tools/scenario-export.cjs');
       await p.waitForSelector(btn('walk'));
       await p.evaluate(k=>{
         const el=id=>document.getElementById(id);
-        const buttons=[...el('api-list').children],ops=Scenario.commands;
+        const buttons=[...el('api-list').querySelectorAll('button[data-op]')],ops=Scenario.commands;
         if(buttons.length!==ops.length||!ops.every(op=>buttons.some(b=>b.dataset.op===op)))
           throw Error('Missing API '+k);
         const raw=el('se-script').value;
         el('api-unused').click();
+        if(el('api-list').querySelector('[data-action]:not([data-op]):not([hidden])'))throw Error('Shortcut in unused commands');
         for(const b of buttons){
           const op=b.dataset.op;
           if(b.hidden!==raw.includes('s.'+op+'('))throw Error('Usage filter '+k+' '+op);

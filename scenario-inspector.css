@@ -124,7 +124,7 @@
 #scenarioEditor #se-catalogue :is(button,select){height:32px;padding:5px 9px;font-size:13px}
 #api-list{
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;
-  align-content:start;grid-auto-rows:max(28px,calc((100% - 44px) / 11));
+  align-content:start;grid-auto-rows:max(26px,calc((100% - 48px) / 12));
   overflow-y:auto;min-height:0;padding:2px;scrollbar-width:thin;overscroll-behavior:contain
 }
 #api-list.empty::before{content:'該当する命令はありません';grid-column:1/-1;padding:15px;color:var(--weak)}
@@ -132,6 +132,11 @@
   display:flex;align-items:center;justify-content:space-between;text-align:left;gap:4px;
   height:100%;padding:0 9px;background:#192a3a;border:1px solid #2c4153;border-radius:5px
 }
+#scenarioEditor #se-catalogue #api-list [data-action]{
+  justify-content:center;gap:8px;color:#b5f1e6;border-color:#41706d;background:#17333b
+}
+#api-list [data-action] span{font-weight:600}
+#api-list [data-action] code{color:inherit}
 #api-list span{font-weight:500;line-height:1.35}
 #api-list code{font:12px/1.2 ui-monospace,Consolas,monospace;color:#97b7d2}
 #scenarioEditor #se-catalogue #api-list button:hover{border-color:#5f9f9a;background:#223b48}
@@ -163,7 +168,10 @@
   #api-actor:not([hidden])~#api-usage{display:none}
 }
 @container (max-width:520px){
-  #api-list{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:34px}
+  #api-list{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:34px}
+  #api-list button{grid-column:span 3}
+  #scenarioEditor #se-catalogue #api-list [data-action]{grid-column:span 2;align-items:center;gap:0;padding:0}
+  #api-list [data-action] code{display:none}
   #scenarioEditor #se-catalogue h2{font-size:14px;gap:4px}
   #se-catalogue .api-heading{gap:5px}
   #scenarioEditor #api-find{width:40%;font-size:12px}
@@ -171,6 +179,9 @@
   #se-catalogue #api-input{font-size:13px}
   #se-catalogue #si-op{flex:1}
   #api-variant,#api-actor{flex:none;max-width:36%}
+}
+@container (max-width:330px){
+  #scenarioEditor #se-catalogue #api-list [data-action]{font-size:11px}
 }
 @container (max-width:355px){
   #scenarioEditor #se-catalogue #api-list button{flex-direction:column;align-items:start;justify-content:center;gap:0}

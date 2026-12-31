@@ -35,6 +35,11 @@ const {chromium}=require('playwright');
       await p.mouse.up();
     }
     async function commands(ref){
+      for(const key of ['idle','emotion','emote']){
+        await p.click('#api-list [data-action="'+key+'"]');
+        await stable(ref,key);
+        assert.ok(await p.isVisible('#api-actor')&&await p.isVisible('#api-variant'));
+      }
       const ops=await p.locator('#si-op option').evaluateAll(list=>list.map(el=>el.value));
       assert.equal(ops.length,33);
       for(const op of ops){
