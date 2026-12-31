@@ -20,7 +20,7 @@ const ScenarioEditor=(()=>{
         <div class="se-tabs">
           <button id="se-live" aria-pressed="true">台本の再生</button>
           <button id="se-trial" aria-pressed="false" title="選択中の命令から本編と同じ操作で進める">本編操作</button>
-          <button id="se-api" aria-pressed="false">API 動作確認</button>
+          <button id="se-api" aria-pressed="false">API 一覧・実行</button>
           <span id="se-mode"></span>
         </div>
         <div id="se-examples" hidden></div>
@@ -73,6 +73,7 @@ const ScenarioEditor=(()=>{
         </div>
         </div>
       </section>
+      <section id="se-catalogue" hidden aria-label="API 一覧"></section>
       <section class="se-panel" aria-label="台本の編集">
         <div class="se-tools">
           <b id="se-title">スクリプト</b>
@@ -455,7 +456,12 @@ const ScenarioEditor=(()=>{
       $('scope').value='line';seek(compiled.pages[i].first);
       if(testing)launch();
     };
-    $('person').onchange=e=>selectPerson(Number(e.target.value));
+    $('person').onchange=async e=>{
+      const op=detachApi&&$('catalogue').querySelector('[aria-pressed="true"][data-op]')?.dataset.op;
+      const target=Number(e.target.value);
+      await selectPerson(target);
+      if(op&&target>0&&target===person&&dlg.open&&!failed)examples(undefined,undefined,op);
+    };
     async function read(files){
       if(!files.length)return;
       const entries=[];
@@ -665,6 +671,8 @@ const ScenarioEditor=(()=>{
       $('player').hidden=true;$('trial').setAttribute('aria-pressed','false');
       detachApi?.();detachApi=null;
       $('examples').hidden=true;$('preview').hidden=false;
+      dlg.classList.remove('se-inspecting');
+      $('catalogue').hidden=true;
       $('mode').textContent=label(compiled?.rows[current]?.step.op)||'';
       $('live').setAttribute('aria-pressed','true');
       $('api').setAttribute('aria-pressed','false');
@@ -677,12 +685,15 @@ const ScenarioEditor=(()=>{
       if(detachApi)return;
       play(false);
       $('preview').hidden=true;$('examples').hidden=false;
-      $('mode').textContent='全'+Scenario.commands.length+'種類';
+      dlg.classList.add('se-inspecting');
+      $('catalogue').hidden=false;
+      $('mode').textContent='';
       $('live').setAttribute('aria-pressed','false');
       $('api').setAttribute('aria-pressed','true');
       const edited=compiled?.person===2?compiled.pages.slice(0,2).map(p=>p.result.scene):[];
       detachApi=ScenarioInspector.mount($('examples'),ch,cue,{
-        person:compiled?.person>0?compiled.person:2,operation,
+        person:compiled?.person>0?compiled.person:person>0?person:2,operation,
+        cataloguePane:$('catalogue'),calls:failed?null:compiled.calls,
         chapters:edited.length===2&&edited.every(s=>s.scripted)?edited:undefined,
         close:()=>inspect?dlg.close():live(),
         copy:async text=>{
@@ -734,7 +745,7 @@ const ScenarioEditor=(()=>{
     box.onselect=()=>{if(document.activeElement===box)$('copy').textContent=box.selectionEnd>box.selectionStart?'選択をコピー':'命令をコピー'};
     dlg.onkeydown=e=>{
       e.stopPropagation();
-      if(e.isComposing||composing)return;
+      if(e.isComposing||composing||$('catalogue').contains(e.target))return;
       if(e.key==='Escape'){e.preventDefault();dlg.close();return}
       if(e.target===box&&replacement&&(e.metaKey||e.ctrlKey)&&!e.altKey){
         const key=e.key.toLowerCase(),{before,after}=replacement;

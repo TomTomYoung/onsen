@@ -117,7 +117,7 @@
   #scenarioEditor .se-pad{min-height:150px}
 }
 
-/* One document, one workspace. Only the left pane changes during API trials. */
+/* Editor navigation and playback. */
 #scenarioEditor .se-left{min-width:0;min-height:0;display:flex;flex-direction:column}
 #scenarioEditor .se-tabs{display:flex;align-items:center;gap:5px;padding:10px 18px 0}
 #scenarioEditor .se-tabs button{font-size:14px;background:transparent;border-color:transparent;color:var(--weak);padding:7px 12px}
@@ -217,3 +217,102 @@
   #scenarioEditor .se-tabs button{white-space:nowrap;padding:5px 6px}
 }
 
+/* The API list replaces the manuscript visually while preserving its selection. */
+#scenarioEditor.se-inspecting .se-panel{visibility:hidden;grid-area:1/2;pointer-events:none}
+#scenarioEditor.se-inspecting .se-left{grid-area:1/1}
+#se-catalogue{
+  grid-area:1/2;display:flex;flex-direction:column;min-height:0;min-width:0;
+  background:#13202d;border-left:1px solid var(--border);padding:13px 16px;gap:10px
+}
+#se-catalogue .api-heading,#se-catalogue .api-line{display:flex;gap:8px;align-items:center}
+#se-catalogue h2{font-size:17px;letter-spacing:0;margin-right:auto}
+#se-catalogue small,#api-usage,#api-message,#api-params{font:12px/1.45 'Yu Gothic',sans-serif;color:#afc4d7}
+#se-catalogue :is(input,textarea){font:inherit;padding:6px 10px;min-width:0;color:#eff5fa;border:1px solid #3e5669;border-radius:6px;background:#0c1621}
+#se-catalogue input{width:40%;cursor:text}
+#se-catalogue input::placeholder{color:#9fb3c4}
+#se-catalogue button{font-size:13px;padding:7px 10px}
+#api-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;align-content:stretch;grid-auto-rows:1fr;overflow-y:auto;flex:1;min-height:0;padding:2px 4px 2px 2px;scrollbar-width:thin}
+#api-list.empty::before{content:'該当する命令はありません';grid-column:1/-1;padding:15px;text-align:center;color:var(--weak)}
+#se-catalogue #api-list button{
+  display:flex;flex-direction:column;align-items:start;justify-content:center;text-align:left;
+  padding:1px 9px;background:#1a2b3b;border-color:#2b4052;border-radius:5px;min-height:clamp(36px,calc((96dvh - 369px) / 11),53px)
+}
+#api-list span{font-weight:600;line-height:1.35}
+#api-list code{color:#94b9d9;font:12px/1.3 ui-monospace,Consolas,monospace}
+#se-catalogue #api-list button:hover{background:#223e51;border-color:#6fcab8}
+#se-catalogue #api-list button[aria-pressed=true],#se-catalogue #api-unused[aria-pressed=true]{background:#16403f;border-color:var(--mint);color:white}
+#api-list button[aria-pressed=true] code,#api-selected,#api-message{color:var(--mint)}
+#api-usage{margin-left:auto}
+#se-catalogue .api-console{border-top:1px solid #355065;padding-top:8px}
+#se-catalogue #api-input{display:block;width:100%;padding:7px 10px;font:14px/1.5 ui-monospace,Consolas,monospace;resize:vertical;min-height:47px;height:clamp(50px,8dvh,90px);max-height:28dvh;margin:5px 0 8px;color:#ffdbab;user-select:text}
+#api-input:focus-visible{outline:1px solid var(--mint)}
+#se-catalogue #api-run{background:var(--mint);border-color:var(--mint);color:#0b2726;min-width:94px}
+#se-catalogue #api-run:hover{background:#aeffdf}
+#api-message{max-height:52px;overflow:auto;overflow-wrap:anywhere}
+#api-message.error{color:#ffab98}
+#se-examples .api-trial{padding:16px;height:100%;overflow:auto}
+#se-examples .api-frame{position:relative;width:100%;aspect-ratio:8/5;margin:12px 0;background:#0c101d}
+#se-examples .api-trial p{font-size:14px;color:var(--amber)}
+#scenarioEditor #scenarioApi .si-work{gap:6px}
+#scenarioEditor #scenarioApi .si-detail{display:flex;flex-direction:column}
+#scenarioEditor #scenarioApi #si-shared{margin:0}
+#scenarioEditor #scenarioApi .si-detail h2,#scenarioEditor #scenarioApi #si-args,#scenarioEditor #scenarioApi #si-code{display:none}
+#scenarioEditor #si-summary{margin:4px 0;min-height:0}
+#scenarioEditor #scenarioApi :is(#si-bubbles,#si-basics){margin-top:18px}
+@media(min-width:851px) and (max-width:1010px){
+  #se-catalogue{padding:9px}
+  #se-catalogue #api-list button{font-size:12px;padding-inline:3px}
+}
+@media(max-width:850px){
+  #scenarioEditor.se-inspecting .se-panel{display:none}
+  #scenarioEditor.se-inspecting #se-examples{flex:0 0 min(38dvh,480px)}
+  #se-catalogue{border:0;border-top:1px solid var(--border);padding:8px;gap:6px;min-height:340px;flex:1}
+  #se-catalogue h2{font-size:15px;gap:6px}
+  #se-catalogue #api-list button{font-size:12px;padding:4px 5px;white-space:normal}
+  #se-catalogue #api-input{font-size:13px;margin:4px 0}
+  #se-catalogue :is(.api-line,.api-heading){gap:5px;flex-wrap:wrap}
+  #se-catalogue button{padding:5px 7px}
+  #se-catalogue #api-run{min-width:72px}
+  #se-catalogue #api-message{max-height:37px}
+  #scenarioEditor #scenarioApi .si-filter{margin-top:8px}
+  #scenarioEditor #scenarioApi #si-body{display:flex;flex-direction:column}
+  #scenarioEditor #scenarioApi .si-viewer{order:-1}
+  #scenarioEditor #scenarioApi #si-screen{max-height:27dvh;object-fit:contain}
+  #scenarioEditor #scenarioApi .si-bar{padding:4px 8px}
+  #scenarioEditor #scenarioApi #si-body{padding:4px 8px}
+}
+
+#scenarioEditor #scenarioApi:focus{outline:none}
+#scenarioEditor #scenarioApi .si-detail{font-size:14px}
+#scenarioEditor #scenarioApi .si-detail #si-origin{color:var(--amber)}
+#scenarioEditor #scenarioApi #si-diff{max-height:none}
+#scenarioEditor #scenarioApi #si-diff>div{padding-block:4px}
+@media(min-width:851px){
+  #scenarioEditor #scenarioApi .si-filter{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) auto}
+  #scenarioEditor #si-cue{grid-area:auto}
+  #scenarioEditor #scenarioApi .si-steps{gap:4px}
+  #scenarioEditor #si-count{min-width:56px;font-size:12px}
+  #scenarioEditor #scenarioApi .si-work{padding-top:4px}
+  #scenarioEditor #scenarioApi #si-body{padding-top:6px}
+  #scenarioEditor #scenarioApi .si-bar{border:0;padding-bottom:1px}
+  #scenarioEditor #scenarioApi .si-meta{margin:4px 0}
+}
+@media(min-width:1080px) and (max-height:758px){
+  #se-catalogue{padding-block:9px;gap:7px}
+  #se-catalogue #api-list button{flex-direction:row;align-items:center;justify-content:space-between;min-height:30px;padding-inline:6px}
+  #api-list span{font-size:12px}
+  #api-list code{font-size:11px}
+}
+@media(max-width:850px){
+  #scenarioEditor.se-inspecting #se-person{grid-area:2/1/3/4}
+  #scenarioEditor.se-inspecting #se-scene{display:none}
+  #se-catalogue #api-list button{min-height:42px}
+  #scenarioEditor .api-trial{padding:7px 10px}
+  #se-examples .api-trial .api-frame{margin:5px 0}
+}
+#api-list.filtered{grid-auto-rows:46px;align-content:start}
+#se-catalogue #api-variant{padding:1px 6px;font-size:13px;color:var(--amber)}
+#scenarioEditor #scenarioApi #si-shared{margin:12px 0}
+@media(max-width:600px){
+  #api-variant:not([hidden])+#api-usage{display:none}
+}

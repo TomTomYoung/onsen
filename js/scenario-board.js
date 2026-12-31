@@ -92,7 +92,7 @@ const ScenarioBoard=(()=>{
     if(location.hash==='#rear')window.ON_INSPECT='rear';
     if(location.hash==='#gait')window.ON_INSPECT='gait';
     if(location.hash==='#reunion')window.ON_INSPECT='reunion';
-    if(location.hash==='#edit'||window.ON_INSPECT==='edit')ScenarioEditor.open(AkanePrologue[0],'recoil','gone');
+    if(location.hash==='#edit'||window.ON_INSPECT==='edit'&&location.hash!=='#api')ScenarioEditor.open(AkanePrologue[0],'recoil','gone');
     else if(location.hash==='#api'||window.ON_INSPECT)ScenarioInspector.open();
     return reels;
   }
