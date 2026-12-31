@@ -328,7 +328,7 @@ function idleKey(scene, row, id, time, dir, w=28*actorDensity(), h=28*actorDensi
   const idle=ScenarioMotion.idleAt(id,time);
   const cell=IdleSprites.source(row,idle,false,dir===2);
   if(!cell||!art[cell.key])return;
-  const key=[cell.key,cell.y,cell.col,dir===3?1:0,w,h,extent].join('_');
+  const key=[cell.key,cell.y,cell.col,dir===3?1:0,w,h,extent].join('_')+(cell.mouthOpen?'_open':'');
   makeTexture(scene,key,c=>IdleSprites.draw(c,art,row,idle,w/2,h*.95,extent,dir===3,false,dir===2,false),w,h);
   return key;
 }
