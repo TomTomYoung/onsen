@@ -244,7 +244,7 @@
 #api-list button[aria-pressed=true] code,#api-selected,#api-message{color:var(--mint)}
 #api-usage{margin-left:auto}
 #se-catalogue .api-console{border-top:1px solid #355065;padding-top:8px}
-#se-catalogue #api-input{display:block;width:100%;padding:7px 10px;font:14px/1.5 ui-monospace,Consolas,monospace;resize:vertical;min-height:47px;height:clamp(50px,8dvh,90px);max-height:28dvh;margin:5px 0 8px;color:#ffdbab;user-select:text}
+#se-catalogue #api-input{display:block;width:100%;padding:7px 10px;font:14px/1.5 ui-monospace,Consolas,monospace;resize:vertical;min-height:60px;max-height:32dvh;margin:5px 0 8px;color:#ffdbab;user-select:text}
 #api-input:focus-visible{outline:1px solid var(--mint)}
 #se-catalogue #api-run{background:var(--mint);border-color:var(--mint);color:#0b2726;min-width:94px}
 #se-catalogue #api-run:hover{background:#aeffdf}
@@ -297,7 +297,7 @@
   #scenarioEditor #scenarioApi .si-bar{border:0;padding-bottom:1px}
   #scenarioEditor #scenarioApi .si-meta{margin:4px 0}
 }
-@media(min-width:1080px) and (max-height:758px){
+@media(min-width:1080px) and (max-height:805px){
   #se-catalogue{padding-block:9px;gap:7px}
   #se-catalogue #api-list button{flex-direction:row;align-items:center;justify-content:space-between;min-height:30px;padding-inline:6px}
   #api-list span{font-size:12px}
@@ -319,3 +319,9 @@
 
 #se-catalogue #api-actor:not([hidden])~#api-usage{display:none}
 #se-catalogue #api-actor{max-width:138px}
+
+@media(min-width:901px){
+  #se-catalogue.long-input #api-list button{flex-direction:row;align-items:center;justify-content:space-between;min-height:23px;padding:1px 6px}
+  #se-catalogue.long-input #api-list code{font-size:11px}
+  #se-catalogue #api-input{font-size:13px;line-height:1.45}
+}

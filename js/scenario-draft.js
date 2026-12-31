@@ -134,11 +134,11 @@ const ScenarioDraft=(()=>{
     if(!calls.length)fail('最初に s.cut で背景と人物を配置します。',0);
     return {calls,spec,fail};
   }
-  function parse(input,fallback,settings){
+  function parse(input,fallback,settings,define=Scenario.define){
     const {calls,spec,fail}=read(input,fallback);
     let loc=0;
     try{
-      const scene=Scenario.define(spec,api=>{
+      const scene=define(spec,api=>{
         for(const c of calls){
           loc=c.from;
           if(!Object.hasOwn(api,c.op))fail('s.'+c.op+' という命令はありません。',loc);

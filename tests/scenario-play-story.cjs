@@ -94,7 +94,7 @@ const path=require('node:path');
       console.log('Mio: '+key+' victory and continuation OK');
     }
     await live();
-    // A battle example can also run without changing the source manuscript.
+    // No unprinted continuation after the final API instruction.
     await person(3);
     const input=await p.inputValue('#se-script');
     await p.click('#se-api');await p.waitForSelector('#si-body');
@@ -102,8 +102,9 @@ const path=require('node:path');
     await p.click('#si-play');
     const example=await game();
     await fight('practice',example);
-    await example.waitForFunction(()=>document.querySelector('.ak-text')?.textContent.includes('待ち合わせ'));
-    await p.click('#se-return');
+    await p.waitForFunction(()=>document.querySelector('.api-trial p')?.textContent.includes('最後まで'));
+    assert.deepEqual(await example.evaluate(()=>ON_TRIAL.api.steps.map(s=>s.op)),['cut','battle']);
+    await p.click('#se-live');
     await ready();
     assert.equal(await p.inputValue('#se-script'),input);
     assert.equal(await saved(),before);

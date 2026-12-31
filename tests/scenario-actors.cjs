@@ -24,6 +24,28 @@ const path=require('node:path'),fs=require('node:fs');
       await require('./open-game.cjs')(page,origin+'/scenario.html');
     }
     const result=await page.evaluate(async()=>{
+      function entrance(slot){
+        const rig=ScenarioMotion.supporting[slot],actor='actor';
+        return Scenario.define({stage:'extra'+slot,title:'入退場　'+actor,actors:{actor},rigs:{actor:rig}},s=>{
+          s.cut('ready','play','遊び場',{actor:[1080,367,-181]});
+          s.walk('walkIn','actor',{to:[488,367],ms:2250});
+          s.pause('wait',2200);
+          s.run('runOut','actor',{to:[-126,367]});
+          s.exit('off','actor',120);
+        });
+      }
+      function basics(slot){
+        const rig=['hero','akane','child','w1'][slot]||'w'+(slot-1);
+        return Scenario.define({stage:'poses'+slot,title:'基本動作',
+          actors:{actor:'actor'},rigs:{actor:rig}},s=>{
+          s.cut('ready','play','遊び場',{actor:[466,366,slot===2?165:221,rig]},[480,262,1.7]);
+          s.pose('idle','actor','idle',3200);
+          for(const [kind,ms] of Object.entries({crouch:1180,inspectGround:2290,takeOut:1240,
+            angry:1330,scared:1350,handsUp:1520})){
+            s.pose(kind,'actor',kind,ms,{hold:false});
+          }
+        });
+      }
       const reels=await ScenarioBoard.ready,saved=JSON.stringify(localStorage);
       const canvas=document.createElement('canvas');
       canvas.width=960;canvas.height=456;
@@ -141,7 +163,7 @@ const path=require('node:path'),fs=require('node:fs');
         return calls.find(([tag])=>tag==='pose');
       };
       for(let slot=0;slot<3;slot++){
-        const scene=ScenarioInspector.basics(slot);
+        const scene=basics(slot);
         const beats=ScenarioPlayer.rehearse(scene).beats.slice(1);
         verify(beats.length===7,'missing basic motion');
         for(const beat of beats){
@@ -208,7 +230,7 @@ const path=require('node:path'),fs=require('node:fs');
         verify(rows.get(index)===frame.sheet&&slot%size===frame.row,'wrong row '+slot);
       }
       for(let i=0;i<29;i++){
-        const beats=ScenarioPlayer.rehearse(ScenarioInspector.basics(i+3)).beats.slice(1);
+        const beats=ScenarioPlayer.rehearse(basics(i+3)).beats.slice(1);
         verify(beats.length===7,'resident motions '+i);
         const used=new Set();
         for(const beat of beats){
@@ -223,7 +245,7 @@ const path=require('node:path'),fs=require('node:fs');
         verify(used.size===20,'resident missing cels '+i);
       }
       for(let i=0;i<72;i++){
-        const [,enter,wait,exit,off]=ScenarioPlayer.rehearse(ScenarioInspector.entrance(i)).beats;
+        const [,enter,wait,exit,off]=ScenarioPlayer.rehearse(entrance(i)).beats;
         const used=new Set();
         const profile=ScenarioMotion.idleProfile('actor');
         for(let frame=0;frame<16;frame++){

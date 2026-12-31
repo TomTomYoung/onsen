@@ -38,10 +38,10 @@ const {files}=require('../tools/scenario-export.cjs');
     // Navigate the two alternatives from the same list button.
     const a=await run('choice');
     await a.click('.ak-actions [data-pick="0"]');
-    await a.waitForFunction(()=>document.querySelector('.ak-actions')&&!document.body.innerText.includes('課題に進む'));
+    await p.waitForFunction(()=>document.querySelector('.api-trial p')?.textContent.includes('最後まで'));
     const b=await run('choice');
     await b.click('.ak-actions [data-pick="1"]');
-    await p.waitForFunction(()=>document.querySelector('.api-trial p')?.textContent.includes('終了'));
+    await p.waitForFunction(()=>document.querySelector('.api-trial p')?.textContent.includes('最後まで'));
     const c=await run('task');
     await c.click('.ak-actions [data-pick="0"]');
     const d=await run('battle');
@@ -49,16 +49,17 @@ const {files}=require('../tools/scenario-export.cjs');
     assert.equal(await d.evaluate(()=>playBattle(false)),'practice');
     await d.waitForSelector('.score[data-outcome=won]');
     await p.keyboard.press('a');
-    await d.waitForFunction(()=>document.querySelector('.ak-text')?.textContent.includes('待ち合わせ'));
+    await p.waitForFunction(()=>document.querySelector('.api-trial p')?.textContent.includes('最後まで'));
+    assert.deepEqual(await d.evaluate(()=>ON_TRIAL.api.steps.map(s=>s.op)),['cut','battle']);
     await p.click(btn('walk'));
     assert.equal(await p.locator('#se-game').count(),0);
     assert.equal(await p.inputValue('#se-script'),source);
     assert.equal(await saved(),before);
-    console.log('Choice, task, normal victory, next line and script isolation OK');
+    console.log('Choice, task, normal victory, end of input and script isolation OK');
     await p.fill('#api-find','歩く');
     assert.equal(await p.locator('#api-list button:visible').count(),1);
     await p.fill('#api-find','');
-    await p.fill('#api-input',"s.walk('approach','heroine',{to:[495,362]});");
+    await p.fill('#api-input',(await p.inputValue('#api-input')).replace('520','495'));
     await p.press('#api-input','Control+Enter');
     assert.match(await p.textContent('#si-summary'),/495/);
     await p.fill('#api-input','window.invalid=true;');
@@ -99,7 +100,7 @@ const {files}=require('../tools/scenario-export.cjs');
           const op=b.dataset.op;
           if(['battle','choice','task'].includes(op))continue;
           b.click();
-          if(!el('api-input').value.startsWith('s.'+op+'(')||!el('si-origin').textContent.includes(residents[k-1].name)||
+          if(!el('api-input').value.includes('s.'+op+'(')||!el('si-origin').textContent.includes(residents[k-1].name)||
             el('api-message').classList.contains('error'))
             throw Error(k+' '+op+' '+el('api-message').textContent);
         }
@@ -115,7 +116,7 @@ const {files}=require('../tools/scenario-export.cjs');
             assert.equal(await frame.evaluate(()=>playBattle(false)),'practice');
             await frame.waitForSelector('.score[data-outcome=won]');
             await p.keyboard.press('a');
-            await frame.waitForFunction(()=>document.querySelector('.ak-text')?.textContent.includes('待ち合わせ'));
+            await p.waitForFunction(()=>document.querySelector('.api-trial p')?.textContent.includes('最後まで'));
           }else await frame.click('.ak-actions [data-pick="0"]');
         }
         await p.click(btn('walk'));

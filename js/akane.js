@@ -88,9 +88,12 @@ const Akane = (() => {
   // Use the normal story cursor and battle callbacks in the editor's isolated
   // game. Seeking reconstructs only the stage. It never grants rewards or
   // invents choices for skipped commands.
-  async function trial({person,ch,pos,sample}){
+  async function trial({person,ch,pos,sample,api}){
     choose(person);
-    if(sample)chapters=[ScenarioDraft.parse(sample,undefined,GameStory.settings).scene];
+    // The API console already parsed its visible input. Keep the exact
+    // steps, including the end of input, when switching to game controls.
+    if(api)chapters=[api];
+    else if(sample)chapters=[ScenarioDraft.parse(sample,undefined,GameStory.settings).scene];
     if(!chapters[ch]?.steps[pos])throw Error('試遊する命令が見つかりません。');
     enter(false);
     viewMode=1;
