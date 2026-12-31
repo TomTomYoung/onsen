@@ -1,0 +1,486 @@
+// @heroine
+{
+  "person": 6,
+  "book": {
+    "title": "先生、今日も居残りにしてください",
+    "entry": {
+      "departure": 930
+    },
+    "request": {
+      "target": "slide",
+      "quest": "ペンキ塗りたて",
+      "ask": "すべり台のペンキ、昨日塗ったばかりなの。乾いたか、端っこを紙で押さえて確かめてきて。",
+      "thanks": "色がつかなかったなら解禁ね！　一番乗りは塗った人の特権よ。",
+      "date": "「下で受け止めてくれる？」吉乃はすべり台のてっぺんから聞いた。今までになく小さな声だった。",
+      "answer": "両手を広げる",
+      "end": "「……もうちょっと、このまま」笑い声が消えても、吉乃の腕はあなたの背中にあった。"
+    },
+    "home": {
+      "craft": 3,
+      "object": "遊具の色見本",
+      "work": "ペンキの調色",
+      "result": "見本板に赤、朱、橙の三色が塗ってある。",
+      "dish": "肉じゃが",
+      "wake": 600,
+      "morning": 920,
+      "noon": 1100,
+      "afternoon": 1400,
+      "evening": 1620,
+      "sleep": 2150,
+      "am": 11,
+      "pm": "hall",
+      "amText": "遊具の塗装点検",
+      "pmText": "塗料を片づける",
+      "workLine": "乾くと色が変わるのよ。ほら、塗りたての赤より、きのうの赤のほうが楽しそうでしょ。"
+    },
+    "find": "白い紙で押さえてみた。ペンキはすっかり乾いている。"
+  },
+  "settings": {
+    "layouts": {
+      "6-16": {
+        "n": 6,
+        "i": 16,
+        "head": "団地の公園　すべり台の脇",
+        "map": "park.s",
+        "actors": "H,437,430,111 J-,569,421,101",
+        "cue": "",
+        "cam": [
+          464,
+          338,
+          1.25
+        ]
+      }
+    },
+    "messages": {
+      "games": {
+        "bus": {
+          "ask": "前扉へ二人が同時に突っ込んでくる！",
+          "ask2": "一人が窓に手をかけた！",
+          "ask3": "狩野が扉に体をぶつける！",
+          "ask4": "扉　",
+          "ask5": "吉乃　",
+          "ask6": "乗車",
+          "ask7": "座席へ",
+          "ask8": "悠太を保護",
+          "text": "扉を押さえる",
+          "text2": "窓の手を払う"
+        }
+      }
+    }
+  }
+}
+
+// @scene 06.01 森 吉乃　居残り
+Scenario.define({
+  person: 6,
+  chapter: 1,
+  title: '居残り',
+  loc: '団地の公園',
+  map: 'park',
+  actors: 'H,210,379 F-,411,332 J,535,421,85',
+  stage: '6.1',
+  history: {removed: [3], dropped: []},
+  staging: {
+    enter: {
+      guy: [1040, 341],
+      teen: [1038, 266],
+      bag: [1072, 267],
+      school: [1036, 373]
+    },
+    lanes: {teen: -65, bag: -65},
+    groups: [['teen', 'bag']]
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('陸', '先生。俺、今日は何をやったら、居残りにしてくれますか', {talk: true, focus: 'wide'});
+  s.move(740, {move: [['guy', 850, 341, 'guy-', 110]]});
+  s.say('吉乃', '陸、あんたの鞄は？', {
+    talk: true,
+    focus: 'partner',
+    direction: {bubble: ['F', 'question']}
+  });
+  s.move(740, {
+    move: [
+      ['teen', 733, 302, 'teen', 104],
+      ['bag', 767, 303]
+    ]
+  });
+  s.choice('陸の鞄', [['遊具の陰を回り込む']]);
+  s.move(490, {sound: 'metal'});
+  s.choice('すべり台の下', [['陸の前に入る']]);
+  s.say('吉乃', 'そっち、頼んだよ！', {talk: true, focus: 'partner'});
+  s.move(740, {
+    move: [['F', 598, 231]],
+    sound: 'sweep'
+  });
+  s.move(740, {
+    move: [['teen', 807, 354, 'teen^', 108]],
+    sound: 'heavy'
+  });
+  s.move(740, {move: [['guy', 995, 364]]});
+  s.move(740, {move: [['teen', 1010, 374]]});
+  s.choice('すべり台の十円玉', [['拾う']]);
+  s.choice('脚の内側に赤丸が六つある', [['番号を見る']]);
+  s.move(740, {
+    move: [['school', 755, 373, 'school-', 108]]
+  });
+  s.say('将', 'これ付けてりゃ、もう取られない。買えないやつの分は俺が出したよ', {talk: true, focus: 'wide'});
+  s.say('吉乃', '将、そっちのペンキ缶、持ってくれる？', {talk: true, focus: 'partner'});
+  s.move(740, {move: [['school', 1030, 373]]});
+  s.move(740, {move: [['F', 1038, 275]]});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 06.02 森 吉乃　すべり台の脇
+Scenario.define({
+  person: 6,
+  chapter: 2,
+  title: 'すべり台の脇',
+  loc: '団地の公園　すべり台の脇',
+  map: 'park.s',
+  actors: 'H,437,430,111 J-,569,421,101',
+  layout: '6-16',
+  stage: 'layout.6.2',
+  history: {removed: [2], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.choice('公園の出口', [['角を曲がるまで待つ']]);
+  s.say('悠介', '陸くん。腕章は？', {talk: true, focus: 'lead'});
+  s.say('陸', '俺、買わなかった', {talk: true, focus: 'wide'});
+  s.say('陸', '一万円するんだよ。買わない子は助けるなって、将くんが言ったんだ', {talk: true, focus: 'wide'});
+  s.choice('すべり台の脚', [['陸の番号の横を調べる']]);
+  s.say('陸', '赤い丸、将くんが代わりに払ってくれた印。ほかの子から集めた金でさ', {talk: true, focus: 'wide'});
+  s.say('悠介', 'じゃあ、さっきの男は何を取りに来たんだ？', {talk: true, focus: 'lead'});
+  s.say('陸', '同じ一万円。狩野さん、毎日来るんだよ', {talk: true, focus: 'wide'});
+  s.say('悠介', '先生に、このこと話してもいい？', {talk: true, focus: 'lead'});
+  s.say('陸', 'そこ、俺から言います', {talk: true, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 06.03 森 吉乃　購買・携帯の動画
+Scenario.define({
+  person: 6,
+  chapter: 3,
+  title: '購買・携帯の動画',
+  loc: '購買　携帯の動画',
+  map: 'm72',
+  actors: 'ret,403,191,41 tag,456,96~一時停止 F,292,369 H-,574,384',
+  cue: ['止める', 'バスの窓に映った青い塗料を調べる'],
+  puzzle: [
+    'バスが角を曲がった',
+    '窓の反射で止める',
+    '車体の正面で止める',
+    '正面は街灯で白く飛んでいる。窓に何か映った。'
+  ],
+  stage: '6.3',
+  history: {removed: [9, 15, 24], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '携帯に届いた動画を開く。', {talk: false, focus: 'wide'});
+  s.say('', '黄色いスクールバスの前の座席に、美術部で陸の隣に座る久保悠太。', {talk: false, focus: 'wide'});
+  s.say('', '顔の前に赤い腕章が五枚。', {talk: false, focus: 'wide'});
+  s.say('狩野の声', 'な、相田。お前も売るの下手だなあ。こいつ、お前を殴るって言っただけで、五枚とも買うってよ', {talk: true, focus: 'wide'});
+  s.say('悠太', '陸、来なくていいぞ。俺、お年玉あるから', {talk: true, focus: 'wide'});
+  s.say('', '悠太は、さっきまで見ていたカメラとは少し違うほうを向いて、「来んなよ、ほんとに」ともう一度言った。', {talk: false, focus: 'wide'});
+  s.say('陸', '朝、いつも一緒に来るんです。でも、俺と歩いてるとあいつまでやられるから、今朝は俺、あいつんち、', {talk: true, focus: 'wide'});
+  s.say('陸', '寄らなかったのに……', {talk: true, focus: 'wide'});
+  s.say('吉乃', '陸。明日も寄っておやり。今日の帰りは、私が行くから', {talk: true, focus: 'partner'});
+  s.say('', '同じ型のバスは市の新しい車庫にも、学園の裏の旧車庫にもある。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が映像を少しずつ戻す。', {talk: false, focus: 'wide'});
+  s.say('', '眼鏡を奪う腕が窓から退き、青い線の続きが見える。', {talk: false, focus: 'wide'});
+  s.say('', '大きな鯨の尻尾だ。', {talk: false, focus: 'wide'});
+  s.label('ask');
+  s.choice('バスが角を曲がった', [
+    ['窓の反射で止める', 'yes'],
+    ['車体の正面で止める', 'no']
+  ], {solution: 0});
+  s.label('no');
+  s.move(400, {focus: 'wide', sound: 'wood'});
+  s.say('', '正面は街灯で白く飛んでいる。窓に何か映った。', {talk: false, focus: 'wide'});
+  s.jump('ask');
+  s.label('yes');
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.say('吉乃', '学園裏の旧車庫だ。私が十七のとき、美術の先生に初めて壁を一枚もらって描いたのよ', {talk: true, focus: 'partner'});
+  s.say('', '新しい車庫の壁は無地だ。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が警察に場所を伝え、吉乃が憲治に陸と赤丸のついた一年生たちを預ける。', {talk: false, focus: 'wide'});
+  s.say('', '将から電話。', {talk: false, focus: 'wide'});
+  s.say('', '俺の連中には全員、手ぇ引けって言った。でも狩野の野郎、まだ中にいる生徒に、金が足りねえ分、', {talk: false, focus: 'wide'});
+  s.say('', 'バスの一年を殴れって……お母さん、あいつ、もう俺の言うこと聞かねえんだよ', {talk: false, focus: 'wide'});
+  s.say('吉乃', '聞こえたよ。あんたは今どこだい', {talk: true, focus: 'partner'});
+  s.say('将', '車庫の前。……狩野に締め出された', {talk: true, focus: 'wide'});
+  s.say('吉乃', 'よし。そのまま、そこで待ってな', {talk: true, focus: 'partner'});
+  s.say('吉乃', '憲治。倉庫の鍵。それと、あんた、あれまだ取っといてある？', {talk: true, focus: 'partner'});
+  s.say('憲治', 'どっちだ。単車か、服か', {talk: true, focus: 'wide'});
+  s.say('吉乃', '両方', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 06.04 森 吉乃　購買の隣の倉庫
+Scenario.define({
+  person: 6,
+  chapter: 4,
+  title: '購買の隣の倉庫',
+  loc: '購買の隣の倉庫',
+  map: 'A1',
+  actors: 'bike,386,411,132 F-,574,384 H,668,362 teen,198,398,104',
+  stage: '6.4',
+  history: {removed: [4, 11, 15, 18], dropped: []},
+  staging: {
+    lanes: {H: -122},
+    groups: [['bike', 'F', 'H']]
+  }
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {
+      move: [
+        ['bike', -122, 412],
+        ['teen', 132, 299],
+        ['H', 737, 385]
+      ]
+    }
+  });
+  s.say('', '購買の隣の倉庫から、椿を描いたえんじ色の単車が出てくる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['bike', 392, 413]]}
+  });
+  s.say('', '白い特攻服に着替えた吉乃を見て、陸を預かりに来た体育の先生が直立する。', {talk: false, focus: 'wide'});
+  s.say('体育の先生', '押忍！ 総長、ご無沙汰してます！', {talk: true, focus: 'wide'});
+  s.say('吉乃', 'あんた、さっき職員室で会ったでしょうが。陸のこと頼んだよ。それと、昔の連中に電話回しといて', {talk: true, focus: 'partner'});
+  s.say('体育の先生', '何台集めます？', {talk: true, focus: 'wide'});
+  s.say('吉乃', '徒歩でいい。帰りに頼みたいことがあるから', {talk: true, focus: 'partner'});
+  s.say('', '背中一面に、真っ赤な椿が一輪。', {talk: false, focus: 'wide'});
+  s.say('', '襟の下に金糸で『初代総長', {talk: false, focus: 'wide'});
+  s.say('', '吉乃』。', {talk: false, focus: 'wide'});
+  s.say('悠介', 'ひょっとして、あの……峠でたった一人で百台引き返させたっていう、紅椿の？', {talk: true, focus: 'lead'});
+  s.say('', '吉乃が予備のヘルメットを悠介にかぶせる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['F', 458, 361]]}
+  });
+  s.say('', '顎紐を引いて確かめる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['H', 356, 347]]}
+  });
+  s.say('吉乃', 'しっかりつかまって。先生、今日はちょっと飛ばすから', {talk: true, focus: 'partner'});
+  s.choice('吉乃がヘルメットの顎紐を確かめた。', [['門を開ける', null, null]]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'engine',
+    move: [
+      ['bike', 688, 356],
+      ['F', 754, 304],
+      ['H', 652, 290]
+    ],
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 06.05 森 吉乃　旧車庫・出席確認
+Scenario.define({
+  person: 6,
+  chapter: 5,
+  title: '旧車庫・出席確認',
+  loc: '旧車庫　出席確認',
+  map: 'm72',
+  actors: 'H,198,398 F,292,369 J,480,354,74 J,574,384,74 kid2,668,362,74 teen,762,397,104 o10,292,254,47',
+  cue: ['引き離す', '名前を呼ばれた子の後ろへ回る'],
+  route: [
+    '悠太が残されたバス',
+    ['前扉を開ける', 6],
+    ['非常口に回る', 7]
+  ],
+  stage: '6.5',
+  history: {removed: [5], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '三人の生徒の背後で男が「殴れ」と命じる。', {talk: false, focus: 'wide'});
+  s.say('', '吉乃が眼鏡を掛け、出席を取る。', {talk: false, focus: 'wide'});
+  s.say('', '呼ばれた子の後ろへ回って「かばう」。', {talk: false, focus: 'wide'});
+  s.say('', '男が悠介の方へ向いた隙に、その子が門を抜ける。', {talk: false, focus: 'wide'});
+  s.choice('名前を呼ばれた子の後ろへ回る', [['引き離す']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '返事をした子から門へ移る。', {talk: false, focus: 'wide'});
+  s.say('', '三人いても吉乃は出席簿を閉じない。', {talk: false, focus: 'wide'});
+  s.say('', '悠太がまだ車内にいる。', {talk: false, focus: 'wide'});
+  s.choice('悠太が残されたバス', [['前扉を開ける', 6], ['非常口に回る', 7]]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 06.06 森 吉乃　旧車庫・前扉
+Scenario.define({
+  person: 6,
+  chapter: 6,
+  title: '旧車庫・前扉',
+  loc: '旧車庫　前扉',
+  map: 'm72',
+  actors: 'H,386,411 F+,480,254 teen,668,362,104 pin,386,154 tag,470,120~前扉　２／３',
+  cue: ['守る', '吉乃が悠太を連れ出すまで踏ん張る'],
+  route: 8,
+  game: 'bus',
+  stage: '6.6',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '前扉に立ち、吉乃がバスに乗る。', {talk: false, focus: 'wide'});
+  s.task('bus', {dest: {"broken": 7, "front": 8}});
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '扉を守りきり、吉乃が悠太を連れ出した。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 06.07 森 吉乃　旧車庫・非常口
+Scenario.define({
+  person: 6,
+  chapter: 7,
+  title: '旧車庫・非常口',
+  loc: '旧車庫　非常口',
+  map: 'm72.n',
+  actors: 'H?+,574,254 teen,386,411,104 F+,198,254 pin,574,154',
+  cue: null,
+  stage: '6.7',
+  history: {removed: [17], dropped: []}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {move: [['H', 690, 248]]}
+  });
+  s.jump('brokenYes', 'broken');
+  s.jump('brokenEnd');
+  s.label('brokenYes');
+  s.say('', '前扉が割れた！ 吉乃は車内にいる。非常口へ回ろう。', {talk: false, focus: 'wide'});
+  s.label('brokenEnd');
+  s.jump('withoutShiroYes', 'withoutShiro');
+  s.say('', 'バスの後ろへ移動し、姿を消す。', {talk: false, focus: 'wide'});
+  s.choice('姿を消して狩野を非常口へ誘う', [['窓をたたく']]);
+  s.say('', '誰も見えない窓に狩野が近づく。', {talk: false, focus: 'wide'});
+  s.say('', '吉乃が悠太を引き離したら姿を戻して開ける。', {talk: false, focus: 'wide'});
+  s.jump('withoutShiroEnd');
+  s.label('withoutShiroYes');
+  s.say('', 'バスの後ろへ回って窓の下にしゃがむ。', {talk: false, focus: 'wide'});
+  s.choice('狩野が座席を離れた。', [['下から窓をたたく']]);
+  s.say('', '外をのぞく狩野の後ろで吉乃が悠太を引き離した。立ち上がり、非常口を開ける。', {talk: false, focus: 'wide'});
+  s.label('withoutShiroEnd');
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['teen', 590, 273]],
+    flash: false
+  });
+  s.say('', '門の教員へ悠太を渡す。', {talk: false, focus: 'wide'});
+  s.say('', '悠太の眼鏡は後で教員が座席から回収する。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 06.08 森 吉乃　旧車庫・車内ミラー
+Scenario.define({
+  person: 6,
+  chapter: 8,
+  title: '旧車庫・車内ミラー',
+  loc: '旧車庫　車内ミラー',
+  map: 'm72',
+  actors: 'B,104,353,120 P,292,369,120 teen*,668,362,145 teen,762,397,104 tag,500,139~門の外　４人',
+  cue: ['!狩野/殴りかかる', '狩野'],
+  stage: '6.8',
+  history: {
+    removed: [],
+    dropped: [6, 8, 9, 11, 12]
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '将が狩野に殴りかかろうとする。', {talk: false, focus: 'wide'});
+  s.say('狩野', '先生、あっちの子もいいんすか', {talk: true, focus: 'wide'});
+  s.say('', '教員の横に四人。', {talk: false, focus: 'wide'});
+  s.say('', '出席簿の四つの名前に全て丸がついている。', {talk: false, focus: 'wide'});
+  s.say('', '車庫に戻る。', {talk: false, focus: 'wide'});
+  s.battle({
+    id: '6.8',
+    foes: [['teen', '狩野', 60, 7, '殴りかかる']],
+    excluded: []
+  });
+  s.move(590, {
+    focus: 'wide',
+    foe: 'teen',
+    music: 'quiet',
+    takeDown: true
+  });
+  s.say('', '悠介が手下を引き受けると、吉乃は振り向かずに狩野の一撃をかわして反撃する。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 06.09 森 吉乃　下校の列
+Scenario.define({
+  person: 6,
+  chapter: 9,
+  title: '下校の列',
+  loc: '下校の列',
+  map: 'm0',
+  actors: 'H,104,353 J,198,398,74 F,386,411 kid2,480,354,74 tech-,668,362,104 J,762,397,74 cloth,405,338',
+  stage: '6.9',
+  history: {removed: [10], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '購買で憲治に最初の腕章を渡す。', {talk: false, focus: 'wide'});
+  s.say('', '憲治が巻いたのは吉乃の腕。', {talk: false, focus: 'wide'});
+  s.say('', '将の話を聞いた憲治が、自分も居残りを頼んでいたと打ち明ける。', {talk: false, focus: 'wide'});
+  s.say('将', '……父さんが？', {talk: true, focus: 'wide'});
+  s.say('', '自転車のそばでうずくまる憲治に気づき、吉乃の一台が引き返す。', {talk: false, focus: 'wide'});
+  s.say('', '今度は大人が腕章を巻いて先頭に立つ。', {talk: false, focus: 'wide'});
+  s.say('', '門を出た子の後ろへ大人が一人ずつ付く。', {talk: false, focus: 'wide'});
+  s.move(490, {sound: 'bell', place: '別の日　校門'});
+  s.say('陸', '先生がさ、どっちの日がいいって聞いてくれたから。俺と悠太が先に選んだ', {talk: true, focus: 'wide'});
+  s.say('吉乃', '将は明日。今日は父親と、集めた金、返しに行ってる', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 06.10 森 吉乃　二人で過ごす
+Scenario.define({
+  person: 6,
+  chapter: 10,
+  title: '二人で過ごす',
+  loc: '夕方の公園',
+  map: 'park.s',
+  actors: 'H,480,354 F-,198,204',
+  date: [
+    '両手を広げる',
+    '「……もうちょっと、このまま」笑い声が消えても、吉乃の腕はあなたの背中にあった。',
+    '卒業生が描き足すたびに二人で絵に保護膜を塗る。'
+  ],
+  stage: '6.10',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('吉乃', '下で受け止めてくれる？', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['両手を広げる', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「……もうちょっと、このまま」笑い声が消えても、吉乃の腕はあなたの背中にあった。', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '卒業生が描き足すたびに二人で絵に保護膜を塗る。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

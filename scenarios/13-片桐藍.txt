@@ -1,0 +1,333 @@
+// @heroine
+{
+  "person": 13,
+  "book": {
+    "title": "私の死後に発売してください",
+    "entry": {
+      "departure": 900
+    },
+    "request": {
+      "target": "punk",
+      "quest": "路上ライブの邪魔者",
+      "ask": "自販機の前でチンピラがアンプを占領してるの。返してもらえたら、夕方の練習に間に合うわ。",
+      "thanks": "音、ちゃんと出た！　お礼に一曲、好きなのを弾くよ。",
+      "date": "「今度の新曲、夫の前じゃ歌えないんだ。あなたの名前が入ってるから」",
+      "answer": "僕だけに聴かせて",
+      "end": "「じゃあ耳、貸して」藍の声が、すぐそばで震えた。"
+    },
+    "home": {
+      "craft": 2,
+      "object": "古いアコースティックギター",
+      "work": "弾き語りの練習",
+      "result": "歌詞カードに小さく「名前はまだ内緒」とある。",
+      "dish": "トマトスパゲティ",
+      "wake": 640,
+      "morning": 820,
+      "noon": 1115,
+      "afternoon": 1430,
+      "evening": 1745,
+      "sleep": 2335,
+      "am": 4,
+      "pm": "hall",
+      "amText": "ライブの下見",
+      "pmText": "伴奏合わせ",
+      "workLine": "壁が薄いから昼しか弾けないの。今の曲、隣の人の鼻歌で先に覚えられちゃった。"
+    }
+  },
+  "settings": {
+    "layouts": {
+      "13-29": {
+        "n": 13,
+        "i": 29,
+        "head": "夜　管理室",
+        "map": "desk.n",
+        "actors": "H,349,344,114 F-,565,337,114",
+        "cue": "demo"
+      },
+      "13-37": {
+        "n": 13,
+        "i": 37,
+        "head": "翌週　レコード会社・試聴室",
+        "map": "new5",
+        "actors": "J,252,389,89 F,375,398,115 D-,569,384,117",
+        "cue": "contract"
+      },
+      "13-45": {
+        "n": 13,
+        "i": 45,
+        "head": "音楽室",
+        "map": "m42",
+        "actors": "F,258,407,126 J-,404,406,90 H-,713,412,109",
+        "cue": "phoneAi"
+      },
+      "13-60": {
+        "n": 13,
+        "i": 60,
+        "head": "夜　管理室",
+        "map": "desk.n",
+        "actors": "H,349,344,114 F-,565,337,114",
+        "cue": "audio",
+        "cam": [
+          483,
+          252,
+          1.16
+        ]
+      }
+    }
+  }
+}
+
+// @scene 13.01 片桐 藍　音楽室・壁の前
+Scenario.define({
+  person: 13,
+  chapter: 1,
+  title: '音楽室・壁の前',
+  loc: '音楽室　壁の前',
+  map: 'm42',
+  actors: 'H,198,398 F+,386,411 J,574,384,74 w14-,762,397 o6!,480,354,68',
+  cue: ['録音する', 'まだ誰も壁に話しかけていない'],
+  stage: '13.1',
+  history: {removed: [3, 11], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '音楽室で藍が演奏を止める。', {talk: false, focus: 'wide'});
+  s.say('', '壁の向こうの声だけが続きを歌う。', {talk: false, focus: 'wide'});
+  s.say('藍', 'まだ誰にも聴かせてないんですけど', {talk: true, focus: 'partner'});
+  s.say('', '廊下に出て隣の戸を叩く。', {talk: false, focus: 'wide'});
+  s.say('', '桃に頼んで連れ戻し、二人で壁を調べる。', {talk: false, focus: 'wide'});
+  s.say('桃', 'どなた？', {talk: true, focus: 'wide'});
+  s.say('壁の声', 'そちらこそ、どなた？', {
+    talk: true,
+    focus: 'wide',
+    direction: {bubble: ['H', 'confusion']}
+  });
+  s.say('', '悠介が録音を始める。', {talk: false, focus: 'wide'});
+  s.say('', 'まだ誰も話していない間に、絃が近くで鼻歌を歌う。', {talk: false, focus: 'wide'});
+  s.choice('まだ誰も壁に話しかけていない', [['録音する']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 13.02 片桐 藍　音楽室・翌年の夏
+Scenario.define({
+  person: 13,
+  chapter: 2,
+  title: '音楽室・翌年の夏',
+  loc: '音楽室　翌年の夏',
+  map: 'm42.v',
+  actors: 'H,292,369 F-,574,384 w14,104,353 panel,480,154~壁の向こう　来年の夏/追悼放送',
+  stage: '13.2',
+  history: {removed: [8], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '壁の前で今日の日付を伝える。', {talk: false, focus: 'wide'});
+  s.say('', '「音楽室の桃」と「壁の声」の名札で交互に話す。', {talk: false, focus: 'wide'});
+  s.say('', '相手が答えた日付は一年先の夏。', {talk: false, focus: 'wide'});
+  s.say('', '桃に声を確かめてもらう。', {talk: false, focus: 'wide'});
+  s.say('翌年の桃', '去年の日曜に、お店の地下で火事があってね', {talk: true, focus: 'wide'});
+  s.say('', 'ラジオを壁に寄せてもらうと「故・片桐藍さんの遺作です」', {talk: false, focus: 'wide'});
+  s.say('', '前奏で大歓声。', {talk: false, focus: 'wide'});
+  s.say('藍', 'ここから先、まだ書いてない', {talk: true, focus: 'partner'});
+  s.say('', '放送は本人の歌声で最後まで続く。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 13.03 片桐 藍　楽器店・入口
+Scenario.define({
+  person: 13,
+  chapter: 3,
+  title: '楽器店・入口',
+  loc: '楽器店　入口',
+  map: 'm0',
+  actors: 'H+,386,411 guy,668,362,104 spark,520,193,49 ret,524,194,62',
+  cue: ['取り外す', '絃の日記に描かれた看板から火花が出ている'],
+  stage: '13.3',
+  history: {removed: [4, 14, 24], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '柊が予約を取り消したら、予約票に「取消」の印がつく。', {talk: false, focus: 'wide'});
+  s.say('', '音楽室へ戻って壁の桃に火事のことを聞く。', {talk: false, focus: 'wide'});
+  s.say('翌年の桃', '予約？ いつの話？ 藍さんなら、さっきうちにお菓子を買いに来たよ', {talk: true, focus: 'wide'});
+  s.say('藍', 'じゃあ、私……生きてる', {talk: true, focus: 'partner'});
+  s.say('', '桃はさっきの追悼放送を覚えていない。', {talk: false, focus: 'wide'});
+  s.say('', '悠介の携帯には、拍手に続いて藍がまだ作っていない曲を歌うところまで残っている。', {talk: false, focus: 'wide'});
+  s.say('', '音楽室の絃が絵日記を広げている。', {talk: false, focus: 'wide'});
+  s.say('', '「じゃあ、日曜日、地下、空いてる？」。', {talk: false, focus: 'wide'});
+  s.say('', '日付は今度の日曜日。', {talk: false, focus: 'wide'});
+  s.choice('桃が日記に描いた場所を確かめよう。', [['楽器店の裏へ', null, null]]);
+  s.say('', '楽器店の裏口から合鍵で入り、父に弟子入りする自分をもう描いてある。', {talk: false, focus: 'wide'});
+  s.say('', '絵の看板の端に、赤い線が三本。', {talk: false, focus: 'wide'});
+  s.say('悠介', 'これ、電気がついたところ？', {talk: true, focus: 'lead'});
+  s.say('絃', 'ぱちぱちって火が出たとこ。そのとき地下の重いドア、勝手に閉まっちゃったんだよ', {talk: true, focus: 'wide'});
+  s.say('', '柊と店に戻り、火花の出る看板を外す。', {talk: false, focus: 'wide'});
+  s.say('', '合鍵を隠した場所は絃も知っていた。', {talk: false, focus: 'wide'});
+  s.say('', '絃から鍵を預かり、日曜は店を休む。', {talk: false, focus: 'wide'});
+  s.say('', '店の予定表に「日曜 休業」。', {talk: false, focus: 'wide'});
+  s.say('翌年の桃', 'お店？ 今日もやってるよ。藍さん？ いつもの伴奏の仕事', {talk: true, focus: 'wide'});
+  s.say('', '夫婦が笑い合う。', {talk: false, focus: 'wide'});
+  s.say('', '予約金の一部が戻る。', {talk: false, focus: 'wide'});
+  s.choice('絃の日記に描かれた看板から火花が出ている', [['取り外す']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['spark', null]],
+    flash: false
+  });
+  s.say('', 'その夜、藍が管理室に録音の立ち会いを頼みに来る。', {talk: false, focus: 'wide'});
+  s.say('', '謝礼は戻った予約金と同額。', {talk: false, focus: 'wide'});
+  s.say('', '録音室の窓の外にも防音板を立ててほしいという。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 13.04 片桐 藍　管理室・録音
+Scenario.define({
+  person: 13,
+  chapter: 4,
+  title: '管理室・録音',
+  loc: '夜　管理室',
+  map: 'desk.n',
+  actors: 'H,349,344,114 F-,565,337,114',
+  route: [
+    '携帯に残った録音',
+    ['録音の最初から', 6],
+    ['放送から', 5]
+  ],
+  layout: '13-29',
+  stage: 'layout.13.4',
+  history: {removed: [5], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.choice('二通の封筒', [['旧姓で応募したデモを聴く']]);
+  s.move(490, {sound: 'snap'});
+  s.choice('同じ前奏', [['遺品として送ったデモを聴く']]);
+  s.move(640, {layout: '13-60', cut: false});
+  s.say('藍', '壁の向こうじゃ、前奏が始まっただけで、お客さん、わっと言ったの。私が三十年、', {talk: true, focus: 'partner'});
+  s.say('藍', 'ほかの人のために弾いてきたとこでさ', {talk: true, focus: 'partner'});
+  s.move(490, {sound: 'bell'});
+  s.choice('着信', [['スピーカーに切り替える']]);
+  s.say('担当', '遺品の整理で見つけた曲とお聞きしました。作った方には、もう……', {talk: true, focus: 'wide'});
+  s.say('藍', 'はい。もう、亡くなってます', {talk: true, focus: 'partner'});
+  s.say('担当', '来週、うちの試聴会で追悼の一曲として紹介しませんか。反応がよければ、盤にする話もできますよ。', {talk: true, focus: 'wide'});
+  s.say('担当', '最後まで入った音源、ありますか', {talk: true, focus: 'wide'});
+  s.say('藍', '……あります', {talk: true, focus: 'partner'});
+  s.move(490, {sound: 'snap'});
+  s.say('藍', '……聴かせて。あの続き', {talk: true, focus: 'partner'});
+  s.choice('携帯に残った録音', [['録音の最初から', 6], ['放送から', 5]]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 13.05 片桐 藍　追悼試聴会
+Scenario.define({
+  person: 13,
+  chapter: 5,
+  title: '追悼試聴会',
+  loc: '翌週　レコード会社・試聴室',
+  map: 'new5',
+  actors: 'J,252,389,89 F,375,398,115 D-,569,384,117',
+  route: -1,
+  layout: '13-37',
+  opening: {decor: ''},
+  stage: 'layout.13.5',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    decor: ''
+  });
+  s.choice('追悼試聴会', [['絃の歌を最後まで聴く']]);
+  s.say('司会', 'それでは、ご遺族を代表して', {talk: true, focus: 'wide'});
+  s.say('絃', 'お母さん、僕の名前、どこ？', {talk: true, focus: 'wide'});
+  s.choice('プログラム', [['黙禱']]);
+  s.move(490, {sound: 'wood', decor: 'contract'});
+  s.say('担当', 'では、まず、ここにお名前を', {talk: true, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 13.06 片桐 藍　音楽室・録音
+Scenario.define({
+  person: 13,
+  chapter: 6,
+  title: '音楽室・録音',
+  loc: '音楽室　録音',
+  map: 'm42',
+  actors: 'H,292,369 F,480,354 J-,574,384,74 o6!,386,411,71 tag,386,154~録音の冒頭',
+  stage: '13.6',
+  history: {removed: [3, 6, 8], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.choice('携帯の録音', [['再生位置を左端に戻す']]);
+  s.say('絃の声', 'ふん、ふふん……', {talk: true, focus: 'wide'});
+  s.say('藍', 'もう一回、そこ', {talk: true, focus: 'partner'});
+  s.choice('父の留守番電話', [['録音日を確認する']]);
+  s.say('悠介', 'これ、壁の声を録った日より前ですよ', {talk: true, focus: 'lead'});
+  s.say('藍', '絃。お母さん、最初から弾くよ。続き、やってくれる？', {talk: true, focus: 'partner'});
+  s.say('絃', 'うん。もうちょっとゆっくりね', {talk: true, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 13.07 片桐 藍　二人の名前
+Scenario.define({
+  person: 13,
+  chapter: 7,
+  title: '二人の名前',
+  loc: '音楽室',
+  map: 'm42',
+  actors: 'F,258,407,126 J-,404,406,90 H-,713,412,109',
+  layout: '13-45',
+  stage: 'layout.13.7',
+  history: {removed: [2], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.choice('レコード会社', [['担当に電話をかける']]);
+  s.say('藍', 'さっきの話、嘘です。私、生きてます。……あと、作ったの、もう一人います', {talk: true, focus: 'partner'});
+  s.say('藍', 'だから、追悼の話はお断りします', {talk: true, focus: 'partner'});
+  s.say('絃', 'お母さん、椅子が一つ足りないよ', {talk: true, focus: 'wide'});
+  s.say('藍', '桃ちゃんも呼んできてくれる？', {talk: true, focus: 'partner'});
+  s.move(740, {
+    move: [['J', 947, 435]],
+    lanes: {J: -118},
+    order: ['J'],
+    decor: ''
+  });
+  s.choice('藍と絃', [['二人の名前を並べて演奏する']]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 13.08 片桐 藍　二人で過ごす
+Scenario.define({
+  person: 13,
+  chapter: 8,
+  title: '二人で過ごす',
+  loc: '録音のあと',
+  map: 'm42.n',
+  actors: 'H,292,369 F-,574,384 o12,480,354,95',
+  date: [
+    '僕だけに聴かせて',
+    '「じゃあ耳、貸して」藍の声が、すぐそばで震えた。',
+    '藍はあなたに、歌い終わったら客席の照明を点ける役を頼む。'
+  ],
+  stage: '13.8',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('藍', '今度の新曲、夫の前じゃ歌えないんだ。あなたの名前が入ってるから', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['僕だけに聴かせて', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「じゃあ耳、貸して」藍の声が、すぐそばで震えた。', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '藍はあなたに、歌い終わったら客席の照明を点ける役を頼む。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

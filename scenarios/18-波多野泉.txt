@@ -1,0 +1,509 @@
+// @heroine
+{
+  "person": 18,
+  "book": {
+    "title": "お母さんを一本ください",
+    "entry": {
+      "departure": 540
+    },
+    "request": {
+      "target": "flower",
+      "quest": "花壇の名札",
+      "ask": "噴水の南東に植えた花の名札、裏返ってるの。白い面を前に直してきてもらえる？",
+      "thanks": "ありがとう。見に来る人が名前を呼んでくれると、私もうれしくて。",
+      "date": "「私、結婚してからずっと名字か奥さんでね。たまには、下の名前で呼んでほしいな」",
+      "answer": "泉、また二人で会おう",
+      "end": "「うん」返事の後で、泉はあなたの名前をゆっくり呼び返した。"
+    },
+    "home": {
+      "craft": 4,
+      "object": "手書きの花の名札",
+      "work": "苗の名前を書く",
+      "result": "丸い字で花の和名まで添えてある。",
+      "dish": "山菜おこわ",
+      "wake": 535,
+      "morning": 750,
+      "noon": 1040,
+      "afternoon": 1410,
+      "evening": 1655,
+      "sleep": 2145,
+      "am": 13,
+      "pm": 3,
+      "amText": "花の名札を立てる",
+      "pmText": "花壇の見回り",
+      "workLine": "札の文字は大きくしてるの。散歩中の人が、腰をかがめずに読めるようにね。"
+    },
+    "find": "名札を返す。白い面に「マリーゴールド」と書いてある。"
+  },
+  "settings": {
+    "messages": {
+      "mountain": {
+        "residents": {
+          "17": "蜜を塗っておいたの。航平が狙っていた大きなカブトムシ、今朝もういたのよ。"
+        }
+      }
+    }
+  }
+}
+
+// @scene 18.01 波多野 泉　浄水設備・外庭
+Scenario.define({
+  person: 18,
+  chapter: 1,
+  title: '浄水設備・外庭',
+  loc: '浄水設備　外庭',
+  map: 'm80',
+  actors: 'H,198,398 F,292,369 F?,668,362 sign,522,349,80 panel,480,154~学校休んでもまだ/怒ってなかった頃のお母さん',
+  cue: ['めくる', '屋台の注文票の筆跡を調べる'],
+  stage: '18.1',
+  history: {removed: [1, 9], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('泉', '校門で、航平がこの人に抱きついてて', {talk: true, focus: 'partner'});
+  s.say('', '携帯の写真に、いま外庭を横切った女。', {talk: false, focus: 'wide'});
+  s.say('泉', 'あれ、私です。去年の春までの', {talk: true, focus: 'partner'});
+  s.say('', '足跡の先の屋台で注文票をめくる。', {talk: false, focus: 'wide'});
+  s.say('', '「学校休んでもまだ怒ってなかった頃のお母さん」。', {talk: false, focus: 'wide'});
+  s.say('泉', '航平の字だ', {talk: true, focus: 'partner'});
+  s.say('', '足元の土が動く。', {talk: false, focus: 'wide'});
+  s.choice('屋台の注文票の筆跡を調べる', [['めくる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '今の泉に根が巻きつき、足元の土に沈み始める。', {talk: false, focus: 'wide'});
+  s.say('', '隣の客が「なんで二匹いるんだ！」。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 18.02 波多野 泉　屋台の足元
+Scenario.define({
+  person: 18,
+  chapter: 2,
+  title: '屋台の足元',
+  loc: '屋台の足元',
+  map: 'A0',
+  actors: 'H,292,369 guy,762,397,104 dog?,574,384,85 ring,668,362,47 sign!,412,376,70',
+  cue: ['札を抜く', '犬の絵の札と地面の首輪を見比べる'],
+  stage: '18.2',
+  history: {removed: [5], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '客の前には昔飼っていた犬。', {talk: false, focus: 'wide'});
+  s.say('', 'すぐ脇の地面から、今の犬の首輪がのぞく。', {talk: false, focus: 'wide'});
+  s.say('', '犬の絵の木札を抜く。', {talk: false, focus: 'wide'});
+  s.say('', '目の前の犬が花びらにほどけ、首輪ごと今の犬が土の上へ戻る。', {talk: false, focus: 'wide'});
+  s.choice('犬の絵の札と地面の首輪を見比べる', [['札を抜く']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '悠介が泉に絡んだ根をつかむ。', {talk: false, focus: 'wide'});
+  s.say('', '根の先をたどると、花壇で二枚の札が重なっている。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 18.03 波多野 泉　花壇・根元
+Scenario.define({
+  person: 18,
+  chapter: 3,
+  title: '花壇・根元',
+  loc: '花壇　根元',
+  map: 'm80',
+  actors: 'H,198,398 F,292,369 sign,520,377,78 sign,549,357,79',
+  cue: ['抜く', '重なった木札を一枚だけ抜く'],
+  route: [
+    '花壇の鍵を預かった',
+    ['今の航平を迎えに行く', 6],
+    ['花壇を閉める', 4]
+  ],
+  puzzle: [
+    '根元で二枚の札が重なっている',
+    '去年の母を抜く',
+    '五歳の航平を抜く',
+    '泉「そっちは抜かないで！」'
+  ],
+  stage: '18.3',
+  history: {removed: [3, 5], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '上の札は「去年の母」。', {talk: false, focus: 'wide'});
+  s.say('', '下を調べると「五歳の航平 一晩」。', {talk: false, focus: 'wide'});
+  s.say('泉', 'そっちは抜かないで！', {
+    talk: true,
+    focus: 'partner',
+    direction: {bubble: ['F', 'sweat']}
+  });
+  s.label('ask');
+  s.choice('根元で二枚の札が重なっている', [['去年の母を抜く', 'yes'], ['五歳の航平を抜く', 'no']], {solution: 0});
+  s.label('no');
+  s.move(400, {focus: 'wide', sound: 'wood'});
+  s.say('', '泉「そっちは抜かないで！」', {talk: false, focus: 'wide'});
+  s.jump('ask');
+  s.label('yes');
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['sign', null]],
+    flash: false
+  });
+  s.choice('上の札「去年の母」', [['上だけ抜いて泉を引き上げる', null, null]]);
+  s.choice('古い木札　航平　五歳', [['写真を洋に送る', null, null]]);
+  s.say('洋', 'これ、あいつの五歳の誕生日に作ったやつだ。まだ持ってたのか', {talk: true, focus: 'wide'});
+  s.choice('根の先の木札', [['根を切らずに裏返す', null, null]]);
+  s.say('', '「一晩」の下に最近の水曜日の日付が何重にも彫り直してある。泉の字だ。', {talk: false, focus: 'wide'});
+  s.choice('花壇の鍵を預かった', [['今の航平を迎えに行く', 6], ['花壇を閉める', 4]]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 18.04 波多野 泉　校門・放課後
+Scenario.define({
+  person: 18,
+  chapter: 4,
+  title: '校門・放課後',
+  loc: '校門　放課後',
+  map: 'm75',
+  actors: 'kid2-,386,411,74 F?,668,362 flower,574,384,52 flower,668,304,42',
+  cue: ['見送る', '花壇を閉めると去年の母が消える'],
+  stage: '18.4',
+  history: {removed: [4], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '花壇を閉めて鍵を預かる。', {talk: false, focus: 'wide'});
+  s.say('', '校門へ切り替わり、迎えに来ていた去年の母が花びらになる。', {talk: false, focus: 'wide'});
+  s.say('', '航平は一人で帰る。', {talk: false, focus: 'wide'});
+  s.choice('花壇を閉めると去年の母が消える', [['見送る']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 18.05 波多野 泉　翌朝・花壇
+Scenario.define({
+  person: 18,
+  chapter: 5,
+  title: '翌朝・花壇',
+  loc: '翌朝　花壇',
+  map: 'm80',
+  actors: 'H,292,369 F-,574,384 o25!,480,354,51',
+  route: [
+    '小さな長靴の跡',
+    ['鍵を使う', 6],
+    ['今は離れる', 0, 'park']
+  ],
+  stage: '18.5',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '翌朝、花壇に小さな長靴の跡。', {talk: false, focus: 'wide'});
+  s.say('', '鍵で花壇を開ければ次の水曜の便へ進める。', {talk: false, focus: 'wide'});
+  s.choice('小さな長靴の跡', [['鍵を使う', 6], ['今は離れる', 0, 'park']]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 18.06 波多野 泉　昇降口
+Scenario.define({
+  person: 18,
+  chapter: 6,
+  title: '昇降口',
+  loc: '昇降口',
+  map: 'm75',
+  actors: 'H,198,398 F,386,411 kid2,574,384,74',
+  cue: ['声をかける', '今の航平と泉を連れて花壇へ戻る'],
+  stage: '18.6',
+  history: {removed: [6], dropped: []},
+  staging: {lanes: {H: -105}}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {move: [['kid2', 682, 374]]}
+  });
+  s.say('', '泉と校門へ向かう。', {talk: false, focus: 'wide'});
+  s.say('', '昇降口では今の航平が立ち止まり、迎えに来た母の顔を見ている。', {talk: false, focus: 'wide'});
+  s.say('', '航平に声を掛け、二人を連れて花壇へ戻る。', {talk: false, focus: 'wide'});
+  s.choice('二人と花壇に戻った。', [['水曜の午前２時まで待つ', null, null]]);
+  s.say('', '札を残した根の下に階段が開く。', {talk: false, focus: 'wide'});
+  s.choice('今の航平と泉を連れて花壇へ戻る', [['声をかける']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['H', 561, 383]],
+    flash: false
+  });
+  s.say('', '母子がそろっているのを見せてから地下へ降りる。', {talk: false, focus: 'wide'});
+  s.say('', '遠足の点呼が聞こえてくる。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 18.07 波多野 泉　地中の遠足・午前２時
+Scenario.define({
+  person: 18,
+  chapter: 7,
+  title: '地中の遠足・午前２時',
+  loc: '地中の遠足　午前２時',
+  map: 'm59',
+  actors: 'kid2-,104,353,74 H,198,398 F,386,411 J,480,354,74 lil,574,304,74 chef,762,397,104 panel,480,154~帰着予定　＋１時間',
+  stage: '18.7',
+  history: {removed: [12, 16], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '地中の階段を下りると、夜中の二時なのに遠足の列が続いている。', {talk: false, focus: 'wide'});
+  s.say('', '虫を見つけるたびに、五歳の航平が「お母さん」と泉を呼ぶ。', {talk: false, focus: 'wide'});
+  s.say('', '泉はそのたび、しゃがんで一緒に草をのぞく。', {
+    talk: false,
+    focus: 'wide',
+    direction: {gesture: ['F', 'crouch']}
+  });
+  s.say('引率係', '波多野泉さん', {talk: true, focus: 'wide'});
+  s.say('五歳の航平', 'はーい！', {talk: true, focus: 'wide'});
+  s.say('', '泉より先に子供が答える。', {talk: false, focus: 'wide'});
+  s.say('', 'その下に乗車券の裏面が開く。', {talk: false, focus: 'wide'});
+  s.say('', 'お子様のお返事で延長。お申込者ご本人のお返事でお帰り', {talk: false, focus: 'wide'});
+  s.say('', '列の後ろにいる十二歳の航平に話す。', {talk: false, focus: 'wide'});
+  s.say('', '水曜日、お母さんの後、ついて来たんだ。……僕が呼んでも聞こえないくせに、あいつが呼ぶと、', {talk: false, focus: 'wide'});
+  s.say('', '虫だって、何回でも見に行くんだよ', {talk: false, focus: 'wide'});
+  s.say('泉', '五歳のあんたと、一晩だけのつもりだった', {talk: true, focus: 'partner'});
+  s.say('', '注文票をめくる。', {talk: false, focus: 'wide'});
+  s.say('', '迎えの時刻が毎週一時間ずつ早まり、最後の一枚は下校前。', {talk: false, focus: 'wide'});
+  s.say('航平', '玄関でいくら呼んでも、もう聞こえないんだ', {talk: true, focus: 'kid2'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 18.08 波多野 泉　申込口
+Scenario.define({
+  person: 18,
+  chapter: 8,
+  title: '申込口',
+  loc: '申込口',
+  map: 'm59',
+  actors: 'H,198,398 F,292,369 kid2,386,411,74 chef,668,362,104 o21,480,354,74 o21,574,384,74',
+  cue: ['話す', '母子それぞれの注文票を読む'],
+  stage: '18.8',
+  history: {removed: [1, 3, 9], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('泉', 'それで、去年のお母さんを頼んだの？', {talk: true, focus: 'partner'});
+  s.say('航平', 'あの人、五歳の僕のとこに行ったら、もう帰ってこないかもしれないから', {talk: true, focus: 'kid2'});
+  s.say('', '店主が二枚の注文票を並べる。', {talk: false, focus: 'wide'});
+  s.say('', '地上の家に帰るのは洋一人になる。', {talk: false, focus: 'wide'});
+  s.say('', 'バスまで行くと空席は一つ。', {talk: false, focus: 'wide'});
+  s.say('', '引率の列には戻れる。', {talk: false, focus: 'wide'});
+  s.choice('母子それぞれの注文票を読む', [['話す']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 18.09 波多野 泉　バス乗り場
+Scenario.define({
+  person: 18,
+  chapter: 9,
+  title: 'バス乗り場',
+  loc: 'バス乗り場',
+  map: 'm32.v',
+  actors: 'F,198,398 H,386,411 kid2,480,354,74 o15,292,369,64',
+  route: [
+    '空いている席は一つ',
+    ['書かずに点呼の列へ戻る', 12],
+    ['洋の名前で申し込む', 10, 'father']
+  ],
+  stage: '18.9',
+  history: {removed: [3, 7], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', 'バスの前で洋に電話し、母子それぞれの注文と、帰りの席が足りないことを話す。', {talk: false, focus: 'wide'});
+  s.say('洋', '俺の名前で一本、注文入れてくれないか', {talk: true, focus: 'wide'});
+  s.say('泉', '私がいない水曜、何してたの？', {talk: true, focus: 'partner'});
+  s.say('洋', 'お前の分まで弁当こしらえてたよ。あいつ、次は三人で行けるって', {talk: true, focus: 'wide'});
+  s.choice('泉', [['受話器を返してもらう', null, null]]);
+  s.say('悠介', '肩代わりの場合、申込者は最後の乗客が降りるまで運転席を離れられません', {talk: true, focus: 'lead'});
+  s.say('洋', '……水曜の弁当、冷蔵庫の下の段だ', {talk: true, focus: 'wide'});
+  s.move(410, {sound: 'snap'});
+  s.choice('空いている席は一つ', [
+    ['書かずに点呼の列へ戻る', 12],
+    ['洋の名前で申し込む', 10, 'father']
+  ]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 18.10 波多野 泉　自宅・水曜日
+Scenario.define({
+  person: 18,
+  chapter: 10,
+  title: '自宅・水曜日',
+  loc: '自宅　水曜日',
+  map: 'A3',
+  actors: 'F,198,398 kid2,668,362,74 o9,386,411,64 o9,480,354,64 o9,574,384,64',
+  cue: ['調べる', '弁当は三つ。洋だけが帰ってこない'],
+  stage: '18.10',
+  history: {removed: [4], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '父の注文を通す。', {talk: false, focus: 'wide'});
+  s.say('', '母子が帰るとちゃぶ台に三人分の弁当が並ぶ。', {talk: false, focus: 'wide'});
+  s.say('', '次の水曜日、洋が帰って来ない。', {talk: false, focus: 'wide'});
+  s.choice('弁当は三つ。洋だけが帰ってこない', [['調べる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 18.11 波多野 泉　次の便・運転席
+Scenario.define({
+  person: 18,
+  chapter: 11,
+  title: '次の便・運転席',
+  loc: '次の便　運転席',
+  map: 'm73.v',
+  actors: 'H,198,398 F,292,369 kid2,386,411,74 guy!,574,254,104',
+  cue: ['話す', '最後の客を降ろして洋を連れ帰る'],
+  stage: '18.11',
+  history: {removed: [3], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '花壇に落ちた車の鍵を拾い、母子と同じ階段を降りる。', {talk: false, focus: 'wide'});
+  s.say('', '停車中のバスの前へ回ると、運転席に洋がいる。', {talk: false, focus: 'wide'});
+  s.choice('最後の客を降ろして洋を連れ帰る', [['話す']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '客が残る間は席を離れられない。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 18.12 波多野 泉　引率の列
+Scenario.define({
+  person: 18,
+  chapter: 12,
+  title: '引率の列',
+  loc: '引率の列',
+  map: 'm59',
+  actors: 'H,292,369 F-,480,354 J,574,384,74 W,668,362 kid2,762,397,74 sign,391,377,77',
+  stage: '18.12',
+  history: {removed: [6], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '引率の列へ戻り、洋が彫った名札を裏返す。', {talk: false, focus: 'wide'});
+  s.say('', '乗車券にあった「お申込者ご本人」を、日付の古い順に呼ぶ。', {talk: false, focus: 'wide'});
+  s.say('', '泉の名を呼ぶと、また五歳の子が先に「はーい」。', {talk: false, focus: 'wide'});
+  s.say('', '時計の針が動き、席は空かない。', {talk: false, focus: 'wide'});
+  s.say('', '今度は泉のそばへ行く。', {talk: false, focus: 'wide'});
+  s.say('悠介', '波多野泉さん', {talk: true, focus: 'lead'});
+  s.say('', '泉が小さな手を握ったまま「はい」と答える。', {talk: false, focus: 'wide'});
+  s.say('', 'つないでいた手がほどけ、バスの座席に一つ、空席の灯りがつく。', {talk: false, focus: 'wide'});
+  s.say('', 'ほかの親が道を塞ぐ。', {talk: false, focus: 'wide'});
+  s.say('', '「せめて、うちだけは運動会まで待ってくれ」。', {talk: false, focus: 'wide'});
+  s.say('', '泉は列へ戻り、一人ずつ尋ねる。', {talk: false, focus: 'wide'});
+  s.say('', '今日は何時に、誰が帰ってきますか', {talk: false, focus: 'wide'});
+  s.say('', '今日の夕飯の話をした親が、次に自分の名を呼ばれたとき、自分で返事をする。', {talk: false, focus: 'wide'});
+  s.say('', 'そのたびに空席が増える。', {talk: false, focus: 'wide'});
+  s.say('', '最後の札は『去年の母』。', {talk: false, focus: 'wide'});
+  s.say('', '申し込んだのは母親の方ではない。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 18.13 波多野 泉　最後の点呼
+Scenario.define({
+  person: 18,
+  chapter: 13,
+  title: '最後の点呼',
+  loc: '最後の点呼',
+  map: 'm32.v',
+  actors: 'H,292,369 F-,668,362 kid2,480,354,74 J?,762,397,74 sign,384,387,75',
+  cue: ['名前を呼ぶ', '十二歳の航平の返事を待つ'],
+  stage: '18.13',
+  history: {removed: [1, 4], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.choice('十二歳の航平の返事を待つ', [['名前を呼ぶ']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('悠介', '波多野航平さん', {talk: true, focus: 'lead'});
+  s.say('十二歳の航平', '……はい', {talk: true, focus: 'wide'});
+  s.say('', '泉が二枚の札を折る。', {talk: false, focus: 'wide'});
+  s.jump('fatherYes', 'father');
+  s.say('', '最後の席が空いた。泉と航平が階段を上がる。地上で洋が二人を待っていた。', {talk: false, focus: 'wide'});
+  s.jump('fatherEnd');
+  s.label('fatherYes');
+  s.say('', '運転席だけに明かりが残った。', {talk: false, focus: 'wide'});
+  s.choice('最後の一人。', [['運転席の洋を呼ぶ']]);
+  s.say('悠介', '波多野洋さん', {talk: true, focus: 'lead'});
+  s.say('', '返事をした洋が運転席を立つ。今度は三人で階段を上がる。', {talk: false, focus: 'wide'});
+  s.label('fatherEnd');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 18.14 波多野 泉　翌水曜・玄関
+Scenario.define({
+  person: 18,
+  chapter: 14,
+  title: '翌水曜・玄関',
+  loc: '翌水曜　玄関',
+  map: 'm38',
+  actors: 'F,386,411 kid2,574,384,74 sign,223,356,76',
+  stage: '18.14',
+  history: {removed: [1], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('航平', '今日、学校行けたよ', {talk: true, focus: 'kid2'});
+  s.say('', '泉がぱっと喜ぶ。', {talk: false, focus: 'wide'});
+  s.say('航平', 'うそ。ほらね', {talk: true, focus: 'kid2'});
+  s.say('', '次の水曜日、玄関の台にお試しの札。', {talk: false, focus: 'wide'});
+  s.say('', '泉はその前から動かない。', {talk: false, focus: 'wide'});
+  s.say('', '呼び鈴が鳴り、外から今の航平の声がする。', {talk: false, focus: 'wide'});
+  s.say('', '泉が札を置いたまま玄関まで歩き、自分で戸を開ける。', {talk: false, focus: 'wide'});
+  s.say('', '「おかえり」。', {talk: false, focus: 'wide'});
+  s.say('', '敷居の外に今の航平がいる。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 18.15 波多野 泉　二人で過ごす
+Scenario.define({
+  person: 18,
+  chapter: 15,
+  title: '二人で過ごす',
+  loc: '花壇の帰り道',
+  map: 'm80',
+  actors: 'H,386,411 F-,480,354',
+  date: [
+    '泉、また二人で会おう',
+    '「うん」返事の後で、泉はあなたの名前をゆっくり呼び返した。',
+    '花名札の横へ虫の絵を掛ける係を二人で引き受ける。'
+  ],
+  stage: '18.15',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('泉', '私、結婚してからずっと名字か奥さんでね。たまには、下の名前で呼んでほしいな', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['泉、また二人で会おう', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「うん」返事の後で、泉はあなたの名前をゆっくり呼び返した。', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '花名札の横へ虫の絵を掛ける係を二人で引き受ける。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

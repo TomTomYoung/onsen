@@ -1,0 +1,444 @@
+// @heroine
+{
+  "person": 27,
+  "book": {
+    "title": "百人目はうちの女房",
+    "entry": {
+      "departure": 960
+    },
+    "request": {
+      "target": "flower",
+      "quest": "四つ葉のしるし",
+      "ask": "噴水の南東の花壇に四つ葉があったの。摘まずに、小枝で目印を付けてきてほしいな。",
+      "thanks": "これでみんなに見せられる。幸運は分けたほうが長持ちするでしょ？",
+      "date": "「欲張りかな。あなたと過ごす時間だけは、誰にも分けたくない」梢が足を止めた。",
+      "answer": "僕も二人きりがいい",
+      "end": "「よかった」梢は二人の影が重なるところまで近づいた。"
+    },
+    "home": {
+      "craft": 4,
+      "object": "四つ葉の押し花帳",
+      "work": "花を紙に挟む",
+      "result": "薄紙の隙間から四つ葉の輪郭が透けている。",
+      "dish": "野菜のかき揚げ",
+      "wake": 515,
+      "morning": 805,
+      "noon": 1040,
+      "afternoon": 1310,
+      "evening": 1540,
+      "sleep": 2110,
+      "am": "desk",
+      "pm": 1,
+      "amText": "押し花づくり",
+      "pmText": "草花を探す",
+      "workLine": "摘んだのは昨日の風で折れた葉だけ。元気な子は、明日も見に行けるほうがいいでしょ。"
+    },
+    "find": "四つ葉の隣に小枝を立てた。葉が小さく揺れた。"
+  }
+}
+
+// @scene 27.01 今村 梢　高台広場・ベンチ
+Scenario.define({
+  person: 27,
+  chapter: 1,
+  title: '高台広場・ベンチ',
+  loc: '高台広場　ベンチ',
+  map: 'plaza.s',
+  actors: 'H,292,369 F-,668,362 tv,461,210,300,162 wres,434,265,108 teen,535,274,92',
+  cue: ['挑戦する', '中継画面から地下興行の場所を探す'],
+  stage: '27.1',
+  history: {removed: [14, 24], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '梢に話しかけると元セコンドから着信。', {talk: false, focus: 'wide'});
+  s.say('', '「奥さん、今すぐ中継見てくれ。俺が止めに入ったら、控室を追い出された」。', {talk: false, focus: 'wide'});
+  s.say('', '隣のベンチで中継を開く。', {talk: false, focus: 'wide'});
+  s.say('', '「中継 八十七人目」。', {talk: false, focus: 'wide'});
+  s.say('', '先に耕が倒れる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {pose: {teen: 'fall'}}
+  });
+  s.say('', '立ち上がった耕が相手を倒す。', {
+    talk: false,
+    focus: 'wide',
+    direction: {pose: {teen: 'rise', wres: 'fall'}}
+  });
+  s.say('', '床をたたく音が二度。', {talk: false, focus: 'wide'});
+  s.say('相手', '参った', {talk: true, focus: 'wide'});
+  s.move(580, {caption: '試合終了', sound: 'bell'});
+  s.say('', 'ゴングと同時に表示が「試合終了」に替わる。', {talk: false, focus: 'wide'});
+  s.say('', '一拍おき、その文字の下でもう一度だけ耕が踏み込み、打撃音とともに相手が倒れ直す。', {talk: false, focus: 'wide'});
+  s.say('', '梢が夫の携帯に掛ける。', {talk: false, focus: 'wide'});
+  s.say('耕', 'もうちょいで百だ。帰ったら話す', {talk: true, focus: 'wide'});
+  s.say('梢', '今の子、とっくに参ったって言ってたよ', {talk: true, focus: 'partner'});
+  s.say('耕', '……聞こえなかった', {talk: true, focus: 'wide'});
+  s.say('', '背後から次のゴング。', {talk: false, focus: 'wide'});
+  s.say('', '通話が切れる。', {talk: false, focus: 'wide'});
+  s.choice('耕の携帯', [['元セコンドにかけ直す', null, null]]);
+  s.say('梢', 'どこ。今から行く', {talk: true, focus: 'partner'});
+  s.say('元セコンド', '終バスの車庫の下だ。俺も入口にいる。今は登録した組しか入れない', {talk: true, focus: 'wide'});
+  s.say('', '地下会場の住所は非公開。', {talk: false, focus: 'wide'});
+  s.say('', '百人目を決める街頭予選の受付は目の前の広場。', {talk: false, focus: 'wide'});
+  s.choice('中継画面から地下興行の場所を探す', [['挑戦する']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 27.02 今村 梢　受付テント
+Scenario.define({
+  person: 27,
+  chapter: 2,
+  title: '受付テント',
+  loc: '受付テント',
+  map: 'A0',
+  actors: 'F,198,398 H,292,369 suit,574,384,104 p9,480,354,82 panel,480,154~選手　今村梢/セコンド　用務員',
+  cue: ['登録', '百人目の出場枠を懸けて予選へ'],
+  stage: '27.2',
+  history: {removed: [2, 9, 14], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('スタッフ', '九十九人目までは決まってる。最後の一人は予選で決める。あんた、所属は？', {talk: true, focus: 'wide'});
+  s.say('梢', '今はフリー。今村梢', {talk: true, focus: 'partner'});
+  s.say('', '係が立つ。', {talk: false, focus: 'wide'});
+  s.say('梢', '……チャンピオン、失礼しました', {talk: true, focus: 'partner'});
+  s.say('', '運営から地図に最初のピンが届く。', {talk: false, focus: 'wide'});
+  s.say('', '本戦は選手同士の一対一。', {talk: false, focus: 'wide'});
+  s.say('', '選手・今村梢 ／ セコンド・用務員', {talk: false, focus: 'wide'});
+  s.choice('百人目の出場枠を懸けて予選へ', [['登録']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '母の電話に灯から着信。', {talk: false, focus: 'wide'});
+  s.say('', 'お母さん、街頭予選の出場者に名前出てるけど、お父さんの試合、どこまで行ったら止めとく？', {talk: false, focus: 'wide'});
+  s.say('梢', '今日は最後まで録っといて', {talk: true, focus: 'partner'});
+  s.say('', '灯は家のテレビで中継を録画する。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 27.03 今村 梢　予選１・駐輪場
+Scenario.define({
+  person: 27,
+  chapter: 3,
+  title: '予選１・駐輪場',
+  loc: '予選１　駐輪場',
+  map: 'shop.s',
+  actors: 'B,104,353,120 P,292,369,120 wres,668,362,156 teen,856,366,104 bike,480,354,86',
+  cue: ['!自転車使い/全体攻撃/荷台を閉じる', '自転車の荷台'],
+  game: 'trial',
+  trial: 'bikes',
+  stage: '27.3',
+  history: {removed: [11], dropped: [6]}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '赤いテープの中に、廃車を山積みにした男。', {talk: false, focus: 'wide'});
+  s.say('', '相手のセコンドが次々と荷台から自転車を降ろす。', {talk: false, focus: 'wide'});
+  s.say('大男', '好きなの持ってけ。どっちみち俺が投げるけどな', {talk: true, focus: 'wide'});
+  s.choice('予選第１試合', [['赤旗を調べる', null, null]]);
+  s.battle({
+    id: '27.3.bikes',
+    foes: [['wres', '自転車使い']],
+    flags: {wins: 1},
+    solo: 26
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '勝利 １勝', {talk: false, focus: 'wide'});
+  s.say('', '次の地図はコインランドリー裏。', {talk: false, focus: 'wide'});
+  s.say('', '握手に来た相手が脇を押さえている。', {
+    talk: false,
+    focus: 'wide',
+    direction: {
+      move: [
+        ['P', 128, 216],
+        ['wres', 246, 396, 'wres', 129]
+      ]
+    }
+  });
+  s.say('梢', '脇、痛めた？ ごめんね', {talk: true, focus: 'partner'});
+  s.choice('灯からの動画', [['九十一人目の試合を見る', null, null]]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 27.04 今村 梢　予選２・搬入口
+Scenario.define({
+  person: 27,
+  chapter: 4,
+  title: '予選２・搬入口',
+  loc: '予選２　搬入口',
+  map: 'm1',
+  actors: 'H,198,398 F,386,411 teen,574,384,104 suit,762,397,104 path,440,255,655,322',
+  cue: ['台車を動かす', '回復役を離し、投げで構えを崩す'],
+  game: 'trial',
+  trial: 'counterkick',
+  stage: '27.4',
+  history: {removed: [3, 5, 13], dropped: [6]}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '赤旗を調べる。', {talk: false, focus: 'wide'});
+  s.say('', '蹴りの名手が壁を背にして立つ。', {talk: false, focus: 'wide'});
+  s.say('梢', '受けるの、うまいねえ', {talk: true, focus: 'partner'});
+  s.say('悠介', '……楽しそうですね', {talk: true, focus: 'lead'});
+  s.battle({
+    id: '27.4.counterkick',
+    foes: [['teen', '蹴り技の選手']],
+    flags: {wins: 2},
+    solo: 26
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '勝利 ２勝', {talk: false, focus: 'wide'});
+  s.choice('九十六人目', [['床をたたいたところで止める', null, null]]);
+  s.say('灯', '今のもだよ', {talk: true, focus: 'wide'});
+  s.say('梢', '八十七人目の、耕が先に倒されたところ、消さないでね', {talk: true, focus: 'partner'});
+  s.say('灯', 'うん。……お母さん、笑ってるよ', {talk: true, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 27.05 今村 梢　予選３・整備場
+Scenario.define({
+  person: 27,
+  chapter: 5,
+  title: '予選３・整備場',
+  loc: '予選３　整備場',
+  map: 'm8.n',
+  actors: 'H,198,398 suit,292,369,104 F^,480,354,92 wres,574,384,136 guy,668,362,104 panel,480,154~ワン　　ツー',
+  cue: ['肩を上げる', '三つ数えられる前に起き上がる'],
+  game: 'trial',
+  trial: 'qualifier',
+  stage: '27.5',
+  history: {removed: [], dropped: [6]}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '赤旗の前に、耕のセコンドだった男がいる。', {talk: false, focus: 'wide'});
+  s.say('', '「あの電話のあと、昔の相棒が間に合ったんでね。俺たちも出たよ。勝ったほうがあいつを止めよう」。', {talk: false, focus: 'wide'});
+  s.say('', '試合の相手は元タッグ王者の二人。', {talk: false, focus: 'wide'});
+  s.say('', '元セコンドが選手、相棒がセコンド。', {talk: false, focus: 'wide'});
+  s.battle({
+    id: '27.5.qualifier',
+    foes: [['wres', '元セコンド']],
+    flags: {wins: 3, qualifier: 'HP'},
+    solo: 26
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 27.06 今村 梢　車庫・整備用リフト
+Scenario.define({
+  person: 27,
+  chapter: 6,
+  title: '車庫・整備用リフト',
+  loc: '車庫　整備用リフト',
+  map: 'm8.n',
+  actors: 'H,292,369 F-,668,362 pin,480,204 panel,480,154~街頭予選　３勝/次の挑戦者　今村梢',
+  cue: ['地下へ', 'リフトの下に開いた選手入場口へ'],
+  stage: '27.6',
+  history: {removed: [5, 7], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '「３勝」。', {talk: false, focus: 'wide'});
+  s.say('', '車庫の整備用リフトが下り、地下の入場口が開く。', {talk: false, focus: 'wide'});
+  s.say('', '中継は九十九人目の敗退。', {talk: false, focus: 'wide'});
+  s.say('元セコンド', '頼む。あいつを下ろしてくれ', {talk: true, focus: 'wide'});
+  s.say('梢', 'ついでにベルト、もらってくるよ', {talk: true, focus: 'partner'});
+  s.choice('リフトの下に開いた選手入場口へ', [['地下へ']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 27.07 今村 梢　赤コーナー・百人目
+Scenario.define({
+  person: 27,
+  chapter: 7,
+  title: '赤コーナー・百人目',
+  loc: '赤コーナー　百人目',
+  map: 'm68',
+  actors: 'H,292,369 F,104,353 wres,668,362,150',
+  cue: ['水を渡す', '初めて休憩を求めた耕の話を聞く'],
+  stage: '27.7',
+  history: {removed: [8, 10, 14], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', 'リングに耕。', {talk: false, focus: 'wide'});
+  s.say('審判', '最後の挑戦者、今村梢！', {talk: true, focus: 'wide'});
+  s.say('', '耕がすぐコーナーへ戻る。', {talk: false, focus: 'wide'});
+  s.say('審判', '五分くれ', {talk: true, focus: 'wide'});
+  s.say('', '客席「今まで一度も休ませろなんて言わなかったぞ」「逃げるのかよ！」', {talk: false, focus: 'wide'});
+  s.say('', '悠介が水を持って耕のいる赤コーナーに行く。', {talk: false, focus: 'wide'});
+  s.say('耕', 'ひどいよな。こいつとだけは、元気なときにやりたかった', {talk: true, focus: 'wide'});
+  s.say('梢', '私なんか五年も試合してないよ。おあいこにしといて', {talk: true, focus: 'partner'});
+  s.choice('初めて休憩を求めた耕の話を聞く', [['水を渡す']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '水を渡した悠介が自分のコーナーへ戻る。', {talk: false, focus: 'wide'});
+  s.say('梢', 'だからって、さっきの追い打ちは許してないよ。終わったら一緒に病院行くからね', {talk: true, focus: 'partner'});
+  s.choice('用務員が青コーナーに戻った。梢だけで挑む。', [['ゴング', null, null]]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 27.08 今村 梢　地下リング・夫婦戦
+Scenario.define({
+  person: 27,
+  chapter: 8,
+  title: '地下リング・夫婦戦',
+  loc: '地下リング　夫婦戦',
+  map: 'm68',
+  actors: 'F,292,369 wres,574,384,158 H,104,353',
+  cue: ['決定', '打撃を返す構えを崩す'],
+  game: 'ringMatch',
+  stage: '27.8',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '梢と耕がリングの中央で向き合う。', {talk: false, focus: 'wide'});
+  s.say('', '耕が打撃を返す構えを取る。', {talk: false, focus: 'wide'});
+  s.battle({
+    id: '27.8',
+    foes: [['wres', '耕']],
+    solo: 26,
+    flags: {pin: true}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 27.09 今村 梢　地下リング・最後のカウント
+Scenario.define({
+  person: 27,
+  chapter: 9,
+  title: '地下リング・最後のカウント',
+  loc: '地下リング　最後のカウント',
+  map: 'm68',
+  actors: 'F,386,411 wres^,574,384,111 H,104,353 panel,480,154~ワン　　ツー',
+  stage: '27.9',
+  history: {removed: [], dropped: []},
+  staging: {enter: {suit: [480, 600]}}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.move(490, {caption: 'ワン', sound: 'wood'});
+  s.move(500, {caption: 'ツー', sound: 'wood'});
+  s.say('', '三つ目が出る前に床をたたく音が二度。', {talk: false, focus: 'wide'});
+  s.say('耕', '……参った', {talk: true, focus: 'wide'});
+  s.say('', 'その瞬間に梢が一マス離れ、カウントが消える。', {talk: false, focus: 'wide'});
+  s.move(560, {
+    move: [
+      ['F', 366, 365, 'F'],
+      ['suit', 485, 379, 'suit', 110]
+    ],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.move(600, {caption: 'ゴング', sound: 'bell'});
+  s.say('', 'ギブアップ！ 勝者、今村梢！', {talk: false, focus: 'wide'});
+  s.say('', '百人抜き阻止・降参勝ち', {talk: false, focus: 'wide'});
+  s.move(680, {caption: '百人抜き阻止・降参勝ち'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 27.10 今村 梢　八十七人目の病室
+Scenario.define({
+  person: 27,
+  chapter: 10,
+  title: '八十七人目の病室',
+  loc: '八十七人目の病室',
+  map: 'm5',
+  actors: 'H,104,353 F,292,369 wres-,386,411,121 teen,668,362,104',
+  stage: '27.10',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.move(510, {place: '翌日　八十七人目の病室'});
+  s.choice('診察を終えた耕と梢', [['病室の戸を開ける', null, null]]);
+  s.say('耕', '聞こえなかったって言ったけど、嘘です。あんたに一回倒されたのが、悔しくて。すみませんでした', {talk: true, focus: 'wide'});
+  s.say('', '相手はベッドから「俺のときも、聞こえてたのか」とだけ返す。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 27.11 今村 梢　温室・試合の録画
+Scenario.define({
+  person: 27,
+  chapter: 11,
+  title: '温室・試合の録画',
+  loc: '温室　試合の録画',
+  map: 'm58',
+  actors: 'H,198,398 F,386,411 school,668,362,104 o6,480,354,72',
+  stage: '27.11',
+  history: {removed: [5, 8], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '帰宅後、温室で灯が録画を開く。', {talk: false, focus: 'wide'});
+  s.say('', '「百人目 今村梢」。', {talk: false, focus: 'wide'});
+  s.say('', '耕が自分のコーナーへ戻り「五分くれ」。', {talk: false, focus: 'wide'});
+  s.say('灯', 'お母さん、ここで止めていい？', {talk: true, focus: 'wide'});
+  s.say('梢', 'うん', {talk: true, focus: 'partner'});
+  s.say('灯', '勝ったとこじゃなくて？', {
+    talk: true,
+    focus: 'wide',
+    direction: {bubble: ['school', 'question']}
+  });
+  s.say('梢', 'こいつがねえ、試合の前に休ませてくれって言ったの、初めてなんだよ', {talk: true, focus: 'partner'});
+  s.say('', 'ポスターの下に、灯が書き足した一行。', {talk: false, focus: 'wide'});
+  s.say('梢', 'お父さん、お母さん、二人とも一試合目', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 27.12 今村 梢　二人で過ごす
+Scenario.define({
+  person: 27,
+  chapter: 12,
+  title: '二人で過ごす',
+  loc: '温室の帰り道',
+  map: 'm58.s',
+  actors: 'H,386,411 F-,480,354',
+  date: [
+    '僕も二人きりがいい',
+    '「よかった」梢は二人の影が重なるところまで近づいた。',
+    '親子と一緒に四つ葉のハンカチを畳み、運転手たちの休憩所へ届ける。'
+  ],
+  stage: '27.12',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('梢', '欲張りかな。あなたと過ごす時間だけは、誰にも分けたくない', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['僕も二人きりがいい', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「よかった」梢は二人の影が重なるところまで近づいた。', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '親子と一緒に四つ葉のハンカチを畳み、運転手たちの休憩所へ届ける。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

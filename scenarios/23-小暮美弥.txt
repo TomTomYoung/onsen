@@ -1,0 +1,436 @@
+// @heroine
+{
+  "person": 23,
+  "book": {
+    "title": "死んだお客様から先にどうぞ",
+    "entry": {
+      "departure": 1230
+    },
+    "request": {
+      "target": "bath",
+      "quest": "消えた風鈴",
+      "ask": "ひなた湯の暖簾の陰に風鈴があるはずなの。短冊が飛んでないか調べてほしいわ。",
+      "thanks": "短冊が紐に絡んでたのね。聞こえる？　ちゃんと鳴ってる。",
+      "date": "「あの音がしたら、今度は誰を思い出すと思う？」美弥があなたの顔をのぞき込んだ。",
+      "answer": "僕なら、君のことを思い出す",
+      "end": "「困った。お互い、夏じゅう忘れられないね」"
+    },
+    "home": {
+      "craft": 3,
+      "object": "風鈴の短冊",
+      "work": "短冊を彩色",
+      "result": "薄青い短冊に小さな金魚が泳いでいる。",
+      "dish": "そうめんと天ぷら",
+      "wake": 650,
+      "morning": 915,
+      "noon": 1105,
+      "afternoon": 1445,
+      "evening": 1740,
+      "sleep": 2305,
+      "am": "hall",
+      "pm": 15,
+      "amText": "短冊を配る",
+      "pmText": "風鈴の取り付け",
+      "workLine": "短冊を一センチ短くすると、少し強い風でしか鳴らなくなるの。寝室の窓には、このくらい。"
+    },
+    "find": "短冊が紐に絡まっていた。ほどくと風鈴が鳴った。"
+  },
+  "settings": {
+    "layouts": {
+      "23-17": {
+        "n": 23,
+        "i": 17,
+        "head": "映写室　開業記念映画",
+        "map": "m57",
+        "actors": "oldm-,347,355,113 D-,549,395,121",
+        "cue": "film1"
+      },
+      "23-20": {
+        "n": 23,
+        "i": 20,
+        "head": "映写室　開業記念映画",
+        "map": "new6",
+        "actors": "oldm-,612,301,116",
+        "cue": "film2"
+      },
+      "23-23": {
+        "n": 23,
+        "i": 23,
+        "head": "旧館・玄関　自宅と通話中",
+        "map": "m57.n",
+        "actors": "H,242,407,112 F,387,384,117",
+        "cue": "window"
+      },
+      "23-29": {
+        "n": 23,
+        "i": 29,
+        "head": "旧館・玄関　百番の棚",
+        "map": "m57.n",
+        "actors": "H,625,390,112 F,489,399,117 oldm,810,363,115",
+        "cue": "shoe"
+      },
+      "23-38": {
+        "n": 23,
+        "i": 38,
+        "head": "映写室　開業記念映画",
+        "map": "new6",
+        "actors": "oldm-,397,308,119 D-,542,430,121",
+        "cue": "film3"
+      },
+      "23-40": {
+        "n": 23,
+        "i": 40,
+        "head": "映写室　新聞と修繕票",
+        "map": "m56.d",
+        "actors": "H,311,418,106 F-,629,424,107",
+        "cue": "repair"
+      },
+      "23-57": {
+        "n": 23,
+        "i": 57,
+        "head": "旧館　下足棚",
+        "map": "m57.n",
+        "actors": "D,213,354,119 guest,465,386,118 F-,739,404,106",
+        "cue": "handover"
+      }
+    }
+  }
+}
+
+// @scene 23.01 小暮 美弥　旧館・百番の棚
+Scenario.define({
+  person: 23,
+  chapter: 1,
+  title: '旧館・百番の棚',
+  loc: '旧館　百番の棚',
+  map: 'm57.n',
+  actors: 'H,292,369 F-,668,362 o23!,480,354,87 panel,480,154~右靴　９９個/左靴　　１個',
+  cue: ['裏返す', '一つだけ残った左靴の名前を読む'],
+  stage: '23.1',
+  history: {removed: [3], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '閉場後の棚で百番を引く。', {talk: false, focus: 'wide'});
+  s.say('', '右靴が九十九個、左靴は一つ。', {talk: false, focus: 'wide'});
+  s.say('美弥', 'これ、私が縫ったとこ。うちの人のだ', {talk: true, focus: 'partner'});
+  s.move(510, {focus: 'o23', zoom: 1.36});
+  s.choice('一つだけ残った左靴の名前を読む', [['裏返す']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '美弥が自宅に電話する。', {talk: false, focus: 'wide'});
+  s.say('実', '右足だけ、やけに冷たくてね', {talk: true, focus: 'wide'});
+  s.say('', '旧館で悠介が左靴を引くと、実「その階段、気をつけて！」', {talk: false, focus: 'wide'});
+  s.say('', '実には見えないはずの旧館の階段が目の前に続く。', {talk: false, focus: 'wide'});
+  s.say('', '靴を棚に戻し、映写室へ上がる。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 23.02 小暮 美弥　映写室
+Scenario.define({
+  person: 23,
+  chapter: 2,
+  title: '映写室',
+  loc: '映写室　開業記念映画',
+  map: 'm57',
+  actors: 'oldm-,347,355,113 D-,549,395,121',
+  layout: '23-17',
+  stage: 'layout.23.2',
+  history: {removed: [6], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.choice('開業記念映画', [['客の木札を追う']]);
+  s.choice('一番から九十九番', [['映写機の脇の新聞を読む']]);
+  s.say('', '空襲の晩、裏口が崩落。死者九十九人。生存者は下足番一人。', {talk: false, focus: 'wide'});
+  s.choice('翌朝の写真', [['風呂敷を拡大する']]);
+  s.say('', '身元を確かめるため、左を一つずつ町内へ。右は遺族の引き取りまで当館で預かります。', {talk: false, focus: 'wide'});
+  s.say('美弥', '……それで、右ばっかり', {talk: true, focus: 'partner'});
+  s.choice('映画の百番の棚', [['一コマ送る']]);
+  s.cut({ms: 640, layout: '23-20', cut: true});
+  s.choice('百番の仕事用の草履', [['番台の貼り紙を読む']]);
+  s.say('', '最後のお客様がお帰りになるまで、下足番は持ち場を離れないこと。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 23.03 小暮 美弥　玄関・百番の棚
+Scenario.define({
+  person: 23,
+  chapter: 3,
+  title: '玄関・百番の棚',
+  loc: '旧館・玄関　百番の棚',
+  map: 'm57.n',
+  actors: 'H,625,390,112 F,489,399,117 oldm,810,363,115',
+  route: [
+    '実の左靴',
+    ['映写室に戻って二枚の札を調べる', 5],
+    ['左靴を実に届ける', 4, 'exchange']
+  ],
+  layout: '23-29',
+  stage: 'layout.23.3',
+  history: {removed: [4, 12, 17], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.choice('老人が履いている右靴', [['棚の左靴と見比べる']]);
+  s.choice('同じ型の靴', [['自宅に電話する']]);
+  s.cut({ms: 640, layout: '23-23', cut: true});
+  s.say('美弥', 'きのう、避難案内を届けたとき、誰かに会った？', {talk: true, focus: 'partner'});
+  s.say('実', '下足のおじいさん。ちょいと代わってくれませんかって', {talk: true, focus: 'wide'});
+  s.cut({
+    ms: 640,
+    layout: '23-20',
+    cut: true,
+    place: '昨晩　旧館',
+    decor: ''
+  });
+  s.move(740, {move: [['D', 421, 324, 'D', 107]]});
+  s.say('実', '百番の草履を履いて、俺が帳場に入ってさ', {talk: true, focus: 'wide'});
+  s.cut({ms: 640, layout: '23-23', cut: true});
+  s.say('実', 'ちゃんと家に帰ったのになあ。目ぇ閉じると、まだ靴出してるんだよ', {talk: true, focus: 'wide'});
+  s.say('老人', '奥さん、左のほうを。ご主人、片方じゃお困りでしょう', {talk: true, focus: 'oldm'});
+  s.choice('百番', [['左靴を引く']]);
+  s.say('実', 'あれ？ 美弥？', {talk: true, focus: 'wide'});
+  s.choice('百番', [['棚に戻す']]);
+  s.say('美弥', 'そっちも返してください。右のほう', {talk: true, focus: 'partner'});
+  s.cut({ms: 640, layout: '23-29', cut: true});
+  s.say('実の声', '美弥、そっちで風鈴、鳴らしてくれないか。さっきもあれで目ぇ覚めたんだ', {talk: true, focus: 'wide'});
+  s.choice('実の左靴', [
+    ['映写室に戻って二枚の札を調べる', 5],
+    ['左靴を実に届ける', 4, 'exchange']
+  ]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 23.04 小暮 美弥　翌晩・２０時３０分
+Scenario.define({
+  person: 23,
+  chapter: 4,
+  title: '翌晩・２０時３０分',
+  loc: '初夜　自宅の玄関',
+  map: 'm57.v',
+  actors: 'F,315,377 H,183,400',
+  stage: '23.4',
+  history: {removed: [6], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.choice('自宅　玄関', [['風鈴を鳴らす']]);
+  s.move(490, {sound: 'bell'});
+  s.say('実', 'あ、やっと終わった', {talk: true, focus: 'wide'});
+  s.choice('玄関', [['左靴を置く']]);
+  s.move(490, {
+    sound: 'wood',
+    place: '翌晩　20:30　旧館',
+    move: [['D', 525, 307, 'D?', 110]]
+  });
+  s.say('美弥', '今、うちで寝たとこなのに', {talk: true, focus: 'partner'});
+  s.choice('自宅に電話する', [['呼び出し音を聞く']]);
+  s.move(490, {sound: 'bell'});
+  s.say('美弥', '左靴がない。……濡れた足跡、外へ続いてる', {talk: true, focus: 'partner'});
+  s.choice('旧館', [['映写室へ戻る']]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 23.05 小暮 美弥　開業記念映画の続き
+Scenario.define({
+  person: 23,
+  chapter: 5,
+  title: '開業記念映画の続き',
+  loc: '映写室　開業記念映画',
+  map: 'new6',
+  actors: 'oldm-,397,308,119 D-,542,430,121',
+  route: {exchange: 6, default: 7},
+  layout: '23-38',
+  stage: 'layout.23.5',
+  history: {removed: [5], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.choice('列の最後の男', [['二枚目の札で止める']]);
+  s.say('映画の字幕', 'また来月、幅を直しましょう', {talk: true, focus: 'wide'});
+  s.choice('修繕台の引き出し', [['新聞の写真と修繕票を並べる']]);
+  s.cut({ms: 640, layout: '23-40', cut: true});
+  s.say('美弥', '左だけ幅が広い。ここの白い継ぎも……', {talk: true, focus: 'partner'});
+  s.say('美弥', 'あの人、あの日、よそのお母さんの靴を履いて、客を置いて逃げたんだ', {talk: true, focus: 'partner'});
+  s.choice('返却簿', [['受取の印がない最後の一行を見る']]);
+  s.say('美弥', 'うちの人、あの一足がないから、いつまでも仕事が終わらないんだ', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 23.06 小暮 美弥　旧宅・濡れた靴跡
+Scenario.define({
+  person: 23,
+  chapter: 6,
+  title: '旧宅・濡れた靴跡',
+  loc: '旧宅　濡れた靴跡',
+  map: 'm3.n',
+  actors: 'H,170,399 F,368,377 oldm,612,346 o23,703,348,77',
+  route: 8,
+  stage: '23.6',
+  history: {removed: [2], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.choice('濡れた足跡の終点', [['戸を開ける']]);
+  s.say('美弥', '実の靴、両方履いてる。磨いてるのは……あの人のお母さんの靴', {talk: true, focus: 'partner'});
+  s.choice('美弥', [['風鈴を鳴らす']]);
+  s.move(490, {sound: 'bell'});
+  s.choice('母の靴', [['老人に付き添って旧館へ戻る']]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 23.07 小暮 美弥　旧宅・初夜
+Scenario.define({
+  person: 23,
+  chapter: 7,
+  title: '旧宅・初夜',
+  loc: '旧宅　初夜',
+  map: 'm3',
+  actors: 'H,198,398 F,292,369 o23,480,354,86 o18,574,384,78',
+  stage: '23.7',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.choice('新聞の住所', [['旧宅へ向かう']]);
+  s.choice('左右の幅の違う一足', [['修繕票と合わせる']]);
+  s.choice('母の靴', [['旧館の老人に預ける']]);
+  s.say('老人', 'あの人たちの後ろに並ぶと、足が動かなくなるんだ', {talk: true, focus: 'oldm'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 23.08 小暮 美弥　旧館の階段
+Scenario.define({
+  person: 23,
+  chapter: 8,
+  title: '旧館の階段',
+  loc: '旧館の階段',
+  map: 'm36.n',
+  actors: 'F,212,386 oldm,401,358 guest,656,356',
+  stage: '23.8',
+  history: {removed: [2, 4], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.jump('line', '!exchange');
+  s.say('老人', '毎晩、ここまでは来られるんです', {talk: true, focus: 'oldm'});
+  s.say('美弥', 'じゃ、こっちへ取りに来てもらいましょ', {talk: true, focus: 'partner'});
+  s.label('line');
+  s.say('客', 'お先にどうぞ', {talk: true, focus: 'wide'});
+  s.choice('美弥', [['風鈴を鳴らす']]);
+  s.move(490, {sound: 'bell'});
+  s.jump('awake', 'exchange');
+  s.say('実の声', 'はいよ', {talk: true, focus: 'wide'});
+  s.label('awake');
+  s.cut({ms: 640, layout: '23-57', cut: true});
+  s.choice('実', [['一人目の札を受け取る']]);
+  s.choice('下足棚', [['同じ番号の右靴を出す']]);
+  s.choice('左靴と右靴', [['爪先を外にそろえる']]);
+  s.move(490, {sound: 'wood'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 23.09 小暮 美弥　旧館・最後の客
+Scenario.define({
+  person: 23,
+  chapter: 9,
+  title: '旧館・最後の客',
+  loc: '旧館　下足棚',
+  map: 'm57.n',
+  actors: 'D,213,354,119 guest,465,386,118 F-,739,404,106',
+  layout: '23-57',
+  route: 10,
+  stage: 'layout.23.9',
+  history: {removed: [], dropped: []},
+  staging: {
+    enter: {oldm: [-87, 299]},
+    lanes: {oldm: -110}
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.choice('実', [['最後の右靴を渡す']]);
+  s.say('客', '母の分も、いいですか', {talk: true, focus: 'wide'});
+  s.move(740, {
+    move: [['oldm', 345, 356, 'oldm', 113]]
+  });
+  s.choice('下足番', [
+    ['客の後ろへ回る', 'serve'],
+    ['出口へ歩く', 'door']
+  ]);
+  s.label('door');
+  s.say('老人', '……まだ、一人、残ってる', {talk: true, focus: 'oldm'});
+  s.choice('出口', [['客の後ろへ戻る']]);
+  s.label('serve');
+  s.say('老人', 'いつも最後に並んでくださるんです。二足出すのは手間だろうって', {talk: true, focus: 'oldm'});
+  s.choice('開いた鞄', [['修繕靴を渡す']]);
+  s.say('老人', '……お待たせしました', {talk: true, focus: 'oldm'});
+  s.move(740, {move: [['guest', 1011, 391]]});
+  s.jump('both', 'exchange');
+  s.choice('百番の棚に左の靴が残っている。', [['実が左靴を取る']]);
+  s.choice('下足番', [['右靴を実に返す']]);
+  s.jump('close');
+  s.label('both');
+  s.choice('両方の靴', [['脱いで実に返す']]);
+  s.label('close');
+  s.move(740, {move: [['F', 1084, 427]]});
+  s.move(360, {move: [['D', 204, 458]]});
+  s.move(1190, {move: [['D', 1024, 460]]});
+  s.choice('下足番', [['空になった棚を閉める']]);
+  s.move(1410, {move: [['oldm', 1024, 324]]});
+  s.move(920, {
+    move: [
+      ['oldm', null],
+      ['F', null],
+      ['D', null],
+      ['guest', null]
+    ],
+    decor: ''
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 23.10 小暮 美弥　翌朝・玄関
+Scenario.define({
+  person: 23,
+  chapter: 10,
+  title: '翌朝・玄関',
+  loc: '翌朝　玄関',
+  map: 'flat',
+  actors: 'F,312,355 D,551,351',
+  stage: '23.10',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.choice('翌朝　玄関', [['実の右足、左足を確かめる']]);
+  s.say('実', '……今日は、早く帰るから', {talk: true, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 23.11 小暮 美弥　二人で過ごす
+Scenario.define({
+  person: 23,
+  chapter: 11,
+  title: '二人で過ごす',
+  loc: '風鈴の下',
+  map: 'lobby',
+  actors: 'H,292,369 F-,574,384 o22,480,154,87',
+  date: [
+    '僕は……美弥さんを思い出します',
+    '「困った。お互い、夏じゅう忘れられないね」',
+    '二人で音の出ないガラス飾りを作り、夫に枕元へ掛けてもらう。'
+  ],
+  stage: '23.11',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('美弥', 'あの音がしたら、今度は誰を思い出すと思う？', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['僕は……美弥さんを思い出します', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「困った。お互い、夏じゅう忘れられないね」', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '二人で音の出ないガラス飾りを作り、夫に枕元へ掛けてもらう。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

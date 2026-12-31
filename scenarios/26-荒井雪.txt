@@ -1,0 +1,820 @@
+// @heroine
+{
+  "person": 26,
+  "book": {
+    "title": "抜け忍、娘の店へ行く",
+    "entry": {
+      "departure": 510
+    },
+    "request": {
+      "target": "bike",
+      "quest": "自転車の鍵",
+      "ask": "駐輪場の赤い自転車、鍵を抜き忘れたかもしれない。見てきてくれたら助かるよ。",
+      "thanks": "やっぱり挿したままか。今度はこの大きな鈴を付けとこう。",
+      "date": "「私が歩くと鈴でわかるって？　あなたの足音なら鈴がなくてもわかるよ」",
+      "answer": "僕を待っててくれたんだね",
+      "end": "「うん。ずっと前からね」小さな鈴が一度だけ鳴った。"
+    },
+    "home": {
+      "craft": 6,
+      "object": "鈴のついた鍵束",
+      "work": "鍵の調整",
+      "result": "自転車の予備の鍵に新しい鈴が付いた。",
+      "dish": "しょうが焼き",
+      "wake": 540,
+      "morning": 750,
+      "noon": 1045,
+      "afternoon": 1345,
+      "evening": 1610,
+      "sleep": 2140,
+      "am": 9,
+      "pm": "hall",
+      "amText": "駐輪場の整理",
+      "pmText": "落とし物当番",
+      "workLine": "この鈴、小さすぎると思ったけど、鍵を落としたときにはちょうどいい音がするよ。"
+    },
+    "find": "赤い自転車に挿したままの鍵を抜いて預かった。"
+  },
+  "settings": {
+    "messages": {
+      "games": {
+        "forts": {
+          "ask": "番所　体力回復　／　次の行き先は？",
+          "ask2": "　済",
+          "ask3": "　近道",
+          "ask4": "　未",
+          "opt": "中庭へ戻る"
+        },
+        "fortEntry": {
+          "ask": "　番所への近道を開けた。",
+          "ask2": "撃破　",
+          "opt": "先へ進む",
+          "opt2": "番所に戻る"
+        },
+        "common": {
+          "forts": "東・影御殿",
+          "forts2": "西・二天島",
+          "forts3": "南・十文字槍堂",
+          "forts4": "北・安土城"
+        }
+      },
+      "trials": {
+        "shadow": {
+          "msg": "灯りと反対側に影が伸びる。鍵穴に悠介の影を重ねよう。",
+          "msg2": "左穴　",
+          "msg3": "白",
+          "msg4": "黒",
+          "msg5": "右穴　",
+          "text": "左の灯り",
+          "text2": "右の灯り",
+          "next": "襖が開いた。十兵衛「一人で二人斬れる。試してみようか」",
+          "msg6": "影に刺さった刀を外さなければ動けない。",
+          "msg7": "十兵衛",
+          "msg8": "影に刀",
+          "msg9": "影から解放",
+          "text3": "影に刀が刺さった！　狙えるのは十兵衛と影の刀。",
+          "act": "行灯を消す",
+          "next2": "刀が影から抜けた！",
+          "act2": "影の刀を壊す",
+          "next3": "刀を砕いた！"
+        },
+        "spear": {
+          "msg": "槍は同じ紋の出口に出る。鐘を移して稽古槍で試そう。",
+          "msg2": "左の鐘　",
+          "msg3": "鳴",
+          "msg4": "静",
+          "msg5": "右の鐘　",
+          "text": "月",
+          "text2": "星",
+          "text3": "松",
+          "text4": "鶴",
+          "act": "の穴",
+          "text5": "入口の紋　月・星　　出口の紋　松・月・鶴・星",
+          "msg6": "選んだ紋に鐘を移した。",
+          "msg7": "移動先　",
+          "msg8": "月星松鶴",
+          "act2": "稽古槍を入れる",
+          "next": "二つの鐘が鳴った。胤舜「この堂で、まだ一度も背を取られたことがない」",
+          "next2": "鐘が鳴った！",
+          "next3": "もう一つの紋を確認しよう。",
+          "move": "鐘を動かす",
+          "msg9": "胤舜「この堂で、まだ一度も背を取られたことがない」",
+          "msg10": "回転壁",
+          "msg11": "正面",
+          "msg12": "背後",
+          "text6": "胤舜が槍を穴に差し込む！",
+          "act3": "回転壁を回す",
+          "next4": "自分の槍が背後から出た！"
+        },
+        "castle": {
+          "terrain": "三の丸",
+          "terrain2": "二の丸",
+          "terrain3": "天守前",
+          "terrain4": "斉射停止",
+          "terrain5": "城投げ",
+          "terrain6": "城門前",
+          "terrain7": "勝利",
+          "labels": "櫓",
+          "labels2": "砲台",
+          "labels3": "鉄砲隊",
+          "labels4": "信長",
+          "labels5": "天守",
+          "labels6": "北　制圧",
+          "text": "北・安土城　",
+          "msg": "階段が届かない。太鼓で櫓を動かそう。",
+          "msg2": "堀の向こうの砲台が道を塞いでいる。",
+          "msg3": "信長「よい体じゃ。もう鉄砲を運ばせるに及ばん」",
+          "msg4": "斉射が止まった。信長が構える！",
+          "msg5": "信長「天守を団地に投げる！」",
+          "msg6": "天守が本丸に落ち、太鼓が壊れた。信長が城門に降りてくる！",
+          "msg7": "城門前で信長を倒した。北の足軽が消えていく。",
+          "msg8": "落下まで ",
+          "msg9": " 手",
+          "msg10": "太鼓　破壊",
+          "msg11": "太鼓　使用可",
+          "act": "を空き地へ",
+          "next": "櫓の屋根が橋になった。二の丸の砲台を移そう。",
+          "hint": "を堀へ",
+          "hint2": "高さが足りない。空き地なら橋が架かる。",
+          "text2": "鉄砲隊の斉射！　太鼓で鉄砲隊をどこに戻す？",
+          "act2": "堀",
+          "hint3": "空き地",
+          "hint4": "そこからはまだ射線が通っている。",
+          "text3": "落とし先　団地　／　太鼓で行き先を変えられる",
+          "act3": "無人の本丸へ",
+          "text4": "団地に残す",
+          "text5": "待つ",
+          "act4": "間に合わなかった。落下予告から再開。",
+          "act5": "天守が団地へ迫る。残り ",
+          "act6": " 手！",
+          "act7": "番所へ戻る"
+        },
+        "draw": {
+          "text10": "本丸　無人",
+          "text11": "団地"
+        }
+      }
+    },
+    "records": {
+      "fort": {
+        "bit": "forts",
+        "first": 12
+      }
+    }
+  }
+}
+
+// @scene 26.01 荒井 雪　結の店・防犯映像
+Scenario.define({
+  person: 26,
+  chapter: 1,
+  title: '結の店・防犯映像',
+  loc: '結の店　防犯映像',
+  map: 'm55.past',
+  actors: 'ninja,292,369,109 red,480,354,118 ninja,668,362,111 gor,856,366,151 o6,104,353,72',
+  cue: ['コマ送り', '雪に四人の忍びを見分けてもらう'],
+  stage: '26.1',
+  history: {
+    removed: [4, 12, 14, 16, 21],
+    dropped: []
+  }
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {
+      move: [
+        ['ninja', -75, 369],
+        ['red', 478, -44],
+        ['ninja_2', 1050, 366],
+        ['gor', 1080, 368]
+      ]
+    }
+  });
+  s.say('', 'ゴミ捨て場の保留棚に、鈴のついた開業祝いの包み。', {talk: false, focus: 'wide'});
+  s.say('', '「未開封につき本人確認」の紙が貼ってある。', {talk: false, focus: 'wide'});
+  s.say('', '宛名の「結 錠前店」に線が引かれ、「受取辞退」とある。', {talk: false, focus: 'wide'});
+  s.say('雪', '私が今朝、ここに捨てたの。……まだ持っていかれてなくて、よかった', {talk: true, focus: 'partner'});
+  s.say('', '渡すと雪の電話が鳴る。', {talk: false, focus: 'wide'});
+  s.say('結', '雪さん？ 今、店に……', {talk: true, focus: 'wide'});
+  s.say('', '戸の割れる音で切れる。', {talk: false, focus: 'wide'});
+  s.say('雪', 'ここの角です。来てもらえますか', {talk: true, focus: 'partner'});
+  s.say('', '黒装束の三人が結を囲む。', {
+    talk: false,
+    focus: 'wide',
+    direction: {
+      move: [
+        ['ninja', 292, 369],
+        ['red', 480, 354],
+        ['ninja_2', 668, 362]
+      ]
+    }
+  });
+  s.say('', '裏口の戸が枠ごと引き抜かれ、鉢巻きをしたゴリラが結を抱えて出ていく。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['gor', 856, 366]]}
+  });
+  s.say('悠介', '……三人と、ゴリラですか', {talk: true, focus: 'lead'});
+  s.say('雪', '四人。あの子、私と同じ師匠に習ったの。いちばん強いよ', {talk: true, focus: 'partner'});
+  s.choice('雪に四人の忍びを見分けてもらう', [['コマ送り']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '残された巻物を開く。', {talk: false, focus: 'wide'});
+  s.say('', '「抜け忍、雪を誅す。日没、山砦にて娘を魔界転生の贄とする」。', {talk: false, focus: 'wide'});
+  s.say('雪', '私を始末するのに、二十年も待ったんだ', {talk: true, focus: 'partner'});
+  s.say('', '悠介が誘拐を通報する。', {talk: false, focus: 'wide'});
+  s.say('', '剛への電話は留守番電話になる。', {talk: false, focus: 'wide'});
+  s.say('', '雪が巻物を閉じる。', {talk: false, focus: 'wide'});
+  s.say('', '「砦へ入る道、一つだけ残ってる」。', {talk: false, focus: 'wide'});
+  s.say('雪', 'ここ、両手を使わないと開かないの', {talk: true, focus: 'partner'});
+  s.say('', '古い取っ手を二つ調べる。', {talk: false, focus: 'wide'});
+  s.say('雪', '前に開けたときは、向こうで結が泣いててさ', {talk: true, focus: 'partner'});
+  s.say('', '「二十年前 山砦」。', {talk: false, focus: 'wide'});
+  s.say('', '赤ん坊を抱いた剛が戸の前で立ち止まる。', {talk: false, focus: 'wide'});
+  s.say('', '「雪、開けてくれ。両手がふさがってる」。', {talk: false, focus: 'wide'});
+  s.say('', '現在の岩壁で同じ戸が開く。', {talk: false, focus: 'wide'});
+  s.say('雪', '結が生まれた晩、里があの子を次の忍びにするって迎えに来てね。三人で、ここから逃げたの', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 26.02 荒井 雪　山砦・北の格子
+Scenario.define({
+  person: 26,
+  chapter: 2,
+  title: '山砦・北の格子',
+  loc: '山砦　北の格子',
+  map: 'm64',
+  actors: 'H,198,398 F,292,369 school,574,254,104 door,569,336,140 panel,480,154~外錠　４つ/内錠　結が担当',
+  cue: ['調べる', '格子の内と外から別々の錠を外す'],
+  stage: '26.2',
+  history: {removed: [4, 13], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '北の格子を調べる。', {talk: false, focus: 'wide'});
+  s.say('', '奥に結が立つ。', {talk: false, focus: 'wide'});
+  s.say('結', '外に鍵穴いくつあります？', {talk: true, focus: 'wide'});
+  s.say('雪', '四つ', {talk: true, focus: 'partner'});
+  s.say('結', '内側にも一つ。そっちは頼みます', {talk: true, focus: 'wide'});
+  s.say('', '門番の夜叉丸が現れ、外錠の一つを指す。', {talk: false, focus: 'wide'});
+  s.say('夜叉丸', '俺を斬れば一つ開く。残りも同じよ。お前と娘、どっちが先に死ぬかな', {talk: true, focus: 'wide'});
+  s.say('', '雪が錠を調べる。', {talk: false, focus: 'wide'});
+  s.say('', '金具の代わりに夜叉丸の名が彫られている。', {talk: false, focus: 'wide'});
+  s.say('雪', '……命を錠前にしたの。そこまでして私を殺したい？', {talk: true, focus: 'partner'});
+  s.say('', '東の影絵座へ夜叉丸が入る。', {talk: false, focus: 'wide'});
+  s.choice('格子の内と外から別々の錠を外す', [['調べる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 26.03 荒井 雪　東・影絵座
+Scenario.define({
+  person: 26,
+  chapter: 3,
+  title: '東・影絵座',
+  loc: '東　影絵座',
+  map: 'm65.d',
+  actors: 'shade,296,361 B,104,353,120 P,292,369,120 lamp,480,354 ret,480,321,42 red,668,362,152',
+  cue: ['!夜叉丸/影縛り/たたかう', '行灯'],
+  game: 'trial',
+  trial: 'lantern',
+  stage: '26.3',
+  history: {removed: [2], dropped: [4]}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '障子に黒い人影。', {talk: false, focus: 'wide'});
+  s.say('雪', '影縫いだ。私、あんたを斬っちまう。灯りを消して！', {talk: true, focus: 'partner'});
+  s.battle({
+    id: '26.3.lantern',
+    foes: [['red', '夜叉丸']],
+    objective: '行灯',
+    flags: {locks: 1}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '中庭に戻ると一つ目の外錠が落ちている。', {talk: false, focus: 'wide'});
+  s.say('', '東の皿だけに火が入り、夜叉丸の影の印が浮かぶ。', {talk: false, focus: 'wide'});
+  s.say('結', 'そっち、何したんですか。奥、火がついた', {talk: true, focus: 'wide'});
+  s.say('', '西の間から同じ顔の男が二人出てくる。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 26.04 荒井 雪　西・合わせ鏡の間
+Scenario.define({
+  person: 26,
+  chapter: 4,
+  title: '西・合わせ鏡の間',
+  loc: '西　合わせ鏡の間',
+  map: 'm65',
+  actors: 'B,104,353,120 P,292,369,120 mirror,710,335 ninja-,574,384,139 ninja,762,397,139 lasso,664,374,177,44',
+  cue: ['!右近/分裂/仕切りを上げる', '仕切り'],
+  game: 'trial',
+  trial: 'mirrors',
+  stage: '26.4',
+  history: {removed: [3], dropped: [6]}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '右の男「お前を斬るのは俺だ」', {talk: false, focus: 'wide'});
+  s.say('', '左の男「どっちの俺だ？」', {talk: false, focus: 'wide'});
+  s.say('雪', '一人だよ。片方さえ生きてりゃ、また二人になる', {talk: true, focus: 'partner'});
+  s.say('', '右近が左右に分かれ、二人で道を塞ぐ。', {talk: false, focus: 'wide'});
+  s.battle({
+    id: '26.4.mirrors',
+    foes: [['ninja', '右近Ａ'], ['ninja', '右近Ｂ']],
+    objective: '仕切り',
+    flags: {locks: 2, innerOpen: true}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '二体が一つの亡骸に戻る。', {talk: false, focus: 'wide'});
+  s.say('', '外錠は一つだけ落ち、二つ目が灯る。', {talk: false, focus: 'wide'});
+  s.say('', '結が「こっちは開いた」と内錠を外す。', {talk: false, focus: 'wide'});
+  s.say('', '格子の下を槍の穂が横切り、南の廊下へ引っ込む。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 26.05 荒井 雪　南・長廊下
+Scenario.define({
+  person: 26,
+  chapter: 5,
+  title: '南・長廊下',
+  loc: '南　長廊下',
+  map: 'm3',
+  actors: 'H,198,398 F,292,369 hole,707,373,97 path,720,349,257,357 ret,487,351,43',
+  cue: ['落とし戸を下ろす', '床下の槍が敷居を通る時を狙う'],
+  game: 'trial',
+  trial: 'trap',
+  stage: '26.5',
+  history: {removed: [2], dropped: [5]}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '槍蔵が畳を一枚起こして潜る。', {talk: false, focus: 'wide'});
+  s.say('雪', 'この廊下、端と端をつないでる。いくら追っても後ろだよ', {talk: true, focus: 'partner'});
+  s.say('', '両端の床に同じ紋。', {talk: false, focus: 'wide'});
+  s.battle({
+    id: '26.5.trap',
+    foes: [['ninja', '槍蔵']],
+    objective: '落とし戸',
+    flags: {locks: 3}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '四つの皿に影、鏡、槍の順で三つの火。', {talk: false, focus: 'wide'});
+  s.say('', '北の皿だけが暗い。', {talk: false, focus: 'wide'});
+  s.say('', '中庭の北門が枠ごと消え、背後に落ちる。', {talk: false, focus: 'wide'});
+  s.say('雪', '大膳。昔は犬小屋がやっとだったのに', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 26.06 荒井 雪　北・中庭
+Scenario.define({
+  person: 26,
+  chapter: 6,
+  title: '北・中庭',
+  loc: '北　中庭',
+  map: 'm63',
+  actors: 'H,198,398 F,292,369 drum,386,411 gor,574,384,179',
+  cue: ['太鼓を鳴らす', '投げるものを切り替える'],
+  game: 'trial',
+  trial: 'drum',
+  stage: '26.6',
+  history: {removed: [4], dropped: [7]}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '鉢巻きのゴリラが門の上にいる。', {talk: false, focus: 'wide'});
+  s.say('', '「忍法・城投げ 猿飛大膳」。', {talk: false, focus: 'wide'});
+  s.say('', '大膳が太鼓を一つ鳴らす。', {talk: false, focus: 'wide'});
+  s.say('雪', '次は牢を投げる気だ。あいつの太鼓、こっちで鳴らして！', {
+    talk: true,
+    focus: 'partner',
+    direction: {bubble: ['F', 'idea']}
+  });
+  s.say('', '悠介は太鼓の隣にいる。', {talk: false, focus: 'wide'});
+  s.battle({
+    id: '26.6.drum',
+    foes: [['gor', '猿飛大膳']],
+    objective: '太鼓',
+    flags: {locks: 4}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '大膳が倒れ、最後の外錠が落ちる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {pose: {gor: 'fall'}}
+  });
+  s.say('', '四つの火が揃う。', {talk: false, focus: 'wide'});
+  s.say('結', 'そいつだよ！ 私をあそこへ入れたの', {talk: true, focus: 'wide'});
+  s.say('', '帰り道を塞いでいるのは、夫の剛だ。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 26.07 荒井 雪　牢の前
+Scenario.define({
+  person: 26,
+  chapter: 7,
+  title: '牢の前',
+  loc: '牢の前',
+  map: 'm63.s',
+  actors: 'H,198,398 school,292,369,104 F,480,354 ninja,668,362,144',
+  stage: '26.7',
+  history: {removed: [4], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('結', 'これ、格子の内側に貼ってありました', {talk: true, focus: 'wide'});
+  s.say('', '術封じの札を受け取る。', {talk: false, focus: 'wide'});
+  s.say('剛', '御苦労。抜け忍の始末は、頭の俺がつける', {talk: true, focus: 'guy'});
+  s.say('雪', 'いつから？', {talk: true, focus: 'partner'});
+  s.say('剛', '先代が死んだ年だ。お前が店を借りてきた年だよ', {talk: true, focus: 'guy'});
+  s.say('雪', '……一緒に、逃げたんだよ。私たち', {talk: true, focus: 'partner'});
+  s.say('剛', 'お前の兄貴のうちに結を預けた晩、俺は一人でここへ戻った。結を放っといてくれって、先代に頭を下げに', {talk: true, focus: 'guy'});
+  s.say('雪', '……それで、あんた、夜になると出てったの', {talk: true, focus: 'partner'});
+  s.say('剛', '一仕事するたびに一年、待ってもらえた。先代が死んで俺が頭になった日、真っ先にやったのが、', {talk: true, focus: 'guy'});
+  s.say('剛', '結の名を帳面から消すことだ', {talk: true, focus: 'guy'});
+  s.say('雪', 'じゃ、どうして迎えに来なかったの', {talk: true, focus: 'partner'});
+  s.say('剛', '一人足りません、代わりはどこの子にしますかって聞かれてな。俺が一軒指さしたら、', {talk: true, focus: 'guy'});
+  s.say('剛', 'その晩のうちに連れてきたよ。……あんなに苦労して逃げたのに、座るとこを一つ替えりゃ、', {talk: true, focus: 'guy'});
+  s.say('剛', 'こんなに簡単なんだ', {talk: true, focus: 'guy'});
+  s.say('結', 'その子は？', {talk: true, focus: 'wide'});
+  s.say('', '剛は結に答えず、帰り道から一歩も動かない。', {talk: false, focus: 'wide'});
+  s.say('剛', '山ひとつで終わるのが、惜しくなった', {talk: true, focus: 'guy'});
+  s.say('雪', 'この子が帰りたいって言っても、あんたが駄目って言ったら、帰れないわけだ', {talk: true, focus: 'partner'});
+  s.say('剛', 'そうだ', {talk: true, focus: 'guy'});
+  s.say('雪', '結。帰ろう', {talk: true, focus: 'partner'});
+  s.say('結', '……そこ、通してくれませんよ', {talk: true, focus: 'wide'});
+  s.say('雪', 'うん。あんたを抱いて逃げたときも、ここを開けるのは私の役だったんだ', {talk: true, focus: 'partner'});
+  s.say('', 'どきな、剛', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 26.08 荒井 雪　牢前・剛の術
+Scenario.define({
+  person: 26,
+  chapter: 8,
+  title: '牢前・剛の術',
+  loc: '牢前　剛の術',
+  map: 'm64',
+  actors: 'F,198,398 door,198,382 school,386,411,104 H,480,354 ninja,762,397,136 o21,574,384,68',
+  cue: ['札を貼る', '取っ手を引いて雪を戻し、術を封じる'],
+  game: 'trial',
+  trial: 'chief',
+  stage: '26.8',
+  history: {removed: [6], dropped: [2]}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.battle({
+    id: '26.8.chief',
+    foes: [['ninja', '荒井剛']],
+    flags: {chief: true}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '結が雪の隣に移る。', {talk: false, focus: 'wide'});
+  s.say('剛', 'フハハハハ、いけにえはそろった', {talk: true, focus: 'guy'});
+  s.say('雪', '結はここだよ', {talk: true, focus: 'partner'});
+  s.say('剛', 'お前、今日、何人斬った？', {talk: true, focus: 'guy'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 26.09 荒井 雪　山砦・祭壇
+Scenario.define({
+  person: 26,
+  chapter: 9,
+  title: '山砦・祭壇',
+  loc: '山砦　祭壇',
+  map: 'm63.n',
+  actors: 'lamp,235,386 lamp,418,386 lamp,617,386 lamp,799,386 sam,198,304,133 ninja,386,304,126 monk,574,304,128 king,762,304,147',
+  cue: ['見届ける', '倒した順に火が消え、四人の武人が立つ'],
+  stage: '26.9',
+  history: {removed: [4, 18], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '火が一つずつ消え、夜叉丸から柳生十兵衛、右近から宮本武蔵、槍蔵から宝蔵院胤舜（ほうぞういん ', {talk: false, focus: 'wide'});
+  s.say('', 'いんしゅん）、大膳から織田信長へ、倒れた駒が立ち姿に替わる。', {talk: false, focus: 'wide'});
+  s.say('', '一体替わるたび、その場所だけ名前を出してから次の火を消す。', {talk: false, focus: 'wide'});
+  s.choice('倒した順に火が消え、四人の武人が立つ', [['見届ける']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('剛', '同門に奥義を破られて死んだ忍びが四人。これで魔界転生は成った。さあ、俺のために天下を取れ！', {talk: true, focus: 'guy'});
+  s.say('信長', '猿の体を寄越して、わしに何をしろと？', {talk: true, focus: 'wide'});
+  s.say('', '太鼓が一つ鳴る。', {talk: false, focus: 'wide'});
+  s.say('', '空の牢が剛の上に落ちる。', {talk: false, focus: 'wide'});
+  s.say('', '二打目で剛は牢ごと裏庭へ飛ぶ。', {talk: false, focus: 'wide'});
+  s.choice('番所の地図', [['東　影御殿', null, null]]);
+  s.choice('番所の地図', [['西　二天島', null, null]]);
+  s.choice('番所の地図', [['南　十文字槍堂', null, null]]);
+  s.choice('番所の地図', [['北　安土城', null, null]]);
+  s.say('', '裏庭に歩くと、落ちた牢の中で剛がうめいている。', {talk: false, focus: 'wide'});
+  s.say('', '結が腰袋に入っていた南京錠を掛け、鍵を持つ。', {talk: false, focus: 'wide'});
+  s.say('雪', '里で四人全員の術を破れたのは私だけだ。だから結を……', {talk: true, focus: 'partner'});
+  s.say('剛', 'お前に四人を討てと頼んだって、引き受けちゃくれんだろう。結を入れときゃ、お前は一つ残らず開ける。', {talk: true, focus: 'guy'});
+  s.say('剛', '昔っからそうだ', {talk: true, focus: 'guy'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 26.10 荒井 雪　格子の外
+Scenario.define({
+  person: 26,
+  chapter: 10,
+  title: '格子の外',
+  loc: '格子の外',
+  map: 'm64',
+  actors: 'school-,386,411,104 ninja,668,362,112 door,668,369 o25,480,354,48',
+  stage: '26.10',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '結が牢の前へ戻る。', {talk: false, focus: 'wide'});
+  s.say('剛', 'おい、開けてくれ。お父さんだぞ', {talk: true, focus: 'guy'});
+  s.say('結', 'うちの店ね。鍵を開けてくれって言われたら、まず、本当にそこに住んでる人かどうか確かめるんです', {talk: true, focus: 'wide'});
+  s.say('剛', '……', {talk: true, focus: 'guy'});
+  s.say('結', '私んち、何番地か言えます？', {talk: true, focus: 'wide'});
+  s.say('', '剛は答えない。結は帳面を閉じ、自分の腰袋にしまった。', {talk: false, focus: 'wide'});
+  s.say('', '山道へ足軽が走っていく。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 26.11 荒井 雪　中庭・番所
+Scenario.define({
+  person: 26,
+  chapter: 11,
+  title: '中庭・番所',
+  loc: '中庭　番所',
+  map: 'm63',
+  actors: 'H,198,398 F,292,369 school,574,384,104 p9,480,354,117',
+  cue: ['地図を開く', '柵を下ろしたら四つの入口を確かめる'],
+  game: 'forts',
+  stage: '26.11',
+  history: {removed: [10], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.jump('pathsYes', 'paths');
+  s.say('', '山道に向かう足軽二人。', {talk: false, focus: 'wide'});
+  s.say('', '結が門を閉じた。', {talk: false, focus: 'wide'});
+  s.battle({
+    id: '26.11.sentries',
+    foes: [['ninja', '足軽Ａ'], ['ninja', '足軽Ｂ']],
+    objective: null,
+    flags: {}
+  });
+  s.say('', '奥から次の部隊が出てくる。', {talk: false, focus: 'wide'});
+  s.choice('番所の当番表', [['帳面で結の次の名前を探す', null, null]]);
+  s.say('結', '最後の持ち場は東の文庫番……', {talk: true, focus: 'wide'});
+  s.choice('番所の電話', [['警察に隠し戸の場所を伝える', null, null]]);
+  s.say('結', 'こっちは持ちます。四か所から次々出てくる。元を止められますか', {talk: true, focus: 'wide'});
+  s.say('雪', '行ってくる。……帰ってくるからね', {talk: true, focus: 'partner'});
+  s.choice('後続が山道へ向かっている。', [['番所の柵を下ろす']]);
+  s.say('', '結が番所の電話で警察に隠し戸の場所を伝える。', {talk: false, focus: 'wide'});
+  s.jump('pathsEnd');
+  s.label('pathsYes');
+  s.say('', '開けた近道を使い、番所へ戻った。', {talk: false, focus: 'wide'});
+  s.label('pathsEnd');
+  s.task('forts', {dest: {"complete": 16, "fort": [12, 13, 14, 15]}});
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 26.12 荒井 雪　東・影御殿
+Scenario.define({
+  person: 26,
+  chapter: 12,
+  title: '東・影御殿',
+  loc: '東　影御殿',
+  map: 'm65.d',
+  actors: 'shade,292,357 B,104,353,120 P,292,369,120 blade,391,389 lamp,480,354 sam,668,362,148 ret,479,327,43',
+  cue: ['!柳生十兵衛/影を刺す/行灯を消す', '行灯'],
+  game: 'trial',
+  trial: 'shadow',
+  stage: '26.12',
+  history: {removed: [3], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.task('fortEntry', {dest: {"hall": 11}});
+  s.say('', '影廊下の先に二つの黒い鍵穴がある。', {talk: false, focus: 'wide'});
+  s.say('雪', '今度は要るのか、明かりが', {talk: true, focus: 'partner'});
+  s.task('trial', {
+    trial: 'shadow',
+    id: '26.12.shadow',
+    battleTrial: true,
+    encounterSpec: {"foes":[["sam","柳生十兵衛"]]}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '東の足軽が消えた。', {talk: false, focus: 'wide'});
+  s.record('fort');
+  s.move(550, {sound: 'bell'});
+  s.say('結・電話', 'もう里を出てます。返した鍵、一つ足りない。……実家のだ', {talk: true, focus: 'wide'});
+  s.task('forts', {dest: {"complete": 16, "fort": [12, 13, 14, 15]}});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 26.13 荒井 雪　西・二天島
+Scenario.define({
+  person: 26,
+  chapter: 13,
+  title: '西・二天島',
+  loc: '西　二天島',
+  map: 'm67',
+  actors: 'B,104,353,120 P,292,369,120 sam-,574,384,142 sam,762,397,142',
+  cue: ['!宮本武蔵/分裂/巻き上げる', '巻上機'],
+  game: 'trial',
+  trial: 'island',
+  stage: '26.13',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.task('fortEntry', {dest: {"hall": 11}});
+  s.say('', '舟から降りると、岸が割れ、右岸に大刀の武蔵、左岸に小刀の武蔵が立つ。', {talk: false, focus: 'wide'});
+  s.say('', 'おぬし、先にどっちとやる？', {talk: false, focus: 'wide'});
+  s.say('', '船着き場から両岸に渡れる。', {talk: false, focus: 'wide'});
+  s.battle({
+    id: '26.13.island',
+    foes: [['sam', '宮本武蔵Ａ'], ['sam', '宮本武蔵Ｂ']],
+    objective: null,
+    flags: {island: true}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '西の敵が消える。', {talk: false, focus: 'wide'});
+  s.record('fort');
+  s.move(550, {sound: 'bell'});
+  s.say('結・電話', '西の門、閉めました', {talk: true, focus: 'wide'});
+  s.task('forts', {dest: {"complete": 16, "fort": [12, 13, 14, 15]}});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 26.14 荒井 雪　南・十文字槍堂
+Scenario.define({
+  person: 26,
+  chapter: 14,
+  title: '南・十文字槍堂',
+  loc: '南　十文字槍堂',
+  map: 'm65',
+  actors: 'B,104,353,120 P,292,369,120 hole,451,279,87 hole,802,260,78 monk,668,362,151 path,799,269,690,283',
+  cue: ['!宝蔵院胤舜/穴へ槍を突く/回転壁を回す', '回転壁'],
+  game: 'trial',
+  trial: 'spear',
+  stage: '26.14',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.task('fortEntry', {dest: {"hall": 11}});
+  s.say('', '入口の稽古僧が壁の穴を突く。', {talk: false, focus: 'wide'});
+  s.say('', '反対の壁から穂先が現れ、鐘が鳴ると扉が開く。', {talk: false, focus: 'wide'});
+  s.say('', '稽古僧は奥へ走る。', {talk: false, focus: 'wide'});
+  s.say('', '次の部屋には鐘が二つ、穴が四つ。', {talk: false, focus: 'wide'});
+  s.task('trial', {
+    trial: 'spear',
+    id: '26.14.spear',
+    battleTrial: true,
+    encounterSpec: {"foes":[["monk","宝蔵院胤舜"]]}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '槍が床に落ちた。南の足軽が消える。', {talk: false, focus: 'wide'});
+  s.record('fort');
+  s.move(550, {sound: 'bell'});
+  s.say('結・電話', 'そっち、もう追ってきません', {talk: true, focus: 'wide'});
+  s.task('forts', {dest: {"complete": 16, "fort": [12, 13, 14, 15]}});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 26.15 荒井 雪　北・空飛ぶ安土城
+Scenario.define({
+  person: 26,
+  chapter: 15,
+  title: '北・空飛ぶ安土城',
+  loc: '北　空飛ぶ安土城',
+  map: 'm63.red',
+  actors: 'H,292,369 F,198,398 king,574,384,174 drum,386,411',
+  cue: ['落とし先を替える', '無人の本丸に天守を戻す'],
+  game: 'trial',
+  trial: 'castle',
+  stage: '26.15',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.task('fortEntry', {dest: {"hall": 11}});
+  s.say('', '空に浮いた天守まで階段が届かない。', {talk: false, focus: 'wide'});
+  s.say('', '太鼓に「櫓」「堀」「空き地」。', {talk: false, focus: 'wide'});
+  s.task('trial', {
+    trial: 'castle',
+    id: '26.15.castle',
+    battleTrial: true,
+    encounterSpec: {"foes":[["king","織田信長"]]}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.record('fort');
+  s.move(550, {sound: 'bell'});
+  s.say('結・電話', '今の、こっちまで揺れましたよ', {talk: true, focus: 'wide'});
+  s.task('forts', {dest: {"complete": 16, "fort": [12, 13, 14, 15]}});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 26.16 荒井 雪　結の店・裏口
+Scenario.define({
+  person: 26,
+  chapter: 16,
+  title: '結の店・裏口',
+  loc: '結の店　裏口',
+  map: 'm0',
+  actors: 'F,292,369 school,574,384,104 H-,668,362 o15,386,411,63',
+  stage: '26.16',
+  history: {removed: [7], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '四方の兵が消える。', {talk: false, focus: 'wide'});
+  s.choice('四方の兵が消えた。', [['番所で結に話す', null, null]]);
+  s.say('', '結の通報で山門に来ていた警官が裏庭の鍵を受け取る。', {talk: false, focus: 'wide'});
+  s.say('', '夫の身柄を引き渡したあと、三人で山を下りる。', {talk: false, focus: 'wide'});
+  s.move(810, {place: '数日後　結の店の裏口'});
+  s.choice('結の店に着いた。', [['壊れた裏口を調べる', null, null]]);
+  s.say('雪', '直してから帰るよ。お金はいいから', {talk: true, focus: 'partner'});
+  s.say('結', 'それ、困ります。うちも鍵屋なんで', {talk: true, focus: 'wide'});
+  s.say('', '結が店に入る。', {talk: false, focus: 'wide'});
+  s.say('', '雪は戸口で待つ。', {talk: false, focus: 'wide'});
+  s.say('', '雪が帰ろうとすると携帯が鳴る。', {talk: false, focus: 'wide'});
+  s.say('', '店の中にいる結からだ。', {talk: false, focus: 'wide'});
+  s.say('結', '荒井さんですか。裏口の修理、一人じゃ戸が持てないので、応援一人お願いできます？', {talk: true, focus: 'wide'});
+  s.say('雪', 'はい。何時に伺いましょう', {talk: true, focus: 'partner'});
+  s.say('結', '今。……あした、別の現場にも来られます？', {talk: true, focus: 'wide'});
+  s.say('', '雪が店に入る。', {talk: false, focus: 'wide'});
+  s.say('', '翌朝、店には「二名とも出張中」の札。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 26.17 荒井 雪　二人で過ごす
+Scenario.define({
+  person: 26,
+  chapter: 17,
+  title: '二人で過ごす',
+  loc: '鈴の鳴る道',
+  map: 'm77',
+  actors: 'H,292,369 F-,574,384 o14,480,354,54',
+  date: [
+    '僕を待っててくれたんだね',
+    '「うん。ずっと前からね」小さな鈴が一度だけ鳴った。',
+    '雪が最後に引き継いだ当番表の一番上へ、悠介が名前を書く。'
+  ],
+  stage: '26.17',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('雪', '私が歩くと鈴でわかるって？あなたの足音なら鈴がなくてもわかるよ', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['僕を待っててくれたんだね', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「うん。ずっと前からね」小さな鈴が一度だけ鳴った。', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '雪が最後に引き継いだ当番表の一番上へ、悠介が名前を書く。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

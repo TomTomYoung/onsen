@@ -1,0 +1,600 @@
+// @heroine
+{
+  "person": 24,
+  "book": {
+    "title": "勇者様、お迎えに上がりました",
+    "entry": {
+      "departure": 1110
+    },
+    "request": {
+      "target": "alien",
+      "quest": "宇宙からのお誘い",
+      "ask": "噴水の宇宙人が私を月の舞踏会に招くんです。地球で先約があると伝えてくださる？",
+      "thanks": "ご苦労さま。ところで、私の先約になってくださる方を探してるんですが。",
+      "date": "「昔は夫とよく踊ったの。足、踏んじゃうかもしれないわよ」玲子が片手を差し出した。",
+      "answer": "手を取り、ゆっくり踊る",
+      "end": "「もう一曲、お願い」音楽が終わったあとも、二人の靴音が続いた。"
+    },
+    "home": {
+      "craft": 10,
+      "object": "底の薄いダンス靴",
+      "work": "ステップの練習",
+      "result": "靴底の滑り止めが新しくなった。",
+      "dish": "ハヤシライス",
+      "wake": 630,
+      "morning": 805,
+      "noon": 1035,
+      "afternoon": 1335,
+      "evening": 1640,
+      "sleep": 2155,
+      "am": 10,
+      "pm": "hall",
+      "amText": "歩幅を測る",
+      "pmText": "社交ダンス教室",
+      "workLine": "床板が一枚だけ鳴るの。そこを三拍目に踏むのが、私の練習法なんですよ。"
+    }
+  },
+  "settings": {
+    "messages": {
+      "games": {
+        "homeSpell": {
+          "ask": "玲子「先に会っておきたい人がいる」",
+          "ask2": "移動呪文　ルーラ",
+          "opt": "うち",
+          "opt2": "王都",
+          "opt3": "玲子「兵隊に見つかっちゃう」",
+          "opt4": "魔王城",
+          "opt5": "玲子「その前に会わなきゃいけない奴がいる」"
+        },
+        "gates": {
+          "names": "左門",
+          "names2": "正門",
+          "names3": "右門",
+          "names4": "左の席",
+          "names5": "右の席",
+          "ask": "増援が止まった。まだ兵がリサをかばっている。",
+          "ask2": "門が開いている限り、増援が来る！",
+          "ask3": "栞が悪魔を引きつけている。客を出口へ！",
+          "ask4": "閉鎖",
+          "ask5": "避難済",
+          "ask6": "増援",
+          "ask7": "客",
+          "opt": "を閉じる",
+          "opt2": "の椅子を引く",
+          "opt3": "元「退け」"
+        }
+      }
+    }
+  }
+}
+
+// @scene 24.01 奥村 玲子　４号棟・ダンスサークル
+Scenario.define({
+  person: 24,
+  chapter: 1,
+  title: '４号棟・ダンスサークル',
+  loc: '４号棟　ダンスサークル',
+  map: 'hall',
+  actors: 'H,292,369 F-,668,362 p5,480,354,117 path,472,342,460,217',
+  cue: ['押す', '長椅子を壁際に寄せて出口を空ける'],
+  stage: '24.1',
+  history: {removed: [2, 9], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '入口で玲子に話す。', {talk: false, focus: 'wide'});
+  s.say('玲子', '用務員さん、そっちの長椅子、端に寄せるの手伝ってもらえる？', {talk: true, focus: 'partner'});
+  s.say('', '富子がレコードを止める。', {talk: false, focus: 'wide'});
+  s.say('玲子', '玲子さん、来週の発表会、また家の用事でお休み？', {talk: true, focus: 'partner'});
+  s.say('', '長椅子を壁際へ押し、出口を空ける。', {talk: false, focus: 'wide'});
+  s.say('玲子', '今度は出られるよ。娘が家の仕事、継いでくれたから', {talk: true, focus: 'partner'});
+  s.say('富子', 'じゃ、ずっと練習相手だった私と一曲。約束ね', {talk: true, focus: 'wide'});
+  s.choice('長椅子を壁際に寄せて出口を空ける', [['押す']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.say('', '廊下で何か倒れる音。', {talk: false, focus: 'wide'});
+  s.say('', '出口の先に鎧を着てマントを引きずった男がいる。', {talk: false, focus: 'wide'});
+  s.say('', 'ふらつきながら階段へ向かう。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 24.02 奥村 玲子　レコード台の前
+Scenario.define({
+  person: 24,
+  chapter: 2,
+  title: 'レコード台の前',
+  loc: 'レコード台の前',
+  map: 'hall',
+  actors: 'H,292,369 F-,668,362 knight,198,398,122 o20,480,354,78',
+  cue: ['見せる', '使者の持ってきた勇者の肖像を玲子に渡す'],
+  stage: '24.2',
+  history: {removed: [7, 11, 14], dropped: []}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {
+      move: [['knight', 172, 404, 'knight', 85]]
+    }
+  });
+  s.say('', '男の前に回って話す。', {talk: false, focus: 'wide'});
+  s.say('', '「すまない。水を……」。', {talk: false, focus: 'wide'});
+  s.say('', '集会室脇の給水機で水をくみ、男をさっきの長椅子に座らせる。', {talk: false, focus: 'wide'});
+  s.say('', '男が古い肖像を広げる。', {talk: false, focus: 'wide'});
+  s.say('', '剣を持った若い女。', {talk: false, focus: 'wide'});
+  s.say('', 'このお方を捜しています。今は、もう少しお年を……', {talk: false, focus: 'wide'});
+  s.say('玲子', '少しって、あんた。これ三十年も前よ', {talk: true, focus: 'partner'});
+  s.say('', '使者が立ち上がる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {
+      move: [['knight', 173, 379, 'knight', 122]]
+    }
+  });
+  s.say('', '勇者レイコ様！ 魔王軍がまた国境を越えました。すでに三つの町が落ちています', {talk: false, focus: 'wide'});
+  s.choice('使者の持ってきた勇者の肖像を玲子に渡す', [['見せる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('玲子', '……王様には、私はもう剣を置いたって伝えて', {talk: true, focus: 'partner'});
+  s.say('', '使者が膝をつく。', {
+    talk: false,
+    focus: 'wide',
+    direction: {
+      move: [['knight', 173, 403, 'knight', 87]]
+    }
+  });
+  s.say('', '富子が毛布を取りに行く。', {talk: false, focus: 'wide'});
+  s.say('', '玲子は一人で鞄から貝殻を二枚取り出して耳に当てる。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 24.03 奥村 玲子　中庭・噴水脇
+Scenario.define({
+  person: 24,
+  chapter: 3,
+  title: '中庭・噴水脇',
+  loc: '中庭　噴水脇',
+  map: 'm80',
+  actors: 'H,292,369 F-,668,362 p10!,480,354,138',
+  cue: ['階段を下りる', '花壇の下から声が聞こえる'],
+  stage: '24.3',
+  history: {removed: [2, 4, 12], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '貝殻から「先方が応答しません」。', {talk: false, focus: 'wide'});
+  s.say('玲子', '私が王様に呼ばれて、剣を持ってお城へ行くとね。それだけで、向こうじゃ戦争を始める合図になっちゃうの', {talk: true, focus: 'partner'});
+  s.say('悠介', 'あの人、どうやってここまで来たんでしょう', {talk: true, focus: 'lead'});
+  s.say('', '使者に入口を聞くと「そこの噴水の脇です。私が通り抜けたあとも、穴が広がっていました」。', {talk: false, focus: 'wide'});
+  s.say('', '富子に使者を任せ、二人で噴水へ歩く。', {talk: false, focus: 'wide'});
+  s.say('', '花壇の真ん中に下り階段。', {talk: false, focus: 'wide'});
+  s.say('', '普段は何もなかった所に石の廊下が続き、買い物袋と片方の靴が落ちている。', {talk: false, focus: 'wide'});
+  s.say('', '靴と袋を拾うと奥から「助けて！」。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が入ると玲子が続く。', {talk: false, focus: 'wide'});
+  s.choice('花壇の下から声が聞こえる', [['階段を下りる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 24.04 奥村 玲子　異界の洞窟・荷揚げ場
+Scenario.define({
+  person: 24,
+  chapter: 4,
+  title: '異界の洞窟・荷揚げ場',
+  loc: '異界の洞窟　荷揚げ場',
+  map: 'm18',
+  actors: 'H,198,398 F,292,369 o16,386,411,77 wolf,668,362,132 wolf,762,304,119 path,601,311,429,371',
+  cue: ['空箱を落とす', '滑車の前から一頭だけ引き離す'],
+  stage: '24.4',
+  history: {removed: [4], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '跳ね橋が上がったまま。', {talk: false, focus: 'wide'});
+  s.say('', '向こう岸で住人が木箱に隠れ、こちらの岸では魔犬二頭が滑車の前に陣取っている。', {talk: false, focus: 'wide'});
+  s.say('', '手前の荷車を調べて空箱を落とすと、音に釣られて一頭が手前へ走る。', {talk: false, focus: 'wide'});
+  s.choice('滑車の前から一頭だけ引き離す', [['空箱を落とす']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 24.05 奥村 玲子　異界の洞窟・対岸
+Scenario.define({
+  person: 24,
+  chapter: 5,
+  title: '異界の洞窟・対岸',
+  loc: '異界の洞窟　対岸',
+  map: 'm18',
+  actors: 'H,292,369 F,386,411 W,668,362 gran,762,397,104 pin,574,204',
+  cue: ['滑車を回す', '跳ね橋を下ろして住人を帰す'],
+  stage: '24.5',
+  history: {removed: [3, 7], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '袋のそばで拾った靴を住人に返し、来た道から地上へ逃がす。', {talk: false, focus: 'wide'});
+  s.say('住人', 'こっちへ来たのは私だけ。でも、あっちの穴からもっと大きいのが出てったよ', {talk: true, focus: 'wide'});
+  s.choice('跳ね橋を下ろして住人を帰す', [['滑車を回す']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '岩壁の向こうに、見覚えのある長椅子とレコード台が見える。', {talk: false, focus: 'wide'});
+  s.say('玲子', '集会室だ！', {
+    talk: true,
+    focus: 'partner',
+    direction: {bubble: ['F', 'idea']}
+  });
+  s.say('', '二つ目の穴が、今度はサークルの真ん中に開いている。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 24.06 奥村 玲子　４号棟・集会室
+Scenario.define({
+  person: 24,
+  chapter: 6,
+  title: '４号棟・集会室',
+  loc: '４号棟　集会室',
+  map: 'hall',
+  actors: 'H,292,369 blade,397,351 F,480,354 knight*,762,397,145 gran,198,398,90',
+  cue: null,
+  stage: '24.6',
+  history: {removed: [7, 13], dropped: [12]}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '使者を庇って富子が倒れる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {pose: {gran: 'fall'}}
+  });
+  s.say('', 'レコード台が壊れ、床に富子のダンスシューズが一足落ちている。', {talk: false, focus: 'wide'});
+  s.say('', '一撃を受けても、魔物の甲冑には傷ひとつ付かない。', {talk: false, focus: 'wide'});
+  s.say('使者', '勇者様、剣を！', {talk: true, focus: 'wide'});
+  s.choice('長椅子の下', [['使者の包みを開ける', null, null]]);
+  s.say('', '肖像と同じ剣だ。', {talk: false, focus: 'wide'});
+  s.say('玲子', '三十年前に王様に返したのに、持ってきちゃったの？', {talk: true, focus: 'partner'});
+  s.choice('勇者の剣', [['玲子に渡す', null, null]]);
+  s.move(620, {flash: true, sound: 'metal'});
+  s.battle({
+    id: '24.6',
+    foes: [['knight', '甲冑の魔物']]
+  });
+  s.say('魔物', 'リサ陛下、万歳！', {talk: true, focus: 'wide'});
+  s.move(460, {focus: 'wide', music: 'town'});
+  s.say('富子', 'ごめん、足、ひねったみたい。今度は私がお休みだ', {talk: true, focus: 'wide'});
+  s.say('玲子', '……来週じゃなきゃ駄目ってわけでもないでしょ。待つよ', {talk: true, focus: 'partner'});
+  s.say('', '救護を頼み、使者に向き直る。', {talk: false, focus: 'wide'});
+  s.say('', '行くわ。王様には、私を見つけられなかったって伝えて', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 24.07 奥村 玲子　国境・移動呪文
+Scenario.define({
+  person: 24,
+  chapter: 7,
+  title: '国境・移動呪文',
+  loc: '国境　移動呪文',
+  map: 'm77',
+  actors: 'F,198,398 H,386,411 p9,480,354,84',
+  cue: ['移動する', '先に会っておきたい人がいる'],
+  game: 'homeSpell',
+  stage: '24.7',
+  history: {removed: [1, 3], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('悠介', 'ほかにもこっちに通じる穴があるかもしれません。団地のどこに通じてるか、確かめに行かせてください', {talk: true, focus: 'lead'});
+  s.say('玲子', '分かった。こっちへ出る穴を閉じに行こう', {talk: true, focus: 'partner'});
+  s.say('', '使者と三人で洞窟の奥の裂け目を抜ける。', {talk: false, focus: 'wide'});
+  s.say('', '国境の道標に「王都」「魔王城」。', {talk: false, focus: 'wide'});
+  s.say('玲子', 'あなたは先にお帰り。私、寄るとこがあるの', {talk: true, focus: 'partner'});
+  s.say('', '移動呪文「ルーラ」の行き先に「王都」「魔王城」「うち」。', {talk: false, focus: 'wide'});
+  s.task('homeSpell');
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', 'ふもとに小さな家が一軒。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 24.08 奥村 玲子　山の家
+Scenario.define({
+  person: 24,
+  chapter: 8,
+  title: '山の家',
+  loc: '山の家',
+  map: 'm77.s',
+  actors: 'H,292,369 F,574,384 pin,668,204 path,600,312,717,234',
+  cue: ['一歩退く', '玲子の通り道を空ける'],
+  stage: '24.8',
+  history: {removed: [3, 9], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.choice('薪割り台の横', [['戸を調べる', null, null]]);
+  s.choice('鍵が掛かっている', [['玲子に話す', null, null]]);
+  s.say('玲子', '下がって', {talk: true, focus: 'partner'});
+  s.choice('戸の前', [['一歩退く', null, null]]);
+  s.move(550, {sound: 'heavy', flash: true});
+  s.move(690, {sound: 'metal'});
+  s.say('', 'ひげのおっさんが鍋でうどんをゆでている。', {talk: false, focus: 'wide'});
+  s.choice('玲子の通り道を空ける', [['一歩退く']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['H', 123, 428]],
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 24.09 奥村 玲子　山の家・台所
+Scenario.define({
+  person: 24,
+  chapter: 9,
+  title: '山の家・台所',
+  loc: '山の家　台所',
+  map: 'm41',
+  actors: 'H,198,398 F,292,369 plate,480,354 guy,668,362,104 o21,386,411,72 o21,574,384,71',
+  cue: ['読む', '娘が送り返した父からの手紙を開く'],
+  stage: '24.9',
+  history: {removed: [1, 17], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('玲子', 'あなた、どういうつもり！？', {talk: true, focus: 'partner'});
+  s.say('男', '……三人前でいいか？', {talk: true, focus: 'wide'});
+  s.say('玲子', '火、止めて！', {talk: true, focus: 'partner'});
+  s.say('', '鍋から湯気が消える。', {talk: false, focus: 'wide'});
+  s.say('', '玲子が悠介に向き直る。', {talk: false, focus: 'wide'});
+  s.say('玲子', 'うちの主人。元です', {talk: true, focus: 'partner'});
+  s.say('元', 'どうも。元魔王です', {talk: true, focus: 'wide'});
+  s.say('玲子', '改心したって言うから結婚したのよ。あんたならって、あの子も預けて。', {talk: true, focus: 'partner'});
+  s.say('玲子', 'なんでうちの娘が人間の国に攻め込んでんのよ！', {talk: true, focus: 'partner'});
+  s.say('元', '継がせたときはちゃんとやっとったんだ。最近じゃ俺が門まで行っても、中に入れてもらえん', {talk: true, focus: 'wide'});
+  s.say('', '食卓の上に城から返ってきた父の手紙が山積み。', {talk: false, focus: 'wide'});
+  s.say('', '封を切って返された、いちばん上の一通を読む。', {talk: false, focus: 'wide'});
+  s.say('', '「お母さんには言わないでおくから、帰ってこい」。', {talk: false, focus: 'wide'});
+  s.say('', '紙を裏返すと、娘の返事が一行。', {talk: false, focus: 'wide'});
+  s.say('', 'じゃあ帰らない', {talk: false, focus: 'wide'});
+  s.choice('娘が送り返した父からの手紙を開く', [['読む']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 24.10 奥村 玲子　魔王城への旧道
+Scenario.define({
+  person: 24,
+  chapter: 10,
+  title: '魔王城への旧道',
+  loc: '魔王城への旧道',
+  map: 'm77.n',
+  actors: 'H,198,398 F,292,369 knight,574,384,142',
+  stage: '24.10',
+  history: {removed: [1, 4], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('悠介', '一緒には、暮らせなかったんですか', {talk: true, focus: 'lead'});
+  s.say('元', '魔王がおらんと魔物どもが暴れる。リサに代わるまで、俺はこっちを離れられんかった', {talk: true, focus: 'wide'});
+  s.say('玲子', '人間のほうも、勇者が魔王と夫婦だって知ったら、', {talk: true, focus: 'partner'});
+  s.say('玲子', '王様は戦争を終わらせた英雄を敵に売ったって言われる。王様を倒せって人と、私を処刑しろって人で、', {talk: true, focus: 'partner'});
+  s.say('玲子', '国が真っ二つよ', {talk: true, focus: 'partner'});
+  s.say('玲子', 'だからって、なんで私に言わなかったの', {talk: true, focus: 'partner'});
+  s.say('元', 'リサの誕生日も発表会の稽古だって言うから、今年は来んでいいって断って……。あの日から、', {talk: true, focus: 'wide'});
+  s.say('元', '口もきいてくれん', {talk: true, focus: 'wide'});
+  s.say('玲子', 'うちの娘が戦争始めてんのに、私が踊ってどうすんの！', {talk: true, focus: 'partner'});
+  s.say('', '元が裏口の魔王の鎧を装備する。', {talk: false, focus: 'wide'});
+  s.say('', '悠介・玲子・元の三人になる。', {talk: false, focus: 'wide'});
+  s.say('元', '玉座は俺が引き取る。あの子を頼めるか', {talk: true, focus: 'wide'});
+  s.say('玲子', 'そのつもりよ。まず、あんたも一緒に叱りに行くの', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 24.11 奥村 玲子　魔王城・地下牢
+Scenario.define({
+  person: 24,
+  chapter: 11,
+  title: '魔王城・地下牢',
+  loc: '魔王城　地下牢',
+  map: 'm64',
+  actors: 'H,292,369 o25,386,411,60 door,482,357 chef,574,384,104 chef,668,362,104 chef,762,397,104',
+  cue: ['牢を開ける', '三つの町の菓子職人を旧道へ逃がす'],
+  stage: '24.11',
+  history: {removed: [5], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '旧道を抜けると、地下牢に王国の菓子職人がずらり。', {talk: false, focus: 'wide'});
+  s.say('菓子職人', '姫様のお誕生会の続きを、毎晩やらされてるんです', {talk: true, focus: 'wide'});
+  s.choice('牢番の鍵', [['牢を開ける', null, null]]);
+  s.choice('階段の陰', [['職人が全員通り過ぎるまで待つ', null, null]]);
+  s.choice('三つの町の菓子職人を旧道へ逃がす', [['牢を開ける']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 24.12 奥村 玲子　魔王城・大食堂
+Scenario.define({
+  person: 24,
+  chapter: 12,
+  title: '魔王城・大食堂',
+  loc: '魔王城　大食堂',
+  map: 'm45',
+  actors: 'H,292,369 F,104,353 knight,386,411,112 oni,762,397,180 pic,577,156,113 school,574,204,68 pin,574,204',
+  cue: ['肖像を外す', '肖像を外して元にもう一度命じてもらう'],
+  stage: '24.12',
+  history: {removed: [6, 12], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '大食堂では料理を運ぶ巨人が階段を塞ぐ。', {talk: false, focus: 'wide'});
+  s.choice('元　階段の巨人', [['下がれ', null, null]]);
+  s.say('肖像の声', 'パパの言うこと聞いちゃ駄目！', {talk: true, focus: 'wide'});
+  s.choice('悠介', [['壁の肖像を外す', null, null]]);
+  s.choice('元', [['もう一度「下がれ」', null, null]]);
+  s.choice('肖像を外して元にもう一度命じてもらう', [['肖像を外す']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '玉座の間の扉を開く。', {talk: false, focus: 'wide'});
+  s.say('', '娘が二つの世界の地図に旗を立てている。', {talk: false, focus: 'wide'});
+  s.say('リサ', '次、海のある国がいい。あ、それと、この団地ってとこ、まだ取れないの？', {talk: true, focus: 'wide'});
+  s.say('玲子', '取って、どうするつもりだったの', {talk: true, focus: 'partner'});
+  s.say('', 'リサが振り向く。', {talk: false, focus: 'wide'});
+  s.say('リサ', '……ママ？', {talk: true, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 24.13 奥村 玲子　魔王城・玉座の間
+Scenario.define({
+  person: 24,
+  chapter: 13,
+  title: '魔王城・玉座の間',
+  loc: '魔王城　玉座の間',
+  map: 'm53',
+  actors: 'B,104,353,120 P,292,369,120 knight-,386,411,133 chain,504,110,526,345 school*,668,362,137 knight,762,397,116',
+  cue: ['!魔王リサ/兵がかばう/鎖を下ろす', '最後の門'],
+  stage: '24.13',
+  history: {
+    removed: [],
+    dropped: [7, 9, 10, 12, 13]
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('リサ', 'パパ、ママには言わないって言ったじゃん！', {talk: true, focus: 'wide'});
+  s.say('元', '言ってないわい。お前が自分でうちまで攻め込んだんだろうが！', {talk: true, focus: 'wide'});
+  s.say('', 'リサは兵がいる間、兵に攻撃を肩代わりさせる。', {talk: false, focus: 'wide'});
+  s.task('gates');
+  s.say('元', '退け！', {talk: true, focus: 'wide'});
+  s.say('', '最後の兵がリサの前を離れた。', {talk: false, focus: 'wide'});
+  s.battle({
+    id: '24.13',
+    foes: [['school', '魔王リサ', 60, 7, '兵がかばう']],
+    excluded: []
+  });
+  s.move(590, {
+    focus: 'wide',
+    foe: 'school',
+    music: 'town',
+    takeDown: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 24.14 奥村 玲子　魔王城・玉座前
+Scenario.define({
+  person: 24,
+  chapter: 14,
+  title: '魔王城・玉座前',
+  loc: '魔王城　玉座前',
+  map: 'm53',
+  actors: 'H,198,398 knight-,292,369,132 F,480,354 school,668,362,137 blade,539,355,89',
+  cue: ['みね打ち', '兵が消えた。玲子の手番'],
+  stage: '24.14',
+  history: {removed: [1, 5], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.choice('兵が消えた。玲子の手番', [['みね打ち']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('リサ', '私がちゃんとやればやるほど、ママ、来なくなったじゃん。……ママに叱ってほしかったの', {talk: true, focus: 'wide'});
+  s.say('玲子', 'じゃあ、叱るよ。あんた、うちの富子さんの足、どうしてくれんの。三つの町で、', {talk: true, focus: 'partner'});
+  s.say('玲子', 'あんたが知らない人にも、あれやったんだよ', {talk: true, focus: 'partner'});
+  s.say('', '団地で富子が倒れたときと同じ、床に落ちたダンスシューズの絵が一度だけ入る。', {talk: false, focus: 'wide'});
+  s.say('', '玉座に戻る。', {talk: false, focus: 'wide'});
+  s.say('', '「……兵隊、まだ向こうにいる」。', {talk: false, focus: 'wide'});
+  s.say('', 'リサが玉座から転げ落ちた。冠が床を転がっていく。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 24.15 奥村 玲子　振替日・集会室
+Scenario.define({
+  person: 24,
+  chapter: 15,
+  title: '振替日・集会室',
+  loc: '振替日　集会室',
+  map: 'hall',
+  actors: 'H,104,353 F,386,411 gran,574,384,104 school,762,397,104 o15,668,362,62',
+  stage: '24.15',
+  history: {removed: [8], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', 'リサがもう一度冠をかぶる。', {talk: false, focus: 'wide'});
+  s.say('', '「全軍、帰ってきなさい。連れてきた人は、先に家へ送りなさい」。', {talk: false, focus: 'wide'});
+  s.say('', '三つの町の旗が消え、最後の兵が戻ってから玉座の地図に二つの穴の向こうが映る。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が噴水と集会室を順に選び、リサが両方閉じる。', {talk: false, focus: 'wide'});
+  s.say('', 'リサが元に冠をかぶせる。', {talk: false, focus: 'wide'});
+  s.say('元', 'わしらが壊したもんは、わしらで直すぞ', {talk: true, focus: 'wide'});
+  s.say('リサ', '私、どこ行けばいいの', {talk: true, focus: 'wide'});
+  s.say('玲子', 'うち。部屋は狭いよ', {talk: true, focus: 'partner'});
+  s.say('元', '戸のほうは？', {talk: true, focus: 'wide'});
+  s.say('玲子', '直しといて', {talk: true, focus: 'partner'});
+  s.choice('玲子　ルーラ', [['４号棟前へ戻る', null, null]]);
+  s.move(710, {
+    sound: 'bell',
+    flash: true,
+    place: '４号棟前'
+  });
+  s.say('', '後日。', {talk: false, focus: 'wide'});
+  s.say('', 'リサが集会室で富子に魔物を送ったのは自分だと話して謝る。', {talk: false, focus: 'wide'});
+  s.say('富子', 'じゃあ、そこ座って。私が踊れるようになるまで、あんたがレコード係', {talk: true, focus: 'wide'});
+  s.say('', '発表会の振替日。', {talk: false, focus: 'wide'});
+  s.say('', '母は約束どおり富子と踊る。', {talk: false, focus: 'wide'});
+  s.say('リサ', 'ママ、次、私ね', {talk: true, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 24.16 奥村 玲子　二人で過ごす
+Scenario.define({
+  person: 24,
+  chapter: 16,
+  title: '二人で過ごす',
+  loc: '集会室　練習のあと',
+  map: 'hall',
+  actors: 'H,386,411 F-,480,354',
+  date: [
+    '手を取り、ゆっくり踊る',
+    '「もう一曲、お願い」音楽が終わったあとも、二人の靴音が続いた。',
+    '富子、玲子、リサと初心者教室の長椅子を片づける。帰る前にもう一曲だけ踊る。'
+  ],
+  stage: '24.16',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('玲子', '昔は夫とよく踊ったの。足、踏んじゃうかもしれないわよ', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['手を取り、ゆっくり踊る', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「もう一曲、お願い」音楽が終わったあとも、二人の靴音が続いた。', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '富子、玲子、リサと初心者教室の長椅子を片づける。帰る前にもう一曲だけ踊る。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

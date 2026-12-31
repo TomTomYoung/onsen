@@ -1,0 +1,587 @@
+// @heroine
+{
+  "person": 9,
+  "book": {
+    "title": "三時のおやつ防衛軍",
+    "entry": {
+      "departure": 870
+    },
+    "request": {
+      "target": "vend",
+      "quest": "最後の缶しるこ",
+      "ask": "団地の自販機、真夏でも缶しるこがあるの。売り切れランプが消えたか見てきてほしいな。",
+      "thanks": "あったの？　冷たいしるこにアイスを浮かべると最高だよ。",
+      "date": "「あれ、スプーンが一本しかないや」里奈は二本目を背に隠している。",
+      "answer": "一本でじゅうぶんだよ",
+      "end": "「気づいてて言うの、ずるい」里奈は溶けかけたアイスをあなたの口元へ運んだ。"
+    },
+    "home": {
+      "craft": 7,
+      "object": "小豆と雪平鍋",
+      "work": "小豆を煮る",
+      "result": "冷蔵用の小鉢に、つやつやの粒あんが入っている。",
+      "dish": "冷やしうどん",
+      "wake": 715,
+      "morning": 935,
+      "noon": 1120,
+      "afternoon": 1500,
+      "evening": 1740,
+      "sleep": 2320,
+      "am": "desk",
+      "pm": 5,
+      "amText": "新作の味見",
+      "pmText": "しるこ缶の調査",
+      "workLine": "こしあん派？　なら、ざるを押さえてくれる？　粒あん派なら、そこに座って待ってて。"
+    },
+    "find": "缶しるこの赤いランプが消えた。今なら買えそうだ。"
+  },
+  "settings": {
+    "messages": {
+      "games": {
+        "army": {
+          "ask": "号令が出る。どちらの連携を崩す？",
+          "ask2": "杏　号令",
+          "ask3": "源　積み木",
+          "ask4": "兵隊　待機",
+          "opt": "杏を止める",
+          "opt2": "源を止める",
+          "ask5": "積み木が倒れた。兵隊が一斉に撃ってくる！",
+          "ask6": "号令が途絶えた。兵隊が止まっている。",
+          "ask7": "源　転倒",
+          "ask8": "杏　沈黙",
+          "ask9": "積み木　使用可",
+          "ask10": "連携　解除",
+          "opt3": "積み木を盾に進む",
+          "opt4": "録音を止める",
+          "opt5": "狙いを変える"
+        }
+      },
+      "trials": {
+        "employees": {
+          "title": "社員が大黒の前に転送される。里奈の目の前で攻撃が始まる！",
+          "title2": "悠介が社員をかばった。二人を呼べるのは里奈だ。",
+          "title3": "二人が里奈の元へ来たが、カメの印は天井にある。",
+          "title4": "律が三秒戻し、源がカメを取り返した！　印が床に戻った。",
+          "title5": "里奈と花の転送で二人とも園庭に着いた。",
+          "msg": "社員　",
+          "msg2": "園庭",
+          "msg3": "室内 2人",
+          "msg4": "カメ　天井",
+          "msg5": "カメ　床",
+          "msg6": "能力 2 / 5",
+          "msg7": "能力 5 / 5",
+          "text": "里奈",
+          "text2": "おやつ防衛軍",
+          "text3": "里奈 ＋ 花",
+          "text4": "試作機の印が三つ消えた",
+          "move": "出口を開ける",
+          "move2": "退勤させる",
+          "move3": "カメを取り返す",
+          "move4": "お迎え",
+          "act": "社員を呼ぶ",
+          "next": "印が天井にある。二人はまだ室内だ。",
+          "next2": "花が社員を飛ばし、律が三秒戻した。大黒も社員も無傷だ。"
+        }
+      }
+    }
+  }
+}
+
+// @scene 09.01 伊東 里奈　１４時半・園門
+Scenario.define({
+  person: 9,
+  chapter: 1,
+  title: '１４時半・園門',
+  loc: '１４時半　園門',
+  map: 'm23',
+  actors: 'D,198,398 H,480,354 rabbit,653,228 path,492,316,671,297',
+  cue: ['次の便に乗る', 'アイスを載せた貨車で給食室へ'],
+  puzzle: [
+    'アイスを積んだ貨車が曲がる',
+    'ウサギの玄関',
+    'カメの玄関',
+    '悟「……おかえりなさい。まだここにいますよ」'
+  ],
+  stage: '9.1',
+  history: {removed: [6, 12], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('悟', '里奈がこっちに来たはずなんです。何回かけても出なくて', {talk: true, focus: 'wide'});
+  s.move(460, {sound: 'wood'});
+  s.choice('園門', [['カメの玄関をくぐる', null, null]]);
+  s.say('悟', 'あれ？ もう戻ってきたんですか？', {
+    talk: true,
+    focus: 'wide',
+    direction: {bubble: ['D', 'question']}
+  });
+  s.say('郵便受けの紙', 'ままは、ここでくらします', {talk: true, focus: 'wide'});
+  s.say('悠介', 'そうですか。じゃ、このアイス、持って帰りますね', {talk: true, focus: 'lead'});
+  s.choice('小豆アイスの保冷箱', [['持ち上げる', null, null]]);
+  s.move(430, {sound: 'metal'});
+  s.say('郵便受けの声', 'あいすは、うらからです', {talk: true, focus: 'wide'});
+  s.choice('裏手の貨車', [['ウサギの口まで線路をたどる', null, null]]);
+  s.label('ask');
+  s.choice('アイスを積んだ貨車が曲がる', [['カメの玄関', 'no'], ['ウサギの玄関', 'yes']], {solution: 1});
+  s.label('no');
+  s.move(400, {focus: 'wide', sound: 'wood'});
+  s.say('', '悟「……おかえりなさい。まだここにいますよ」', {talk: false, focus: 'wide'});
+  s.jump('ask');
+  s.label('yes');
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '次の便に乗り、給食室でアイスを降ろす。', {talk: false, focus: 'wide'});
+  s.say('', '廊下に「先月の運動会」の写真。', {talk: false, focus: 'wide'});
+  s.say('', 'ゴールした杏の後ろで里奈が両手を上げている。', {talk: false, focus: 'wide'});
+  s.say('', '悟は門の外に残る。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 09.02 伊東 里奈　遊戯室
+Scenario.define({
+  person: 9,
+  chapter: 2,
+  title: '遊戯室',
+  loc: '遊戯室',
+  map: 'm24',
+  actors: 'P,198,398,120 teddy*,574,384,152 lil,668,362,74 kid2,762,397,74 J,480,354,74 K-,292,369,74 J-,386,411,74',
+  cue: ['!おやつ防衛軍/巨大化', '杏の号令'],
+  route: ['留守電を確かめる', ['里奈の携帯', 3], ['杏のクマ', 4]],
+  stage: '9.2',
+  history: {
+    removed: [15],
+    dropped: [7, 9, 10, 12, 13]
+  },
+  staging: {enter: {F: [584, 635]}}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', 'ホールで積み木が飛んでくる。', {talk: false, focus: 'wide'});
+  s.say('', 'お昼寝室ではサルの人形が青いクマの左手を握るたび、録音された命令で兵隊が動く。', {talk: false, focus: 'wide'});
+  s.choice('サルがクマの左手を握るたびに、兵隊が動く。', [['サルの手を離す', null, null]]);
+  s.say('', '号令が止まり、遊戯室への道が開いた。', {talk: false, focus: 'wide'});
+  s.say('', '遊戯室の五人は無言。', {talk: false, focus: 'wide'});
+  s.task('army');
+  s.battle({
+    id: '9.2',
+    foes: [['teddy', 'おやつ防衛軍', 60, 7, '巨大化']],
+    excluded: []
+  });
+  s.move(590, {
+    focus: 'wide',
+    foe: 'teddy',
+    music: 'town',
+    takeDown: true
+  });
+  s.say('', '五人とも座り込むと準備室の扉が戻る。', {talk: false, focus: 'wide'});
+  s.say('里奈', 'きゃあ、何やってるの！', {talk: true, focus: 'partner'});
+  s.say('', '奥から飛び出し、五人の前に立つ。', {
+    talk: false,
+    focus: 'wide',
+    direction: {
+      move: [['teddy', null], ['F', 579, 432, 'F']]
+    }
+  });
+  s.say('', '門の悟に電話をつなぐ。', {talk: false, focus: 'wide'});
+  s.say('悟', '三時の車、間に合うのか？', {talk: true, focus: 'wide'});
+  s.say('里奈', '小野さんの代わりに行くはずだったけど、課長から留守電が。予定どおり休んでいいって', {talk: true, focus: 'partner'});
+  s.choice('留守電を確かめる', [['里奈の携帯', 3], ['杏のクマ', 4]]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 09.03 伊東 里奈　遊戯室・里奈の携帯
+Scenario.define({
+  person: 9,
+  chapter: 3,
+  title: '遊戯室・里奈の携帯',
+  loc: '遊戯室　里奈の携帯',
+  map: 'm24',
+  actors: 'F,292,369 H-,574,384 K,668,362,74 panel,480,154~本日の伝言/休暇の連絡はありません',
+  cue: ['確認', '着信と留守電の日付を確かめる'],
+  route: 5,
+  stage: '9.3',
+  history: {removed: [5, 8], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '里奈の携帯を借りる。', {talk: false, focus: 'wide'});
+  s.say('', '今日の日付から着信と留守電を開く。', {talk: false, focus: 'wide'});
+  s.say('', '会社から休んでいいという伝言がない。', {talk: false, focus: 'wide'});
+  s.say('', '何で聞きました？', {talk: false, focus: 'wide'});
+  s.choice('着信と留守電の日付を確かめる', [['確認']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.say('里奈', '両手にクリームがついてて、杏が聞かせてくれたの', {talk: true, focus: 'partner'});
+  s.say('', '杏がクマの左手を背中に隠す。', {talk: false, focus: 'wide'});
+  s.say('里奈', 'その子、ちょっと貸して', {talk: true, focus: 'partner'});
+  s.choice('杏がクマの左手を差し出した。', [['クマの手をにぎる', null, null]]);
+  s.say('課長', '伊東さん、さっきの件……予定どおりお休みください。折り返しは結構です', {talk: true, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 09.04 伊東 里奈　遊戯室・クマ
+Scenario.define({
+  person: 9,
+  chapter: 4,
+  title: '遊戯室・クマ',
+  loc: '遊戯室　クマ',
+  map: 'm24',
+  actors: 'H,292,369 K,386,411,74 teddy*!,574,384,115 F-,762,397',
+  cue: ['クマの手をにぎる', '左手に録音された伝言の続きを聞く。'],
+  stage: '9.4',
+  history: {removed: [6, 9], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '先にクマを調べる。', {talk: false, focus: 'wide'});
+  s.say('', 'お昼寝室と同じ型だ。', {talk: false, focus: 'wide'});
+  s.say('', '杏が左手を握る。', {talk: false, focus: 'wide'});
+  s.say('男の声', '伊東さん、さっきの件……', {talk: true, focus: 'wide'});
+  s.say('', '杏が手を離すと声が止まる。', {talk: false, focus: 'wide'});
+  s.say('里奈', '今の、うちの課長よ。……杏、続きも聞いていい？', {talk: true, focus: 'partner'});
+  s.say('', '杏が母の手にクマを載せる。', {talk: false, focus: 'wide'});
+  s.choice('左手に録音された伝言の続きを聞く。', [['クマの手をにぎる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('課長', '予定どおりお休みください。折り返しは結構です', {talk: true, focus: 'wide'});
+  s.say('', '握ったまま続きを聞く。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 09.05 伊東 里奈　園庭への通路
+Scenario.define({
+  person: 9,
+  chapter: 5,
+  title: '園庭への通路',
+  loc: '園庭への通路',
+  map: 'm25',
+  actors: 'H,198,398 F,480,354 K,574,384,74',
+  stage: '9.5',
+  history: {removed: [5], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '食器の触れ合う音。', {talk: false, focus: 'wide'});
+  s.say('', '遠くから里奈の声。', {talk: false, focus: 'wide'});
+  s.say('', '杏ーっ！ ママ、運動会、行けるよーっ！', {talk: false, focus: 'wide'});
+  s.say('', '杏の歓声に重ねて、給食室の前で見たゴールの写真が一度だけ戻る。', {talk: false, focus: 'wide'});
+  s.say('里奈', '……これ、先月だ', {talk: true, focus: 'partner'});
+  s.say('', '里奈が会社にかけ直す。', {talk: false, focus: 'wide'});
+  s.say('', '先方は出張の車を待たせている。', {talk: false, focus: 'wide'});
+  s.say('', '里奈が自分で「行けません」と答える。', {talk: false, focus: 'wide'});
+  s.say('', '杏が通路を開ける。', {talk: false, focus: 'wide'});
+  s.say('', '今度はカメの玄関から母と娘が一緒に園庭へ出る。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 09.06 伊東 里奈　園庭・迎えの車
+Scenario.define({
+  person: 9,
+  chapter: 6,
+  title: '園庭・迎えの車',
+  loc: '園庭　迎えの車',
+  map: 'm25',
+  actors: 'van,668,362,157 F,292,369 H,386,411 nurse,574,384,104 panel,386,154~宿泊予約　９時/出張の呼出し　正午',
+  cue: ['照合する', '園児五人分の七泊が先に予約されている'],
+  stage: '9.6',
+  history: {removed: [3, 8], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '迎えの車に倒れたはずの小野がいる。', {talk: false, focus: 'wide'});
+  s.say('', '互いに相手の代わりだと聞いている。', {talk: false, focus: 'wide'});
+  s.choice('園児五人分の七泊が先に予約されている', [['照合する']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.say('運転手', '杏ちゃん、源くん、花ちゃん、律くん、陸くん！', {talk: true, focus: 'wide'});
+  s.choice('本日九時受付　園児五名・七泊', [['着信履歴「課長　正午」と並べる', null, null]]);
+  s.say('里奈', '私が頼まれたときには、もう五人とも泊まることになってたの？', {talk: true, focus: 'partner'});
+  s.say('', '里奈が乗車を止める。', {talk: false, focus: 'wide'});
+  s.say('', '今度の依頼者は里奈。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 09.07 伊東 里奈　万々歳製薬・受付
+Scenario.define({
+  person: 9,
+  chapter: 7,
+  title: '万々歳製薬・受付',
+  loc: '万々歳製薬　受付',
+  map: 'm27',
+  actors: 'P,292,369,120 F,198,398 teddy-!,480,354,120 robot,668,362,162 lil,104,353,74 J,386,411,74',
+  cue: ['投げる', '杏、陸、源の順に行動欄が光った。'],
+  stage: '9.7',
+  history: {removed: [6], dropped: []}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {
+      move: [
+        ['robot', 1080, 362],
+        ['K', -70, 309, 'K', 74],
+        ['kid2', -70, 403, 'kid2', 74],
+        ['J_2', -70, 350, 'J', 74],
+        ['lil', -70, 420],
+        ['J', -70, 266],
+        ['P', 350, 382],
+        ['F', 254, 379]
+      ]
+    }
+  });
+  s.choice('万々歳製薬・受付', [['予約票を出す', null, null]]);
+  s.say('', '玄関が閉まり、警備ロボが現れた。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['robot', 740, 362]]}
+  });
+  s.say('', '背後から五人が駆け込む。', {
+    talk: false,
+    focus: 'wide',
+    direction: {
+      move: [
+        ['J', 362, 247],
+        ['K', 258, 252],
+        ['J_2', 166, 303],
+        ['kid2', 166, 418],
+        ['lil', 80, 378]
+      ]
+    }
+  });
+  s.choice('味方欄に五人の名前が並んだ。', [['おやつ防衛軍', null, null]]);
+  s.say('杏', 'せーの！', {talk: true, focus: 'K'});
+  s.choice('杏、陸、源の順に行動欄が光った。', [['投げる']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [
+      ['teddy', 609, 351],
+      ['robot', 1080, 362]
+    ],
+    flash: false
+  });
+  s.say('', '巨大な玩具が警備ロボを押しのけた。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 09.08 伊東 里奈　夜間託児室
+Scenario.define({
+  person: 9,
+  chapter: 8,
+  title: '夜間託児室',
+  loc: '夜間託児室',
+  map: 'm26',
+  actors: 'H,292,369 F,386,411 K!,574,384,74 kid2,668,362,74',
+  cue: ['ついていく', '子供たちが知る当直室への道'],
+  stage: '9.8',
+  history: {removed: [2, 4], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '「全研究室、記録を処分してください」', {talk: false, focus: 'wide'});
+  s.say('杏', 'こっち！ お泊まりのとき、夜はここ通るんだよ。', {talk: true, focus: 'K'});
+  s.choice('子供たちが知る当直室への道', [['ついていく']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '当直室に明かりがついている。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 09.09 伊東 里奈　観察室
+Scenario.define({
+  person: 9,
+  chapter: 9,
+  title: '観察室',
+  loc: '観察室',
+  map: 'm28',
+  actors: 'H,292,369 F-,668,362 o21,480,354,83 panel,480,154~スーパー園児計画/発現五名　大黒万作',
+  cue: ['重ねる', '人員表と研究予定の日付を合わせる'],
+  stage: '9.9',
+  history: {removed: [11, 20], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '当直室の人員表を観察室の研究予定に重ねる。', {talk: false, focus: 'wide'});
+  s.say('', '杏が初めて託児室に泊まった日、里奈が残業を命じられたのは夕方。', {talk: false, focus: 'wide'});
+  s.say('', '杏の夕食はその朝に発注されていた。', {talk: false, focus: 'wide'});
+  s.say('', '花の母が勤める配送会社にまで臨時の仕事が入っている。', {talk: false, focus: 'wide'});
+  s.say('', '五人を泊めたい日に限って、まだ預ける予定のない親が呼び出されていた。', {talk: false, focus: 'wide'});
+  s.say('', '報告書の表紙は『スーパー園児計画', {talk: false, focus: 'wide'});
+  s.say('', '発現五名』。', {talk: false, focus: 'wide'});
+  s.say('', '五人の写真と社長の署名がある。', {talk: false, focus: 'wide'});
+  s.say('', '今週の当番表には大黒の赤字で「催事担当を小野から変更」。', {talk: false, focus: 'wide'});
+  s.say('', '変更先は休暇を取っていた里奈だ。', {talk: false, focus: 'wide'});
+  s.choice('人員表と研究予定の日付を合わせる', [['重ねる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '今夜から七晩、装置を着るのは大黒万作。', {talk: false, focus: 'wide'});
+  s.say('', '五人の力を一人で使い、子供たち本人を相手に性能を試す。', {talk: false, focus: 'wide'});
+  s.say('', '花の引っ越しは一週間後。', {talk: false, focus: 'wide'});
+  s.say('', '里奈の出張まで作って今週に五人をそろえた理由が分かる。', {talk: false, focus: 'wide'});
+  s.say('', '花が試験室の前で大きなカメの絵を剝がす。', {talk: false, focus: 'wide'});
+  s.say('', '「これで、杏ちゃんのパパのところに帰れるよ」。', {talk: false, focus: 'wide'});
+  s.say('里奈', '悟、そっちに何か届いたら言って', {talk: true, focus: 'partner'});
+  s.choice('当直室の記録', [['写しを封筒に入れる', null, null]]);
+  s.say('', '里奈が記録の写しを封筒に入れ、床に敷いたカメに通す。', {talk: false, focus: 'wide'});
+  s.say('', '悟の「届いた！」と同時に大黒が印を天井へ引く。', {talk: false, focus: 'wide'});
+  s.say('', '子供を先に帰せなくなる。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 09.10 伊東 里奈　試験室・第一段階
+Scenario.define({
+  person: 9,
+  chapter: 10,
+  title: '試験室・第一段階',
+  loc: '試験室　第一段階',
+  map: 'm28',
+  actors: 'B,104,353,120 P,292,369,120 doc,480,354,104 tech,574,384,104 gov,762,397,144',
+  cue: ['!大黒万作/社員を操る/かばう', '社員'],
+  game: 'trial',
+  trial: 'employees',
+  stage: '9.10',
+  history: {removed: [10], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '課長と当直社員が試験室の機械を止めようとする。', {talk: false, focus: 'wide'});
+  s.say('', '課長が叫ぶ。', {talk: false, focus: 'wide'});
+  s.say('', '「子供がいるんだぞ！」大黒は念動で二人を引き離す。', {talk: false, focus: 'wide'});
+  s.say('', '二人の足元にも動物の印がある。', {talk: false, focus: 'wide'});
+  s.say('', '大黒の背広の下で、五人の靴箱と同じ印が一斉に点灯する。', {talk: false, focus: 'wide'});
+  s.say('大黒', '一人で五人分働ける。君なら、これがいくらで売れるか分かるだろう、伊東君', {talk: true, focus: 'wide'});
+  s.say('', '里奈は課長のほうを向く。', {talk: false, focus: 'wide'});
+  s.say('', '課長。あの日、運動会の日。私の代わりに出てくれたの、誰だったんですか', {talk: false, focus: 'wide'});
+  s.say('課長', '……僕だよ', {talk: true, focus: 'wide'});
+  s.say('里奈', 'じゃ、今日は私が残ります。二人とも、もう上がってください', {talk: true, focus: 'partner'});
+  s.say('', '杏の号令と同じ合図で社員二人が同時に動く。', {talk: false, focus: 'wide'});
+  s.say('', '攻撃が届く寸前、花の転送で一人が大黒の前へ飛ばされる。', {talk: false, focus: 'wide'});
+  s.say('', '社員が受けた一撃は、律の力で三秒巻き戻される。', {talk: false, focus: 'wide'});
+  s.say('', '社員の体力は元通り、大黒の体力も減っていない。', {talk: false, focus: 'wide'});
+  s.say('里奈', 'うちの子たち、仲間を飛ばすのも、時間を戻すのも、自分にはできなかったよね', {talk: true, focus: 'partner'});
+  s.task('trial', {
+    trial: 'employees',
+    id: '9.10.employees',
+    battleTrial: true,
+    encounterSpec: {"foes":[["gov","大黒万作"]]}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '二人が消えた瞬間、大黒は出口を巨大な金庫で塞ぐ。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が見上げると、五つの印のうち三つが消える。', {talk: false, focus: 'wide'});
+  s.say('', '杏が号令をかける仲間も、花が動かせる仲間も、律が三秒を戻してやれる仲間も、もういない。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 09.11 伊東 里奈　試験室・第二段階
+Scenario.define({
+  person: 9,
+  chapter: 11,
+  title: '試験室・第二段階',
+  loc: '試験室　第二段階',
+  map: 'm28.red',
+  actors: 'B,104,353,120 P,292,369,120 kid2,386,411,74 gov*,668,362,187 circle,411,367,116',
+  cue: ['!大黒万作/巨大な胸像/かばう', '源'],
+  game: 'trial',
+  trial: 'bust',
+  stage: '9.11',
+  history: {removed: [], dropped: [4]}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '残る二つは巨大化と念動。', {talk: false, focus: 'wide'});
+  s.say('', '大黒が自分の胸像を巨大化し、投げ返す力を持つ源を真っ先に潰しにかかる。', {talk: false, focus: 'wide'});
+  s.battle({
+    id: '9.11.bust',
+    foes: [['gov', '大黒万作']],
+    flags: {bust: true}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.move(560, {
+    move: [
+      ['statue', null],
+      ['gov', 682, 398, 'gov^']
+    ],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.say('', '大黒が倒れて試作機が止まる。', {talk: false, focus: 'wide'});
+  s.say('', '源が金庫を持ち上げ、里奈と悠介は五人と一緒にカメを通って園庭へ戻る。', {talk: false, focus: 'wide'});
+  s.say('', '悟たちが五人を一人ずつ抱き留める。', {talk: false, focus: 'wide'});
+  s.say('', '当直社員が五人分の宿泊を取り消し、保護者に控えを渡す。', {talk: false, focus: 'wide'});
+  s.say('', '五人を集めた理由を伝え、全員を家族のもとへ帰して里奈の依頼達成。', {talk: false, focus: 'wide'});
+  s.say('', '過去の勤怠と研究の責任は、社員と保護者がそれぞれ持ち帰った記録をもとに追及する。', {talk: false, focus: 'wide'});
+  s.say('', '課長は、急病をでっち上げたのは自分だと小野と里奈に認める。', {talk: false, focus: 'wide'});
+  s.say('', '小野が手配し直した便で出発し、同僚たちが交代で売り場に立つ。', {talk: false, focus: 'wide'});
+  s.say('', '夜、里奈の携帯に本物の留守電が一件入る。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 09.12 伊東 里奈　伊東家・台所
+Scenario.define({
+  person: 9,
+  chapter: 12,
+  title: '伊東家・台所',
+  loc: '伊東家　台所',
+  map: 'u1',
+  actors: 'F,386,411 K-,574,384,74 H,762,397',
+  stage: '9.12',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('課長', '伊東さん、さっきの件、代わりが見つかりましたので。予定どおりお休みください。折り返しは結構です', {talk: true, focus: 'wide'});
+  s.say('', '杏は、クマの録音を聞いていたときのように携帯に耳をつけたまま、続きを待っている。', {talk: false, focus: 'wide'});
+  s.say('', '台所から声がする。', {talk: false, focus: 'wide'});
+  s.say('', '杏ーっ！ ママ、あしたから一週間、おやすみだよーっ！', {talk: false, focus: 'wide'});
+  s.say('', '玄関に広げたままの出張鞄をまたいで、杏が台所へ走っていく。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 09.13 伊東 里奈　二人で過ごす
+Scenario.define({
+  person: 9,
+  chapter: 13,
+  title: '二人で過ごす',
+  loc: '休みの日　台所',
+  map: 'u1',
+  actors: 'H,292,369 F-,574,384 o13,480,354,86',
+  date: [
+    '一本でじゅうぶんだよ',
+    '「気づいてて言うの、ずるい」里奈は溶けかけたアイスをあなたの口元へ運んだ。',
+    '管理室が五人の交換日記の受取所になる。'
+  ],
+  stage: '9.13',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('里奈', 'あれ、スプーンが一本しかないや', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['一本でじゅうぶんだよ', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「気づいてて言うの、ずるい」里奈は溶けかけたアイスをあなたの口元へ運んだ。', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '管理室が五人の交換日記の受取所になる。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

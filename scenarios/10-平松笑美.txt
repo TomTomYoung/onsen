@@ -1,0 +1,471 @@
+// @heroine
+{
+  "person": 10,
+  "book": {
+    "title": "不死身の老人ホーム",
+    "entry": {
+      "departure": 690,
+      "follow": "笑美と常世荘へ"
+    },
+    "request": {
+      "target": "tanuki",
+      "quest": "泥棒たぬき",
+      "ask": "遊び場のタヌキ、お弁当の包みを持ってっちゃった。包みだけでも返してもらって！",
+      "thanks": "空っぽかあ。味にうるさいお客さんにも完食してもらえて光栄だわ。",
+      "date": "「お弁当の卵焼き、あなたのだけ甘くしてる。家で、うっかり取り違えないようにしなきゃ」",
+      "answer": "僕だけの味、うれしいよ",
+      "end": "「じゃあ明日は、形も特別にするね」翌朝、蓋を開けると卵焼きがハートを描いていた。"
+    },
+    "home": {
+      "craft": 7,
+      "object": "小さな弁当箱",
+      "work": "卵焼きを巻く",
+      "result": "卵焼きの断面は、きれいな渦巻きになった。",
+      "dish": "だし巻き卵",
+      "wake": 510,
+      "morning": 750,
+      "noon": 1050,
+      "afternoon": 1315,
+      "evening": 1535,
+      "sleep": 2140,
+      "am": "hall",
+      "pm": 7,
+      "amText": "お弁当の配達",
+      "pmText": "空き箱の回収",
+      "workLine": "端っこは味見の係のぶん。はい、熱いうちに。……まだ係をお願いしてなかったっけ。"
+    }
+  },
+  "settings": {
+    "messages": {
+      "town": {
+        "busy": "今、ちょっと手が離せなくて。"
+      },
+      "events": {
+        "chiyoJoined": "千代も仲間になった。通常戦で空きがあれば加勢してくれます。",
+        "episodeOption": {
+          "text2": "花壇の鍵を使う",
+          "dialog11": "千代に加勢を頼む",
+          "dialog12": "千代に休んでもらう"
+        }
+      },
+      "games": {
+        "search": {
+          "rooms": "居住棟",
+          "rooms2": "渡り廊下",
+          "rooms3": "別棟",
+          "rooms4": "階段",
+          "rooms5": "地下搬送機",
+          "clues": "足元に小さな箱が落ちている。",
+          "clues2": "向こうにも建物がある。",
+          "clues3": "どの部屋も空だ。",
+          "clues4": "手すりの下に笑美の手提げがある。",
+          "clues5": "搬送機の陰に人がいる。",
+          "opt": "声を掛ける",
+          "opt2": "へ",
+          "opt3": "調べる",
+          "opt4": "蓋の隅に卵焼きの焦げた端。階段へ急ごう。",
+          "opt5": "奥から夕方の放送が聞こえる。",
+          "opt6": "空の部屋に古い募集のビラが残っている。",
+          "opt7": "持ち手の糸が地下へと続いている。"
+        }
+      }
+    }
+  }
+}
+
+// @scene 10.01 平松 笑美　お菓子工房・前日
+Scenario.define({
+  person: 10,
+  chapter: 1,
+  title: 'お菓子工房・前日',
+  loc: 'お菓子工房　前日',
+  map: 'm41',
+  actors: 'F,292,369 school,574,384,104 o9,480,354,84 tag,480,154~卵焼きの端　二切れ',
+  cue: ['端を詰める', 'おばあちゃんの小箱'],
+  stage: '10.1',
+  history: {
+    removed: [2, 4, 6, 12, 14, 16, 23],
+    dropped: []
+  }
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    eggs: 7
+  });
+  s.say('', '店先で笑美が卵焼きを切っている。', {talk: false, focus: 'wide'});
+  s.say('笑美', 'それ、こっち', {talk: true, focus: 'partner'});
+  s.say('娘', '両方？', {
+    talk: true,
+    focus: 'school',
+    direction: {bubble: ['school', 'question']}
+  });
+  s.say('笑美', 'こないだ一つしか入れなかったら、おばあちゃん、わざわざ電話してきたよ。『そっちの卵焼き、', {talk: true, focus: 'partner'});
+  s.say('笑美', '端っこ一つしかないのかい』って', {talk: true, focus: 'partner'});
+  s.say('', '端の二切れだけ焼き目が濃い。', {talk: false, focus: 'wide'});
+  s.say('', '娘が焼き目の濃い端を二切れ、小箱に詰める。', {talk: false, focus: 'wide'});
+  s.say('', '笑美は真ん中を一切れつまんで食べる。', {talk: false, focus: 'wide'});
+  s.say('娘', 'おばあちゃんとお母さん、好きなとこが違ってよかったね', {talk: true, focus: 'school'});
+  s.say('笑美', 'ね。あんたとは、いっつも取り合い', {talk: true, focus: 'partner'});
+  s.choice('おばあちゃんの小箱', [['端を詰める']]);
+  s.move(620, {focus: 'wide', eggs: 6, sound: 'wood'});
+  s.move(670, {focus: 'wide', eggs: 2, sound: 'wood'});
+  s.say('', '娘が真ん中のもう一切れを先に取る。', {talk: false, focus: 'wide'});
+  s.say('笑美', 'じゃ、お米だけといどいて。夕方には帰るから', {talk: true, focus: 'partner'});
+  s.say('', '小箱を自転車の籠に収め、常世荘へ出かける。', {talk: false, focus: 'wide'});
+  s.say('娘', 'お米、昨日といだままなんです', {talk: true, focus: 'school'});
+  s.say('', '母に電話する。', {talk: false, focus: 'wide'});
+  s.say('', '夜勤のお父さんが聞いても、もう帰ったって。用務員さん、一緒に捜してくれませんか', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 10.02 平松 笑美　常世荘・正門
+Scenario.define({
+  person: 10,
+  chapter: 2,
+  title: '常世荘・正門',
+  loc: '常世荘　正門',
+  map: 'm30',
+  actors: 'H,292,369 swat,480,354,112 p14!,668,362,107 rope,622,328,659,331',
+  route: [
+    '常世荘に入る',
+    ['正門から入る', 3],
+    ['求人に応募する', 4]
+  ],
+  stage: '10.2',
+  history: {removed: [4], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('娘', '自転車、かごのとこ、赤い紐で直してあるの', {talk: true, focus: 'school'});
+  s.say('', '常世荘の門で、警備員が面会簿から昨日の退館時刻を読み上げる。', {talk: false, focus: 'wide'});
+  s.say('', '門の向こうの駐輪場を調べると、籠の割れ目を赤い紐で縫った自転車がある。', {talk: false, focus: 'wide'});
+  s.say('悠介', 'じゃあ、あれを置いて、どうやって帰ったんですか', {talk: true, focus: 'lead'});
+  s.say('警備員', 'こちらで確認します。門から離れてください', {talk: true, focus: 'wide'});
+  s.say('', '集合場所で求人票を読むと「本人のみ乗車」。', {talk: false, focus: 'wide'});
+  s.choice('常世荘に入る', [['正門から入る', 3], ['求人に応募する', 4]]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 10.03 平松 笑美　居住棟・廊下
+Scenario.define({
+  person: 10,
+  chapter: 3,
+  title: '居住棟・廊下',
+  loc: '居住棟　廊下',
+  map: 'm31',
+  actors: 'H,104,353 guy-,292,369,104 swat-,386,411,119 gran,668,362,104 tag,668,204~……',
+  cue: ['止まる', '警備員が今度は青年をかばった'],
+  route: 5,
+  stage: '10.3',
+  history: {removed: [6], dropped: []},
+  staging: {
+    lanes: {guy: -157},
+    groups: [['gran', 'tag']]
+  }
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {
+      move: [
+        ['swat', 496, 386],
+        ['guy', 1030, 416],
+        ['gran', 1040, 353],
+        ['tag', 1040, 204]
+      ]
+    }
+  });
+  s.battle({
+    id: '10.3.guardhouse',
+    foes: [['swat', '警備員']]
+  });
+  s.say('', '警備員を退けて居住棟に入った。', {talk: false, focus: 'wide'});
+  s.say('', '追いついた警備員の前に青年が逃げてくる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['guy', 258, 417]]}
+  });
+  s.say('', '追手だった警備員が青年を背にかばう。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['swat', 421, 386]]}
+  });
+  s.say('', '次に現れるのは小柄な老婆一人。', {
+    talk: false,
+    focus: 'wide',
+    direction: {
+      move: [['gran', 698, 353], ['tag', 698, 204]]
+    }
+  });
+  s.choice('警備員が今度は青年をかばった', [['止まる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '二人とも倒れる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {
+      move: [
+        ['swat', 447, 401, 'swat^'],
+        ['guy', 258, 417, 'guy^']
+      ]
+    }
+  });
+  s.say('', '警備員さえ中のことを知らない。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 10.04 平松 笑美　保管室
+Scenario.define({
+  person: 10,
+  chapter: 4,
+  title: '保管室',
+  loc: '保管室',
+  map: 'A1',
+  actors: 'H+,386,411 p2!,574,204,95 o21,574,384,70 panel,292,154~装備　なし/荷物仕分け表',
+  cue: ['照合する', '応募者の荷物から装備を取り戻す'],
+  stage: '10.4',
+  history: {removed: [4], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '日給十万円の送迎バス。', {talk: false, focus: 'wide'});
+  s.say('', '座席番号を見たところで暗転。', {talk: false, focus: 'wide'});
+  s.say('', '入居者が応募者を襲う。', {talk: false, focus: 'wide'});
+  s.choice('応募者の荷物から装備を取り戻す', [['照合する']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 10.05 平松 笑美　地下搬送機
+Scenario.define({
+  person: 10,
+  chapter: 5,
+  title: '地下搬送機',
+  loc: '地下搬送機',
+  map: 'm31.n',
+  actors: 'H,386,411 o9!,574,384,72 pin,198,154',
+  cue: ['拾う', '蓋の隅に残った卵焼き'],
+  game: 'search',
+  stage: '10.5',
+  history: {removed: [13, 15], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('館内放送', '次の方、地下へどうぞ', {talk: true, focus: 'wide'});
+  s.move(490, {sound: 'metal'});
+  s.say('', '搬送機の階数灯が一つ消えた。', {talk: false, focus: 'wide'});
+  s.task('search');
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.jump('lateYes', 'late');
+  s.jump('lateEnd');
+  s.label('lateYes');
+  s.move(540, {sound: 'metal'});
+  s.say('', '最後の灯が消え、地下で扉が閉まった。', {talk: false, focus: 'wide'});
+  s.label('lateEnd');
+  s.say('', '搬送用エレベーターの脇に笑美が座り込んでいる。', {talk: false, focus: 'wide'});
+  s.say('悠介', '笑美さん！', {talk: true, focus: 'lead'});
+  s.say('笑美', '……一緒に帰ってくれる？', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 10.06 平松 笑美　地下車庫
+Scenario.define({
+  person: 10,
+  chapter: 6,
+  title: '地下車庫',
+  loc: '地下車庫',
+  map: 'B1',
+  actors: 'F+,198,204 H-,480,354 gran-,762,397,104 ret,175,227,49',
+  cue: ['引き止める', '笑美がかんぬきを外すまで追手を止める'],
+  route: {late: 7, default: 8},
+  stage: '10.6',
+  history: {removed: [2], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '車庫で悠介が追手を止め、笑美がかんぬきを外す。', {talk: false, focus: 'wide'});
+  s.choice('笑美がかんぬきを外すまで追手を止める', [['引き止める']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'snap',
+    move: [
+      ['H', 516, 355],
+      ['gran', 631, 357],
+      ['F', 145, 158]
+    ],
+    flash: false
+  });
+  s.say('', '二人で脱出。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 10.07 平松 笑美　翌朝・工房
+Scenario.define({
+  person: 10,
+  chapter: 7,
+  title: '翌朝・工房',
+  loc: '翌朝　工房',
+  map: 'm41',
+  actors: 'F,386,411 school,668,362,104 o9,574,384,69',
+  cue: ['包丁の音を聞く', 'まな板の上'],
+  route: -1,
+  stage: '10.7',
+  history: {removed: [3], dropped: []}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    eggs: 7
+  });
+  s.say('', '翌朝。工房の前で笑美が鍵を一つずつ試している。', {talk: false, focus: 'wide'});
+  s.say('', 'まな板の上には昨日と同じ卵焼き。', {talk: false, focus: 'wide'});
+  s.choice('まな板の上', [['包丁の音を聞く']]);
+  s.move(620, {focus: 'wide', eggs: 6, sound: 'wood'});
+  s.say('', '焼き目の濃い端を一つ食べる。', {talk: false, focus: 'wide'});
+  s.move(670, {focus: 'wide', eggs: 2, sound: 'wood'});
+  s.say('', 'もう片方も口に放り込む。', {talk: false, focus: 'wide'});
+  s.say('', '娘が奥から弁当箱を持ってくる。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 10.08 平松 笑美　昼休み・工房
+Scenario.define({
+  person: 10,
+  chapter: 8,
+  title: '昼休み・工房',
+  loc: '昼休み　工房',
+  map: 'm41',
+  actors: 'H,198,398 F,386,411 school,668,362,104 o9,480,354,79',
+  route: [
+    '昼ご飯のあと',
+    ['店に戻る', 0, 'home'],
+    ['笑美と常世荘へ行く', 9]
+  ],
+  cue: ['蓋を差し出す', '卵焼きが三切れ残っている'],
+  stage: '10.8',
+  history: {removed: [3, 7], dropped: []}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    eggs: 7
+  });
+  s.say('', '工房で弁当を配り終えた笑美の前に、箸だけが一膳残る。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が自分の弁当の蓋を裏返し、半分取り分けて差し出す。', {talk: false, focus: 'wide'});
+  s.choice('卵焼きが三切れ残っている', [['蓋を差し出す']]);
+  s.move(660, {focus: 'wide', eggs: 5, sound: 'wood'});
+  s.say('', '真ん中の一切れに、ほんの少し遅れて娘の箸が伸びる。', {talk: false, focus: 'wide'});
+  s.say('笑美', '今日は私が先。', {talk: true, focus: 'partner'});
+  s.choice('昼ご飯のあと', [['店に戻る', 0, 'home'], ['笑美と常世荘へ行く', 9]]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 10.09 平松 笑美　常世荘・地下最深部
+Scenario.define({
+  person: 10,
+  chapter: 9,
+  title: '常世荘・地下最深部',
+  loc: '常世荘　地下最深部',
+  map: 'm31.v',
+  actors: 'H,198,398 F,386,411 gran-,668,362 tag,668,154~祖母',
+  stage: '10.9',
+  history: {removed: [4, 8], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '笑美と二人、常世荘の地下へ。搬送機を最下層で降りる。', {talk: false, focus: 'wide'});
+  s.say('', '部屋の隅に祖母がうずくまっている。笑美がその口もとに腕を差し出す。', {talk: false, focus: 'wide'});
+  s.choice('小箱', [['卵焼きの焦げた端を差し出す', null, null]]);
+  s.say('笑美', 'もうちょっと、ちっちゃくしようね', {talk: true, focus: 'partner'});
+  s.say('', '包み紙で切れた指に祖母がすがりつく。笑美が息をのむと、すぐに離した。', {talk: false, focus: 'wide'});
+  s.say('笑美', '……まだ、私のこと、わかる？', {talk: true, focus: 'partner'});
+  s.say('祖母', '笑美。早く、そこからおどき', {talk: true, focus: 'gran'});
+  s.say('', '笑美は卵焼きを箱に戻し、袖をまくった。', {talk: false, focus: 'wide'});
+  s.say('', 'ひと口で、祖母の顔が笑美と同じになった。', {talk: false, focus: 'wide'});
+  s.move(800, {
+    focus: 'wide',
+    flash: true,
+    move: [['gran', 668, 362, 'F-', 99]],
+    sound: 'sweep'
+  });
+  s.say('祖母', 'もっと食わせろ！', {talk: true, focus: 'gran'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 10.10 平松 笑美　千代
+Scenario.define({
+  person: 10,
+  chapter: 10,
+  title: '千代',
+  loc: '常世荘　地下最深部',
+  map: 'm31.d',
+  actors: 'B,104,353,120 P,292,369,120 B-*,668,362,141',
+  cue: ['!千代/噛みつき/かばう', '笑美'],
+  stage: '10.10',
+  history: {removed: [], dropped: [1, 3, 4, 6, 7]},
+  onFinish: {assist: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.battle({
+    id: '10.10',
+    foes: [['w10', '千代', 60, 7, '噛みつき']],
+    excluded: [9]
+  });
+  s.move(590, {
+    focus: 'wide',
+    foe: 'B_2',
+    music: 'quiet',
+    takeDown: true
+  });
+  s.choice('千代', [['拘束具を受け取る', null, null]]);
+  s.say('千代', '次も止められるんだろうねえ', {talk: true, focus: 'school'});
+  s.say('館内放送', '次の方、地下へどうぞ', {talk: true, focus: 'wide'});
+  s.say('千代', '先に、大広間だ', {talk: true, focus: 'school'});
+  s.choice('大広間', [['千代が開けた引き戸から応募者を逃がす', null, null]]);
+  s.say('千代', 'あんた、気に入ったよ。私も連れておいき！', {talk: true, focus: 'school'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 10.11 平松 笑美　二人で過ごす
+Scenario.define({
+  person: 10,
+  chapter: 11,
+  title: '二人で過ごす',
+  loc: 'お菓子工房',
+  map: 'm40',
+  actors: 'H,292,369 F-,574,384 o9,480,354,84',
+  date: [
+    '僕だけの味、うれしいよ',
+    '「じゃあ明日は、形も特別にするね」翌朝、蓋を開けると卵焼きがハートを描いていた。',
+    '店の賄いで甘い卵焼きと塩味を半分ずつ交換する。'
+  ],
+  stage: '10.11',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('笑美', 'お弁当の卵焼き、あなたのだけ甘くしてる。家で、うっかり取り違えないようにしなきゃ', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['僕だけの味、うれしいよ', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「じゃあ明日は、形も特別にするね」翌朝、蓋を開けると卵焼きがハートを描いていた。', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '店の賄いで甘い卵焼きと塩味を半分ずつ交換する。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

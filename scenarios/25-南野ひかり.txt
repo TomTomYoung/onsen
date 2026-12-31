@@ -1,0 +1,596 @@
+// @heroine
+{
+  "person": 25,
+  "book": {
+    "title": "今夜、用務員が私を振る",
+    "entry": {
+      "departure": 1050
+    },
+    "request": {
+      "target": "alien",
+      "quest": "星の迷子",
+      "ask": "噴水の円盤、五号棟のテレビに道を聞いてくるんだ。アンテナを壊される前に追い返して！",
+      "thanks": "映った、映った！　最終回の告白に間に合ったよ。",
+      "date": "「私なら最終回まで待てないな」ひかりがテレビを消した。「ね、あなたは？」",
+      "answer": "今すぐ気持ちを伝えたい",
+      "end": "「じゃあ私から。好きだよ」画面には、寄り添う二人が映っていた。"
+    },
+    "home": {
+      "craft": 9,
+      "object": "団地ドラマの録画テープ",
+      "work": "録画を整理",
+      "result": "最終回のテープに赤いシールが貼られている。",
+      "dish": "チキンライス",
+      "wake": 635,
+      "morning": 815,
+      "noon": 1125,
+      "afternoon": 1440,
+      "evening": 1730,
+      "sleep": 2330,
+      "am": 8,
+      "pm": "hall",
+      "amText": "アンテナを確認",
+      "pmText": "ドラマ鑑賞会",
+      "workLine": "このテープ、ドラマの後ろに昔の天気予報まで入ってるの。もう一回、あの夏を見たくなるよ。"
+    }
+  },
+  "settings": {
+    "layouts": {
+      "25-22": {
+        "n": 25,
+        "i": 22,
+        "head": "総集編　友人",
+        "map": "new4",
+        "actors": "H,306,386,115 F-,665,355,113",
+        "cue": "video1"
+      },
+      "25-24": {
+        "n": 25,
+        "i": 24,
+        "head": "総集編　廊下",
+        "map": "new3",
+        "actors": "D-,577,272,140",
+        "cue": "video2",
+        "cam": [
+          531,
+          246,
+          1.31
+        ]
+      }
+    },
+    "messages": {
+      "games": {
+        "camera": {
+          "ask": "円盤の窓へカメラを向ける",
+          "ask2": "左",
+          "ask3": "中央",
+          "ask4": "右",
+          "ask5": "収録",
+          "ask6": "未収録",
+          "text": "出演料　家賃一年分 × ",
+          "text2": " 人",
+          "opt": "請求する",
+          "opt2": "の窓",
+          "opt3": "同じ顔だ。人数は増えない。",
+          "opt4": "新しい顔が映った。出演料が加算された。",
+          "opt5": "カメラを引く",
+          "opt6": "何列もの窓が一度に映った！"
+        }
+      }
+    }
+  }
+}
+
+// @scene 25.01 南野 ひかり　地下共聴卓・１８時前
+Scenario.define({
+  person: 25,
+  chapter: 1,
+  title: '地下共聴卓・１８時前',
+  loc: '地下共聴卓　１８時前',
+  map: 'm55',
+  actors: 'H,198,398 F,386,411 w26-,668,362 o25,574,384,57 panel,480,154~巻き戻し　１／３/鍵を拾ったのは雪',
+  cue: ['一つ前のカットへ', '手と電球の映像も少し前に戻す'],
+  route: {
+    loveBefore: 2,
+    friendBefore: 3,
+    default: 4
+  },
+  stage: '25.1',
+  history: {removed: [11], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.jump('skip', 'played');
+  s.choice('総集編で再生する、ひかりとの記憶', [
+    ['まだ二人で会っていない'],
+    ['友人', 'skip', 'friendBefore'],
+    ['好意を伝えた', 'skip', 'loveBefore']
+  ]);
+  s.label('skip');
+  s.say('', '地下の共聴卓に「今夜の予告」。', {talk: false, focus: 'wide'});
+  s.say('', '鍵を拾う手、ひかりに見える女性の手、顔を上げる悠介。', {talk: false, focus: 'wide'});
+  s.say('', '三つが続くと、ひかりと悠介が向き合っているように見える。', {talk: false, focus: 'wide'});
+  s.say('', '鍵の前に雪の顔。', {talk: false, focus: 'wide'});
+  s.say('', '差し出した手の先に女優の顔。', {talk: false, focus: 'wide'});
+  s.say('', '悠介の視線の先には切れた電球。', {talk: false, focus: 'wide'});
+  s.say('', '三つ目を確かめると帰宅バスの俊から電話。', {talk: false, focus: 'wide'});
+  s.choice('手と電球の映像も少し前に戻す', [['一つ前のカットへ']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('俊', '今映ってるところだけでいい。嘘だって言ってくれ', {talk: true, focus: 'guy'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 25.02 南野 ひかり　総集編・台所
+Scenario.define({
+  person: 25,
+  chapter: 2,
+  title: '総集編・台所',
+  loc: '総集編　台所',
+  map: 'u1.past',
+  actors: 'H,292,369 F-,668,362',
+  route: 5,
+  stage: '25.2',
+  history: {removed: [3, 6], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '好意を伝え合っている時。', {talk: false, focus: 'wide'});
+  s.say('', '二人で過ごした台所が映る。', {talk: false, focus: 'wide'});
+  s.say('ひかり', '好きだよ', {
+    talk: true,
+    focus: 'partner',
+    direction: {bubble: ['F', 'heart']}
+  });
+  s.say('俊', 'そこの台本、送ってくれないか', {talk: true, focus: 'guy'});
+  s.say('ひかり', 'あの日、あなたが帰ってこなかった、うちの台所だよ', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 25.03 南野 ひかり　総集編・廊下
+Scenario.define({
+  person: 25,
+  chapter: 3,
+  title: '総集編・廊下',
+  loc: '総集編　友人',
+  map: 'new4',
+  actors: 'H,306,386,115 F-,665,355,113',
+  route: 5,
+  layout: '25-22',
+  stage: 'layout.25.3',
+  history: {removed: [5], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.choice('総集編　友人', [['録画棚を組む二人を見る']]);
+  s.choice('俊が金具を買いに出た時間', [['廊下まで再生する']]);
+  s.cut({ms: 640, layout: '25-24', cut: true});
+  s.move(490, {sound: 'snap'});
+  s.say('ひかり', 'いつからそこにいたの？', {talk: true, focus: 'partner'});
+  s.say('俊', '……十七分', {talk: true, focus: 'guy'});
+  s.say('ひかり', '時間、聞いてないよ', {talk: true, focus: 'partner'});
+  s.say('俊', 'うん。十七分、そこにいた', {talk: true, focus: 'guy'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 25.04 南野 ひかり　総集編・廊下の角
+Scenario.define({
+  person: 25,
+  chapter: 4,
+  title: '総集編・廊下の角',
+  loc: '総集編　廊下の角',
+  map: 'm38.past',
+  actors: 'F-,292,369 guy,574,384,104 camera,735,320',
+  stage: '25.4',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '二人で過ごしていない時。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が迷子の件を報告し、角を曲がって帰る。', {talk: false, focus: 'wide'});
+  s.say('', 'ひかりは角を見ている。', {talk: false, focus: 'wide'});
+  s.say('', '帰宅した俊が撮影隊に頭を下げる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {pose: {guy: 'bow'}}
+  });
+  s.say('', 'この先は、切ってください', {talk: false, focus: 'wide'});
+  s.say('', '悠介がいなくなった後も撮影が続いていた事実だけを残す。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 25.05 南野 ひかり　帰宅バス
+Scenario.define({
+  person: 25,
+  chapter: 5,
+  title: '帰宅バス',
+  loc: '帰宅バス',
+  map: 'm73',
+  actors: 'guy,480,354,104 L,292,369,102 L,668,362,99 L,762,304,86 o15,386,411,56',
+  cue: ['電話を続ける', '俊はバスから降りられない'],
+  stage: '25.5',
+  history: {removed: [7, 10], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '共聴卓で直が映像を止める。', {talk: false, focus: 'wide'});
+  s.say('', '「パパ、ここ、時計がうしろにいく」。', {talk: false, focus: 'wide'});
+  s.say('', '直が「総集編」から「今夜の予告」に戻す。', {talk: false, focus: 'wide'});
+  s.say('', '電話の向こうの俊は、宇宙人に囲まれて動けない帰宅バスの中にいる。', {talk: false, focus: 'wide'});
+  s.say('', '「一日だけ、うちを撮らせたんだ」。', {talk: false, focus: 'wide'});
+  s.say('', '契約書の写真と最初の振込票を送ってくる。', {talk: false, focus: 'wide'});
+  s.choice('俊はバスから降りられない', [['電話を続ける']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('俊', '三人分で、東京に出てきたときの借金も、直の保育料の滞納も、全部払えた', {talk: true, focus: 'guy'});
+  s.say('', '二話目を断ると、放送では切ってもらえたはずの映像が来週の予告に流れた。', {talk: false, focus: 'wide'});
+  s.say('', '次を撮らせると消えた。', {talk: false, focus: 'wide'});
+  s.say('', '三話目も同じだった。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 25.06 南野 ひかり　共聴卓・出演契約
+Scenario.define({
+  person: 25,
+  chapter: 6,
+  title: '共聴卓・出演契約',
+  loc: '共聴卓　出演契約',
+  map: 'm55',
+  actors: 'H,198,398 F,292,369 J,574,384,74 o21,480,354,79 panel,480,154~初めて画面に顔が出た者/一人につき家賃一年分',
+  cue: ['次の行を読む', '生中継中の客席も出演者に含まれる'],
+  route: [
+    '生中継が始まった',
+    ['カメラを外へ向ける', 9],
+    ['二人で毛糸をほどく', 7]
+  ],
+  stage: '25.6',
+  history: {removed: [3], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '契約書の出演料の欄を開く。', {talk: false, focus: 'wide'});
+  s.say('', '初めて画面に顔が出た者、一人につき家賃一年分。生中継中の客席も含む', {talk: false, focus: 'wide'});
+  s.choice('生中継中の客席も出演者に含まれる', [['次の行を読む']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '予告の端で隣家の人が振り向いている。', {talk: false, focus: 'wide'});
+  s.say('', '振込票の出演人数は三人。', {talk: false, focus: 'wide'});
+  s.say('', '俊「振り込みは、最初のそれ一回きりだよ」隣人には一銭も渡っていない。', {talk: false, focus: 'wide'});
+  s.say('直', 'お客さんって、あそこにいるのも？', {talk: true, focus: 'wide'});
+  s.say('', '窓の外に、団地を取り囲む何列もの円盤。', {talk: false, focus: 'wide'});
+  s.say('', '監督から着信。', {talk: false, focus: 'wide'});
+  s.say('', '「本物の場面、来週まで預かりましょうか？」。', {talk: false, focus: 'wide'});
+  s.say('', '秒針が逆戻りすれば編集済み。', {talk: false, focus: 'wide'});
+  s.choice('生中継が始まった', [['カメラを外へ向ける', 9], ['二人で毛糸をほどく', 7]]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 25.07 南野 ひかり　中継カメラの前
+Scenario.define({
+  person: 25,
+  chapter: 7,
+  title: '中継カメラの前',
+  loc: '中継カメラの前',
+  map: 'm62',
+  actors: 'H,292,369 F-,574,384 clock,441,179 cord,323,323,554,332 o19,480,354,56 camera,759,341',
+  cue: ['ほどく', '時計の秒針と手首の毛糸を見比べる'],
+  stage: '25.7',
+  history: {removed: [4, 8], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '時計の前で二人の手首をつないだ毛糸をほどく。', {talk: false, focus: 'wide'});
+  s.say('', '中継の隅に、拡大した時計と結び目を並べる。', {talk: false, focus: 'wide'});
+  s.say('', '秒針が逆に跳ぶたび、ほどけた毛糸がまた結ばれている。', {talk: false, focus: 'wide'});
+  s.choice('時計の秒針と手首の毛糸を見比べる', [['ほどく']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '観客がやじを飛ばし、秒針と糸が戻らなくなる。', {talk: false, focus: 'wide'});
+  s.say('悠介', 'この続き、みんなに見せたい？', {talk: true, focus: 'lead'});
+  s.say('', '二人がカメラに背を向ける。', {talk: false, focus: 'wide'});
+  s.record('privacy');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 25.08 南野 ひかり　翌晩・予告枠
+Scenario.define({
+  person: 25,
+  chapter: 8,
+  title: '翌晩・予告枠',
+  loc: '翌晩　予告枠',
+  map: 'm55',
+  actors: 'H,198,398 F,292,369 tv,543,188,287,145 guy,574,254,104 W,668,254 panel,480,204~次回予告　隣家の第一話',
+  cue: ['確かめる', '中継を打ち切った翌日の予告を見る'],
+  route: 14,
+  stage: '25.8',
+  history: {removed: [3], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '視聴率が下がり撮影隊が去る。', {talk: false, focus: 'wide'});
+  s.say('', '翌晩の予告枠には端に映っていた別の家族の第一話。', {talk: false, focus: 'wide'});
+  s.choice('中継を打ち切った翌日の予告を見る', [['確かめる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 25.09 南野 ひかり　団地前・生中継
+Scenario.define({
+  person: 25,
+  chapter: 9,
+  title: '団地前・生中継',
+  loc: '団地前　生中継',
+  map: 'm32.n',
+  actors: 'H,198,398 F,292,369 camera,399,333 U,646,233,163 L,574,384,83 L,762,397,95',
+  cue: ['カメラを向ける', '円盤の観客を放送に映す'],
+  game: 'camera',
+  stage: '25.9',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '秒針が進み続けるのを確かめて、中継カメラの向きを上空の円盤へ動かす。', {talk: false, focus: 'wide'});
+  s.task('camera');
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 25.10 南野 ひかり　帰宅バス・乗降口
+Scenario.define({
+  person: 25,
+  chapter: 10,
+  title: '帰宅バス・乗降口',
+  loc: '帰宅バス　乗降口',
+  map: 'm32.n',
+  actors: 'H,292,369 F,198,398 L,480,354,105 L,574,384,94 L,668,254,97 L,480,304,87',
+  route: [
+    '帰宅バスと監督の車',
+    ['乗降口へ戻る', 12],
+    ['駅へ走る', 11]
+  ],
+  stage: '25.10',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '監督が原版の缶を抱えて駅へ走る。', {talk: false, focus: 'wide'});
+  s.say('', 'すぐ後ろは俊たちの帰宅バスだ。', {talk: false, focus: 'wide'});
+  s.say('', '扉が開いても住人が一人も降りられない。', {talk: false, focus: 'wide'});
+  s.say('', '駅への道を進めば、まだ監督に追いつける。', {talk: false, focus: 'wide'});
+  s.say('', '乗降口へ引き返せば、住人の通る道を空けられる。', {talk: false, focus: 'wide'});
+  s.choice('帰宅バスと監督の車', [['乗降口へ戻る', 12], ['駅へ走る', 11]]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 25.11 南野 ひかり　駅・改札の前
+Scenario.define({
+  person: 25,
+  chapter: 11,
+  title: '駅・改札の前',
+  loc: '駅　改札の前',
+  map: 'm34.n',
+  actors: 'H,292,369 F,198,398 L,668,362,121 can,480,354 panel,480,154~原版　南野家/ほかの缶はない',
+  cue: ['受け取る', '監督が抱えていた一本のラベルを読む'],
+  route: 14,
+  stage: '25.11',
+  history: {removed: [5], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '駅まで追う。', {talk: false, focus: 'wide'});
+  s.say('', '改札前の監督に追いついたら、抱えた缶のラベルを確かめる。', {talk: false, focus: 'wide'});
+  s.say('', 'ひかり、俊、直の家の分を返してもらう。', {talk: false, focus: 'wide'});
+  s.say('', 'ほかの缶がないことを確かめて団地へ引き返す。', {talk: false, focus: 'wide'});
+  s.choice('監督が抱えていた一本のラベルを読む', [['受け取る']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', 'この家の原版だけが手元に残る。', {talk: false, focus: 'wide'});
+  s.say('', '撮影所の裏口は教わっていない。', {talk: false, focus: 'wide'});
+  s.say('', '夫婦の玄関へ戻る。', {talk: false, focus: 'wide'});
+  s.record('oneReel');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 25.12 南野 ひかり　乗降口・広場側
+Scenario.define({
+  person: 25,
+  chapter: 12,
+  title: '乗降口・広場側',
+  loc: '乗降口　広場側',
+  map: 'm32.n',
+  actors: 'H,292,369 camera,392,328 L,574,384,96 L,762,397,87 guy,198,398,104 path,517,307,713,271',
+  cue: ['カメラを振る', '観客を広場に誘導して俊を降ろす'],
+  stage: '25.12',
+  history: {removed: [3, 6], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '乗降口へ引き返し、中継カメラをバスから離れた広場へ向ける。', {talk: false, focus: 'wide'});
+  s.say('', '観客がレンズを追って移動する。', {talk: false, focus: 'wide'});
+  s.choice('観客を広場に誘導して俊を降ろす', [['カメラを振る']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: true
+  });
+  s.say('俊', 'あの団地のセット、作ったの、俺だよ', {talk: true, focus: 'guy'});
+  s.say('', 'バスの路線図で「撮影所前」を指す。', {talk: false, focus: 'wide'});
+  s.say('', 'こっちから見ると、うちの玄関とそっくりだろ。そこ、撮影所の裏口なんだ', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 25.13 南野 ひかり　撮影所・原版棚
+Scenario.define({
+  person: 25,
+  chapter: 13,
+  title: '撮影所・原版棚',
+  loc: '撮影所　原版棚',
+  map: 'm37',
+  actors: 'H,198,398 F,292,369 guy,668,362,104 gran,762,397,104 can,386,411 can,480,354 can,574,384',
+  cue: ['運ぶ', '部屋番号を照合し全戸分をバスへ運ぶ'],
+  stage: '25.13',
+  history: {removed: [6], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '運転手に頼み、撮影された住人たちとバスに乗る。', {talk: false, focus: 'wide'});
+  s.say('', '「撮影所前」で降り、団地そっくりの玄関を逆から開ける。', {talk: false, focus: 'wide'});
+  s.say('', '奥に棟番号と部屋番号を書いた棚が並んでいる。', {talk: false, focus: 'wide'});
+  s.say('', '最初の三人に数えられなかった隣家の缶もある。', {talk: false, focus: 'wide'});
+  s.say('', '住人と分担して全戸分の原版をバスへ運び込む。', {talk: false, focus: 'wide'});
+  s.choice('部屋番号を照合し全戸分をバスへ運ぶ', [['運ぶ']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '翌晩、この棟の同じ時間には天気予報が流れる。', {talk: false, focus: 'wide'});
+  s.record('allReels');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 25.14 南野 ひかり　南野家・廊下
+Scenario.define({
+  person: 25,
+  chapter: 14,
+  title: '南野家・廊下',
+  loc: '南野家　廊下',
+  map: 'm38.n',
+  actors: 'H+,386,411',
+  cue: ['待つ', '扉が開くまで廊下で待つ'],
+  route: {
+    loveBefore: 15,
+    friendBefore: 16,
+    default: 17
+  },
+  stage: '25.14',
+  history: {removed: [2, 7], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '俊がドアノブに手を置いている。', {talk: false, focus: 'wide'});
+  s.say('ひかり', '用務員さん、ちょっと外で待っててくれる？', {talk: true, focus: 'partner'});
+  s.say('', '廊下へ一歩下がる。', {talk: false, focus: 'wide'});
+  s.say('', '夫婦だけが入り、扉が閉まる。', {talk: false, focus: 'wide'});
+  s.say('', '扉を調べても声は聞こえない。', {talk: false, focus: 'wide'});
+  s.choice('扉が開くまで廊下で待つ', [['待つ']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'metal',
+    flash: false
+  });
+  s.say('', '内側から戸が開いた。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 25.15 南野 ひかり　玄関・台所を見た場合
+Scenario.define({
+  person: 25,
+  chapter: 15,
+  title: '玄関・台所を見た場合',
+  loc: '玄関　台所を見た場合',
+  map: 'm38.n',
+  actors: 'H,292,369 F-,668,362',
+  route: 18,
+  stage: '25.15',
+  history: {removed: [2], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', 'ひかりが廊下に出てきた。', {talk: false, focus: 'wide'});
+  s.say('ひかり', '私から好きだって言ったこと、俊に話したよ。', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 25.16 南野 ひかり　玄関・録画棚を見た場合
+Scenario.define({
+  person: 25,
+  chapter: 16,
+  title: '玄関・録画棚を見た場合',
+  loc: '玄関　録画棚を見た場合',
+  map: 'flat',
+  actors: 'H,198,398 F,386,411 guy,668,362,104 seat,461,404 seat,587,405 seat!,294,401 pin,292,254',
+  cue: ['座る', '俊が運んできた三脚目の椅子を調べる'],
+  route: 18,
+  stage: '25.16',
+  history: {removed: [5], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', 'ひかりが扉を開ける。', {talk: false, focus: 'wide'});
+  s.say('', '部屋に椅子が二脚見える。', {talk: false, focus: 'wide'});
+  s.say('', '敷居で待つと今度は俊が自分から奥へ引き返す。', {talk: false, focus: 'wide'});
+  s.say('', '椅子をもう一脚持って来て、悠介の前に置く。', {talk: false, focus: 'wide'});
+  s.choice('俊が運んできた三脚目の椅子を調べる', [['座る']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 25.17 南野 ひかり　玄関・角を見た場合
+Scenario.define({
+  person: 25,
+  chapter: 17,
+  title: '玄関・角を見た場合',
+  loc: '玄関　角を見た場合',
+  map: 'm38.n',
+  actors: 'H,292,369 F-,668,362 path,346,367,152,373',
+  cue: ['←　廊下の角へ', '同じ場所まで歩いて帰る'],
+  stage: '25.17',
+  history: {removed: [3, 5], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', 'ひかりが扉を開ける。', {talk: false, focus: 'wide'});
+  s.say('', '廊下の先に、あの時悠介が曲がった角が見える。', {talk: false, focus: 'wide'});
+  s.say('ひかり', '待っててくれて、ありがとう', {talk: true, focus: 'partner'});
+  s.choice('同じ場所まで歩いて帰る', [['廊下の角へ']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 25.18 南野 ひかり　二人で過ごす
+Scenario.define({
+  person: 25,
+  chapter: 18,
+  title: '二人で過ごす',
+  loc: 'テレビを消して',
+  map: 'flat.n',
+  actors: 'H,292,369 F-,574,384 tv,436,175,179,107',
+  date: [
+    '今すぐ気持ちを伝えたい',
+    '「じゃあ私から。好きだよ」画面には、寄り添う二人が映っていた。',
+    '三人で貸出用の録画棚を作る。俊が一段だけ背板を貼り、そこに家族のアルバムをしまう。'
+  ],
+  stage: '25.18',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('ひかり', '私なら最終回まで待てないな。ね、あなたは？', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['今すぐ気持ちを伝えたい', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「じゃあ私から。好きだよ」画面には、寄り添う二人が映っていた。', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '三人で貸出用の録画棚を作る。俊が一段だけ背板を貼り、そこに家族のアルバムをしまう。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

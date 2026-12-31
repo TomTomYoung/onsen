@@ -13,7 +13,7 @@ const url='http://localhost:8173/';
     const errors=[];
     ctx.on('page',page=>page.on('pageerror',e=>errors.push(e.message)));
     await ctx.route('**/*',route=>{
-      const u=new URL(route.request().url()),file=path.resolve(root,'.'+u.pathname);
+      const u=new URL(route.request().url()),file=path.resolve(root,'.'+decodeURIComponent(u.pathname));
       if(u.origin+'/'!==url||!file.startsWith(root+path.sep)||!fs.existsSync(file))return route.abort();
       return route.fulfill({path:file});
     });

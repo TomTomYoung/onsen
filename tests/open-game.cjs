@@ -11,7 +11,7 @@ module.exports=async function openGame(page,href){
     if(!attached.has(context)){
       await context.route(origin+'/**',route=>{
         const url=new URL(route.request().url());
-        const file=path.resolve(root,'.'+url.pathname);
+        const file=path.resolve(root,'.'+decodeURIComponent(url.pathname));
         if(!file.startsWith(root+path.sep)||!fs.existsSync(file))return route.abort();
         return route.fulfill({path:file});
       });
@@ -20,5 +20,20 @@ module.exports=async function openGame(page,href){
     href=origin+'/'+path.basename(u.pathname)+u.search+u.hash;
   }
   await page.goto(href);
-  await page.evaluate(()=>typeof storyReady==='undefined'?null:storyReady);
+  // Failed data loads prompt for a replacement. In an unattended test, report
+  // that prompt immediately rather than wait forever for a file selection.
+  await page.evaluate(async()=>{
+    if(typeof storyReady==='undefined')return;
+    const dialog=document.getElementById('storyLoad');
+    if(!dialog)return storyReady;
+    let observer;
+    try{
+      await Promise.race([storyReady,new Promise((_,reject)=>{
+        const check=()=>{if(dialog.open)reject(Error(dialog.querySelector('p').textContent))};
+        observer=new MutationObserver(check);
+        observer.observe(dialog,{attributes:true,attributeFilter:['open']});
+        check();
+      })]);
+    }finally{observer?.disconnect()}
+  });
 };

@@ -1,0 +1,1123 @@
+// @heroine
+{
+  "person": 30,
+  "book": {
+    "title": "あの子、いつから黒かった？",
+    "entry": {
+      "departure": 1200
+    },
+    "request": {
+      "target": "punk",
+      "quest": "夜回りの拍子木",
+      "ask": "自販機前のチンピラが拍子木を取り上げたの。今夜の当番までに返してもらってくれる？",
+      "thanks": "よし、いい音。今夜は二人で回ろうか。片方、お願いね。",
+      "date": "「夜回りが終わったら、手が空くね」円は拍子木をしまい、手のひらを上に向けた。",
+      "answer": "その手を握って歩く",
+      "end": "「もう一周、回ろうか」今度は足音だけが、静かな団地に響いた。"
+    },
+    "home": {
+      "craft": 11,
+      "object": "夜回りの拍子木",
+      "work": "拍子木に紐を通す",
+      "result": "二本の拍子木が、長い赤い紐でつながった。",
+      "dish": "大根と豚の角煮",
+      "wake": 720,
+      "morning": 935,
+      "noon": 1145,
+      "afternoon": 1535,
+      "evening": 1805,
+      "sleep": 2350,
+      "am": "hall",
+      "pm": 16,
+      "amText": "当番表の確認",
+      "pmText": "夜回りの下見",
+      "workLine": "拍子木を離しすぎると、音が揃わない。二人で鳴らすときは、まず歩幅を揃えるんだよ。"
+    }
+  }
+}
+
+// @scene 30.01 黒田 円　５号棟・土曜
+Scenario.define({
+  person: 30,
+  chapter: 1,
+  title: '５号棟・土曜',
+  loc: '５号棟　土曜',
+  map: 'm38',
+  actors: 'H,292,369 F-,668,362 mirror,500,356 o21,386,411,66',
+  cue: ['当番表を見る', '稽古は八時まで。片付けが終わるのを待つ'],
+  stage: '30.1',
+  history: {removed: [6, 9], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '土曜の５号棟。', {talk: false, focus: 'wide'});
+  s.say('', '玄関で円が姿見を直す。', {talk: false, focus: 'wide'});
+  s.say('', '「また壁の方、向いてる」。', {talk: false, focus: 'wide'});
+  s.say('', '稽古当番表の終了は二十時。', {talk: false, focus: 'wide'});
+  s.say('', '辻斬りのあった晩の話を聞くと、円は洗面台へ移る。', {talk: false, focus: 'wide'});
+  s.choice('稽古は八時まで。片付けが終わるのを待つ', [['当番表を見る']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.say('円', '鼻血かって、私が先に言っちゃったの。そしたら、うんって', {talk: true, focus: 'partner'});
+  s.say('', '集会所へ行き、片付けの後、長い袋を持って出たヨシオについていく。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.02 黒田 円　自販機の手前
+Scenario.define({
+  person: 30,
+  chapter: 2,
+  title: '自販機の手前',
+  loc: '自販機の手前',
+  map: 'shop.n',
+  actors: 'H,198,398 suit-,480,354,104 q23,762,397,120',
+  cue: ['→　近づく', '二人の声が聞こえるところまで歩く'],
+  stage: '30.2',
+  history: {removed: [3], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '自販機で止まった夫の先にもう一人。', {talk: false, focus: 'wide'});
+  s.say('', '何を洗ったのかは分からないまま、会話の聞こえる所まで歩く。', {talk: false, focus: 'wide'});
+  s.choice('二人の声が聞こえるところまで歩く', [['近づく']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.03 黒田 円　ヨシオの視点・自販機前
+Scenario.define({
+  person: 30,
+  chapter: 3,
+  title: 'ヨシオの視点・自販機前',
+  loc: 'ヨシオの視点　自販機前',
+  map: 'shop.n',
+  actors: 'suit-,315,399,155 sleeve,346,358 q23,621,399,158 ink,608,278,21',
+  cue: ['確かめる', '袋に手を入れたあと、鳴海の顔に墨がにじむ'],
+  stage: '30.3',
+  history: {removed: [6], dropped: []}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    hideInk: true,
+    direction: {move: [['sleeve', 292, 407]]}
+  });
+  s.say('', '鳴海がヨシオを笑う。', {talk: false, focus: 'wide'});
+  s.say('', '短くヨシオの視点に替わる。', {talk: false, focus: 'wide'});
+  s.say('', '手が袋へ入る。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['sleeve', 346, 358]]}
+  });
+  s.say('', '鳴海の顔はまだ普通だ。', {talk: false, focus: 'wide'});
+  s.say('', '一拍おいて墨がにじむ。', {
+    talk: false,
+    focus: 'wide',
+    direction: {effectMs: 790, hideInk: false}
+  });
+  s.choice('袋に手を入れたあと、鳴海の顔に墨がにじむ', [['確かめる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '悠介に戻すと顔は普通で、木刀が向いている。', {
+    talk: false,
+    focus: 'wide',
+    direction: {hideInk: true}
+  });
+  s.say('', '間に入り一手防ぐ。', {talk: false, focus: 'wide'});
+  s.say('', '稽古帰りの子が駆け戻る。', {talk: false, focus: 'wide'});
+  s.say('', '先生、礼するの忘れました！', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.04 黒田 円　自販機前・用務員の視点
+Scenario.define({
+  person: 30,
+  chapter: 4,
+  title: '自販機前・用務員の視点',
+  loc: '自販機前　用務員の視点',
+  map: 'shop.n',
+  actors: 'sword-,292,369 H-,480,354 q23,668,362,118 J,198,398,74',
+  cue: ['防御', '木刀の前に入って一手しのぐ'],
+  stage: '30.4',
+  history: {removed: [1, 6], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.battle({id: '30.4', foes: [['sword', 'ヨシオ']]});
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', 'ヨシオが木刀を下ろし、礼を返す。', {talk: false, focus: 'wide'});
+  s.say('', '鳴海がその間に去る。', {talk: false, focus: 'wide'});
+  s.say('悠介', '木刀でした。ご主人が、鳴海さんに向けて抜きました', {talk: true, focus: 'lead'});
+  s.choice('円', [['鳴海に電話する', null, null]]);
+  s.choice('鳴海と合流した', [['二人で交番へ行く', null, null]]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.05 黒田 円　ひなた湯前・日曜
+Scenario.define({
+  person: 30,
+  chapter: 5,
+  title: 'ひなた湯前・日曜',
+  loc: 'ひなた湯前　日曜',
+  map: 'spa',
+  actors: 'F,206,414 teen-,307,418,114 H,488,411 sword-,585,389,131 q4,806,402,154',
+  cue: ['避難させる', '少年に円を店まで連れていってもらう'],
+  stage: '30.5',
+  history: {removed: [6, 9], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '日曜、ひなた湯の前。', {talk: false, focus: 'wide'});
+  s.say('', '猪が突っ込み、惣菜屋の少年が円をかばう。', {talk: false, focus: 'wide'});
+  s.say('', '昨日と同じヨシオの視点。', {talk: false, focus: 'wide'});
+  s.say('', '上に少年の顔、下に袋から離れた両手。', {talk: false, focus: 'wide'});
+  s.say('', '一拍たっても顔は変わらない。', {talk: false, focus: 'wide'});
+  s.choice('少年に円を店まで連れていってもらう', [['避難させる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('ヨシオ', '家内を店へ', {talk: true, focus: 'sword'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.06 黒田 円　ひなた湯前・共闘
+Scenario.define({
+  person: 30,
+  chapter: 6,
+  title: 'ひなた湯前・共闘',
+  loc: 'ひなた湯前　共闘',
+  map: 'spa',
+  actors: 'q4,97,382,119 P,292,369,120 sword-,386,411,130 q4*,668,362,160',
+  cue: ['!大イノシシ/突進/たたかう', '大イノシシ'],
+  stage: '30.6',
+  history: {removed: [2], dropped: [3, 5, 6, 8, 9]}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '猪が背後へ回り込んだ。', {talk: false, focus: 'wide'});
+  s.say('ヨシオ', '伏せて！', {talk: true, focus: 'sword'});
+  s.battle({
+    id: '30.6',
+    foes: [['q4', '大イノシシ', 60, 7, '突進']],
+    excluded: []
+  });
+  s.move(590, {
+    focus: 'wide',
+    foe: 'q4_2',
+    music: 'town',
+    takeDown: true
+  });
+  s.say('', '背後の一頭が吹き飛んだ。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.07 黒田 円　惣菜屋・店先
+Scenario.define({
+  person: 30,
+  chapter: 7,
+  title: '惣菜屋・店先',
+  loc: '惣菜屋　店先',
+  map: 'm78',
+  actors: 'H,198,398 suit,480,354,104 teen,668,362,104 bag,618,354',
+  stage: '30.7',
+  history: {removed: [4], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '店先の少年に話す。', {talk: false, focus: 'wide'});
+  s.say('', '「宮下鉄平です」。', {talk: false, focus: 'wide'});
+  s.say('', 'ヨシオは娘の分のコロッケを一つ包んでもらう。', {talk: false, focus: 'wide'});
+  s.say('悠介', '初めて会ったんですよね。どうして、あの人に奥さんを？', {
+    talk: true,
+    focus: 'lead',
+    direction: {bubble: ['H', 'question']}
+  });
+  s.say('ヨシオ', '悪い人間の顔には墨が出るんです。あの子はきれいでした', {talk: true, focus: 'sword'});
+  s.say('', '「昨日の鳴海は、真っ黒だった」。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.08 黒田 円　回想・面接室
+Scenario.define({
+  person: 30,
+  chapter: 8,
+  title: '回想・面接室',
+  loc: '回想　面接室',
+  map: 'm27.past',
+  actors: 'suit-,317,393,146 o21,347,357,78 guy,626,398,155 ink,612,281,22',
+  cue: ['見る', '両手はまだ履歴書の上にある'],
+  stage: '30.8',
+  history: {removed: [9], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '初めて見えたのは？', {talk: false, focus: 'wide'});
+  s.say('ヨシオ', 'うちの会社の面接でね', {talk: true, focus: 'sword'});
+  s.say('回想', '数年前 採用面接', {talk: true, focus: 'wide'});
+  s.say('', '扉が開く。', {talk: false, focus: 'wide'});
+  s.say('', '男の顔が上に入った瞬間、墨が広がる。', {talk: false, focus: 'wide'});
+  s.say('', '下の両手は履歴書を持ったまま。', {talk: false, focus: 'wide'});
+  s.say('ヨシオ', '何もしていない人を警戒しろとは、相原に言えなかった', {talk: true, focus: 'sword'});
+  s.say('', '窓の外で、道を聞かれた相原が男を駅へ案内している。', {talk: false, focus: 'wide'});
+  s.choice('両手はまだ履歴書の上にある', [['見る']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.say('', '半年後、友人の相原はその男に殺された。', {talk: false, focus: 'wide'});
+  s.say('', '次の帰り道に悠介はいない。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.09 黒田 円　回想・帰り道
+Scenario.define({
+  person: 30,
+  chapter: 9,
+  title: '回想・帰り道',
+  loc: '回想　帰り道',
+  map: 'm1.past',
+  actors: 'suit-,198,398,104 guy,663,394,145 ink,650,286,20 teen-,480,354,104',
+  cue: ['見送る', '傘を差しかけた青年の顔を見る'],
+  stage: '30.9',
+  history: {removed: [6], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '「相原の葬儀のあと 三晩目の帰り道」。', {talk: false, focus: 'wide'});
+  s.say('', '青年が、顔の黒く見える男に傘を差しかける。', {talk: false, focus: 'wide'});
+  s.say('', 'ヨシオが立ち止まる。', {talk: false, focus: 'wide'});
+  s.say('', '傘の下の二人が、面接の男と相原が並んで駅へ向かった後ろ姿に一瞬重なる。', {talk: false, focus: 'wide'});
+  s.say('', '店先の語りはもう聞こえない。', {talk: false, focus: 'wide'});
+  s.choice('傘を差しかけた青年の顔を見る', [['見送る']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '同じ道、四晩目。', {talk: false, focus: 'wide'});
+  s.say('', '斬撃音の後、自宅の洗面台でヨシオが吐く。', {talk: false, focus: 'wide'});
+  s.say('', '翌晩、道に青年が現れると泣く。', {talk: false, focus: 'wide'});
+  s.say('', '数年後、同じ洗面台で鼻歌を歌って袖を洗う。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.10 黒田 円　回想・翌晩
+Scenario.define({
+  person: 30,
+  chapter: 10,
+  title: '回想・翌晩',
+  loc: '回想　翌晩',
+  map: 'm1.n',
+  actors: 'suit-,292,369,104 teen,668,362,104',
+  cue: ['立ち止まる', '昨日と同じ道に青年が現れた'],
+  stage: '30.10',
+  history: {removed: [1], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.choice('昨日と同じ道に青年が現れた', [['立ち止まる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '青年が無事だったことは分かる。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.11 黒田 円　日曜の夜・黒田家
+Scenario.define({
+  person: 30,
+  chapter: 11,
+  title: '日曜の夜・黒田家',
+  loc: '日曜の夜　黒田家',
+  map: 'A3',
+  actors: 'F,198,398 school,480,354,104 suit,668,362,104 bag,393,329 o15,574,384,57',
+  stage: '30.11',
+  history: {removed: [3], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '惣菜屋に戻る。', {talk: false, focus: 'wide'});
+  s.say('', '円が夫の胸の油染みをハンカチで押さえる。', {talk: false, focus: 'wide'});
+  s.say('円', 'ほら。ポケットに入れるから', {talk: true, focus: 'partner'});
+  s.say('ヨシオ', '片手、空けときたかったんだよ', {talk: true, focus: 'sword'});
+  s.choice('円が手を出した', [['紙包みを渡す', null, null]]);
+  s.say('円', 'そっちじゃないでしょ', {talk: true, focus: 'partner'});
+  s.say('', '円は包みを返して、空いた方の手をつないだ。', {talk: false, focus: 'wide'});
+  s.say('', '夜、悠介のいない食卓。', {talk: false, focus: 'wide'});
+  s.say('', 'コロッケを受け取った凛が、惣菜屋の男の子はどうだったかと聞く。', {talk: false, focus: 'wide'});
+  s.say('父', 'うちの会社に欲しいくらいだ', {talk: true, focus: 'D'});
+  s.say('', '凛が鉄平に電話する。', {talk: false, focus: 'wide'});
+  s.say('', '「金曜日、お父さんにちゃんと紹介するね」。', {talk: false, focus: 'wide'});
+  s.say('', '悠介にはこの電話の内容を知らせない。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.12 黒田 円　金曜・１７時・集会所
+Scenario.define({
+  person: 30,
+  chapter: 12,
+  title: '金曜・１７時・集会所',
+  loc: '金曜　１７時　集会所',
+  map: 'hall',
+  actors: 'suit-,294,402,149 school-,545,403,123 teen,616,403,147 bag,679,398',
+  cue: ['見届ける', '凛が鉄平の手を握る'],
+  stage: '30.12',
+  history: {removed: [5], dropped: []},
+  staging: {groups: [['teen', 'bag']]}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {
+      move: [
+        ['school', 506, 399],
+        ['teen', 1040, 399],
+        ['bag', 1103, 394]
+      ]
+    }
+  });
+  s.say('', '五日後の金曜１７時。', {talk: false, focus: 'wide'});
+  s.say('', '集会所へ鉄平が揚げたてのコロッケを持ってくる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {
+      move: [['teen', 633, 403], ['bag', 696, 398]]
+    }
+  });
+  s.say('', '凛が手を握る。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['school', 523, 403]]}
+  });
+  s.say('', '私たち、付き合ってるの', {talk: false, focus: 'wide'});
+  s.choice('凛が鉄平の手を握る', [['見届ける']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.13 黒田 円　集会所・父の手
+Scenario.define({
+  person: 30,
+  chapter: 13,
+  title: '集会所・父の手',
+  loc: '集会所　父の手',
+  map: 'hall',
+  actors: 'suit-,294,402,149 sleeve,329,365 school-,545,403,123 teen,616,403,147 bag,679,398',
+  cue: ['父の手を見る', '鉄平と凛の手が重なった。'],
+  stage: '30.13',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {move: [['school', 523, 403]]}
+  });
+  s.say('', 'ヨシオが刀の袋をつかんだ。鉄平の顔は、まだ普通だ。', {talk: false, focus: 'wide'});
+  s.move(510, {focus: 'sleeve', zoom: 1.36});
+  s.choice('鉄平と凛の手が重なった。', [['父の手を見る']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'snap',
+    move: [['sleeve', 344, 350]],
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.14 黒田 円　集会所・ヨシオの視点
+Scenario.define({
+  person: 30,
+  chapter: 14,
+  title: '集会所・ヨシオの視点',
+  loc: '集会所　ヨシオの視点',
+  map: 'hall',
+  actors: 'suit-,294,402,149 sleeve,329,365 school-,545,403,123 teen,616,403,147 bag,679,398 ink,589,298,23',
+  cue: ['鉄平を見る', '刀の袋をつかんだまま、一拍。'],
+  stage: '30.14',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    hideInk: true,
+    direction: {move: [['school', 523, 403]]}
+  });
+  s.choice('鉄平が紙袋を差し出した', [['凛が手を握ったところで止める', null, null]]);
+  s.say('', 'ヨシオの右手が稽古用の竹刀をよけ、真剣の袋をつかんだ。', {talk: false, focus: 'wide'});
+  s.choice('刀の袋をつかんだまま、一拍。', [['鉄平を見る']]);
+  s.move(600, {focus: 'teen', zoom: 1.56});
+  s.move(890, {
+    focus: 'teen',
+    zoom: 1.56,
+    hideInk: false,
+    sound: 'sweep'
+  });
+  s.move(310, {
+    flash: true,
+    sound: 'slash',
+    caption: '　'
+  });
+  s.say('', '鉄平の顔に墨。紙袋の位置は変わっていない。', {talk: false, focus: 'wide'});
+  s.move(550, {sound: 'slash'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.15 黒田 円　集会所・用務員の視点
+Scenario.define({
+  person: 30,
+  chapter: 15,
+  title: '集会所・用務員の視点',
+  loc: '集会所　用務員の視点',
+  map: 'hall',
+  actors: 'H,292,369 school,386,411,104 teen^,574,384,101 sword,762,397,114',
+  cue: ['電話する', '救急と警察を呼ぶ'],
+  stage: '30.15',
+  history: {removed: [3], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '廊下に刃の音が響いた。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が扉を開ける。鉄平が倒れている。', {talk: false, focus: 'wide'});
+  s.choice('救急と警察を呼ぶ', [['電話する']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['teen', 631, 398, 'teen^']],
+    flash: false
+  });
+  s.say('', '救急と警察に連絡した。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.16 黒田 円　病院・待合室
+Scenario.define({
+  person: 30,
+  chapter: 16,
+  title: '病院・待合室',
+  loc: '病院　待合室',
+  map: 'm29',
+  actors: 'H,198,398 F,292,369 school,574,384,104 cup,503,343 cup,548,343',
+  route: [
+    '凛と一緒に聞きに行く',
+    ['惣菜屋から', 17],
+    ['自販機から', 18]
+  ],
+  stage: '30.16',
+  history: {removed: [4], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '待合室の凛が二つのコップを持っている。', {talk: false, focus: 'wide'});
+  s.say('', '一つに砂糖を三つ。', {talk: false, focus: 'wide'});
+  s.say('', 'やだ。お父さんのまで買ってる', {talk: false, focus: 'wide'});
+  s.say('凛', '航、来週の金曜、残りの二万な。これで最後だぞって', {talk: true, focus: 'school'});
+  s.say('', '鉄平が手を上げた時、中学生の航が頭をかばったことも話す。', {talk: false, focus: 'wide'});
+  s.say('', '悠介は日曜に父が鉄平を信用したことを伝える。', {talk: false, focus: 'wide'});
+  s.say('', '二万が何の金か確かめるため、惣菜屋と自販機の両方へ行ける。', {talk: false, focus: 'wide'});
+  s.choice('凛と一緒に聞きに行く', [['惣菜屋から', 17], ['自販機から', 18]]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.17 黒田 円　聞き込み・惣菜屋
+Scenario.define({
+  person: 30,
+  chapter: 17,
+  title: '聞き込み・惣菜屋',
+  loc: '聞き込み　惣菜屋',
+  map: 'm78.s',
+  actors: 'H,292,369 chef,574,384,104 bag,481,361 panel,480,154~今朝の週払い　二万円/早退　六時に航と会う',
+  cue: ['自販機へ', '誰が誰に渡す金なのかを確かめる'],
+  route: 20,
+  stage: '30.17',
+  history: {removed: [3], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '先に惣菜屋で今朝の週払いは二万円、六時に航に会うため早退したと聞く。', {talk: false, focus: 'wide'});
+  s.say('', 'まだ誰が誰に渡す金かは決めない。', {talk: false, focus: 'wide'});
+  s.choice('誰が誰に渡す金なのかを確かめる', [['自販機へ']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '自販機の鳴海に昨冬の恐喝を聞く。', {talk: false, focus: 'wide'});
+  s.say('', '待ち合わせの向かいはガターズの拠点、旧ボウリング場。', {talk: false, focus: 'wide'});
+  s.say('', '未訪問の聞き込み先に戻るために約束の時刻を過ぎることはない。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.18 黒田 円　聞き込み・自販機前
+Scenario.define({
+  person: 30,
+  chapter: 18,
+  title: '聞き込み・自販機前',
+  loc: '聞き込み　自販機前',
+  map: 'shop.s',
+  actors: 'H,292,369 q23,574,384,120',
+  stage: '30.18',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '先に自販機前の鳴海に聞く。', {talk: false, focus: 'wide'});
+  s.say('', '「あいつにやられたんだ」。', {talk: false, focus: 'wide'});
+  s.say('', '惣菜屋に行き、今日の給料二万円と六時の待ち合わせを聞く。', {talk: false, focus: 'wide'});
+  s.say('', '鳴海が話した旧ボウリング場の位置と重ねると、ガターズの拠点前だ。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.19 黒田 円　二件目・惣菜屋
+Scenario.define({
+  person: 30,
+  chapter: 19,
+  title: '二件目・惣菜屋',
+  loc: '二件目　惣菜屋',
+  map: 'm78.s',
+  actors: 'H,292,369 chef,574,384,104 p9,480,354,84',
+  cue: ['警察に連絡', '旧ボウリング場の位置と待ち合わせを伝える'],
+  stage: '30.19',
+  history: {removed: [1], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.choice('旧ボウリング場の位置と待ち合わせを伝える', [['警察に連絡']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '鉄平が以前に脅した事実と、今日も金を取るつもりだったかを分けておく。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.20 黒田 円　１８時過ぎ・バス停
+Scenario.define({
+  person: 30,
+  chapter: 20,
+  title: '１８時過ぎ・バス停',
+  loc: '１８時過ぎ　バス停',
+  map: 'm32.s',
+  actors: 'H,292,369 bag,491,366 pin,480,254',
+  cue: ['調べる', '通学鞄のそばで建物の中から声がする'],
+  stage: '30.20',
+  history: {removed: [4], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '１８時過ぎ。', {talk: false, focus: 'wide'});
+  s.say('', 'バス停の通学鞄を調べると建物の中から声。', {talk: false, focus: 'wide'});
+  s.say('', '旧ボウリング場の貸靴カウンターで航が囲まれている。', {talk: false, focus: 'wide'});
+  s.choice('通学鞄のそばで建物の中から声がする', [['調べる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.say('', '残った久我に聞く。', {talk: false, focus: 'wide'});
+  s.say('', '抜けるなら代わりを連れてこいと言われ、鉄平は先週、本当に航を連れてきた。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.21 黒田 円　貸靴カウンター
+Scenario.define({
+  person: 30,
+  chapter: 21,
+  title: '貸靴カウンター',
+  loc: '貸靴カウンター',
+  map: 'm35.d',
+  actors: 'P,198,398,120 kid2,480,354,74 q23-,386,411,121 yaku*,668,362,133 yaku,762,397,132',
+  cue: ['!出口を塞ぐ二人/足止め/たたかう', '出口の男'],
+  stage: '30.21',
+  history: {removed: [], dropped: [1, 3, 4, 6, 7]}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.battle({
+    id: '30.21',
+    foes: [
+      ['yaku', '出口を塞ぐ二人Ａ', 36, 7, '足止め'],
+      ['yaku', '出口を塞ぐ二人Ｂ', 36, 7, '足止め']
+    ],
+    excluded: []
+  });
+  s.move(590, {
+    focus: 'wide',
+    foe: 'yaku',
+    music: 'town',
+    takeDown: true
+  });
+  s.say('久我', '俺らの顔、一人ずつ覚えさせてよ。駅で会ったら絶対逃げろって', {talk: true, focus: 'wide'});
+  s.say('', '外へ出て、航本人の話を聞きに行く。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.22 黒田 円　バス停・給料袋
+Scenario.define({
+  person: 30,
+  chapter: 22,
+  title: 'バス停・給料袋',
+  loc: 'バス停　給料袋',
+  map: 'm32.n',
+  actors: 'H,198,398 kid2,762,397,74 o21,386,411,79 o21,480,354,79 o21,574,384,79 plates,480,204',
+  cue: ['裏返す', '三枚の袋を金曜日の日付順に並べる'],
+  puzzle: [
+    '三枚の封筒を金曜日の順に並べる',
+    '残り六万・四万・二万',
+    '残り二万・四万・六万',
+    '凛「日付が新しいほど残りが少なくなってる」'
+  ],
+  stage: '30.22',
+  history: {removed: [4], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', 'バス停で航の隣に立つ。', {talk: false, focus: 'wide'});
+  s.say('', '出てきたのは惣菜屋の油が染みた給料袋が三枚。', {talk: false, focus: 'wide'});
+  s.choice('油の染みた袋が三枚ある。', [['古い順に裏返す', null, null]]);
+  s.label('ask');
+  s.choice('三枚の封筒を金曜日の順に並べる', [
+    ['残り二万・四万・六万', 'no'],
+    ['残り六万・四万・二万', 'yes']
+  ], {solution: 1});
+  s.label('no');
+  s.move(400, {focus: 'wide', sound: 'wood'});
+  s.say('', '凛「日付が新しいほど残りが少なくなってる」', {talk: false, focus: 'wide'});
+  s.jump('ask');
+  s.label('yes');
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '残り六万、残り四万、残り二万。', {talk: false, focus: 'wide'});
+  s.say('', '取られた八万のうち六万は鉄平が返した。', {talk: false, focus: 'wide'});
+  s.say('', '今日は航が受け取る番だった。', {talk: false, focus: 'wide'});
+  s.say('', '毎週バスが来るまで一緒に待った鉄平が今日は来なかった。', {talk: false, focus: 'wide'});
+  s.say('航', '許したことにはしないでよ', {talk: true, focus: 'wide'});
+  s.say('', '八万、六万、残る二万を凛に伝える。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.23 黒田 円　バス停・航の話
+Scenario.define({
+  person: 30,
+  chapter: 23,
+  title: 'バス停・航の話',
+  loc: 'バス停　航の話',
+  map: 'm32.n',
+  actors: 'H,292,369 kid2,574,384,74',
+  stage: '30.23',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('航', '許したことにはしないでよ', {talk: true, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.24 黒田 円　病院・娘からの電話
+Scenario.define({
+  person: 30,
+  chapter: 24,
+  title: '病院・娘からの電話',
+  loc: '病院　娘からの電話',
+  map: 'm29.n',
+  actors: 'F,292,369 school,480,354,104 o15,386,411,54',
+  stage: '30.24',
+  history: {removed: [2], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '円は娘を病院に残し警察へ部屋番号を伝える。', {talk: false, focus: 'wide'});
+  s.say('凛', 'いつから鉄平の顔が黒かったか、聞いて', {talk: true, focus: 'school'});
+  s.say('', '５号棟で刀を持つヨシオを見つける。', {talk: false, focus: 'wide'});
+  s.say('', '警察に現在地を伝え、階段の子供を逃がす。', {talk: false, focus: 'wide'});
+  s.say('', '後退した父の背後、玄関の姿見は壁を向いている。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.25 黒田 円　５号棟・玄関
+Scenario.define({
+  person: 30,
+  chapter: 25,
+  title: '５号棟・玄関',
+  loc: '５号棟　玄関',
+  map: 'm38.n',
+  actors: 'H,198,398 F,292,369 sword,574,384,137 mirror,744,322',
+  route: [
+    'ヨシオが玄関に立った',
+    ['いつから黒かったか聞く', 27, 'asked'],
+    ['航にしたことを話す', 26]
+  ],
+  stage: '30.25',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('凛', 'いつから黒かったのか、お父さんに聞いてきて。', {talk: true, focus: 'school'});
+  s.say('', '５号棟。玄関でヨシオがこちらを見ている。', {talk: false, focus: 'wide'});
+  s.choice('ヨシオが玄関に立った', [
+    ['いつから黒かったか聞く', 27, 'asked'],
+    ['航にしたことを話す', 26]
+  ]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.26 黒田 円　玄関・恐喝の話を先にした
+Scenario.define({
+  person: 30,
+  chapter: 26,
+  title: '玄関・恐喝の話を先にした',
+  loc: '玄関　恐喝の話を先にした',
+  map: 'm38.n',
+  actors: 'H,292,369 sword,668,362,139 F,198,398',
+  route: 28,
+  stage: '30.26',
+  history: {removed: [3], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '航を脅して金を取ったことを先に話す。', {talk: false, focus: 'wide'});
+  s.say('父', 'よかった', {talk: true, focus: 'D'});
+  s.say('悠介', '六万円、返していました', {talk: true, focus: 'lead'});
+  s.say('', 'それから凛の質問をする。', {talk: false, focus: 'wide'});
+  s.say('父', '日曜から、黒かったですよ', {talk: true, focus: 'D'});
+  s.say('悠介', '日曜、あの人に奥さんを任せましたよね', {talk: true, focus: 'lead'});
+  s.say('', '日曜の店先で本人から聞いた言葉を返す。', {talk: false, focus: 'wide'});
+  s.say('', '父が嘘を認めて撤回する。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.27 黒田 円　玄関・時期を先に聞いた
+Scenario.define({
+  person: 30,
+  chapter: 27,
+  title: '玄関・時期を先に聞いた',
+  loc: '玄関　時期を先に聞いた',
+  map: 'm38.n',
+  actors: 'H,292,369 sword,668,362,139 F,198,398',
+  stage: '30.27',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '先に凛の言葉どおりに聞く。', {talk: false, focus: 'wide'});
+  s.say('父', '凛が、あの子の手を握った時です', {talk: true, focus: 'D'});
+  s.say('', 'それまでは家で揚げ物を食べさせたいと思っていたと話す。', {talk: false, focus: 'wide'});
+  s.say('父', 'よかった', {talk: true, focus: 'D'});
+  s.say('', '六万円返していたと続けると、父は悪いことをした方をもう一度聞きたがる。', {talk: false, focus: 'wide'});
+  s.say('', '「日曜から」とは一度も言っていない。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.28 黒田 円　玄関・ヨシオの視点
+Scenario.define({
+  person: 30,
+  chapter: 28,
+  title: '玄関・ヨシオの視点',
+  loc: '玄関　ヨシオの視点',
+  map: 'm38.n',
+  actors: 'H,316,406,156 ink,324,297,22 sword,645,401,150 mirror,795,363',
+  cue: ['視線を移す', '刀を振り上げたあと、用務員の顔に墨が出る'],
+  stage: '30.28',
+  history: {removed: [1], dropped: []}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    hideInk: true
+  });
+  s.say('悠介', '『よかった』って言ったことも、凛さんに伝えますか', {talk: true, focus: 'lead'});
+  s.choice('刀を振り上げたあと、用務員の顔に墨が出る', [['視線を移す']]);
+  s.move(600, {focus: 'H', zoom: 1.56});
+  s.move(890, {
+    focus: 'H',
+    zoom: 1.56,
+    hideInk: false,
+    sound: 'sweep'
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.29 黒田 円　玄関・姿見
+Scenario.define({
+  person: 30,
+  chapter: 29,
+  title: '玄関・姿見',
+  loc: '玄関　姿見',
+  map: 'm38.n',
+  actors: 'mirror,488,379 sword,488,373,145 ink,466,265,22 sword,684,399,151 H,198,398',
+  stage: '30.29',
+  history: {removed: [7], dropped: []}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    hideInk: true
+  });
+  s.choice('姿見　鳴海の顔', [['袋へ入った右手を見る', null, null]]);
+  s.choice('紙袋を持つ鉄平', [['真剣の袋をつかむ手を見る', null, null]]);
+  s.choice('面接室　履歴書を持つ両手', [['戸口の黒い顔を見る', null, null]]);
+  s.move(600, {focus: 'sword', zoom: 1.56});
+  s.move(890, {
+    focus: 'sword',
+    zoom: 1.56,
+    hideInk: false,
+    sound: 'sweep'
+  });
+  s.say('', '鏡の中で刀を上げている男の顔が、真っ黒だ。', {talk: false, focus: 'wide'});
+  s.say('ヨシオ', '凛と手をつないだとき、思いましたよ。黒くなれ。黒くなれって。', {talk: true, focus: 'sword'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.30 黒田 円　玄関・最初の一撃
+Scenario.define({
+  person: 30,
+  chapter: 30,
+  title: '玄関・最初の一撃',
+  loc: '玄関　最初の一撃',
+  map: 'm38.n',
+  actors: 'P,292,369,120 sword*,668,362,173',
+  cue: ['!ヨシオ/大振り/たたかう', 'ヨシオ'],
+  stage: '30.30',
+  history: {removed: [1], dropped: [2, 4, 5, 7]}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('ヨシオ', '伏せて！', {talk: true, focus: 'sword'});
+  s.battle({
+    id: '30.30',
+    foes: [['sword', 'ヨシオ', 50, 7, '大振り']],
+    excluded: []
+  });
+  s.move(590, {
+    focus: 'wide',
+    foe: 'sword',
+    music: 'town',
+    takeDown: false
+  });
+  s.say('', '背後の扉に刀傷が走る。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.31 黒田 円　玄関・次の一撃
+Scenario.define({
+  person: 30,
+  chapter: 31,
+  title: '玄関・次の一撃',
+  loc: '玄関　次の一撃',
+  map: 'm38.n',
+  actors: 'P,292,369,120 sword*,668,362,173',
+  cue: ['!ヨシオ/大振り/たたかう', 'ヨシオ'],
+  stage: '30.31',
+  history: {removed: [], dropped: [2, 4, 5, 7, 8]}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', 'ヨシオが再び大きく振りかぶる。今度は声がない。', {talk: false, focus: 'wide'});
+  s.battle({
+    id: '30.31',
+    foes: [['sword', 'ヨシオ', 50, 7, '大振り']],
+    excluded: []
+  });
+  s.move(590, {
+    focus: 'wide',
+    foe: 'sword',
+    music: 'town',
+    takeDown: false
+  });
+  s.say('', '玄関のたたきに刀が落ちた。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.32 黒田 円　玄関・刀が落ちた
+Scenario.define({
+  person: 30,
+  chapter: 32,
+  title: '玄関・刀が落ちた',
+  loc: '玄関　刀が落ちた',
+  map: 'm38.n',
+  actors: 'H,386,411 suit,480,354,104 cop,668,362,104 blade,622,389 F,198,398',
+  cue: ['取り押さえる', '駆けつけた警官に引き渡す'],
+  route: {asked: 34, default: 33},
+  stage: '30.32',
+  history: {removed: [2], dropped: []}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {
+      move: [
+        ['cop', 1040, 365],
+        ['blade', 686, 352]
+      ]
+    }
+  });
+  s.say('', '刀が足元まで滑ってきた。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['blade', 320, 419]]}
+  });
+  s.choice('駆けつけた警官に引き渡す', [['取り押さえる']], {direction: {move: [['cop', 608, 377]]}});
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    move: [],
+    flash: false
+  });
+  s.say('', '駆けつけた警官がヨシオの両手に手錠を掛けた。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.33 黒田 円　病院・過去から話した場合
+Scenario.define({
+  person: 30,
+  chapter: 33,
+  title: '病院・過去から話した場合',
+  loc: '病院　過去から話した場合',
+  map: 'm29',
+  actors: 'H,292,369 school,574,384,104 F,198,398',
+  route: 35,
+  stage: '30.33',
+  history: {removed: [7], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '恐喝を先に話した時。', {talk: false, focus: 'wide'});
+  s.say('', '連行される父が立ち止まる。', {talk: false, focus: 'wide'});
+  s.say('', '「私が、伏せてって言ったんですか」。', {talk: false, focus: 'wide'});
+  s.say('', '悠介がうなずく。', {
+    talk: false,
+    focus: 'wide',
+    direction: {pose: {H: 'nod'}}
+  });
+  s.say('', '鉄平の命は助かった。', {talk: false, focus: 'wide'});
+  s.say('', '凛が答えを待っている。', {talk: false, focus: 'wide'});
+  s.say('悠介', '初めは、日曜からだとおっしゃいました', {talk: true, focus: 'lead'});
+  s.say('', '「奥さんを任せましたよねって聞いたら、嘘だったって」。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.34 黒田 円　病院・時期から聞いた場合
+Scenario.define({
+  person: 30,
+  chapter: 34,
+  title: '病院・時期から聞いた場合',
+  loc: '病院　時期から聞いた場合',
+  map: 'm29',
+  actors: 'H,292,369 school,574,384,104 F,198,398',
+  stage: '30.34',
+  history: {removed: [5], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '時期を先に聞いた時。', {talk: false, focus: 'wide'});
+  s.say('', '連行される父が「私が、伏せてって言ったんですか」。', {talk: false, focus: 'wide'});
+  s.say('', 'その場で聞いた悠介がうなずく。', {
+    talk: false,
+    focus: 'wide',
+    direction: {pose: {H: 'nod'}}
+  });
+  s.say('', '病院に戻って鉄平が助かったと聞く。', {talk: false, focus: 'wide'});
+  s.say('悠介', '凛さんが手を握ったときだそうです。それまでは、家で揚げ物を食べさせたいって', {talk: true, focus: 'lead'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.35 黒田 円　待合室・母と娘
+Scenario.define({
+  person: 30,
+  chapter: 35,
+  title: '待合室・母と娘',
+  loc: '待合室　母と娘',
+  map: 'm29',
+  actors: 'H,198,398 F,480,354 school,574,384,104 cup,677,346 cup,718,346',
+  stage: '30.35',
+  history: {removed: [1, 3, 5, 7, 10], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('悠介', '鉄平君が航君から金を取っていたと話したら、お父さん、『よかった』って。……喜んだんです', {talk: true, focus: 'lead'});
+  s.say('凛', 'ほかには？', {talk: true, focus: 'school'});
+  s.say('悠介', '二人が手をつないだ時、黒くなれ、黒くなれって思ったと', {talk: true, focus: 'lead'});
+  s.say('凛', '私、手、離してたら……', {talk: true, focus: 'school'});
+  s.say('', '円が娘の隣に座り、凛の手を取った。', {talk: false, focus: 'wide'});
+  s.say('円', 'お父さんは、刀のほうを離せたのよ', {talk: true, focus: 'partner'});
+  s.say('', '凛が母の手を握り返す。', {talk: false, focus: 'wide'});
+  s.say('', '砂糖を三つ入れた父の分と自分の分、二つのコップを重ねて捨てる。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.36 黒田 円　後日・取調室
+Scenario.define({
+  person: 30,
+  chapter: 36,
+  title: '後日・取調室',
+  loc: '後日　取調室',
+  map: 'm9',
+  actors: 'cop-,292,369,104 suit,574,384,104 o21,480,354,71',
+  stage: '30.36',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '後日、取調室。', {talk: false, focus: 'wide'});
+  s.say('取調官', 'それで、高梨さん。あなたは今まで何人助けたんですか', {talk: true, focus: 'wide'});
+  s.say('', 'ヨシオが挙げられるのは、自分が斬った人の名前だけ。', {talk: false, focus: 'wide'});
+  s.say('', '円は帰宅時刻と袖口のことを証言する。', {talk: false, focus: 'wide'});
+  s.say('', '病室へ戻る。', {talk: false, focus: 'wide'});
+  s.say('凛', '八万、どうやって取ったの', {talk: true, focus: 'school'});
+  s.say('鉄平', 'ちょっと、ベッド起こしてくれる？', {talk: true, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.37 黒田 円　病室・目を覚ました鉄平
+Scenario.define({
+  person: 30,
+  chapter: 37,
+  title: '病室・目を覚ました鉄平',
+  loc: '病室　目を覚ました鉄平',
+  map: 'm5',
+  actors: 'school-,386,411,104 teen,574,384,104',
+  stage: '30.37',
+  history: {removed: [1], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('凛', 'あの子から、八万円、どうやって取ったの？', {talk: true, focus: 'school'});
+  s.say('', '航に最後の二万円は届いていない。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 30.38 黒田 円　二人で過ごす
+Scenario.define({
+  person: 30,
+  chapter: 38,
+  title: '二人で過ごす',
+  loc: '夜回りのあと',
+  map: 'bld.n',
+  actors: 'H,386,411 F-,480,354 o29,574,384,54',
+  date: [
+    'その手を握って歩く',
+    '「もう一周、回ろうか」今度は足音だけが、静かな団地に響いた。',
+    '拍子木を班の新人に渡す。円と悠介は二歩後ろから同じ歩幅でついていく。'
+  ],
+  stage: '30.38',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('円', '夜回りが終わったら、手が空くね', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['その手を握って歩く', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「もう一周、回ろうか」今度は足音だけが、静かな団地に響いた。', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '拍子木を班の新人に渡す。円と悠介は二歩後ろから同じ歩幅でついていく。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

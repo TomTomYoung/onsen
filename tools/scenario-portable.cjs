@@ -10,7 +10,7 @@ async function build(){
   if(!target)throw Error('Specify a new .html output path');
   const images={};
   // Ask the real loader which source files to pack, without starting a game.
-  const manuscript=read('scenarios/Onsen-Scenarios.txt').toString();
+  const manuscript=require('./scenario-export.cjs').files();
   const modules=['scenario-motion','scenario','scenario-draft','scenario-book','boot','data','episode-stage',
     'akane-art','episode-art','episodes','scenario-preview'];
   await vm.runInNewContext(modules.map(name=>name==='boot'?'const GameStory=ScenarioBook.read(manuscript);':read('js/'+name+'.js')).join('\n')+

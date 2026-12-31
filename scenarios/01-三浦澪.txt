@@ -1,0 +1,4099 @@
+// @heroine
+{
+  "person": 1,
+  "book": {
+    "title": "ひなた湯を救え！",
+    "entry": {
+      "departure": null
+    },
+    "request": {
+      "target": "tanuki",
+      "quest": "桜色の手ぬぐい"
+    },
+    "home": {
+      "craft": 0,
+      "object": "桜色の刺繍枠",
+      "work": "手ぬぐいに刺繍",
+      "result": "旧姓の横に小さな桜が一輪、縫い足された。",
+      "dish": "豆腐の味噌汁",
+      "wake": 615,
+      "morning": 805,
+      "noon": 1050,
+      "afternoon": 1415,
+      "evening": 1650,
+      "sleep": 2210,
+      "am": 0,
+      "pm": "hall",
+      "amText": "噴水で図案探し",
+      "pmText": "刺繍を教える",
+      "workLine": "裏を見て。糸がからまってるでしょう。表だけ見ると、私、けっこう器用そうに見えるのよね。"
+    }
+  },
+  "settings": {
+    "holds": {
+      "rush": 3210,
+      "arrival": 3940,
+      "control": 3300,
+      "lift": 2490,
+      "repel": 2020,
+      "leavePool": 2790,
+      "default": 1900
+    },
+    "field": {
+      "steps": {
+        "springIntro": {
+          "hold": true
+        },
+        "ring": {
+          "ring": true
+        },
+        "walkIn": {
+          "init": {
+            "enterMs": 0
+          }
+        },
+        "climb": {
+          "climb": true
+        },
+        "finish": {
+          "leave": "morning"
+        },
+        "slimeFight": {
+          "battle": "slime"
+        },
+        "outside": {
+          "set": "report",
+          "travel": [
+            "town",
+            764,
+            965,
+            1
+          ],
+          "use": "mio"
+        },
+        "fight": {
+          "battle": "giant"
+        },
+        "rescue": {
+          "battle": "invader"
+        },
+        "saveLife": {
+          "fuse": true,
+          "set": "cabin",
+          "queue": "pulse"
+        },
+        "join": {
+          "join": true,
+          "set": "downhill"
+        },
+        "transform": {
+          "set": "foyer",
+          "init": {
+            "ally": false
+          },
+          "queue": "transform",
+          "byChoice": {
+            "wing": "transform.wing"
+          }
+        }
+      },
+      "combats": {
+        "slime": {
+          "name": "排水溝のスライム",
+          "hp": 30,
+          "damage": 7,
+          "move": "体当たり",
+          "cam": [
+            144,
+            150,
+            1,
+            1
+          ],
+          "props": [],
+          "summary": "澪を助け出した。　Space → 武器で、武器の購入と装備ができます。",
+          "next": "rescued",
+          "hint": "澪の足に巻きついたスライムを「たたかう」で攻撃！",
+          "released": "澪が離れた！　スライムが膨らんだ。"
+        },
+        "giant": {
+          "name": "裏山の巨人",
+          "hp": 100,
+          "damage": 10,
+          "move": "鉄拳",
+          "solo": true,
+          "cam": [
+            0,
+            70,
+            0.7142857142857143,
+            0.5175
+          ],
+          "props": [
+            [
+              "west",
+              "drain",
+              "対岸の旗",
+              "挑発",
+              139,
+              181,
+              74
+            ],
+            [
+              "disk",
+              "drain",
+              "輸送船",
+              "輸送船を押す",
+              "diskX",
+              "diskY",
+              87
+            ],
+            [
+              "bucket",
+              "throw",
+              "湯桶",
+              "桶を投げる",
+              336,
+              365
+            ]
+          ],
+          "summary": "巨人の動きが止まった。",
+          "next": "fall",
+          "place": true,
+          "ally": false,
+          "wetHint": "澪「私が鎖を引くわ。悠介君、あの人の気を引いて！」",
+          "drained": "澪「抜けた！　拳が来るわよ、よけて！」",
+          "evaded": "澪「よけた！　もう傷が塞がってないわ！」"
+        },
+        "invader": {
+          "name": "誘拐犯の宇宙人",
+          "target": "alien",
+          "hp": 68,
+          "damage": 11,
+          "move": "怪光線",
+          "solo": true,
+          "cam": [
+            324,
+            115,
+            0.9411764705882353,
+            0.7961538461538461
+          ],
+          "props": [
+            [
+              "ext",
+              "stun",
+              "消火器",
+              "噴射する",
+              790,
+              142
+            ],
+            [
+              "box",
+              "heal",
+              "救急箱",
+              "手当てする",
+              283,
+              343
+            ]
+          ],
+          "summary": "男の子を襲った宇宙人を倒した。",
+          "next": "rescuedBoy"
+        },
+        "tanuki": {
+          "summary": "桜色の手ぬぐいを取り戻した。"
+        },
+        "default": {
+          "name": "円盤の警備機",
+          "hp": 20,
+          "damage": 5,
+          "move": "電撃"
+        }
+      },
+      "guides": {
+        "ring": "机の電話が鳴っている",
+        "walkIn": "澪がひなた湯に戻る",
+        "scream": "下の出口から番台へ戻る",
+        "slime": "右奥で襲われている澪を助ける",
+        "meet": "ひなた湯の前で澪と話す",
+        "bath": "ひなた湯に入って男湯を調べる",
+        "tap": "湯船を回って奥の湯口を調べる",
+        "report": "ひなた湯の前で澪と合流する",
+        "climb": "東の路地から裏山に向かう",
+        "pool": "巨人に話しかける　推奨 Lv.5",
+        "lure": "巨人の気を引き、澪に鎖を引いてもらう",
+        "rush": "赤い範囲の外へ走って拳をよける",
+        "dry": "湯が引いた。操られた巨人を止める",
+        "cover": "澪の東へ回り込み、黒い警備機のビームからかばう",
+        "cabin": "北西の源泉小屋に入る",
+        "soak": "源泉小屋の湯に浸かる",
+        "give": "窓のそばの澪と話す",
+        "downhill": "ひなた湯に戻って湯を確かめる",
+        "plaza": "噴水の前にいる澪に会う",
+        "theatre": "１号棟の集会室に向かう",
+        "find": "客席の澪を追うか、舞台袖へ回る",
+        "foyer": "東の廊下で鈴を守る",
+        "kid": "鈴と迎えの男の間に入る",
+        "shoes": "男の足元を調べる",
+        "talk": "男の子に声をかけるか、背後へ回る",
+        "rope": "鈴から幕の紐を受け取る",
+        "split": "男の背中に回って紐を引く",
+        "duel": "男の子から離れた敵を倒す",
+        "seat": "客席に戻り、家族三人の写真を撮る"
+      }
+    },
+    "messages": {
+      "explore": {
+        "resume": {
+          "text": "男湯も、一滴も出ていませんでした。"
+        },
+        "roam": {
+          "toast": "山道の続きを調べるときは、東の石段へ。",
+          "toast2": "自由行動　住人のお願いを聞けます。裏山へは地図から「裏山の石段」を選択。"
+        },
+        "climb": {
+          "notify": "山頂駅に到着。北西の石段を上ると源泉です。",
+          "notify2": "Ｍで登山地図を開き、目的地を押すと自動で歩きます。"
+        },
+        "continueEvent": {
+          "notify": "巨人が仲間になった！　今日は",
+          "notify2": "をかばってくれる。"
+        },
+        "task": {
+          "text": "↓ で出口まで歩き、ひなた湯へ向かう",
+          "text2": "管理室を出て団地に戻る",
+          "text3": "噴水の左の階段を下りて、ひなた湯へ",
+          "text4": "噴水の右の階段を下りて、ひなた湯へ",
+          "text5": "階段を下りて、ひなた湯の前で澪と話す",
+          "text6": "南の出口から地獄谷へ",
+          "text7": "ひなた湯に入る",
+          "text8": "右の赤い暖簾から女湯へ！",
+          "text9": "下の玄関から外へ出る",
+          "text10": "左の青い暖簾から男湯へ",
+          "text11": "南の出口から澪の所へ戻る",
+          "text12": "北西の源泉小屋へ戻る",
+          "text13": "西の扉から客席へ戻る",
+          "text14": "１号棟の集会室に戻る",
+          "text15": "周囲を調べる"
+        },
+        "objects": {
+          "add": "電話に出る",
+          "add2": "管理室に入る",
+          "add3": "牛乳を買う",
+          "add4": "集会室に入る",
+          "add5": "番台へ戻る",
+          "add6": "澪を助ける",
+          "add7": "湯に浸かる",
+          "add8": "湯口を調べる",
+          "add9": "桶を調べる",
+          "add10": "救急箱を開ける",
+          "add11": "山道へ戻る",
+          "add12": "近道で下山",
+          "add13": "巨人に話しかける",
+          "add14": "巨人を止める",
+          "add15": "輸送船を押す",
+          "add16": "対岸から呼ぶ",
+          "add17": "客席の澪を追う",
+          "add18": "袖から回り込む",
+          "add19": "広場に戻る",
+          "add20": "写真を撮る",
+          "add21": "鈴をかばう",
+          "add22": "上履きを調べる",
+          "add23": "声をかける",
+          "add24": "背中を押さえる"
+        },
+        "use": {
+          "say": "持ち物",
+          "say2": "回復用の牛乳を１本手に入れた。"
+        },
+        "bath": {
+          "say": "先に大家さんに話を聞こう。",
+          "say2": "ひなた湯",
+          "say3": "臨時休業中。"
+        },
+        "vend": {
+          "say": "自動販売機",
+          "say2": "牛乳は１本50円。お金が足りない。"
+        },
+        "pipe": {
+          "say": "団地の案内板",
+          "say2": "北は噴水広場。裏山へは、ひなた湯の東側の路地を通ってください。"
+        },
+        "tap": {
+          "say": "源泉",
+          "say2": "湯に浸かった。体力が全快した。",
+          "say3": "湯口",
+          "say4": "湯は止まったままだ。"
+        },
+        "red": {
+          "say": "女湯は澪さんが見てくれてる。僕は男湯だ。"
+        },
+        "bucket": {
+          "say": "桶",
+          "say2": "湯船の横に、木の桶が置いてある。"
+        },
+        "exit": {
+          "say": "電話に出てからにしよう。",
+          "say2": "澪さんの声、女湯からだ！"
+        },
+        "hill": {
+          "say": "裏山への道",
+          "say2": "ひなた湯の様子を確かめてからにしよう。",
+          "notify": "澪が同行中。Ｍで登山地図を開けます。"
+        },
+        "mio2": {
+          "say": "あの小屋に湯船があります。急ぎましょう。",
+          "say2": "＠君、危ない！"
+        },
+        "hut": {
+          "say": "源泉小屋",
+          "say2": "扉には鍵が掛かっている。澪が鍵を持っている。"
+        },
+        "heal": {
+          "say": "そろそろ戻りましょう。",
+          "say2": "あなたもお湯に浸かって。早く。"
+        },
+        "father": {
+          "say": "先に鈴ちゃんを守らないと。",
+          "say2": "中の子に当たる。殴れない。"
+        },
+        "suzu": {
+          "say": "鈴",
+          "say2": "お父さんはお母さんの手に乗ってるよ。"
+        },
+        "mom": {
+          "say": "鈴は私が見てます。＠君、お願いします。"
+        },
+        "rush": {
+          "notify": "直撃！ HP −12　赤い円の外へ走ろう。"
+        },
+        "combatEnd": {
+          "notify": "から離れた。"
+        },
+        "respawn": {
+          "notify": "体力が回復した。もう一度挑もう。"
+        },
+        "finishBattle": {
+          "notify": "警備機を倒した！　＋30円"
+        },
+        "commands": {
+          "text": "もう一度挑む",
+          "text2": "団地まで下りる",
+          "text3": "森の駅まで下りる",
+          "text4": "牛乳を１本買う　50円",
+          "text5": "地図を閉じる",
+          "a": "牛乳を飲む　",
+          "text6": "回想を終える"
+        },
+        "select": {
+          "notify": "体力と気合が全快した。",
+          "notify2": "　団地へ戻ろう。",
+          "notify3": "牛乳を飲んだ。HP＋",
+          "notify4": "　残り",
+          "notify5": "本",
+          "notify6": "牛乳を１本買った"
+        },
+        "interact": {
+          "notify": "話す・調べるには相手のそばへ。地図は M。"
+        },
+        "click": {
+          "notify": "その位置には歩いて行けない。"
+        },
+        "move": {
+          "notify": "別の方向から近づこう。"
+        },
+        "sync": {
+          "text": "勤務初日　２号棟１階・管理室",
+          "text2": "A　調べる",
+          "text3": "作業用の革手袋　攻撃＋４",
+          "text4": "進行は自動保存されます。",
+          "text5": "この環境では保存できません。",
+          "text6": "湯に浸かっている間は傷が治る。澪と力を合わせて栓を抜こう。",
+          "text7": "女湯の入口からやり直します。スライムが膨らんだら防御を。",
+          "text8": "子供たちは無事だ。敵の大技に合わせて防御しよう。",
+          "text9": "手に入れた物はそのまま。山道の入口から再開できます。"
+        }
+      },
+      "family": {
+        "transition": {
+          "Error": "不明な進行命令です。 "
+        },
+        "sceneTime": {
+          "big": "翌朝",
+          "knock": "翌朝",
+          "grown": "翌朝",
+          "night": "初日の晩を振り返る",
+          "track": "朝の外出",
+          "dust": "朝の帰宅",
+          "next": "別の日",
+          "chalk": "午後の帰宅",
+          "news": "外出の記録",
+          "shoes": "外出の記録",
+          "prints": "外出の記録",
+          "race": "外出の記録",
+          "matchedRace": "外出の記録",
+          "class": "外出の記録",
+          "matchedClass": "外出の記録",
+          "video": "外出の記録",
+          "zip": "外出の記録",
+          "away": "外出の記録",
+          "invite": "外出の記録",
+          "seats": "鈴の発表会",
+          "camera": "鈴の発表会",
+          "album": "鈴の発表会",
+          "shift": "深夜便の前",
+          "lamp": "深夜便の前",
+          "blink": "深夜便の前",
+          "brighter": "深夜便の前",
+          "please2": "深夜便の前",
+          "ask2": "深夜便の前",
+          "visit": "その夜",
+          "reply": "その夜",
+          "stay": "その夜",
+          "dawn": "翌朝",
+          "tea": "その夜"
+        },
+        "depart": {
+          "toast": "史郎は外出中。",
+          "toast2": "に帰ります。「澪の話」で帰りを待てます。"
+        },
+        "scenePlace": {
+          "text": "鈴の発表会",
+          "text2": "源泉の調査",
+          "text3": "早朝の調査"
+        },
+        "hub": {
+          "dialog": "澪と裏山へ",
+          "dialog2": "「源泉を見に行きましょう。駐輪場の先の石段よ」",
+          "dialog3": "「先に用事を済ませてきて。東の石段で合流しましょう」",
+          "dialog4": "裏山の石段へ案内",
+          "dialog5": "澪と別れる",
+          "toast": "澪とは東の石段で合流できます。",
+          "dialog6": "戻る",
+          "dialog7": "史郎は外出中",
+          "dialog8": "帰りは",
+          "dialog9": "の予定。史郎が離れていても合体後の力は使える。",
+          "dialog10": "帰りを待つ",
+          "dialog11": "自由行動へ",
+          "first": "巨人は自分で戦える。史郎は朝まで外出できる。",
+          "first2": "巨人は自分で戦える。史郎も短い時間なら外出できる。",
+          "first3": "巨人は肩の傷を療養中。明朝７時に様子を見よう。",
+          "text": "源泉小屋で翌朝７時まで休む",
+          "text2": "発表会を振り返る",
+          "text3": "史郎の外出",
+          "text4": "夫婦の事情を振り返る",
+          "text5": "夫婦の事情（翌日21時へ）",
+          "text6": "夫婦の事情（21時へ）",
+          "text7": "初日の朝を振り返る",
+          "dialog12": "三浦 澪　／　家族の話",
+          "dialog13": "✓ 澪と好意を伝え合った",
+          "dialog14": "澪を誘って一緒に戦い、「二人で過ごす」で好意を伝える",
+          "dialog15": "✓ 史郎が朝まで外出できる",
+          "dialog16": "巨人の肩が治った翌朝７時から、史郎が朝まで外出できる",
+          "dialog17": "ひなた湯　／　"
+        },
+        "arrive": {
+          "toast": "団地に湯が戻った。巨人は明朝７時から戦えます。"
+        },
+        "closed": "源泉を調べるまでは、ひなた湯は臨時休業です。"
+      },
+      "town": {
+        "stairs": "澪「ここを上って、沢に沿って行くと源泉よ」",
+        "meet": "ひなた湯の源泉を調べるため、東の石段で合流する約束をしている。",
+        "spring": "湯口からはまだ一滴も出ていない。源泉は裏山の上だ。"
+      },
+      "events": {
+        "openPhone": {
+          "text": "管理室・電話（原稿確認）"
+        },
+        "entries": {
+          "text": "悠介・茜・直美・巨人",
+          "text2": "悠介 １人"
+        }
+      }
+    },
+    "previews": {
+      "maps": [
+        {
+          "key": "phone",
+          "title": "管理室の電話",
+          "loadout": "early",
+          "at": {
+            "map": "office",
+            "step": "ring",
+            "x": 480,
+            "y": 337,
+            "dir": 2,
+            "ridgeVersion": 1,
+            "introduced": true
+          }
+        },
+        {
+          "key": "meet",
+          "title": "ひなた湯の前",
+          "loadout": "early",
+          "at": {
+            "map": "town",
+            "step": "meet",
+            "x": 703,
+            "y": 965,
+            "dir": 1,
+            "ridgeVersion": 1
+          }
+        },
+        {
+          "key": "men",
+          "title": "番台から男湯へ",
+          "loadout": "early",
+          "at": {
+            "map": "bandai",
+            "step": "tap",
+            "x": 297,
+            "y": 325,
+            "dir": 2,
+            "ridgeVersion": 1
+          }
+        },
+        {
+          "key": "women",
+          "title": "番台から女湯へ",
+          "loadout": "early",
+          "at": {
+            "map": "bandai",
+            "step": "scream",
+            "x": 650,
+            "y": 325,
+            "dir": 2,
+            "ridgeVersion": 1
+          }
+        },
+        {
+          "key": "report",
+          "title": "澪と裏山へ",
+          "loadout": "hill",
+          "at": {
+            "map": "town",
+            "step": "report",
+            "x": 709,
+            "y": 965,
+            "dir": 1,
+            "ridgeVersion": 1
+          }
+        },
+        {
+          "key": "woods",
+          "title": "わんぱくの森",
+          "loadout": "hill",
+          "at": {
+            "map": "woods",
+            "step": "climb",
+            "x": 1440,
+            "y": 2090,
+            "dir": 2,
+            "ridgeVersion": 1,
+            "ally": true
+          }
+        },
+        {
+          "key": "trail",
+          "title": "轟ヶ渓谷",
+          "loadout": "hill",
+          "at": {
+            "map": "trail",
+            "step": "climb",
+            "x": 828,
+            "y": 2156,
+            "dir": 2,
+            "ridgeVersion": 1,
+            "ally": true
+          }
+        },
+        {
+          "key": "vents",
+          "title": "地獄谷",
+          "loadout": "hill",
+          "at": {
+            "map": "vents",
+            "step": "climb",
+            "x": 560,
+            "y": 2126,
+            "dir": 2,
+            "ridgeVersion": 1,
+            "ally": true
+          }
+        },
+        {
+          "key": "summit",
+          "title": "地獄谷の石段から源泉へ",
+          "loadout": "hill",
+          "at": {
+            "map": "vents",
+            "step": "climb",
+            "x": 2350,
+            "y": 305,
+            "dir": 2,
+            "ridgeVersion": 1,
+            "ally": true
+          }
+        },
+        {
+          "key": "spring",
+          "title": "露天風呂の巨人",
+          "loadout": "hill",
+          "at": {
+            "map": "spring",
+            "step": "pool",
+            "x": 536,
+            "y": 660,
+            "dir": 2,
+            "ridgeVersion": 1,
+            "sawSpring": true
+          }
+        },
+        {
+          "key": "cover",
+          "title": "澪と黒い警備機の間へ",
+          "loadout": "hill",
+          "at": {
+            "map": "spring",
+            "step": "cover",
+            "x": 636,
+            "y": 665,
+            "dir": 1,
+            "ridgeVersion": 1,
+            "dry": true
+          }
+        },
+        {
+          "key": "hut",
+          "title": "源泉小屋の前",
+          "loadout": "hill",
+          "at": {
+            "map": "spring",
+            "step": "cabin",
+            "x": 232,
+            "y": 336,
+            "dir": 2,
+            "ridgeVersion": 1,
+            "dry": true
+          },
+          "fused": true
+        },
+        {
+          "key": "home",
+          "title": "ひなた湯に戻る",
+          "loadout": "later",
+          "at": {
+            "map": "town",
+            "step": "downhill",
+            "x": 665,
+            "y": 966,
+            "dir": 1,
+            "ridgeVersion": 1,
+            "dry": true,
+            "ally": true
+          }
+        },
+        {
+          "key": "ask0",
+          "title": "澪の依頼を聞く",
+          "loadout": "later",
+          "id": 0,
+          "stage": 0
+        },
+        {
+          "key": "park",
+          "title": "遊び場のタヌキ",
+          "loadout": "later",
+          "id": 0,
+          "stage": 1
+        },
+        {
+          "key": "report0",
+          "title": "澪に報告する",
+          "loadout": "later",
+          "id": 0,
+          "stage": 2
+        },
+        {
+          "key": "morning",
+          "title": "澪の話 → 翌朝まで休む",
+          "loadout": "later",
+          "hub": true,
+          "time": 1080,
+          "morning": false
+        },
+        {
+          "key": "outing",
+          "title": "澪の話 → 史郎の外出",
+          "loadout": "later",
+          "hub": true,
+          "time": 2000,
+          "morning": true
+        },
+        {
+          "key": "stage",
+          "title": "１号棟の集会室へ",
+          "loadout": "later",
+          "at": {
+            "map": "town",
+            "step": "theatre",
+            "x": 391,
+            "y": 350,
+            "dir": 3,
+            "ridgeVersion": 1,
+            "ally": true
+          },
+          "show": true
+        },
+        {
+          "key": "hall",
+          "title": "舞台袖から廊下へ",
+          "loadout": "later",
+          "at": {
+            "map": "stage",
+            "step": "foyer",
+            "x": 1034,
+            "y": 540,
+            "dir": 1,
+            "ridgeVersion": 1,
+            "found": "wing"
+          },
+          "show": true
+        },
+        {
+          "key": "rope",
+          "title": "幕の紐を引く直前",
+          "loadout": "later",
+          "at": {
+            "map": "hall",
+            "step": "split",
+            "x": 1100,
+            "y": 478,
+            "dir": 3,
+            "ridgeVersion": 1
+          },
+          "show": true
+        },
+        {
+          "key": "photo",
+          "title": "客席に戻って家族写真",
+          "loadout": "later",
+          "at": {
+            "map": "hall",
+            "step": "seat",
+            "x": 280,
+            "y": 514,
+            "dir": 3,
+            "ridgeVersion": 1
+          },
+          "show": true
+        },
+        {
+          "key": "date0",
+          "title": "澪と二人で過ごす",
+          "loadout": "later",
+          "id": 0,
+          "stage": 3,
+          "date": true
+        },
+        {
+          "key": "couple",
+          "title": "澪の話 → 夫婦の事情",
+          "loadout": "later",
+          "hub": true,
+          "time": 4080,
+          "morning": true,
+          "date": true
+        }
+      ],
+      "battles": [
+        {
+          "key": "slime",
+          "title": "女湯のスライム",
+          "loadout": "early",
+          "at": {
+            "map": "women",
+            "step": "slime",
+            "x": 893,
+            "y": 313,
+            "dir": 1,
+            "ridgeVersion": 1
+          },
+          "ch": 3
+        },
+        {
+          "key": "giant",
+          "title": "裏山の巨人",
+          "loadout": "hill",
+          "at": {
+            "map": "spring",
+            "step": "lure",
+            "x": 536,
+            "y": 660,
+            "dir": 2,
+            "ridgeVersion": 1,
+            "sawSpring": true
+          },
+          "ch": 7
+        },
+        {
+          "key": "tanuki",
+          "title": "遊び場のタヌキ",
+          "loadout": "later",
+          "id": 0,
+          "stage": 1,
+          "ch": 12
+        },
+        {
+          "key": "invader",
+          "title": "廊下の宇宙人",
+          "loadout": "later",
+          "at": {
+            "map": "hall",
+            "step": "duel",
+            "x": 1006,
+            "y": 526,
+            "dir": 3,
+            "ridgeVersion": 1
+          },
+          "ch": 18,
+          "show": true
+        }
+      ],
+      "early": {
+        "level": 1,
+        "weapon": "stick",
+        "milk": 3
+      },
+      "hill": {
+        "level": 5,
+        "weapon": "pipe",
+        "milk": 5
+      }
+    }
+  }
+}
+
+// @scene 01.01 三浦 澪　勤務初日・澪からの電話
+Scenario.define({
+  person: 1,
+  chapter: 1,
+  title: '勤務初日・澪からの電話',
+  stage: '1.1'
+}, s => {
+  s.field('＠', 'ひなた団地。真ん中に温泉がある、ちょっと珍しい団地だ。', {
+    kind: 'main',
+    map: 'office',
+    step: 'ring',
+    x: 480,
+    y: 337,
+    dir: 0,
+    after: 'ring',
+    hp: 1,
+    taken: [],
+    remaining: 7
+  }, {
+    place: '管理室',
+    music: 'town',
+    queue: 'intro'
+  });
+  s.field('＠', 'ここの温泉は一般にも開放されている。できたばかりの頃は、風呂に入る人の列が噴水のところまで続いたそうだ。', {
+    kind: 'main',
+    map: 'office',
+    step: 'ring',
+    x: 480,
+    y: 337,
+    dir: 0,
+    after: 'ring',
+    hp: 1,
+    taken: [],
+    remaining: 6
+  }, {place: '管理室', music: 'town'});
+  s.field('＠', 'それから何十年も経って、さすがに今じゃ、あちこちガタがきてるらしい。', {
+    kind: 'main',
+    map: 'office',
+    step: 'ring',
+    x: 480,
+    y: 337,
+    dir: 0,
+    after: 'ring',
+    hp: 1,
+    taken: [],
+    remaining: 5
+  }, {place: '管理室', music: 'town'});
+  s.field('＠', 'この春、僕は就職に失敗した。', {
+    kind: 'main',
+    map: 'office',
+    step: 'ring',
+    x: 480,
+    y: 337,
+    dir: 0,
+    after: 'ring',
+    hp: 1,
+    taken: [],
+    remaining: 4
+  }, {place: '管理室', music: 'town'});
+  s.field('＠', 'そんなとき、ここへひとっ風呂浴びに来て、住み込みの用務員募集の貼り紙を見つけた。', {
+    kind: 'main',
+    map: 'office',
+    step: 'ring',
+    x: 480,
+    y: 337,
+    dir: 0,
+    after: 'ring',
+    hp: 1,
+    taken: [],
+    remaining: 3
+  }, {place: '管理室', music: 'town'});
+  s.field('＠', 'すぐに応募して、なんとかすべり込めた。', {
+    kind: 'main',
+    map: 'office',
+    step: 'ring',
+    x: 480,
+    y: 337,
+    dir: 0,
+    after: 'ring',
+    hp: 1,
+    taken: [],
+    remaining: 2
+  }, {place: '管理室', music: 'town'});
+  s.field('＠', '昨日ここに引っ越して、今日が初仕事だ。……よし、頑張ろう。', {
+    kind: 'main',
+    map: 'office',
+    step: 'ring',
+    x: 480,
+    y: 337,
+    dir: 0,
+    after: 'ring',
+    hp: 1,
+    taken: [],
+    remaining: 1
+  }, {place: '管理室', music: 'town'});
+  s.field('＠', 'はい、ひなた団地の管理室です。', {
+    kind: 'main',
+    map: 'office',
+    step: 'ring',
+    x: 480,
+    y: 337,
+    dir: 2,
+    after: 'meet',
+    hp: 1,
+    taken: [],
+    remaining: 7
+  }, {
+    place: '管理室・電話',
+    music: 'town',
+    queue: 'phone'
+  });
+  s.field('三浦 澪（電話）', '大家の三浦です。初日からごめんなさい。今、ひなた湯まで来てもらえますか？', {
+    kind: 'main',
+    map: 'office',
+    step: 'ring',
+    x: 480,
+    y: 337,
+    dir: 2,
+    after: 'meet',
+    hp: 1,
+    taken: [],
+    remaining: 6
+  }, {place: '管理室・電話', music: 'town'});
+  s.field('＠', 'はい。何かありましたか？', {
+    kind: 'main',
+    map: 'office',
+    step: 'ring',
+    x: 480,
+    y: 337,
+    dir: 2,
+    after: 'meet',
+    hp: 1,
+    taken: [],
+    remaining: 5
+  }, {place: '管理室・電話', music: 'town'});
+  s.field('澪（電話）', '朝風呂の支度をしてたら、女湯のお湯が止まっちゃって。手伝ってもらえないかしら。私、表で待ってます。', {
+    kind: 'main',
+    map: 'office',
+    step: 'ring',
+    x: 480,
+    y: 337,
+    dir: 2,
+    after: 'meet',
+    hp: 1,
+    taken: [],
+    remaining: 4
+  }, {place: '管理室・電話', music: 'town'});
+  s.field('＠', 'わかりました。すぐ行きます。', {
+    kind: 'main',
+    map: 'office',
+    step: 'ring',
+    x: 480,
+    y: 337,
+    dir: 2,
+    after: 'meet',
+    hp: 1,
+    taken: [],
+    remaining: 3
+  }, {place: '管理室・電話', music: 'town'});
+  s.field('＠', '面接の帰り、角を曲がる前に振り返ったら、澪さん、まだ手を振ってくれてたっけ。', {
+    kind: 'main',
+    map: 'office',
+    step: 'ring',
+    x: 480,
+    y: 337,
+    dir: 2,
+    after: 'meet',
+    hp: 1,
+    taken: [],
+    remaining: 2
+  }, {place: '管理室・電話', music: 'town'});
+  s.field('＠', 'あの人が大家さんでよかった。……待たせちゃ悪いな。', {
+    kind: 'main',
+    map: 'office',
+    step: 'ring',
+    x: 480,
+    y: 337,
+    dir: 2,
+    after: 'meet',
+    hp: 1,
+    taken: [],
+    remaining: 1
+  }, {place: '管理室・電話', music: 'town'});
+});
+
+// @scene 01.02 三浦 澪　ひなた湯の前
+Scenario.define({
+  person: 1,
+  chapter: 2,
+  title: 'ひなた湯の前',
+  stage: '1.2'
+}, s => {
+  s.field('澪', 'おはよう、＠君。男湯のお湯が出るか見てきてくれる？　私はもう一度、女湯を見てくるわ。', {
+    kind: 'main',
+    map: 'town',
+    step: 'meet',
+    x: 758,
+    y: 958,
+    dir: 1,
+    after: 'walkIn',
+    hp: 1,
+    taken: [],
+    remaining: 2
+  }, {
+    place: 'ひなた湯の前',
+    music: 'town',
+    queue: 'meet'
+  });
+  s.field('＠', 'はい。見てきます。', {
+    kind: 'main',
+    map: 'town',
+    step: 'meet',
+    x: 758,
+    y: 958,
+    dir: 1,
+    after: 'walkIn',
+    hp: 1,
+    taken: [],
+    remaining: 1
+  }, {place: 'ひなた湯の前', music: 'town'});
+});
+
+// @scene 01.03 三浦 澪　男湯の湯口
+Scenario.define({
+  person: 1,
+  chapter: 3,
+  title: '男湯の湯口',
+  stage: '1.3'
+}, s => {
+  s.field('湯口', '一滴も出ていない。仕切りの向こうで、コン、コン。', {
+    kind: 'main',
+    map: 'bath',
+    step: 'tap',
+    x: 520,
+    y: 235,
+    dir: 1,
+    after: 'scream',
+    hp: 1,
+    taken: [],
+    remaining: 7
+  }, {
+    place: 'ひなた湯・男湯',
+    music: 'town',
+    queue: 'tap'
+  });
+  s.field('澪の声', '＠君、そっちはどうですか？', {
+    kind: 'main',
+    map: 'bath',
+    step: 'tap',
+    x: 520,
+    y: 235,
+    dir: 1,
+    after: 'scream',
+    hp: 1,
+    taken: [],
+    remaining: 6
+  }, {place: 'ひなた湯・男湯', music: 'town'});
+  s.field('＠', 'こっちも、一滴も出てません。', {
+    kind: 'main',
+    map: 'bath',
+    step: 'tap',
+    x: 520,
+    y: 235,
+    dir: 1,
+    after: 'scream',
+    hp: 1,
+    taken: [],
+    remaining: 5
+  }, {place: 'ひなた湯・男湯', music: 'town'});
+  s.field('澪の声', 'そっちも？　じゃあ、こっちの……あら？', {
+    kind: 'main',
+    map: 'bath',
+    step: 'tap',
+    x: 520,
+    y: 235,
+    dir: 1,
+    after: 'scream',
+    hp: 1,
+    taken: [],
+    remaining: 4
+  }, {place: 'ひなた湯・男湯', music: 'town'});
+  s.field('仕切りの向こう', 'カラン、カラカラッ。', {
+    kind: 'main',
+    map: 'bath',
+    step: 'tap',
+    x: 520,
+    y: 235,
+    dir: 1,
+    after: 'scream',
+    hp: 1,
+    taken: [],
+    remaining: 3
+  }, {place: 'ひなた湯・男湯', music: 'town'});
+  s.field('澪の声', 'きゃああっ！', {
+    kind: 'main',
+    map: 'bath',
+    step: 'tap',
+    x: 520,
+    y: 235,
+    dir: 1,
+    after: 'scream',
+    hp: 1,
+    taken: [],
+    remaining: 2
+  }, {place: 'ひなた湯・男湯', music: 'town'});
+  s.field('＠', '澪さん……っ！？', {
+    kind: 'main',
+    map: 'bath',
+    step: 'tap',
+    x: 520,
+    y: 235,
+    dir: 1,
+    after: 'scream',
+    hp: 1,
+    taken: [],
+    remaining: 1
+  }, {place: 'ひなた湯・男湯', music: 'town'});
+});
+
+// @scene 01.04 三浦 澪　女湯のスライム
+Scenario.define({
+  person: 1,
+  chapter: 4,
+  title: '女湯のスライム',
+  stage: '1.4'
+}, s => {
+  s.field('＠', '澪さん！', {
+    kind: 'main',
+    map: 'women',
+    step: 'slime',
+    x: 871,
+    y: 316,
+    dir: 1,
+    after: 'slimeFight',
+    hp: 1,
+    taken: [],
+    remaining: 1
+  }, {
+    place: 'ひなた湯・女湯',
+    music: 'town',
+    queue: 'slime'
+  });
+  s.move(920, {
+    caption: '澪に絡みついたスライムを倒す',
+    hit: [959, 296],
+    sound: 'metal',
+    music: 'battle',
+    duelKey: 'slime'
+  });
+  s.field('澪', '……排水溝から上がってきたのね。', {
+    kind: 'main',
+    map: 'women',
+    step: 'rescued',
+    x: 896,
+    y: 316,
+    dir: 1,
+    after: 'outside',
+    hp: 1,
+    taken: [],
+    remaining: 6
+  }, {
+    place: 'ひなた湯・女湯',
+    music: 'town',
+    queue: 'rescued'
+  });
+  s.field('＠', '今の、見たことあるんですか？', {
+    kind: 'main',
+    map: 'women',
+    step: 'rescued',
+    x: 896,
+    y: 316,
+    dir: 1,
+    after: 'outside',
+    hp: 1,
+    taken: [],
+    remaining: 5
+  }, {place: 'ひなた湯・女湯', music: 'town'});
+  s.field('澪', 'ええ。でも、いつもなら、うちのお湯の力で近づけないはずなのに……', {
+    kind: 'main',
+    map: 'women',
+    step: 'rescued',
+    x: 896,
+    y: 316,
+    dir: 1,
+    after: 'outside',
+    hp: 1,
+    taken: [],
+    remaining: 4
+  }, {place: 'ひなた湯・女湯', music: 'town'});
+  s.field('澪', '……手、見せて。そこ、ぬるぬるしてるとこ。痛くない？', {
+    kind: 'main',
+    map: 'women',
+    step: 'rescued',
+    x: 896,
+    y: 316,
+    dir: 1,
+    after: 'outside',
+    hp: 1,
+    taken: [],
+    remaining: 3
+  }, {place: 'ひなた湯・女湯', music: 'town'});
+  s.field('＠', '僕は平気です。澪さん、立てますか？', {
+    kind: 'main',
+    map: 'women',
+    step: 'rescued',
+    x: 896,
+    y: 316,
+    dir: 1,
+    after: 'outside',
+    hp: 1,
+    taken: [],
+    remaining: 2
+  }, {place: 'ひなた湯・女湯', music: 'town'});
+  s.field('澪', 'ええ。ありがとう。……ちょっと、外へ出ましょう。', {
+    kind: 'main',
+    map: 'women',
+    step: 'rescued',
+    x: 896,
+    y: 316,
+    dir: 1,
+    after: 'outside',
+    hp: 1,
+    taken: [],
+    remaining: 1
+  }, {place: 'ひなた湯・女湯', music: 'town'});
+});
+
+// @scene 01.05 三浦 澪　澪と裏山へ
+Scenario.define({
+  person: 1,
+  chapter: 5,
+  title: '澪と裏山へ',
+  stage: '1.5'
+}, s => {
+  s.field('澪', '……源泉のほうで、何かあったのかもしれないわ。', {
+    kind: 'main',
+    map: 'town',
+    step: 'report',
+    x: 764,
+    y: 965,
+    dir: 1,
+    after: 'climb',
+    hp: 1,
+    taken: [],
+    remaining: 7
+  }, {
+    place: 'ひなた湯の前',
+    music: 'town',
+    queue: 'report'
+  });
+  s.field('澪', 'そういえば、ゆうべ裏山で大きな音がしたの。……ちょっと、主人に電話しますね。', {
+    kind: 'main',
+    map: 'town',
+    step: 'report',
+    x: 764,
+    y: 965,
+    dir: 1,
+    after: 'climb',
+    hp: 1,
+    taken: [],
+    remaining: 6
+  }, {place: 'ひなた湯の前', music: 'town'});
+  s.field('澪', 'もしもし、あなた？　ゆうべの音なんだけど……うん。やっぱり、嫌な予感がするの。', {
+    kind: 'main',
+    map: 'town',
+    step: 'report',
+    x: 764,
+    y: 965,
+    dir: 1,
+    after: 'climb',
+    hp: 1,
+    taken: [],
+    remaining: 5
+  }, {place: 'ひなた湯の前', music: 'town'});
+  s.field('澪', '私、＠君と上まで見てくるわ。……ええ。着いたら、もう一度かける。', {
+    kind: 'main',
+    map: 'town',
+    step: 'report',
+    x: 764,
+    y: 965,
+    dir: 1,
+    after: 'climb',
+    hp: 1,
+    taken: [],
+    remaining: 4
+  }, {place: 'ひなた湯の前', music: 'town'});
+  s.field('澪', '＠君。山の上まで、一緒に来てもらえるかしら。', {
+    kind: 'main',
+    map: 'town',
+    step: 'report',
+    x: 764,
+    y: 965,
+    dir: 1,
+    after: 'climb',
+    hp: 1,
+    taken: [],
+    remaining: 3
+  }, {place: 'ひなた湯の前', music: 'town'});
+  s.field('＠', 'はい。道、教えてください。', {
+    kind: 'main',
+    map: 'town',
+    step: 'report',
+    x: 764,
+    y: 965,
+    dir: 1,
+    after: 'climb',
+    hp: 1,
+    taken: [],
+    remaining: 2
+  }, {place: 'ひなた湯の前', music: 'town'});
+  s.field('澪', '駐輪場の先を、ずっと東。突き当たりに石段があるの。', {
+    kind: 'main',
+    map: 'town',
+    step: 'report',
+    x: 764,
+    y: 965,
+    dir: 1,
+    after: 'climb',
+    hp: 1,
+    taken: [],
+    remaining: 1
+  }, {place: 'ひなた湯の前', music: 'town'});
+});
+
+// @scene 01.06 三浦 澪　源泉の露天風呂
+Scenario.define({
+  person: 1,
+  chapter: 6,
+  title: '源泉の露天風呂',
+  stage: '1.6'
+}, s => {
+  s.field('＠', 'あ、あれは……', {
+    kind: 'main',
+    map: 'spring',
+    step: 'pool',
+    x: 536,
+    y: 660,
+    dir: 2,
+    after: 'springIntro',
+    hp: 1,
+    taken: [],
+    remaining: 9,
+    sawSpring: true
+  }, {
+    place: '裏山の源泉',
+    focus: 'pair',
+    music: 'town',
+    queue: 'spring'
+  });
+  s.field('＠', '（な、なんだあの化け物……）', {
+    kind: 'main',
+    map: 'spring',
+    step: 'pool',
+    x: 536,
+    y: 660,
+    dir: 2,
+    after: 'springIntro',
+    hp: 1,
+    taken: [],
+    remaining: 8,
+    sawSpring: true
+  }, {
+    place: '裏山の源泉',
+    focus: 'giant',
+    music: 'town'
+  });
+  s.field('＠', '（温泉に浸かってる……？）', {
+    kind: 'main',
+    map: 'spring',
+    step: 'pool',
+    x: 536,
+    y: 660,
+    dir: 2,
+    after: 'springIntro',
+    hp: 1,
+    taken: [],
+    remaining: 7,
+    sawSpring: true
+  }, {
+    place: '裏山の源泉',
+    focus: 'giant',
+    music: 'town'
+  });
+  s.field('澪', '見て……！', {
+    kind: 'main',
+    map: 'spring',
+    step: 'pool',
+    x: 536,
+    y: 660,
+    dir: 2,
+    after: 'springIntro',
+    hp: 1,
+    taken: [],
+    remaining: 6,
+    sawSpring: true
+  }, {
+    place: '裏山の源泉',
+    focus: 'giant',
+    music: 'town'
+  });
+  s.field('澪', 'あのＵＦＯが水路を塞いでしまってる……。あれじゃあ、ひなた湯にお湯が届かないわ。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'pool',
+    x: 536,
+    y: 660,
+    dir: 2,
+    after: 'springIntro',
+    hp: 1,
+    taken: [],
+    remaining: 5,
+    sawSpring: true
+  }, {
+    place: '裏山の源泉',
+    focus: 'disk',
+    music: 'town'
+  });
+  s.field('＠', 'えっ、ＵＦＯ！？　……ちょ、ちょっと待ってください！　あのでっかいの、今、こっち見ましたよ！？', {
+    kind: 'main',
+    map: 'spring',
+    step: 'pool',
+    x: 536,
+    y: 660,
+    dir: 2,
+    after: 'springIntro',
+    hp: 1,
+    taken: [],
+    remaining: 4,
+    sawSpring: true
+  }, {
+    place: '裏山の源泉',
+    focus: 'giant',
+    music: 'town'
+  });
+  s.field('＠', 'えーっと、澪さん。やけに落ち着いてらっしゃいますけど……。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'pool',
+    x: 536,
+    y: 660,
+    dir: 2,
+    after: 'springIntro',
+    hp: 1,
+    taken: [],
+    remaining: 3,
+    sawSpring: true
+  }, {
+    place: '裏山の源泉',
+    focus: 'pair',
+    music: 'town'
+  });
+  s.field('澪', 'そうね。説明するのは難しいんだけれど……ここの温泉では、よくあることなの。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'pool',
+    x: 536,
+    y: 660,
+    dir: 2,
+    after: 'springIntro',
+    hp: 1,
+    taken: [],
+    remaining: 2,
+    sawSpring: true
+  }, {
+    place: '裏山の源泉',
+    focus: 'pair',
+    music: 'town'
+  });
+  s.field('＠', '（よくあるんだ……！？）', {
+    kind: 'main',
+    map: 'spring',
+    step: 'pool',
+    x: 536,
+    y: 660,
+    dir: 2,
+    after: 'springIntro',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    sawSpring: true
+  }, {
+    place: '裏山の源泉',
+    focus: 'pair',
+    music: 'town'
+  });
+});
+
+// @scene 01.07 三浦 澪　黒い警備機の飛来
+Scenario.define({
+  person: 1,
+  chapter: 7,
+  title: '黒い警備機の飛来',
+  stage: '1.7'
+}, s => {
+  s.field('澪', 'あなた？　源泉に着いたわ。……ええ。今度の人は、ものすごく大きいの。すぐ来てくれる？', {
+    kind: 'main',
+    map: 'spring',
+    step: 'lure',
+    x: 536,
+    y: 660,
+    dir: 2,
+    after: 'fight',
+    hp: 1,
+    taken: [],
+    remaining: 12,
+    sawSpring: true
+  }, {
+    place: '裏山の源泉',
+    focus: 'phone',
+    music: 'town',
+    queue: 'giant'
+  });
+  s.field('澪', 'すみませーん！　水路に落ちてる銀色の円盤、どけていただけますか？　下のお風呂にお湯が来なくって。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'lure',
+    x: 536,
+    y: 660,
+    dir: 2,
+    after: 'fight',
+    hp: 1,
+    taken: [],
+    remaining: 11,
+    sawSpring: true
+  }, {
+    place: '裏山の源泉',
+    focus: 'request',
+    music: 'town'
+  });
+  s.field('巨人', 'あっ、わしの輸送船や。そらすまんかった。今どけたる。……ぐうっ！', {
+    kind: 'main',
+    map: 'spring',
+    step: 'lure',
+    x: 536,
+    y: 660,
+    dir: 2,
+    after: 'fight',
+    hp: 1,
+    taken: [],
+    remaining: 10,
+    sawSpring: true
+  }, {
+    place: '裏山の源泉',
+    focus: 'injury',
+    music: 'town'
+  });
+  s.field('澪', '待って！　肩から血が……。お湯に浸かっててください。＠君、今日はお風呂、お休みにしましょう。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'lure',
+    x: 536,
+    y: 660,
+    dir: 2,
+    after: 'fight',
+    hp: 1,
+    taken: [],
+    remaining: 9,
+    sawSpring: true
+  }, {
+    place: '裏山の源泉',
+    focus: 'care',
+    music: 'town'
+  });
+  s.field('巨人', '……ええんか？　……しっ。二人とも、隠れとき。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'lure',
+    x: 536,
+    y: 660,
+    dir: 2,
+    after: 'fight',
+    hp: 1,
+    taken: [],
+    remaining: 8,
+    sawSpring: true
+  }, {
+    place: '裏山の源泉',
+    focus: 'arrival',
+    music: 'town'
+  });
+  s.field('巨人', 'あの黒いの、うちの軍の警備機や。見つかったらあかん。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'lure',
+    x: 536,
+    y: 660,
+    dir: 2,
+    after: 'fight',
+    hp: 1,
+    taken: [],
+    remaining: 7,
+    sawSpring: true
+  }, {
+    place: '裏山の源泉',
+    focus: 'watch',
+    music: 'town'
+  });
+  s.field('黒い警備機', '輸送兵。墜落してから、現地の者に姿を見られたか？', {
+    kind: 'main',
+    map: 'spring',
+    step: 'lure',
+    x: 536,
+    y: 660,
+    dir: 2,
+    after: 'fight',
+    hp: 1,
+    taken: [],
+    remaining: 6,
+    sawSpring: true
+  }, {
+    place: '裏山の源泉',
+    focus: 'question',
+    music: 'town'
+  });
+  s.field('巨人', '……いや。山ん中やで。誰もおらん。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'lure',
+    x: 536,
+    y: 660,
+    dir: 2,
+    after: 'fight',
+    hp: 1,
+    taken: [],
+    remaining: 5,
+    sawSpring: true
+  }, {
+    place: '裏山の源泉',
+    focus: 'search',
+    music: 'town'
+  });
+  s.field('黒い警備機', 'ほう。では、そこの岩陰にいる男と女は何だ？　二匹とも始末しろ。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'lure',
+    x: 536,
+    y: 660,
+    dir: 2,
+    after: 'fight',
+    hp: 1,
+    taken: [],
+    remaining: 4,
+    sawSpring: true
+  }, {
+    place: '裏山の源泉',
+    focus: 'found',
+    music: 'town'
+  });
+  s.field('巨人', 'この人ら、わしの怪我を心配してくれたんやぞ。嫌や。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'lure',
+    x: 536,
+    y: 660,
+    dir: 2,
+    after: 'fight',
+    hp: 1,
+    taken: [],
+    remaining: 3,
+    sawSpring: true
+  }, {
+    place: '裏山の源泉',
+    focus: 'refuse',
+    music: 'town'
+  });
+  s.field('黒い警備機', '命令違反だ。……ならば、おまえの体は私が動かす。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'lure',
+    x: 536,
+    y: 660,
+    dir: 2,
+    after: 'fight',
+    hp: 1,
+    taken: [],
+    remaining: 2,
+    sawSpring: true
+  }, {
+    place: '裏山の源泉',
+    focus: 'charge',
+    music: 'town'
+  });
+  s.field('巨人', '……あかん、体が勝手に……。逃げろ！！', {
+    kind: 'main',
+    map: 'spring',
+    step: 'lure',
+    x: 536,
+    y: 660,
+    dir: 2,
+    after: 'fight',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    sawSpring: true
+  }, {
+    place: '裏山の源泉',
+    focus: 'control',
+    music: 'town'
+  });
+});
+
+// @scene 01.08 三浦 澪　巨人の気を引いて栓を抜く
+Scenario.define({
+  person: 1,
+  chapter: 8,
+  title: '巨人の気を引いて栓を抜く',
+  stage: '1.8',
+  playSkip: [1, 9]
+}, s => {
+  s.field('澪', '湯船の右奥、杭につないである鎖が見える？　あれを引くと栓が抜けるの。私が近づくと拳が飛んでくるわ。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'lure',
+    x: 536,
+    y: 660,
+    dir: 2,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    sawSpring: true
+  }, {
+    place: '裏山の源泉',
+    music: 'town',
+    queue: 'plug'
+  });
+  s.choice('澪が杭の鎖を引けるように、巨人の気を引く。', [['対岸から呼ぶ', 'west'], ['輸送船を押す', 'east']], {solution: 0});
+  s.label('west');
+  s.field('対岸の旗', '巨人がこちらを向いた。澪が鎖を引いて栓を抜く。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'rush',
+    x: 169,
+    y: 572,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    sawSpring: true,
+    route: 'call',
+    rush: 94,
+    aim: {x: 205, y: 423},
+    music: 'battle'
+  }, {place: '裏山の源泉', music: 'battle'});
+  s.jump('dry');
+  s.label('east');
+  s.field('輸送船', '巨人が輸送船の方へ踏み出した。澪が鎖を引いて栓を抜く。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'rush',
+    x: 1032,
+    y: 655,
+    dir: 2,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    sawSpring: true,
+    route: 'push',
+    rush: 94,
+    aim: {x: 995, y: 403},
+    music: 'battle'
+  }, {place: '裏山の源泉', music: 'battle'});
+  s.label('dry');
+  s.field('澪', 'よけた！　お湯が抜けたから、もう傷が塞がってないわ！', {
+    kind: 'main',
+    map: 'spring',
+    step: 'dry',
+    x: 514,
+    y: 665,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    sawSpring: true,
+    dry: true,
+    music: 'battle'
+  }, {
+    place: '裏山の源泉',
+    music: 'battle',
+    queue: 'dried'
+  });
+  s.move(920, {
+    caption: '湯の引いた露天風呂で巨人を止める',
+    hit: 'giant',
+    sound: 'metal',
+    music: 'battle',
+    duelKey: 'giant'
+  });
+});
+
+// @scene 01.09 三浦 澪　ひなた湯にお湯が戻る
+Scenario.define({
+  person: 1,
+  chapter: 9,
+  title: 'ひなた湯にお湯が戻る',
+  stage: '1.9'
+}, s => {
+  s.field('巨人', '……やられたなあ。二人とも、大したもんや。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 635,
+    y: 665,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 8,
+    sawSpring: true,
+    dry: true,
+    music: 'battle'
+  }, {
+    place: '裏山の源泉',
+    focus: 'regroup',
+    music: 'battle',
+    queue: 'fall'
+  });
+  s.field('巨人', 'わしらの一族は、あいつらに支配されとる。あの赤いビームを浴びたら、もう逆らえんのや。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 635,
+    y: 665,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 7,
+    sawSpring: true,
+    dry: true,
+    music: 'battle'
+  }, {
+    place: '裏山の源泉',
+    focus: 'recover',
+    music: 'battle'
+  });
+  s.field('巨人', '頭じゃ、やめろ、やめろ思うとるのに、こっちの拳は兄ちゃんを追いかけよる。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 635,
+    y: 665,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 6,
+    sawSpring: true,
+    dry: true,
+    music: 'battle'
+  }, {
+    place: '裏山の源泉',
+    focus: 'recover',
+    music: 'battle'
+  });
+  s.field('巨人', '……そうや。風呂やったな。待たせたな、今どけたる。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 635,
+    y: 665,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 5,
+    sawSpring: true,
+    dry: true,
+    music: 'battle'
+  }, {
+    place: '裏山の源泉',
+    focus: 'lift',
+    music: 'battle'
+  });
+  s.field('澪', 'もしもし？　お湯、出た？　よかった！', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 635,
+    y: 665,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 4,
+    sawSpring: true,
+    dry: true,
+    music: 'battle'
+  }, {
+    place: '裏山の源泉',
+    focus: 'flow',
+    music: 'battle'
+  });
+  s.field('黒い警備機', '戦うしか能のない下等種族が、我々に逆らうつもりか。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 635,
+    y: 665,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 3,
+    sawSpring: true,
+    dry: true,
+    music: 'battle'
+  }, {
+    place: '裏山の源泉',
+    focus: 'target',
+    music: 'battle'
+  });
+  s.field('黒い警備機', 'ええい、まとめて始末してくれる……！', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 635,
+    y: 665,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 2,
+    sawSpring: true,
+    dry: true,
+    music: 'battle'
+  }, {
+    place: '裏山の源泉',
+    focus: 'lockOn',
+    music: 'battle'
+  });
+  s.field('巨人', '姉ちゃん、伏せえっ！', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 635,
+    y: 665,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    sawSpring: true,
+    dry: true,
+    music: 'battle'
+  }, {
+    place: '裏山の源泉',
+    focus: 'warn',
+    music: 'battle'
+  });
+});
+
+// @scene 01.10 三浦 澪　澪をかばう
+Scenario.define({
+  person: 1,
+  chapter: 10,
+  title: '澪をかばう',
+  stage: '1.10'
+}, s => {
+  s.field('＠', '澪さん！', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 869,
+    y: 659,
+    dir: 1,
+    after: 'saveLife',
+    hp: 1,
+    taken: [],
+    remaining: 18,
+    sawSpring: true,
+    dry: true,
+    music: 'quiet'
+  }, {
+    place: '裏山の源泉',
+    focus: 'shield',
+    music: 'quiet',
+    queue: 'wound'
+  });
+  s.field('ビーム', 'シュビビビッ！', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 869,
+    y: 659,
+    dir: 1,
+    after: 'saveLife',
+    hp: 1,
+    taken: [],
+    remaining: 17,
+    sawSpring: true,
+    dry: true,
+    music: 'quiet'
+  }, {
+    place: '裏山の源泉',
+    focus: 'hit',
+    music: 'quiet'
+  });
+  s.field('澪', '＠君！　そんな……。＠君、返事して！', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 869,
+    y: 659,
+    dir: 1,
+    after: 'saveLife',
+    hp: 1,
+    taken: [],
+    remaining: 16,
+    sawSpring: true,
+    dry: true,
+    music: 'quiet'
+  }, {
+    place: '裏山の源泉',
+    focus: 'worry',
+    music: 'quiet'
+  });
+  s.field('＠', '（体が……熱い。……何やってんだろ、僕。昨日、引っ越してきたばっかりなのに……）', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 869,
+    y: 659,
+    dir: 1,
+    after: 'saveLife',
+    hp: 1,
+    taken: [],
+    remaining: 15,
+    sawSpring: true,
+    dry: true,
+    music: 'quiet'
+  }, {
+    place: '裏山の源泉',
+    focus: 'wounded',
+    music: 'quiet'
+  });
+  s.field('＠', '（せっかく、この春からひとり暮らしで……。まだ、引っ越しの段ボールも開けてないや……）', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 869,
+    y: 659,
+    dir: 1,
+    after: 'saveLife',
+    hp: 1,
+    taken: [],
+    remaining: 14,
+    sawSpring: true,
+    dry: true,
+    music: 'quiet'
+  }, {
+    place: '裏山の源泉',
+    focus: 'wounded',
+    music: 'quiet'
+  });
+  s.field('巨人', 'なんてことや……。心臓までやられとる。これじゃ、いくらここの秘湯でも……。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 869,
+    y: 659,
+    dir: 1,
+    after: 'saveLife',
+    hp: 1,
+    taken: [],
+    remaining: 13,
+    sawSpring: true,
+    dry: true,
+    music: 'quiet'
+  }, {
+    place: '裏山の源泉',
+    focus: 'wounded',
+    music: 'quiet'
+  });
+  s.field('巨人', 'あかん、また撃ちよるぞ！', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 869,
+    y: 659,
+    dir: 1,
+    after: 'saveLife',
+    hp: 1,
+    taken: [],
+    remaining: 12,
+    sawSpring: true,
+    dry: true,
+    music: 'quiet'
+  }, {
+    place: '裏山の源泉',
+    focus: 'aim',
+    music: 'quiet'
+  });
+  s.field('黒い警備機', 'くっ、リュミア星人か！？　……ここは退く！', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 869,
+    y: 659,
+    dir: 1,
+    after: 'saveLife',
+    hp: 1,
+    taken: [],
+    remaining: 11,
+    sawSpring: true,
+    dry: true,
+    music: 'quiet'
+  }, {
+    place: '裏山の源泉',
+    focus: 'repel',
+    music: 'quiet'
+  });
+  s.field('澪', 'あなた！', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 869,
+    y: 659,
+    dir: 1,
+    after: 'saveLife',
+    hp: 1,
+    taken: [],
+    remaining: 10,
+    sawSpring: true,
+    dry: true,
+    music: 'quiet'
+  }, {
+    place: '裏山の源泉',
+    focus: 'landIn',
+    music: 'quiet'
+  });
+  s.field('史郎', 'くっ……間に合わなかったか。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 869,
+    y: 659,
+    dir: 1,
+    after: 'saveLife',
+    hp: 1,
+    taken: [],
+    remaining: 9,
+    sawSpring: true,
+    dry: true,
+    music: 'quiet'
+  }, {
+    place: '裏山の源泉',
+    focus: 'land',
+    music: 'quiet'
+  });
+  s.field('澪', 'あなた、なんとかして！　＠君が……！', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 869,
+    y: 659,
+    dir: 1,
+    after: 'saveLife',
+    hp: 1,
+    taken: [],
+    remaining: 8,
+    sawSpring: true,
+    dry: true,
+    music: 'quiet'
+  }, {
+    place: '裏山の源泉',
+    focus: 'land',
+    music: 'quiet'
+  });
+  s.field('史郎', '……仕方ない。最後の手段だ。私のコアを使う。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 869,
+    y: 659,
+    dir: 1,
+    after: 'saveLife',
+    hp: 1,
+    taken: [],
+    remaining: 7,
+    sawSpring: true,
+    dry: true,
+    music: 'quiet'
+  }, {
+    place: '裏山の源泉',
+    focus: 'land',
+    music: 'quiet'
+  });
+  s.field('史郎', 'ここで働いてくれと頼んだのは私たちだ。初仕事でこんな目に遭わせて……雇い主の私が、君を死なせるわけにはいかない。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 869,
+    y: 659,
+    dir: 1,
+    after: 'saveLife',
+    hp: 1,
+    taken: [],
+    remaining: 6,
+    sawSpring: true,
+    dry: true,
+    music: 'quiet'
+  }, {
+    place: '裏山の源泉',
+    focus: 'land',
+    music: 'quiet'
+  });
+  s.field('史郎', '澪、そこをどいてくれ。＠君、これから君の心臓に、私のコアを融合させたい。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 869,
+    y: 659,
+    dir: 1,
+    after: 'saveLife',
+    hp: 1,
+    taken: [],
+    remaining: 5,
+    sawSpring: true,
+    dry: true,
+    music: 'quiet'
+  }, {
+    place: '裏山の源泉',
+    focus: 'land',
+    music: 'quiet'
+  });
+  s.field('＠', 'コア……融合？', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 869,
+    y: 659,
+    dir: 1,
+    after: 'saveLife',
+    hp: 1,
+    taken: [],
+    remaining: 4,
+    sawSpring: true,
+    dry: true,
+    music: 'quiet'
+  }, {
+    place: '裏山の源泉',
+    focus: 'land',
+    music: 'quiet'
+  });
+  s.field('史郎', '平たく言えば、私と君が合体するんだ。急がせて悪いが、心臓が止まる前に決めてくれ。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 869,
+    y: 659,
+    dir: 1,
+    after: 'saveLife',
+    hp: 1,
+    taken: [],
+    remaining: 3,
+    sawSpring: true,
+    dry: true,
+    music: 'quiet'
+  }, {
+    place: '裏山の源泉',
+    focus: 'land',
+    music: 'quiet'
+  });
+  s.field('＠', '（……いやだ。死にたくない。僕、まだやりたいこと、いっぱいあるよ……）', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 869,
+    y: 659,
+    dir: 1,
+    after: 'saveLife',
+    hp: 1,
+    taken: [],
+    remaining: 2,
+    sawSpring: true,
+    dry: true,
+    music: 'quiet'
+  }, {
+    place: '裏山の源泉',
+    focus: 'land',
+    music: 'quiet'
+  });
+  s.field('＠', '……お願いします。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cover',
+    x: 869,
+    y: 659,
+    dir: 1,
+    after: 'saveLife',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    sawSpring: true,
+    dry: true,
+    music: 'quiet'
+  }, {
+    place: '裏山の源泉',
+    focus: 'land',
+    music: 'quiet'
+  });
+  s.field('澪', '＠君！', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cabin',
+    x: 869,
+    y: 659,
+    dir: 1,
+    after: 'cabin',
+    hp: 1,
+    taken: [],
+    remaining: 4,
+    sawSpring: true,
+    dry: true,
+    music: 'quiet'
+  }, {
+    place: '裏山の源泉',
+    focus: 'revive',
+    music: 'quiet',
+    queue: 'pulse'
+  });
+  s.field('＠', '……息が、できる。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cabin',
+    x: 869,
+    y: 659,
+    dir: 1,
+    after: 'cabin',
+    hp: 1,
+    taken: [],
+    remaining: 3,
+    sawSpring: true,
+    dry: true,
+    music: 'quiet'
+  }, {
+    place: '裏山の源泉',
+    focus: 'pulse',
+    music: 'quiet'
+  });
+  s.field('澪', '＠君、私につかまって。すぐそこの小屋に、お風呂があるから。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cabin',
+    x: 869,
+    y: 659,
+    dir: 1,
+    after: 'cabin',
+    hp: 1,
+    taken: [],
+    remaining: 2,
+    sawSpring: true,
+    dry: true,
+    music: 'quiet'
+  }, {
+    place: '裏山の源泉',
+    focus: 'pulse',
+    music: 'quiet'
+  });
+  s.field('巨人', 'わしもついてく。兄ちゃんのこと、頼むわ。', {
+    kind: 'main',
+    map: 'spring',
+    step: 'cabin',
+    x: 869,
+    y: 659,
+    dir: 1,
+    after: 'cabin',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    sawSpring: true,
+    dry: true,
+    music: 'quiet'
+  }, {
+    place: '裏山の源泉',
+    focus: 'pulse',
+    music: 'quiet'
+  });
+});
+
+// @scene 01.11 三浦 澪　源泉小屋での手当て
+Scenario.define({
+  person: 1,
+  chapter: 11,
+  title: '源泉小屋での手当て',
+  stage: '1.11'
+}, s => {
+  s.field('澪', 'さっきの銀色の人、うちの主人。史郎っていいます。十年前、裏山に落ちてきたの。', {
+    kind: 'main',
+    map: 'hut',
+    step: 'soak',
+    x: 610,
+    y: 510,
+    dir: 2,
+    after: 'give',
+    hp: 1,
+    taken: [],
+    remaining: 7,
+    exitPool: {x: 411, y: 184}
+  }, {
+    place: '源泉小屋',
+    focus: 'enterPool',
+    music: 'town',
+    queue: 'soak'
+  });
+  s.field('澪', 'ここの温泉で傷を治したら『とりあえず、ひと晩、泊めてください』って。それから、もう十年。', {
+    kind: 'main',
+    map: 'hut',
+    step: 'soak',
+    x: 610,
+    y: 510,
+    dir: 2,
+    after: 'give',
+    hp: 1,
+    taken: [],
+    remaining: 6,
+    exitPool: {x: 411, y: 184}
+  }, {place: '源泉小屋', music: 'town'});
+  s.field('史郎', '私はリュミア星の救護兵だったのだよ。', {
+    kind: 'main',
+    map: 'hut',
+    step: 'soak',
+    x: 610,
+    y: 510,
+    dir: 2,
+    after: 'give',
+    hp: 1,
+    taken: [],
+    remaining: 5,
+    exitPool: {x: 411, y: 184}
+  }, {place: '源泉小屋', music: 'town'});
+  s.field('史郎', '私たちの体は、ナノマシンという小さな機械が集まってできている。君の目には、一つ一つは見えんだろうがね。', {
+    kind: 'main',
+    map: 'hut',
+    step: 'soak',
+    x: 610,
+    y: 510,
+    dir: 2,
+    after: 'give',
+    hp: 1,
+    taken: [],
+    remaining: 4,
+    exitPool: {x: 411, y: 184}
+  }, {place: '源泉小屋', music: 'town'});
+  s.field('史郎', 'ほら、傷口に銀色の糸が見えるかい？　あれも私の体の一部だよ。湯の熱を借りて、君の心臓の傷を縫っているのだ。', {
+    kind: 'main',
+    map: 'hut',
+    step: 'soak',
+    x: 610,
+    y: 510,
+    dir: 2,
+    after: 'give',
+    hp: 1,
+    taken: [],
+    remaining: 3,
+    exitPool: {x: 411, y: 184}
+  }, {
+    place: '源泉小屋',
+    focus: 'thread',
+    music: 'town'
+  });
+  s.field('史郎', 'さっき、二度、胸が鳴っただろう。最初の一つは、私のコアだ。……二つ目は、君の心臓だよ。', {
+    kind: 'main',
+    map: 'hut',
+    step: 'soak',
+    x: 610,
+    y: 510,
+    dir: 2,
+    after: 'give',
+    hp: 1,
+    taken: [],
+    remaining: 2,
+    exitPool: {x: 411, y: 184}
+  }, {place: '源泉小屋', music: 'town'});
+  s.field('澪', '……あら。さっきの人、窓の外から、ずっと＠君の顔をのぞいてるわ。', {
+    kind: 'main',
+    map: 'hut',
+    step: 'soak',
+    x: 610,
+    y: 510,
+    dir: 2,
+    after: 'give',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    exitPool: {x: 411, y: 184}
+  }, {
+    place: '源泉小屋',
+    focus: 'leavePool',
+    music: 'town'
+  });
+  s.field('史郎', '澪、あいつは、私たちと戦っている軍の兵士だぞ。', {
+    kind: 'main',
+    map: 'hut',
+    step: 'give',
+    x: 849,
+    y: 347,
+    dir: 1,
+    after: 'join',
+    hp: 1,
+    taken: [],
+    remaining: 21
+  }, {
+    place: '源泉小屋',
+    music: 'town',
+    queue: 'heal'
+  });
+  s.field('澪', 'ええ。でも、私たちをかばってくれたのよ。', {
+    kind: 'main',
+    map: 'hut',
+    step: 'give',
+    x: 849,
+    y: 347,
+    dir: 1,
+    after: 'join',
+    hp: 1,
+    taken: [],
+    remaining: 20
+  }, {place: '源泉小屋', music: 'town'});
+  s.field('巨人', '……わし、あやうくあんたらを殴り殺すとこやったんやで。', {
+    kind: 'main',
+    map: 'hut',
+    step: 'give',
+    x: 849,
+    y: 347,
+    dir: 1,
+    after: 'join',
+    hp: 1,
+    taken: [],
+    remaining: 19
+  }, {place: '源泉小屋', music: 'town'});
+  s.field('澪', '逃げろって叫んでたじゃない。', {
+    kind: 'main',
+    map: 'hut',
+    step: 'give',
+    x: 849,
+    y: 347,
+    dir: 1,
+    after: 'join',
+    hp: 1,
+    taken: [],
+    remaining: 18
+  }, {place: '源泉小屋', music: 'town'});
+  s.field('＠', 'そうですよ！　あなたが叫んでくれたから、澪さんを助けられたんです！', {
+    kind: 'main',
+    map: 'hut',
+    step: 'give',
+    x: 849,
+    y: 347,
+    dir: 1,
+    after: 'join',
+    hp: 1,
+    taken: [],
+    remaining: 17
+  }, {place: '源泉小屋', music: 'town'});
+  s.field('＠', '……もっとも、僕は死んじゃいましたけど。', {
+    kind: 'main',
+    map: 'hut',
+    step: 'give',
+    x: 849,
+    y: 347,
+    dir: 1,
+    after: 'join',
+    hp: 1,
+    taken: [],
+    remaining: 16
+  }, {place: '源泉小屋', music: 'town'});
+  s.field('巨人', '……兄ちゃん。ほんまに、もう息できるんか？', {
+    kind: 'main',
+    map: 'hut',
+    step: 'give',
+    x: 849,
+    y: 347,
+    dir: 1,
+    after: 'join',
+    hp: 1,
+    taken: [],
+    remaining: 15
+  }, {place: '源泉小屋', music: 'town'});
+  s.field('＠', 'はい。ほら、こうやって、しゃべれます。', {
+    kind: 'main',
+    map: 'hut',
+    step: 'give',
+    x: 849,
+    y: 347,
+    dir: 1,
+    after: 'join',
+    hp: 1,
+    taken: [],
+    remaining: 14
+  }, {
+    place: '源泉小屋',
+    focus: 'tear',
+    music: 'town'
+  });
+  s.field('澪', '……あら。泣いてるの？　まだ肩が痛い？', {
+    kind: 'main',
+    map: 'hut',
+    step: 'give',
+    x: 849,
+    y: 347,
+    dir: 1,
+    after: 'join',
+    hp: 1,
+    taken: [],
+    remaining: 13
+  }, {place: '源泉小屋', music: 'town'});
+  s.field('巨人', '……ちゃう。男気が目に染みたんや。', {
+    kind: 'main',
+    map: 'hut',
+    step: 'give',
+    x: 849,
+    y: 347,
+    dir: 1,
+    after: 'join',
+    hp: 1,
+    taken: [],
+    remaining: 12
+  }, {place: '源泉小屋', music: 'town'});
+  s.field('＠', 'えっ。', {
+    kind: 'main',
+    map: 'hut',
+    step: 'give',
+    x: 849,
+    y: 347,
+    dir: 1,
+    after: 'join',
+    hp: 1,
+    taken: [],
+    remaining: 11
+  }, {place: '源泉小屋', music: 'town'});
+  s.field('巨人', 'わしらの種族は名誉を重んずる。あんちゃん、そのちっこい身体に、どれだけの勇気が詰まっとるんや。', {
+    kind: 'main',
+    map: 'hut',
+    step: 'give',
+    x: 849,
+    y: 347,
+    dir: 1,
+    after: 'join',
+    hp: 1,
+    taken: [],
+    remaining: 10
+  }, {place: '源泉小屋', music: 'town'});
+  s.field('巨人', 'かたや、わしはでっかい身体で、今じゃあの悪たれ宇宙人の使いっぱしりじゃ。', {
+    kind: 'main',
+    map: 'hut',
+    step: 'give',
+    x: 849,
+    y: 347,
+    dir: 1,
+    after: 'join',
+    hp: 1,
+    taken: [],
+    remaining: 9
+  }, {place: '源泉小屋', music: 'town'});
+  s.field('巨人', '……決めた！　決めたで！', {
+    kind: 'main',
+    map: 'hut',
+    step: 'give',
+    x: 849,
+    y: 347,
+    dir: 1,
+    after: 'join',
+    hp: 1,
+    taken: [],
+    remaining: 8
+  }, {place: '源泉小屋', music: 'town'});
+  s.field('巨人', 'あんちゃん、わしを弟子にしてくれ！', {
+    kind: 'main',
+    map: 'hut',
+    step: 'give',
+    x: 849,
+    y: 347,
+    dir: 1,
+    after: 'join',
+    hp: 1,
+    taken: [],
+    remaining: 7
+  }, {
+    place: '源泉小屋',
+    focus: 'bow',
+    music: 'town'
+  });
+  s.field('＠', 'えっ！？', {
+    kind: 'main',
+    map: 'hut',
+    step: 'give',
+    x: 849,
+    y: 347,
+    dir: 1,
+    after: 'join',
+    hp: 1,
+    taken: [],
+    remaining: 6
+  }, {place: '源泉小屋', music: 'town'});
+  s.field('巨人', 'わしらの祖国の誇りを取り戻す、その秘訣が、あんちゃんの生きざまにある気がするんや……！', {
+    kind: 'main',
+    map: 'hut',
+    step: 'give',
+    x: 849,
+    y: 347,
+    dir: 1,
+    after: 'join',
+    hp: 1,
+    taken: [],
+    remaining: 5
+  }, {place: '源泉小屋', music: 'town'});
+  s.field('＠', 'そんなこと言われても、僕、ここの従業員で……。今日、働き始めたばっかりですよ？', {
+    kind: 'main',
+    map: 'hut',
+    step: 'give',
+    x: 849,
+    y: 347,
+    dir: 1,
+    after: 'join',
+    hp: 1,
+    taken: [],
+    remaining: 4
+  }, {place: '源泉小屋', music: 'town'});
+  s.field('巨人', 'ほんなら、わしもここで働かせてくれ！', {
+    kind: 'main',
+    map: 'hut',
+    step: 'give',
+    x: 849,
+    y: 347,
+    dir: 1,
+    after: 'join',
+    hp: 1,
+    taken: [],
+    remaining: 3
+  }, {place: '源泉小屋', music: 'town'});
+  s.field('澪', 'ふふっ。いいですよ。', {
+    kind: 'main',
+    map: 'hut',
+    step: 'give',
+    x: 849,
+    y: 347,
+    dir: 1,
+    after: 'join',
+    hp: 1,
+    taken: [],
+    remaining: 2
+  }, {
+    place: '源泉小屋',
+    focus: 'hire',
+    music: 'town'
+  });
+  s.field('＠', 'いいの！？', {
+    kind: 'main',
+    map: 'hut',
+    step: 'give',
+    x: 849,
+    y: 347,
+    dir: 1,
+    after: 'join',
+    hp: 1,
+    taken: [],
+    remaining: 1
+  }, {
+    place: '源泉小屋',
+    focus: 'surprise',
+    music: 'town'
+  });
+});
+
+// @scene 01.12 三浦 澪　ひなた湯に戻る
+Scenario.define({
+  person: 1,
+  chapter: 12,
+  title: 'ひなた湯に戻る',
+  stage: '1.12'
+}, s => {
+  s.field('ひなた湯', 'バタン！　戸が閉まった拍子に、澪の頭の上から「本日休業」の札が落ちてくる。', {
+    kind: 'main',
+    map: 'town',
+    step: 'downhill',
+    x: 760,
+    y: 961,
+    dir: 2,
+    after: 'plaza',
+    hp: 1,
+    taken: [],
+    remaining: 7,
+    joined: true
+  }, {
+    place: 'ひなた湯の前',
+    music: 'town',
+    queue: 'returnHome'
+  });
+  s.field('＠', '……そうそう。それだよ。', {
+    kind: 'main',
+    map: 'town',
+    step: 'downhill',
+    x: 760,
+    y: 961,
+    dir: 2,
+    after: 'plaza',
+    hp: 1,
+    taken: [],
+    remaining: 6,
+    joined: true
+  }, {place: 'ひなた湯の前', music: 'town'});
+  s.field('巨人', 'へへっ。今度は、わしのほうが早かったやろ。', {
+    kind: 'main',
+    map: 'town',
+    step: 'downhill',
+    x: 760,
+    y: 961,
+    dir: 2,
+    after: 'plaza',
+    hp: 1,
+    taken: [],
+    remaining: 5,
+    joined: true
+  }, {place: 'ひなた湯の前', music: 'town'});
+  s.field('＠', 'それにしても……湯船にでっかいタコが。あれも、ご親戚で？', {
+    kind: 'main',
+    map: 'town',
+    step: 'downhill',
+    x: 760,
+    y: 961,
+    dir: 2,
+    after: 'plaza',
+    hp: 1,
+    taken: [],
+    remaining: 4,
+    joined: true
+  }, {place: 'ひなた湯の前', music: 'town'});
+  s.field('史郎と巨人', '違います', {
+    kind: 'main',
+    map: 'town',
+    step: 'downhill',
+    x: 760,
+    y: 961,
+    dir: 2,
+    after: 'plaza',
+    hp: 1,
+    taken: [],
+    remaining: 3,
+    joined: true
+  }, {place: 'ひなた湯の前', music: 'town'});
+  s.field('＠', '……胸の中と、頭の上から、一緒に返事が来た。', {
+    kind: 'main',
+    map: 'town',
+    step: 'downhill',
+    x: 760,
+    y: 961,
+    dir: 2,
+    after: 'plaza',
+    hp: 1,
+    taken: [],
+    remaining: 2,
+    joined: true
+  }, {place: 'ひなた湯の前', music: 'town'});
+  s.field('澪', 'みんなを噴水の前に集めます。＠君も来てください。', {
+    kind: 'main',
+    map: 'town',
+    step: 'downhill',
+    x: 760,
+    y: 961,
+    dir: 2,
+    after: 'plaza',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    joined: true
+  }, {place: 'ひなた湯の前', music: 'town'});
+  s.field('澪', '湯だこ大王を追い出すのに、蛇口と鍵と円盤のリモコンがいるんです。', {
+    kind: 'main',
+    map: 'town',
+    step: 'plaza',
+    x: 710,
+    y: 585,
+    dir: 1,
+    after: 'finish',
+    hp: 1,
+    taken: [],
+    remaining: 2,
+    joined: true
+  }, {
+    place: '噴水広場',
+    music: 'town',
+    queue: 'plaza'
+  });
+  s.field('澪', 'あれ？　＠君、今そっちに桜色の手ぬぐい、走っていきませんでした？', {
+    kind: 'main',
+    map: 'town',
+    step: 'plaza',
+    x: 710,
+    y: 585,
+    dir: 1,
+    after: 'finish',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    joined: true
+  }, {place: '噴水広場', music: 'town'});
+});
+
+// @scene 01.13 三浦 澪　桜色の手ぬぐい
+Scenario.define({
+  person: 1,
+  chapter: 13,
+  title: '桜色の手ぬぐい',
+  stage: '1.13'
+}, s => {
+  s.field('澪', 'さっき走っていったの、見つけました！　遊び場のタヌキが母の形見をくわえて逃げたの。桜色の手ぬぐい、取り返してくれる？', {
+    kind: 'main',
+    map: 'town',
+    step: 'plaza',
+    x: 710,
+    y: 585,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    joined: true,
+    scarf: 'ask'
+  }, {
+    place: '噴水広場',
+    music: 'town',
+    queue: 'ask'
+  });
+  s.move(1600, {
+    caption: '遊び場でタヌキから手ぬぐいを取り返した。',
+    duelKey: 'tanuki'
+  });
+  s.field('澪', 'これ！　端に私の旧姓が縫ってあるでしょ。母ったら、嫁いだ後もずっとこの名前で呼ぶんだから。', {
+    kind: 'main',
+    map: 'town',
+    step: 'plaza',
+    x: 710,
+    y: 585,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    joined: true,
+    scarf: 'return'
+  }, {
+    place: '噴水広場',
+    music: 'town',
+    queue: 'thanks'
+  });
+});
+
+// @scene 01.14 三浦 澪　翌朝の用務員室
+Scenario.define({
+  person: 1,
+  chapter: 14,
+  title: '翌朝の用務員室',
+  stage: '1.14'
+}, s => {
+  s.say('巨人', 'おはよう、＠。ひと晩、源泉に浸かったら、もう肩もこの通りや。今日からはわしも戦えるで！', {
+    id: 'big',
+    view: 'big',
+    place: '用務員室',
+    music: 'town',
+    live: {part: 7, links: [['隣に並ぶ', 'knock']]}
+  });
+  s.say('史郎', 'ちょっと、そこまで。……痛くない？　じゃあ、三分だけ。\n鈴の髪、片っぽぐらいは結ってやれるかな。', {
+    id: 'knock',
+    separated: true,
+    view: 'knock',
+    place: '用務員室',
+    music: 'town',
+    live: {
+      part: 7,
+      links: [
+        ['史郎を見送る', ['set', 'morning', 'grown']]
+      ]
+    }
+  });
+  s.say('＠', '……おかえりなさい。鈴ちゃん、片っぽだけ三つ編みですか？', {
+    id: 'grown',
+    separated: false,
+    view: 'big',
+    place: '用務員室',
+    music: 'town',
+    live: {
+      part: 7,
+      links: [
+        ['史郎の外出を調べる', ['enter', 'night']],
+        ['自由行動へ', ['exit']]
+      ]
+    }
+  });
+});
+
+// @scene 01.15 三浦 澪　史郎の外出
+Scenario.define({
+  person: 1,
+  chapter: 15,
+  title: '史郎の外出',
+  stage: '1.15'
+}, s => {
+  s.say('史郎', 'あの晩は、鈴の寝顔を見に行こうとしただけで、あなたが息を詰まらせちゃって。……一緒に行ってくれましたね。', {
+    id: 'night',
+    view: 'night',
+    place: '用務員室　／　史郎の外出',
+    music: 'quiet',
+    live: {
+      part: 8,
+      links: [['外出の記録を開く', 'track']]
+    }
+  });
+  s.say('史郎', 'もう二十分ぐらいなら平気そうですね。今日、９時２０分から出かけてもいいですか？', {
+    id: 'track',
+    view: 'office',
+    place: '用務員室　／　史郎の外出',
+    music: 'town',
+    live: {
+      part: 8,
+      links: [
+        [
+          '史郎の帰りを待つ',
+          [
+            'depart',
+            'dust',
+            false,
+            560,
+            20,
+            false
+          ]
+        ],
+        [
+          '送り出して自由行動へ',
+          ['depart', 'dust', true, 560, 20, false]
+        ]
+      ]
+    }
+  });
+  s.say('＠', '……頭のてっぺんに赤い土、ついてますよ。', {
+    id: 'dust',
+    view: 'earth',
+    place: '用務員室　／　史郎の外出',
+    music: 'town',
+    live: {
+      part: 8,
+      links: [['別の日の外出を待つ', 'next']]
+    }
+  });
+  s.say('史郎', '今日は午後１時から、三十分ほど。……あ、時間だ。行ってきます！', {
+    id: 'next',
+    view: 'office',
+    place: '用務員室　／　史郎の外出',
+    music: 'town',
+    live: {
+      part: 8,
+      links: [
+        [
+          '史郎の帰りを待つ',
+          [
+            'depart',
+            'chalk',
+            false,
+            780,
+            30,
+            true
+          ]
+        ],
+        [
+          '送り出して自由行動へ',
+          ['depart', 'chalk', true, 780, 30, true]
+        ]
+      ]
+    }
+  });
+  s.say('史郎', 'ただいま！　……しちは、五十四じゃなかったでしたっけ。', {
+    id: 'chalk',
+    view: 'chalk',
+    place: '用務員室　／　史郎の外出',
+    music: 'town',
+    live: {
+      part: 8,
+      links: [
+        ['頭の白い粉を払う', ['tomorrow', 600, 'news']]
+      ]
+    }
+  });
+});
+
+// @scene 01.16 三浦 澪　行方不明の男の子
+Scenario.define({
+  person: 1,
+  chapter: 16,
+  title: '行方不明の男の子',
+  stage: '1.16'
+}, s => {
+  s.say('ニュース', 'きのう、授業参観のあとに小学二年生の男子児童が行方不明に。映像には父親と手をつなぐ姿が……。', {
+    id: 'news',
+    view: 'news',
+    place: '用務員室　／　史郎の外出',
+    music: 'town',
+    live: {
+      part: 8,
+      links: [['父親の証言を聞く', 'shoes']]
+    }
+  });
+  s.say('男の子の父', 'あれは私じゃありません。息子は青い上履きのままです。両方にサメの絵が描いてあります。', {
+    id: 'shoes',
+    view: 'news',
+    place: '用務員室　／　史郎の外出',
+    music: 'town',
+    live: {
+      part: 8,
+      links: [['澪に呼ばれて噴水へ', 'prints']]
+    }
+  });
+});
+
+// @scene 01.17 三浦 澪　運動会と授業参観
+Scenario.define({
+  person: 1,
+  chapter: 17,
+  title: '運動会と授業参観',
+  stage: '1.17'
+}, s => {
+  s.say('三浦 澪', '鈴の運動会と授業参観。ほら、私、ちゃんと写ってるでしょう。……どっちも行けなかったんです。', {
+    id: 'prints',
+    view: 'photos',
+    place: '噴水広場　／　澪のスマホ',
+    music: 'town',
+    live: {
+      part: 8,
+      links: [
+        ['運動会を見る', 'race'],
+        ['授業参観を見る', 'class']
+      ]
+    }
+  });
+  s.choice('澪の写真を史郎の外出記録と照らし合わせる。', [
+    ['運動会を見る', 'race'],
+    ['授業参観を見る', 'class']
+  ], {solution: 0});
+  s.label('race');
+  s.say('＠', '９時２０分、運動会の親子競走。史郎さんの外出メモと照らしてみよう。', {
+    id: 'race',
+    view: 'race',
+    place: '噴水広場　／　澪のスマホ',
+    music: 'town',
+    live: {
+      part: 8,
+      links: [
+        [
+          '午後１時・白い粉',
+          ['retry', 'race', 'wrongRace']
+        ],
+        [
+          '朝９時２０分・赤土',
+          ['match', 1, 'matchedRace']
+        ]
+      ]
+    }
+  });
+  s.choice('写真に合う外出記録は？', [
+    ['午後１時・白い粉', 'retryrace'],
+    ['朝９時２０分・赤土', 'matchedRace', 'race']
+  ], {solution: 1});
+  s.label('retryrace');
+  s.say('＠', '午後１時は授業が始まる時刻だ。写真の時計は朝の９時２０分。', {lineKey: 'wrongRace'});
+  s.jump('race');
+  s.label('matchedRace');
+  s.say('＠', '史郎さん、帰ってきたときに頭まで赤土がついてた。……二人とも、ひざが真っ赤だ。', {
+    id: 'matchedRace',
+    view: 'race',
+    place: '噴水広場　／　澪のスマホ',
+    music: 'town',
+    live: {
+      part: 8,
+      links: [
+        [
+          [
+            'checked',
+            3,
+            '参観日の動画を再生する',
+            'もう一枚を調べる'
+          ],
+          [
+            'checked',
+            3,
+            'video',
+            1,
+            'class',
+            'race'
+          ]
+        ]
+      ]
+    }
+  });
+  s.jump('video', 'class');
+  s.jump('class');
+  s.label('class');
+  s.say('＠', '授業参観は午後１時。黒板には「７×８」。この日のメモは……。', {
+    id: 'class',
+    view: 'school',
+    place: '噴水広場　／　澪のスマホ',
+    music: 'town',
+    live: {
+      part: 8,
+      links: [
+        [
+          '午後１時・白い粉',
+          ['match', 2, 'matchedClass']
+        ],
+        [
+          '朝９時２０分・赤土',
+          ['retry', 'class', 'wrongClass']
+        ]
+      ]
+    }
+  });
+  s.choice('写真に合う外出記録は？', [
+    ['午後１時・白い粉', 'matchedClass', 'class'],
+    ['朝９時２０分・赤土', 'retryclass']
+  ], {solution: 0});
+  s.label('retryclass');
+  s.say('＠', '赤土をつけてきた日は朝だ。こっちは給食のあとの授業。', {lineKey: 'wrongClass'});
+  s.jump('class');
+  s.label('matchedClass');
+  s.say('＠', '……しちは、五十四。史郎さん、ここで一緒に九九をやってたんだろうか。', {
+    id: 'matchedClass',
+    view: 'school',
+    place: '噴水広場　／　澪のスマホ',
+    music: 'town',
+    live: {
+      part: 8,
+      links: [
+        [
+          [
+            'checked',
+            3,
+            '参観日の動画を再生する',
+            'もう一枚を調べる'
+          ],
+          [
+            'checked',
+            3,
+            'video',
+            1,
+            'class',
+            'race'
+          ]
+        ]
+      ]
+    }
+  });
+  s.jump('video', 'race');
+  s.jump('race');
+  s.label('video');
+  s.say('動画の中の声', '「しちは、ごじゅうろく！」「あっ、そっかあ。五十六かあ！」……ぱちぱちぱち。', {
+    id: 'video',
+    view: 'school',
+    place: '噴水広場　／　澪のスマホ',
+    music: 'town',
+    live: {
+      part: 8,
+      links: [['立ち上がった人の襟元で止める', 'zip']]
+    }
+  });
+  s.say('三浦 澪', 'そこ。立ち上がって拍手したとき、髪の下に……ファスナー。服じゃないの。首についてるのよ。', {
+    id: 'zip',
+    view: 'zip',
+    place: '噴水広場　／　澪のスマホ',
+    music: 'town',
+    live: {part: 8, links: [['史郎に確かめる', 'away']]}
+  });
+  s.say('＠', '……返事がない。史郎さん、今日は鈴ちゃんの出番の前に、ちょっと出ますって。行き先までは、僕にも……。', {
+    id: 'away',
+    separated: true,
+    view: 'tickets',
+    place: '噴水広場　／　澪のスマホ',
+    music: 'town',
+    live: {part: 8, links: [['招待券を見る', 'invite']]}
+  });
+  s.say('三浦 澪', '鈴の手話劇、今日は急に行けることになったんです。あの子を迎えに行かなきゃ。先生にも、私が着くまで帰さないでって頼んであるの。', {
+    id: 'invite',
+    view: 'tickets',
+    place: '噴水広場　／　澪のスマホ',
+    music: 'town',
+    live: {
+      part: 8,
+      links: [['噴水広場から１号棟へ', ['field', 'show']]]
+    }
+  });
+});
+
+// @scene 01.18 三浦 澪　鈴の発表会
+Scenario.define({
+  person: 1,
+  chapter: 18,
+  title: '鈴の発表会',
+  stage: '1.18'
+}, s => {
+  s.field('澪', '……私が、一番前に座ってる。', {
+    kind: 'show',
+    map: 'stage',
+    step: 'find',
+    x: 605,
+    y: 660,
+    dir: 2,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 1
+  }, {
+    place: '集会室・客席',
+    music: 'town',
+    queue: 'stage'
+  });
+  s.choice('もう一人の澪を確かめる。', [
+    ['客席の澪を追う', 'double'],
+    ['舞台袖へ回る', 'wing']
+  ], {solution: 0});
+  s.label('double');
+  s.field('客席の澪', 'わっ、澪！　……あ、いけない。', {
+    kind: 'show',
+    map: 'stage',
+    step: 'find',
+    x: 509,
+    y: 356,
+    dir: 1,
+    after: 'transform',
+    hp: 1,
+    taken: [],
+    remaining: 2,
+    found: 'double'
+  }, {
+    place: '集会室・客席',
+    music: 'town',
+    queue: 'discover.double'
+  });
+  s.field('＠', '襟のところ、髪がファスナーに引っかかってますよ。', {
+    kind: 'show',
+    map: 'stage',
+    step: 'find',
+    x: 509,
+    y: 356,
+    dir: 1,
+    after: 'transform',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    found: 'double'
+  }, {place: '集会室・客席', music: 'town'});
+  s.field('史郎', '鈴が走りながら、こっちを見て「お母さーん」って。あんな顔するんだよ。', {
+    kind: 'show',
+    map: 'stage',
+    step: 'foyer',
+    x: 465,
+    y: 378,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 6,
+    found: 'double'
+  }, {
+    place: '集会室・客席',
+    music: 'town',
+    queue: 'transform'
+  });
+  s.field('澪', 'その顔、私も見たかったな。……待って。私の下に、あなたの服まで着てるの？', {
+    kind: 'show',
+    map: 'stage',
+    step: 'foyer',
+    x: 465,
+    y: 378,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 5,
+    found: 'double'
+  }, {place: '集会室・客席', music: 'town'});
+  s.field('鈴', 'お父さん。今日はちゃんと自分で脱いでね。いつも髪の毛はさむんだから。', {
+    kind: 'show',
+    map: 'stage',
+    step: 'foyer',
+    x: 465,
+    y: 378,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 4,
+    found: 'double'
+  }, {place: '集会室・客席', music: 'town'});
+  s.field('鈴', 'お父さんの券とお母さんの券、二枚にしたのに。今日ぐらい、お父さんはお父さんで来てほしかった。', {
+    kind: 'show',
+    map: 'stage',
+    step: 'foyer',
+    x: 465,
+    y: 378,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 3,
+    found: 'double'
+  }, {place: '集会室・客席', music: 'town'});
+  s.field('廊下の声', '鈴、帰ろう。お父さん、迎えに来たよ。', {
+    kind: 'show',
+    map: 'stage',
+    step: 'foyer',
+    x: 465,
+    y: 378,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 2,
+    found: 'double'
+  }, {place: '集会室・客席', music: 'town'});
+  s.field('史郎', '……私はここです。澪の手の上です。', {
+    kind: 'show',
+    map: 'stage',
+    step: 'foyer',
+    x: 465,
+    y: 378,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    found: 'double'
+  }, {place: '集会室・客席', music: 'town'});
+  s.jump('end');
+  s.label('wing');
+  s.field('鈴', 'あ、＠さん。お父さん、幕のこっちに隠れてるよ。', {
+    kind: 'show',
+    map: 'stage',
+    step: 'find',
+    x: 1020,
+    y: 356,
+    dir: 1,
+    after: 'transform',
+    hp: 1,
+    taken: [],
+    remaining: 2,
+    found: 'wing'
+  }, {
+    place: '集会室・客席',
+    music: 'town',
+    queue: 'discover.wing'
+  });
+  s.field('＠', '襟のところ、髪がファスナーに引っかかってますよ。', {
+    kind: 'show',
+    map: 'stage',
+    step: 'find',
+    x: 1020,
+    y: 356,
+    dir: 1,
+    after: 'transform',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    found: 'wing'
+  }, {place: '集会室・客席', music: 'town'});
+  s.field('史郎', '鈴が走りながら、こっちを見て「お母さーん」って。あんな顔するんだよ。', {
+    kind: 'show',
+    map: 'stage',
+    step: 'foyer',
+    x: 976,
+    y: 378,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 6,
+    found: 'wing'
+  }, {
+    place: '集会室・客席',
+    music: 'town',
+    queue: 'transform.wing'
+  });
+  s.field('澪', 'その顔、私も見たかったな。……待って。私の下に、あなたの服まで着てるの？', {
+    kind: 'show',
+    map: 'stage',
+    step: 'foyer',
+    x: 976,
+    y: 378,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 5,
+    found: 'wing'
+  }, {place: '集会室・客席', music: 'town'});
+  s.field('鈴', 'お父さん。今日はちゃんと自分で脱いでね。いつも髪の毛はさむんだから。', {
+    kind: 'show',
+    map: 'stage',
+    step: 'foyer',
+    x: 976,
+    y: 378,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 4,
+    found: 'wing'
+  }, {place: '集会室・客席', music: 'town'});
+  s.field('鈴', 'お父さんの券とお母さんの券、二枚にしたのに。今日ぐらい、お父さんはお父さんで来てほしかった。', {
+    kind: 'show',
+    map: 'stage',
+    step: 'foyer',
+    x: 976,
+    y: 378,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 3,
+    found: 'wing'
+  }, {place: '集会室・客席', music: 'town'});
+  s.field('廊下の声', '鈴、帰ろう。お父さん、迎えに来たよ。', {
+    kind: 'show',
+    map: 'stage',
+    step: 'foyer',
+    x: 976,
+    y: 378,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 2,
+    found: 'wing'
+  }, {place: '集会室・客席', music: 'town'});
+  s.field('史郎', '……私はここです。澪の手の上です。', {
+    kind: 'show',
+    map: 'stage',
+    step: 'foyer',
+    x: 976,
+    y: 378,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    found: 'wing'
+  }, {place: '集会室・客席', music: 'town'});
+  s.jump('end');
+  s.label('end');
+});
+
+// @scene 01.19 三浦 澪　廊下の迎え
+Scenario.define({
+  person: 1,
+  chapter: 19,
+  title: '廊下の迎え',
+  stage: '1.19'
+}, s => {
+  s.field('廊下の史郎', '鈴、帰ろう。お父さん、迎えに来たよ。', {
+    kind: 'show',
+    map: 'hall',
+    step: 'kid',
+    x: 219,
+    y: 500,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    held: false
+  }, {
+    place: '集会室の廊下',
+    music: 'town',
+    queue: 'hall'
+  });
+  s.field('史郎', '私はここにいます！　窓の外の円盤、私たちの星で子供をさらっていた連中のだ！', {
+    kind: 'show',
+    map: 'hall',
+    step: 'kid',
+    x: 488,
+    y: 507,
+    dir: 1,
+    after: 'shoes',
+    hp: 1,
+    taken: [],
+    remaining: 2,
+    held: false
+  }, {
+    place: '集会室の廊下',
+    music: 'town',
+    queue: 'shield'
+  });
+  s.field('＠', '……待って。腕は逃げようとしてるのに、足だけ、こっちに来たがってる。', {
+    kind: 'show',
+    map: 'hall',
+    step: 'kid',
+    x: 488,
+    y: 507,
+    dir: 1,
+    after: 'shoes',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    held: false
+  }, {place: '集会室の廊下', music: 'town'});
+  s.field('＠', '青い上履きにサメの口。ニュースの男の子が中に……？　史郎さん、袖から入れませんか。', {
+    kind: 'show',
+    map: 'hall',
+    step: 'shoes',
+    x: 803,
+    y: 480,
+    dir: 1,
+    after: 'talk',
+    hp: 1,
+    taken: [],
+    remaining: 2,
+    held: false
+  }, {
+    place: '集会室の廊下',
+    music: 'town',
+    queue: 'shoes'
+  });
+  s.field('史郎', '……います！　背中に食いつかれてる。外からファスナーを開けてください！', {
+    kind: 'show',
+    map: 'hall',
+    step: 'shoes',
+    x: 803,
+    y: 480,
+    dir: 1,
+    after: 'talk',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    held: false
+  }, {place: '集会室の廊下', music: 'town'});
+  s.choice('中にいる男の子を助け出す。', [
+    ['男の子に声をかける', 'call'],
+    ['背後から押さえる', 'hold']
+  ], {solution: 0});
+  s.label('call');
+  s.field('＠', 'お父さん、君を捜してるよ。聞こえたら足を二回鳴らして。', {
+    kind: 'show',
+    map: 'hall',
+    step: 'talk',
+    x: 803,
+    y: 480,
+    dir: 1,
+    after: 'rope',
+    hp: 1,
+    taken: [],
+    remaining: 3,
+    held: false
+  }, {
+    place: '集会室の廊下',
+    music: 'town',
+    queue: 'callBoy'
+  });
+  s.field('上履き', 'コン、コン。', {
+    kind: 'show',
+    map: 'hall',
+    step: 'talk',
+    x: 803,
+    y: 480,
+    dir: 1,
+    after: 'rope',
+    hp: 1,
+    taken: [],
+    remaining: 2,
+    held: false
+  }, {place: '集会室の廊下', music: 'town'});
+  s.field('澪', '手が出た！　私につかまって！　鈴、何か引っ張るものを！', {
+    kind: 'show',
+    map: 'hall',
+    step: 'talk',
+    x: 803,
+    y: 480,
+    dir: 1,
+    after: 'rope',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    held: false
+  }, {place: '集会室の廊下', music: 'town'});
+  s.jump('rope');
+  s.label('hold');
+  s.field('＠', 'こっちです。僕が押さえてます。澪さん、今のうちに！', {
+    kind: 'show',
+    map: 'hall',
+    step: 'talk',
+    x: 974,
+    y: 477,
+    dir: 3,
+    after: 'rope',
+    hp: 1,
+    taken: [],
+    remaining: 2,
+    held: true
+  }, {
+    place: '集会室の廊下',
+    music: 'town',
+    queue: 'holdBack'
+  });
+  s.field('澪', '手が出た！　鈴、何か引っ張るものを！', {
+    kind: 'show',
+    map: 'hall',
+    step: 'talk',
+    x: 974,
+    y: 477,
+    dir: 3,
+    after: 'rope',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    held: true
+  }, {place: '集会室の廊下', music: 'town'});
+  s.label('rope');
+  s.field('鈴', '幕の紐！　これ、お父さんに渡して！', {
+    kind: 'show',
+    map: 'hall',
+    step: 'rope',
+    x: 377,
+    y: 355,
+    dir: 3,
+    after: 'split',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    held: false
+  }, {
+    place: '集会室の廊下',
+    music: 'town',
+    queue: 'rope'
+  });
+  s.field('鈴', 'お父さんが悪いやつにだけ紐を巻いたよ！　せーのっ！', {
+    kind: 'show',
+    map: 'hall',
+    step: 'duel',
+    x: 1006,
+    y: 526,
+    dir: 3,
+    after: 'rescue',
+    hp: 1,
+    taken: [],
+    remaining: 2,
+    held: false
+  }, {
+    place: '集会室の廊下',
+    music: 'town',
+    queue: 'split'
+  });
+  s.field('史郎', '男の子が離れました！　＠君、今です！', {
+    kind: 'show',
+    map: 'hall',
+    step: 'duel',
+    x: 1006,
+    y: 526,
+    dir: 3,
+    after: 'rescue',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    held: false
+  }, {place: '集会室の廊下', music: 'town'});
+  s.move(920, {
+    caption: '男の子から離れた宇宙人を倒す',
+    hit: [957, 415],
+    sound: 'metal',
+    music: 'battle',
+    duelKey: 'invader'
+  });
+  s.field('澪', '先生、こっちです！　この子のお父さんに連絡を。……はい、鈴は私と一緒です。', {
+    kind: 'show',
+    map: 'hall',
+    step: 'seat',
+    x: 490,
+    y: 450,
+    dir: 3,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 3,
+    held: false
+  }, {
+    place: '集会室の廊下',
+    music: 'town',
+    queue: 'rescuedBoy'
+  });
+  s.field('＠', '迎えに来たお父さんの顔をじっと見て……背中まで確かめてから、やっと抱きついた。', {
+    kind: 'show',
+    map: 'hall',
+    step: 'seat',
+    x: 490,
+    y: 450,
+    dir: 3,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 2,
+    held: false
+  }, {place: '集会室の廊下', music: 'town'});
+  s.field('鈴', '次、わたしの出番だよ！　お父さんはお母さんのとなりね！', {
+    kind: 'show',
+    map: 'hall',
+    step: 'seat',
+    x: 490,
+    y: 450,
+    dir: 3,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    held: false
+  }, {place: '集会室の廊下', music: 'town'});
+});
+
+// @scene 01.20 三浦 澪　家族写真
+Scenario.define({
+  person: 1,
+  chapter: 20,
+  title: '家族写真',
+  stage: '1.20'
+}, s => {
+  s.say('鈴', 'お父さん、そこじゃ写らないよ。お母さんの隣、ずっと空けといたんだよ。', {
+    id: 'seats',
+    view: 'seats',
+    place: '集会室　最前列',
+    music: 'town',
+    live: {
+      part: 11,
+      links: [['史郎が自分の姿に着替える', 'camera']]
+    }
+  });
+  s.say('三浦 澪', 'ほら、鈴。ふたりとも、ここにいるよ。', {
+    id: 'camera',
+    view: 'camera',
+    place: '集会室　最前列',
+    music: 'town',
+    live: {
+      part: 11,
+      links: [
+        ['三人の写真を撮る', ['set', 'photo', 'album']]
+      ]
+    }
+  });
+  s.say('三浦 澪', 'あの運動会の写真、裏にね、ちゃんと「お父さんと一等」って書いてやったの。', {
+    id: 'album',
+    separated: false,
+    view: 'album',
+    place: '三浦家のアルバム',
+    music: 'town',
+    live: {
+      part: 11,
+      links: [['写真をしまう', ['set', 'outing', null]]]
+    }
+  });
+});
+
+// @scene 01.21 三浦 澪　澪と二人で
+Scenario.define({
+  person: 1,
+  chapter: 21,
+  title: '澪と二人で',
+  stage: '1.21',
+  route: {friends: -1, default: 22}
+}, s => {
+  s.field('ひなた団地', '澪が手ぬぐいの端に、あなたの名前を一針ずつ縫っている。「おかしいよね。私、結婚してるのに、あなたの名前を何度も書きたくなる」', {
+    kind: 'main',
+    map: 'town',
+    step: 'meet',
+    x: 761,
+    y: 958,
+    dir: 1,
+    after: '',
+    hp: 1,
+    taken: [],
+    remaining: 1,
+    scarf: 'sew'
+  }, {
+    place: 'ひなた湯の前・夕暮れ',
+    music: 'town',
+    queue: 'date'
+  });
+  s.choice('澪にどう答える？', [
+    ['僕にも、澪って呼ばせて', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ], {solution: 0, lineKey: 'answer'});
+  s.label('love');
+  s.say('澪', '「……もう一度。今度はこっちを見て言って」澪の針が、同じところを二度通った。', {lineKey: 'end'});
+  s.jump('end');
+  s.label('friends');
+  s.say('ひなた団地', '鈴の劇団の旗を、三人で縫った。「＠さん、ここ、名前書いて」鈴が指さしたのは、裏方の欄だ。澪の名前の隣に、まだ一人分空いていた。', {lineKey: 'friends'});
+  s.label('end');
+});
+
+// @scene 01.22 三浦 澪　夫婦の事情
+Scenario.define({
+  person: 1,
+  chapter: 22,
+  title: '夫婦の事情',
+  stage: '1.22'
+}, s => {
+  s.say('史郎', '今晩から、またトラックに乗れることになりました。……その前に、うちの夫婦のことで、お願いがありまして。', {
+    id: 'shift',
+    view: 'shift',
+    place: '用務員室　／　夫婦の事情',
+    music: 'quiet',
+    live: {part: 12, links: [['玄関で話を聞く', 'lamp']]}
+  });
+  s.say('史郎', '私の本当の姿、ご存じでしょう？　地球の男の人にある、あれがないんです。鈴がどうやってできたか、ですか？', {
+    id: 'lamp',
+    view: 'shift',
+    place: '用務員室　／　夫婦の事情',
+    music: 'quiet',
+    live: {part: 12, links: [['……はい', 'blink']]}
+  });
+  s.say('史郎', 'パカパカッと光るんです。私が。切れかけの蛍光灯みたいに。それでおしまいです。', {
+    id: 'blink',
+    view: 'shift',
+    place: '用務員室　／　夫婦の事情',
+    music: 'quiet',
+    live: {
+      part: 12,
+      links: [['……それで？', 'brighter']]
+    }
+  });
+  s.say('史郎', '澪も今のあなたと同じことを言いました。もうちょっと何とかならないかって。私も頑張ったんですが、向かいの棟から苦情が来ました。', {
+    id: 'brighter',
+    view: 'shift',
+    place: '用務員室　／　夫婦の事情',
+    music: 'quiet',
+    live: {
+      part: 12,
+      links: [['明るくしたんですか', 'please2']]
+    }
+  });
+  s.say('史郎', 'ええ。そっちじゃなかったんです。……一度でいいから好きな人と地球の夫婦みたいに過ごしたいって。澪の口から、あなたの名前が出ましてね。', {
+    id: 'please2',
+    view: 'shift',
+    place: '用務員室　／　夫婦の事情',
+    music: 'quiet',
+    live: {
+      part: 12,
+      links: [['……僕の気持ちも、知ってたんですか', 'ask2']]
+    }
+  });
+  s.say('史郎', '私、あなたの心臓にしがみついて寝てたんですよ。澪が顔を近づけるたび、振り落とされそうになりました。……君。澪を頼む。', {
+    id: 'ask2',
+    view: 'shift',
+    place: '用務員室　／　夫婦の事情',
+    music: 'quiet',
+    live: {part: 12, links: [['史郎を見送る', 'visit']]}
+  });
+});
+
+// @scene 01.23 三浦 澪　澪の訪問
+Scenario.define({
+  person: 1,
+  chapter: 23,
+  title: '澪の訪問',
+  stage: '1.23'
+}, s => {
+  s.say('澪', 'あの人、ちゃんと言えた？　「今夜、澪がそっちに行ってもいいですか」って。三回も練習したのよ。', {
+    id: 'visit',
+    separated: true,
+    view: 'visit',
+    place: '用務員室　／　夫婦の事情',
+    music: 'quiet',
+    live: {
+      part: 12,
+      links: [['……澪さんは、どうしたいですか', 'reply']]
+    }
+  });
+  s.say('澪', '好きよ。……今夜、あなたと一緒にいたい。あなたは？', {
+    id: 'reply',
+    view: 'visit',
+    place: '用務員室　／　夫婦の事情',
+    music: 'quiet',
+    live: {
+      part: 12,
+      links: [
+        ['今夜はここにいてほしい、澪', 'stay'],
+        ['今夜は話をするだけにしよう', 'tea']
+      ]
+    }
+  });
+  s.choice('澪にどう答える？', [
+    ['今夜はここにいてほしい、澪', 'stay'],
+    ['今夜は話をするだけにしよう', 'tea']
+  ], {solution: 0});
+  s.label('stay');
+  s.say('澪', 'とりあえず、ひと晩、泊めてください。……ええ、史郎が十年前に言ったやつ。うちでいちばん効き目のあった口説き文句。', {
+    id: 'stay',
+    view: 'visit',
+    place: '用務員室　／　夫婦の事情',
+    music: 'quiet',
+    live: {
+      part: 12,
+      links: [['玄関の戸を閉める', 'dawn']]
+    }
+  });
+  s.say('澪', 'あの人と違って、私、ちゃんとひと晩で帰るでしょ？　……コン、コン。……今晩、何時に帰ってくる？', {
+    id: 'dawn',
+    separated: false,
+    view: 'dawn',
+    place: '用務員室　／　夫婦の事情',
+    music: 'town',
+    live: {
+      part: 12,
+      links: [['朝の仕事へ', ['finish', 'stay']]]
+    }
+  });
+  s.jump('end');
+  s.label('tea');
+  s.say('澪', 'うん。……あの人、どこから話したの？　蛍光灯？　じゃ、お茶、私が淹れるわ。そこからだと、だいぶ長いから。', {
+    id: 'tea',
+    view: 'tea',
+    place: '用務員室　／　夫婦の事情',
+    music: 'quiet',
+    live: {
+      part: 12,
+      links: [['お茶を飲んで見送る・翌朝へ', ['finish', 'tea']]]
+    }
+  });
+  s.label('end');
+});
