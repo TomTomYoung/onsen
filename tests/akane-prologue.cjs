@@ -96,7 +96,7 @@ const url=pathToFileURL(require.resolve('../index.html')).href;
       const old=S.akane.run;
       return [old.ch,old.version,old.flags.away,old.frame.map];
     });
-    assert.deepEqual(migrated,[1,7,true,'receiver']);
+    assert.deepEqual(migrated,[1,8,true,'receiver']);
     assert.deepEqual(errors,[]);
     console.log('OK: plaza, two enemies, reload, weekday call, landing, three refunds, Tsukiji');
   }finally{await browser.close()}

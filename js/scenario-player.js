@@ -32,8 +32,27 @@ const ScenarioPlayer=(()=>{
     if(scene?.scripted)data.cursor={stage:scene.stage,cue:scene.steps[run.pos]?.cue??null};
     return data;
   }
-  // Replay only visual deltas, never triggers, sounds or player actions. An
-  // old numeric v7 save can be upgraded because the first port kept all offsets.
+  // v7 counted camera-only commands. Resume at the action following a
+  // deleted cue, without executing that action or replaying sound or rewards.
+  const removedCameras={
+    0:[19,21,42,69],1:[34,53],4:[19],8:[4],9:[23],10:[2,20],13:[5,16,18],
+    14:[7,16],15:[1],19:[19],20:[6,27],23:[4]
+  };
+  const nextCue={focusMen:'practical',pullBack:'transform',hearVoice:'motherCalls',
+    stand:'bow',hallway:'stepBack',wideHall:'runAway'};
+  function upgradeAkane(scene,state){
+    const pos=state.pos-(removedCameras[state.ch]||[]).filter(i=>i<state.pos).length;
+    const run={...state,version:8,pos};
+    if(state.cursor&&Object.hasOwn(nextCue,state.cursor.cue)){
+      run.cursor={...state.cursor,cue:nextCue[state.cursor.cue]};
+    }
+    if(!scene.scripted&&state.frame){
+      const cut=scene.steps.slice(0,pos+1).findLast(s=>s.map);
+      if(cut)run.frame={...state.frame,cam:cut.cam||[480,260,1.02]};
+    }
+    return run;
+  }
+  // Replay only visual deltas, never triggers, sounds or player actions.
   function resume(scene,state){
     const run=structuredClone(state),key=run.cursor;
     if(key){
@@ -89,5 +108,5 @@ const ScenarioPlayer=(()=>{
     ctx.clearRect(0,0,960,456);
     AkaneArt.draw(ctx,frame,prev,step,progress,time??0,seconds,idleMs);
   }
-  return {start,prepare,advance,snapshot,resume,rehearse,dialogue,draw};
+  return {start,prepare,advance,snapshot,upgradeAkane,resume,rehearse,dialogue,draw};
 })();

@@ -119,7 +119,7 @@ const EventPlay = (() => {
       }else{
         const door=current.key==='door1',pos=door?AkaneStory[1].steps.findIndex(s=>s.visit)+1:0;
         S.akane={reserved:true,pending:door?'door':'phone',at:S.time,
-          run:{version:7,ch:1,pos,flags:{},frame:{cam:[480,259,1],cast:{}}}};
+          run:{version:8,ch:1,pos,flags:{},frame:{cam:[480,259,1],cast:{}}}};
         S.area=door?1:Office.area;
         Object.assign(S,door?{x:480,y:432}:Office.start);
         look=2;

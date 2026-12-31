@@ -5,6 +5,25 @@ const {Scenario,player,story,motion}=vm.runInNewContext(
   files.map(f=>fs.readFileSync(path.join(__dirname,'../js/'+f+'.js'),'utf8')).join('\n')+
   '\n;({Scenario,player:ScenarioPlayer,story:AkaneStory,motion:ScenarioMotion})',
   {structuredClone,matchMedia:()=>({matches:false})});
+for(const [ch,pos,cue,next] of [[0,19,'focusMen','practical'],[0,21,'pullBack','transform'],
+  [0,42,'hearVoice','motherCalls'],[0,69,'stand','bow'],[1,34,'hallway','stepBack'],[1,53,'wideHall','runAway']]){
+  const scene=story[ch];
+  const saved={ch,pos,version:7,flags:{paid:true},idleMs:902};
+  for(const data of [saved,{...saved,cursor:{stage:scene.stage,cue}}]){
+    const run=player.resume(scene,player.upgradeAkane(scene,data));
+    assert.equal(scene.steps[run.pos].cue,next);
+    assert.equal(run.version,8);
+    assert.equal(run.idleMs,902);
+    assert.ok(run.flags.paid);
+  }
+}
+// Later chapters use numeric positions and keep the cast from the checkpoint.
+const prior={ch:13,pos:19,version:7,frame:{cam:[620,290,1.7],cast:{hero:{x:240}}}};
+const migrated=player.upgradeAkane(story[13],prior);
+assert.equal(migrated.pos,16);
+assert.equal(migrated.frame.cast.hero.x,240);
+assert.deepEqual(migrated.frame.cam,story[13].steps.slice(0,17).findLast(s=>s.map).cam);
+assert.equal(prior.frame.cam[2],1.7);
 const test=write=>Scenario.define({
   stage:'test',title:'試験',actors:{hero:'悠介',kid:'女の子',mom:'女の人'},
   rigs:{hero:'hero',kid:'child'},marks:{west:[190,300]},props:['case'],
@@ -22,6 +41,8 @@ assert.throws(()=>test(s=>s.run('grow','hero',{to:[390,300,125]})),/actor height
 assert.throws(()=>test(s=>s.pose('shrink','hero','look',300,{height:90})),/actor height changed/);
 assert.throws(()=>test(s=>s.cut('next','west','広場',{hero:[200,290,150]})),/actor height changed/);
 assert.throws(()=>test(s=>{s.exit('leave','hero',300);s.enter('return','hero',[90,250,80],400)}),/actor height changed/);
+assert.throws(()=>test(s=>s.pose('bad','hero','look',300,{cam:[400,230,1.2]})),/separate camera/);
+assert.throws(()=>test(s=>s.walk('bad','hero',{to:'west',cam:[400,230,1.2]})),/unknown walk option/);
 const turn=test(s=>{
   s.face('left','hero','left');
   s.camera('zoom',[430,270,1.5],250);
@@ -159,7 +180,7 @@ for(const reduced of [false,true]){
     const before=JSON.stringify(scene),reel=player.rehearse(scene,ch,reduced);
     assert.equal(JSON.stringify(scene),before);
     assert.equal(reel.shots.length,ch===0?16:8);
-    assert.equal(reel.beats.length,ch===0?84:129);
+    assert.equal(reel.beats.length,ch===0?80:127);
     assert.equal(reel.run.pos,scene.steps.length);
     for(const beat of reel.beats){
       const {step,frame}=beat;
@@ -196,4 +217,4 @@ for(const reduced of [false,true]){
   assert.equal(items('returnCandy').cotton.owner,'candy');
   assert.equal(items('promise').paper.owner,'hero');
 }
-console.log('Scenario API, stable saves, item ownership, all 213 visual cues and reduced motion OK');
+console.log('Scenario API, stable saves, item ownership, all 207 visual cues and reduced motion OK');

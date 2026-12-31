@@ -171,7 +171,7 @@ const ScenarioMotion=(()=>{
     if(!model||!model[op])fail('no '+op+' animation for '+id);
     const {bend=0,face,pose=model.idle,ms}=opts;
     if(pose!==model.idle&&!(rig==='hero'&&pose==='look'))fail('unsupported stop pose '+pose);
-    for(const k of Object.keys(opts))if(!['to','bend','face','pose','ms','cam','remove','sound','music'].includes(k))
+    for(const k of Object.keys(opts))if(!['to','bend','face','pose','ms','remove','sound','music'].includes(k))
       fail('unknown '+op+' option '+k);
     if(!Array.isArray(mark)||![2,3].includes(mark.length)||!mark.every(Number.isFinite)||
       mark[2]<=0||!Number.isFinite(bend))fail('invalid destination '+id);
@@ -324,13 +324,12 @@ const ScenarioMotion=(()=>{
     const duration=step.ms||step.effectMs||step.reaction?.ms||step.emotion?.ms||0;
     if(reduced||!step.action)return {duration,fixed:true};
     const actions=step.actions||[step.action],tracks={};
-    const pan=step.cam?240:0;
-    const beat={keys:actions.map(a=>a.id),start:pan,end:pan+duration};
+    const beat={keys:actions.map(a=>a.id),start:0,end:duration};
     for(const action of actions){
       const {id}=action;
       tracks[id]={beat,action,a:before.cast[id],b:after.cast[id]};
     }
-    return {fixed:true,duration:pan+duration,pan,beats:[beat],tracks};
+    return {fixed:true,duration,pan:0,beats:[beat],tracks};
   }
   function sample(track,u){
     const {a,b,action}=track;

@@ -1,6 +1,6 @@
 'use strict';
 // The event maps use the same feet positions and 960-wide stage as the festival.
-// The camera always moves in map space. Multiple figures on one sheet stay independent.
+// Keep the stage fixed. Only an explicit detail shot can change its framing.
 const EpisodeArt = (() => {
 const assets={},cache=new Map();
 let g;
@@ -334,7 +334,7 @@ function target(cast,key){
 }
 function camera(cast,point,scale){
   const a=locate(cast,point);
-  if(!a)return [480,250,1];
+  if(!a)return EpisodeStage.wide;
   const tall=a.h||98;
   return [a.x,a.y-(isProp(a.k)?10:tall*.43),scale||1.48];
 }
@@ -351,18 +351,18 @@ function frame(shot,prev,step){
       if(a)Object.assign(a,v);else cast[id]=v;
     }
   }
-  const enemy=target(cast,step.foe),lead=locate(cast,'lead');
-  const focus=step.focus || (step.attack?'wide':null);
-  const person=k=>suits.includes(k)||/^[HFPBDWKJ]$/.test(k);
+  const enemy=target(cast,step.foe);
   if(step.talk&&!step.move&&cast.H&&cast.F){
     for(const id of ['H','F']){
       const unit=cast[id];
       unit.code=EpisodeStage.facing({unit,x:unit.x},cast,true);
     }
   }
-  const cam=step.cut?[480,254,1]:step.talk&&!step.move?EpisodeStage.conversation(cast,person)
-    :step.body&&!step.move&&!step.task&&!step.options?prev.cam
-    :focus?camera(cast,focus,step.zoom):prev.cam;
+  // A speaker change, hit or fade does not reframe the scene.
+  const cam=step.cut?EpisodeStage.wide:
+    step.body||step.out?prev.cam:
+    step.focus==='wide'?EpisodeStage.wide:
+    step.zoom&&step.focus?camera(cast,step.focus,step.zoom):prev.cam;
   if(step.takeDown&&enemy)enemy.code=enemy.code.replace(/[*!]/g,'')+'^';
   for(const [id,{kind}] of Object.entries(step.perform||{})){
     const v=cast[id];
@@ -375,7 +375,6 @@ function frame(shot,prev,step){
       v.code=v.code.replaceAll('^','');
     }
   }
-  if(step.attack&&lead&&enemy)cam[0]=(lead.x+enemy.x)/2;
   const carry=step.cut?{}:prev;
   return {cast,cam,layout,cue:step.decor??(step.layout||step.cut?undefined:prev.cue),map:view?.map||shot.map,place:step.place||(!step.layout&&carry.place)||view?.head||shot.loc,music:step.music||prev.music||'town',
     hideInk:step.hideInk??carry.hideInk,shutter:step.shutter??carry.shutter,eggs:step.eggs??carry.eggs};
@@ -409,7 +408,6 @@ function draw(ctx,book,shot,current,prev,step,p,time,stats,idleMs=time){
   const lerp=(a,b)=>a+(b-a)*pan*pan*(3-2*pan);
   const [cx,cy,z]=current.cam.map((v,i)=>reduced.matches?v:lerp(prev.cam[i],v));
   const hit=step.attack||step.impact;
-  const shake=hit&&!reduced.matches&&p>.43&&p<.68;
   const pulse=Math.max(0,Math.sin((p-.43)*Math.PI*4))*(p<.68?1:0);
   const cast=current.cast,enemy=target(cast,step.foe),lead=locate(cast,'lead');
   const from=step.counter?enemy:lead, to=step.counter?lead:enemy;
@@ -417,7 +415,7 @@ function draw(ctx,book,shot,current,prev,step,p,time,stats,idleMs=time){
   const strike=step.attack&&!step.block&&!step.ranged&&!reduced.matches&&from&&to&&
     slot!=null&&p>0&&p<1?ScenarioMotion.strike(slot,from,to,p,.43):null;
   g.save();
-  g.translate(480+(shake?6*Math.sin(100*p):0),228+(shake?4*Math.sin(88*p):0));
+  g.translate(480,228);
   g.scale(z,z);
   g.translate(-clamp(cx,480/z,960-480/z),-clamp(cy,228/z,536-228/z));
   background(current.cue==='resting'?{map:'r2'}:shot,false);

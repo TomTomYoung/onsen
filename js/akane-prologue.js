@@ -25,13 +25,13 @@ return [
     // Mugi heads left. A closes the gap from upstage. B stays behind her.
     s.cut('playground','play','遊び場',{
       man:[351,249,adult,'tech',0,'right'],mugi:[680,350,-child],second:[795,319,adult,'shout',0,'left']
-    },[559,226,1.45]);
+    },wide);
     s.run('escapeLeft','mugi',{to:[563,350],ms:495});
     s.run('blockWay','man',{to:[440,331],face:'right',ms:465});
     s.say('letGo','mugi','そこ、どいて！！');
     s.shot('遊び場');
     s.say('quiet','man','おとなしくしやがれ、このガキ！');
-    s.enter('runIn','hero',[-100,379,adult,'dash'],400,{cam:wide});
+    s.enter('runIn','hero',[-100,379,adult,'dash'],400);
     s.run('stop','hero',{to:'challenge'});
     s.say('challenge','hero','なにやってんだ、あんたら！',{reaction:'angry'});
     s.shot('悠介が駆けつける',.52);
@@ -40,13 +40,11 @@ return [
     s.walk('approach','hero',{to:'front'});
     s.say('excuse','man','いやー、なんでもありませんよ。ちょっとウチの娘が反抗期でね');
     s.say('help','mugi','いやー！　助けて！　殺されるー！');
-    s.pose('phone','hero','takeOut',700,{cam:[555,254,1.2]});
+    s.pose('phone','hero','takeOut',700);
     s.say('call','hero','こんな状況で放っておけるか！　児相に電話するからちょっと待ってろ！');
     s.shot('児童相談所');
-    s.camera('focusMen',[578,271,1.47],350);
     s.say('practical','second','くっ、現実的な対応をとるんじゃねぇ、この野郎！');
     s.shot('男Ｂの反応');
-    s.camera('pullBack',wide,320);
     s.stage('transform',460,{
       hero:[306,329,adult,'hero'],grunt:[440,331,adult,'grunt'],other:[795,319,adult,'grunt']
     },{remove:['man','second'],sound:'metal',fx:['flash',613,254]});
@@ -73,11 +71,10 @@ return [
     s.shot('広場に残った二人',.55);
     s.face('turn','hero','left',200);
     s.walk('walkOver','hero',{to:'nearGirl'});
-    s.stage('faceGirl',440,{hero:[258,370,-adult,'look'],mugi:[115,366,child,'child']},{cam:[260,300,1.86]});
+    s.stage('faceGirl',440,{hero:[258,370,-adult,'look'],mugi:[115,366,child,'child']});
     s.say('safe','hero','大丈夫かいきみ？');
     s.shot('女の子に声をかける');
     s.say('yes','mugi','うん！');
-    s.camera('hearVoice',wide,460);
     s.voice('motherCalls','akane','麦！',{as:'女の声',reveal:{mugi:'麦'}});
     s.shot('画面外からの呼び声');
     s.stage('turnToVoice',210,{hero:[258,370,adult,'hero'],mugi:[115,366,child,'child'],akane:[1070,351,adult,'momRun']});
@@ -88,7 +85,7 @@ return [
     s.run('reach','akane',{to:'mother'});
     s.stepBack('stepAside','hero',{to:'clearPath',face:'right',pose:'look'});
     s.run('runToMother','mugi',{to:'besideMother',bend:38});
-    s.pose('embrace','akane','crouch',1050,{hold:false,cam:[419,263,1.3]});
+    s.pose('embrace','akane','crouch',1050,{hold:false});
     s.say('worried','akane','麦ぃ……。探したよ、急にいなくなっちゃうから……');
     s.say('lure','mugi','ごめんね、お母さん。あたしね、おもちゃにつられて悪の組織にかどわかされそうになっちゃった');
     s.say('what','akane','えっ');
@@ -108,7 +105,6 @@ return [
     s.shot('母娘の再会');
     s.say('cyborg','akane','危うく改造人間にされるところだったねぇ……');
     s.say('disbelief','hero','ええーーっ！？',{reaction:'startled'});
-    s.camera('stand',[413,267,1.25],450);
     s.pose('bow','akane','bow',520,{hold:true});
     s.say('thanks','akane','……この子を助けてくださって、本当に、ありがとうございました');
     s.say('introduce','akane','一号棟の一〇二に住んでます。野中茜です',{reveal:{akane:'茜'}});
@@ -156,10 +152,10 @@ return [
     s.pose('hangUp','hero','hero',330,{sound:'wood'});
     s.visit('goToDoor','door');
 
-    s.cut('door','landing','一号棟　一〇二号室前',{akane:[731,277,-adult],man:[542,298,-adult,'collector']},[586,200,1.33]);
+    s.cut('door','landing','一号棟　一〇二号室前',{akane:[731,277,-adult],man:[542,298,-adult,'collector']},hall);
     s.say('change','man','奥さん、一万円札でもいいんですよ。お釣りありますから');
     s.shot('玄関前の集金');
-    s.enter('stairs','hero',[454,657,adult],480,{cam:hall});
+    s.enter('stairs','hero',[454,657,adult],480);
     s.run('arrive','hero',{to:'door',bend:32,face:'right'});
     s.say('callCaretaker','akane','あ、用務員さーん！');
     s.say('fakeAnswers','man','はい');
@@ -172,7 +168,7 @@ return [
     s.say('fee','akane','今週から団地にも場所代を払ってくれってさ');
     s.say('paid','man','ほかの三軒は、もう払ってくれましたよ。奥さんだけ途中で帰っちゃうから、');
     s.say('trouble','man','わざわざこっちまで……');
-    s.pose('question','hero','question',450,{cam:[492,245,1.32]});
+    s.pose('question','hero','question',450);
     s.say('whoSent','hero','あの、どなたに頼まれて集めてるんですか？');
     s.say('landlord','man','ここの大家さんですよ');
     s.say('together','hero','じゃあ、ちょっと一緒に聞きに行きましょうか');
@@ -182,7 +178,6 @@ return [
     s.say('identity','man','……あんた、誰？');
     s.emote('man','sweat');
     s.say('caretaker','hero','ひなた団地の用務員です');
-    s.camera('hallway',hall,620);
     s.say('stepBack','man','奥さん、下がっててください');
     s.stepBack('clearDoor','akane',{to:'byWall',face:'left'});
     s.say('accuse','man','こいつですよ！　最近、用務員を名乗って金をだまし取ってる詐欺師は！');
@@ -194,7 +189,7 @@ return [
     s.battle('collector',{id:'2.extortion',foe:'man',enemy:'チンピラ',tell:'男の拳が飛んできた！',
       defend:'腕を押さえる',strike:'みぞおちに反撃'});
     s.act('recoil','man','recoil',[522,326,adult,'swing'],300,{music:'town'});
-    s.offer('offerBag','pouch','man','hero',570,{hero:[320,356,adult,'look'],man:[522,326,adult,'offer']},{cam:[430,260,1.64]});
+    s.offer('offerBag','pouch','man','hero',570,{hero:[320,356,adult,'look'],man:[522,326,adult,'offer']});
     s.say('mercy','man','すんませんでしたっ！　これで勘弁してください！');
     s.emote('man','fear');
     s.shot('集金袋を差し出す',.55);
@@ -206,7 +201,6 @@ return [
     s.pose('ashamed','man','ashamed',230);
     s.say('dismiss','hero','あんたの金じゃないだろ！　二度と来るな！');
     s.emote('hero','anger');
-    s.camera('wideHall',hall,380);
     s.run('runAway','man',{to:'stairs'});
     s.exit('gone','man',380);
     s.open('openBag','pouch','hero',430,{envelopes:[474,400]},{afterExit:'man'});
@@ -227,13 +221,13 @@ return [
     s.say('suspicion','vendor','いや、俺もおかしいとは思ったんだよ。金魚すくいのやつはもう払ったって言うからさ');
     s.walk('nextShop','hero',{to:'next',face:'right',remove:['envelope','pouch']});
 
-    s.cut('fishStall','stalls','温泉寺の参道　金魚すくい',{hero:[305,307,adult,'refund'],fish:[447,309,-adult,'fishSeller']},[385,226,1.39]);
+    s.cut('fishStall','stalls','温泉寺の参道　金魚すくい',{hero:[305,307,adult,'refund'],fish:[447,309,-adult,'fishSeller']});
     s.choice('chooseFish','金魚すくい','事情を話して「金魚すくい」の封筒を返す','refundFish');
     s.offer('offerFish','goldfish','hero','fish',380,{hero:[305,307,adult,'hero'],pouch:[284,266],envelope:[356,268]});
     s.receive('returnFish','goldfish','hero','fish',400,{envelope:[418,257]},{sound:'wood'});
     s.say('fishReply','fish','あたしだって、綿あめ屋さんはもう払ったって言うから……');
 
-    s.cut('candyStall','stalls','温泉寺の参道　綿あめ',{hero:[496,320,adult,'refund'],candy:[647,321,-adult,'dad']},[571,227,1.32]);
+    s.cut('candyStall','stalls','温泉寺の参道　綿あめ',{hero:[496,320,adult,'refund'],candy:[647,321,-adult,'dad']});
     s.choice('chooseCandy','綿あめ屋','「綿あめ」の封筒を返す','refundCandy');
     s.offer('offerCandy','cotton','hero','candy',370,{hero:[496,320,adult,'hero'],pouch:[469,274],envelope:[552,272]});
     s.receive('returnCandy','cotton','hero','candy',410,{envelope:[614,260]},{sound:'wood'});
@@ -243,7 +237,7 @@ return [
     s.emote('hero','exasperation');
     s.stage('putAway',380,{},{remove:['pouch']});
     s.voice('callFromStall','mugi','お兄ちゃーん！',{as:''});
-    s.run('findVoice','hero',{to:'outside',cam:[480,228,1]});
+    s.run('findVoice','hero',{to:'outside'});
 
     s.cut('bento','bento','参道　平松弁当',{
       hero:[180,383,adult,'look'],akane:[345,328,adult],emi:[801,341,-adult],mugi:[540,384,-child,'child'],marked:[536,407],box:[730,290]

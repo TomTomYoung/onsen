@@ -276,7 +276,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
     const [cx,cy,z]=frame.cam.map((v,i)=>reduced.matches?v:lerp(prev.cam[i],v));
     const [fx,x,y,X,Y]=step.fx||[];
     const intensity=Math.sin(p*Math.PI);
-    const shaking=!reduced.matches&&['impact','shake','double','shot'].includes(fx);
+    const shaking=!reduced.matches&&fx==='shake';
     g.save();
     g.translate(480+(shaking?intensity*7*Math.sin(37*p):0),228+(shaking?intensity*4*Math.sin(60*p):0));
     g.scale(z,z);

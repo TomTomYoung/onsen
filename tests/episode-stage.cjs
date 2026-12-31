@@ -83,6 +83,10 @@ function inspect(id,scene,book){
       cam:step.cam||(step.map?[480,260,1.02]:old.cam)
     };
     if(step.map||step.cut)old=frame;
+    else if(!book||step.body||step.out||step.attack){
+      assert.deepEqual(frame.cam,old.cam,id+' camera moved on '+(step.cue||step.who||step.focus));
+    }
+    assert.ok(!step.talk||step.body,id+' empty speaker cue');
     const motion=stage.plan(id,step,old,frame);
     assert.ok(Number.isFinite(motion.duration));
     assert.ok(frame.cam.every(Number.isFinite));
@@ -93,6 +97,16 @@ function inspect(id,scene,book){
 }
 akane.forEach((s,i)=>inspect(s.stage,s));
 for(const book of Object.values(books))for(const scene of director.prepare(book))inspect(scene.stage,scene,book);
+// v5 inserted both a speaker pan and a reset on the friends branch.
+const date=director.prepare(books[3]).find(s=>s.stage==='3.26');
+const save={pos:10,frame:{cam:[560,310,1.48],cast:{}},idleMs:1460,flags:{friends:true},task:{phase:2}};
+const resumed=director.resumeV5(date,save);
+assert.equal(resumed.pos,date.steps.findIndex(s=>s.label==='friends')+1);
+assert.ok(date.steps[resumed.pos].body.startsWith('二人で返却場所'));
+assert.deepEqual(resumed.frame.cam,stage.wide);
+assert.equal(resumed.idleMs,1460);
+assert.ok(resumed.flags.friends&&resumed.task.phase===2);
+assert.equal(save.pos,10);
 const gestures=[...rehearsal.values()].flat().filter(r=>r.step.reaction?.clip&& !r.step.op);
 assert.equal(gestures.length,7);
 for(const {step,frame,motion} of gestures){

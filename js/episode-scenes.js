@@ -341,7 +341,7 @@ const EpisodeScenes=(()=>{
       case '22.1':replace(5,0,input('転落事故の記事が貼ってある。','余白を拡大する'),'「私が押した」');break;
       case '22.6':
         replace(1,1,{place:'電話の向こう・志津',focus:'o4',zoom:1.7,sound:'bell',ms:450},
-          {place:'電話の向こう・志津',who:'ふみの声',body:a[1][1]},{focus:'H',ms:420});break;
+          {place:'電話の向こう・志津',who:'ふみの声',body:a[1][1]},{focus:'wide',ms:420});break;
       case '24.7':
         replace(5,3,'移動呪文「ルーラ」の行き先に「王都」「魔王城」「うち」。',null,a[6]);manual('homeSpell');break;
       case '25.1':s.cue[0]='一つ前のカットへ';break;
