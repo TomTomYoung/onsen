@@ -158,9 +158,10 @@ const intro=rehearsal.get('2.intro0');
 assert.deepEqual(Object.keys(intro.find(row=>row.step.body==='キャーッ！！').frame.cast),['hero']);
 assert.deepEqual(Object.keys(intro.find(row=>row.step.who==='女の子').frame.cast).sort(),['man','mugi','second']);
 assert.ok(!intro.find(row=>row.step.body?.includes('現実的な対応')).frame.cast.grunt);
-const rescue=intro.find(row=>row.step.id==='2.rescue');
+const rescue=intro.find(row=>row.step.encounter?.id==='2.rescue');
+assert.deepEqual(Array.from(rescue.step.fighters),['hero','grunt','other']);
 assert.equal(rescue.frame.cast.grunt.k,'grunt');
-assert.equal(rescue.frame.cast[rescue.step.partner.foe].k,'rush');
+assert.equal(rescue.frame.cast.other.k,'rush');
 assert.equal(intro.find(row=>row.step.body==='麦！').frame.cast.akane,undefined);
 const family=intro.find(row=>row.step.body?.includes('行政の力')).frame.cast;
 assert.equal(family.akane.k,'akane');assert.equal(family.mugi.k,'child');
@@ -182,9 +183,9 @@ for(const rows of rehearsal.values())for(const {step,frame,motion} of rows){
   }
 }
 const landing=rehearsal.get('2.intro1');
-const duels=landing.filter(r=>r.step.task==='duel');
+const duels=landing.filter(r=>r.step.encounter);
 assert.equal(duels.length,1);
-assert.equal(duels[0].step.partner,undefined);
+assert.equal(duels[0].step.encounter.foes.length,1);
 assert.equal(duels[0].frame.cast.man.k,'swing');
 assert.equal(landing.find(r=>r.step.body?.includes('勘弁してください')).frame.cast.man.k,'offer');
 assert.equal(landing.find(r=>r.step.body?.includes('この三軒')).frame.cast.man,undefined);
@@ -239,3 +240,26 @@ for(const [id,rows] of rehearsal)for(const {motion} of rows){
 }
 assert.ok(routes>0&&paths.size>1);
 console.log('29 stories',counts,'shared movement tracks',routes,'stories using them',paths.size);
+
+// Both direct encounters and those embedded in a puzzle use the normal host.
+const all=[...akane,...Object.values(books).flatMap(b=>director.prepare(b))];
+const events=all.flatMap(s=>s.steps);
+assert.equal(events.filter(s=>s.encounter).length,55);
+assert.equal(events.filter(s=>s.battleTrial).length,14);
+for(const step of events){
+  assert.ok(!step.stats&&!step.partner&&!step.counter&&!step.reply&&step.task!=='duel');
+  if(step.encounter)assert.ok(!step.options&&step.encounter.foes.length>0);
+  assert.ok(!step.options?.some(([name])=>/リザルトを閉じる|通常攻撃|たたかう/.test(name)));
+}
+// A v6 prompt restarts combat. A v6 result resumes after it, with no second reward.
+const first=director.prepare(books[3])[0];
+const oldFight={version:6,pos:6,task:{hp:25},flags:{prior:true}};
+const rejoin=director.resumeV6(first,oldFight);
+assert.equal(first.steps[rejoin.pos].encounter.id,'3.1');
+assert.ok(!rejoin.task&&rejoin.flags.prior);
+assert.equal(first.steps[director.resumeV6(first,{...oldFight,pos:11}).pos].body,first.steps[7].body);
+for(const [ch,pos,id] of [[14,23,'2.fish'],[20,23,'2.rose'],[22,9,'2.centipede']]){
+  const run=akane.resumeV8({version:8,ch,pos,flags:{prior:true}});
+  assert.equal(akane[ch].steps[run.pos].encounter.id,id);
+  assert.ok(run.flags.prior);
+}

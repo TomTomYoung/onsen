@@ -27,6 +27,7 @@ const url='http://localhost:8173/';
     });
     const p=await ctx.newPage();
     p.setDefaultTimeout(90000);
+    await p.addInitScript(require('./regular-battle.cjs'));
     await p.goto(url+'index.html');
     await p.click('.ak-entry');
     await p.click('.ak-people [data-pick="1"]');
@@ -77,6 +78,7 @@ const url='http://localhost:8173/';
       const actual=await p.evaluate(()=>{
         // At the end of a chapter another A would launch the next one.
         for(let i=0;i<180&&document.querySelector('#akane .ak-foot');i++){
+          if(fight){playBattle();continue}
           if(document.querySelector('.ak-foot [data-cmd="next"]'))break;
           window.dispatchEvent(new KeyboardEvent('keydown',{key:'a'}));
         }
@@ -96,6 +98,12 @@ const url='http://localhost:8173/';
         return output;
       },ch);
       assert.equal(Object.keys(expected).length,ch===0?16:8);
+      // Combat opens its own canvas. Only the board displays its setup still.
+      if(ch===0){
+        assert.ok(expected.rescue.frame.cast.mugi);
+        assert.ok(!actual.rescue);
+        delete expected.rescue;
+      }
       assert.deepEqual(Object.keys(actual),Object.keys(expected));
       for(const cue of Object.keys(expected))assert.deepEqual(actual[cue],expected[cue],cue);
       await p.click('[data-cmd="back"]');

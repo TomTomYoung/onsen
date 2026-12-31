@@ -234,7 +234,8 @@ function setPiece(s,d,shot,stride,acting){
  if(m==='tag'||m==='panel'||m==='note'||m==='card'){let str=extra.join(' ').replace(/_/g,' ');if(m==='tag')label(str,x,y,'#ffdf92',Math.min(20,+sh||17));else if(m==='card')box(x,y,h,+sz||52,str);else notice(x,y,str,m==='note');return}
  let key=m.replace(/[-*!^?+]/g,'');key=spriteId(key,d.k);
  if(!stride&&!m.includes('+')&&d.k===5&&key==='dad'&&shot&&shot.stage!=='kaori.16')return drawKenji(x,y,h,m.includes('-'),shot.stage==='kaori.14',acting?.idle);
- const combat=acting?.battle||/^b\d+$/.test(key);
+ const combat=!!acting?.battle;
+ if(!combat)key=key.replace(/^b(?=\d+$)/,'w');
  const costume=ScenarioMotion.supportingSlot(key);
  const role=ScenarioMotion.poseSlot(key);
  const upright=acting?.waiting||!m.includes('^');
@@ -435,7 +436,7 @@ function draw(ctx,book,shot,current,prev,step,p,time,stats,idleMs=time){
     let {x,y}=at;
     if(strike&&unit===from){ScenarioGait.attack(g,assets.partyAttacks,strike);continue}
     const acting=actingAt(at,step,id,p,idleMs,prev.cast[id],step.attack&&p<1&&(unit===from||unit===to));
-    acting.battle=!!(current.music==='battle'||cast.P||cast.B);
+    acting.battle=!!step.fighters?.includes(id);
     if(!reduced.matches&&step.attack&&unit===from&&to&&!step.block&&!step.ranged){
       const t=Math.min(1,p/.46,(1-p)/.4);
       const stop=Math.max(0,1-64/Math.max(1,Math.hypot(to.x-from.x,to.y-from.y)));
@@ -481,14 +482,6 @@ function draw(ctx,book,shot,current,prev,step,p,time,stats,idleMs=time){
       path([[x+9,y+17],[x+34,y+17],[x+34,y+25],[x+17,y+25]],'#cf8b39',4);
       g.restore();
     }
-  }
-  if(stats){
-    round(18,66,308,49,5,'#16182dea','#f6a5ab');
-    txt(stats.enemy,32,84,17,'#ffd0c7','left');
-    txt(stats.hp+' / '+stats.max,310,84,15,'#fff3cf','right');
-    rect(30,100,283,7,'#534058');rect(30,100,283*stats.hp/stats.max,7,'#f47a85');
-    round(20,408,229,36,5,'#131b32ea','#91ded4');
-    txt(Commands.heroName()+'　HP '+stats.life+'　気合 '+stats.energy,135,426,17,'#96ffe4');
   }
   if(step.dark||step.out){g.save();g.globalAlpha=step.dark?1:p;rect(0,0,960,456,'#12162b');g.restore()}
   if(step.cut&&p<1){g.save();g.globalAlpha=1-eased;rect(0,0,960,456,'#12162b');g.restore()}
@@ -653,7 +646,7 @@ return (ctx,current,prev,step,p,idleMs)=>{
     const {code,h,z,extra}=at.unit;
     strides.push(at.stride);
     const state=actingAt(at,step,id,p,idleMs,prev.cast[id]);
-    state.battle=!!(current.music==='battle'||current.cast.P||current.cast.B);
+    state.battle=!!step.fighters?.includes(id);
     acting.push(state);
     actors.push([code,at.x,at.y,h,z].join(',')+(extra?'~'+extra:''));
   }
@@ -667,5 +660,34 @@ return (ctx,current,prev,step,p,idleMs)=>{
 };
 })();
 
-return {load,frame,draw,resources};
+function battleBackground(ctx,map){g=ctx;background({map},false)}
+// Called inside the normal combat object's local transform, with its feet at zero.
+function battleProp(ctx,name){
+  const previous=g;
+  g=ctx;
+  g.save();
+  g.scale(.44,.44);
+  switch(name){
+    case '携帯送信機':setPiece('o15,0,0,65',{k:7});break;
+    case '太鼓':trick('drum',0,0);break;
+    case '行灯':trick('lamp',0,0);break;
+    case '玉座の鎖':chain(-26,-60,26,-6);break;
+    case '落とし戸':trick('hole',0,-5);break;
+    case '仕切り':g.scale(.48,.48);trick('mirror',0,0);break;
+    case '鉄球':
+      ell(0,-22,24,24,'#282637');ell(-4,-26,17,17,'#636478');ell(-11,-34,6,5,'#c1cbdf');
+      break;
+    case 'ゴング':
+      rect(-4,-47,8,47,'#55402d');rect(-28,-6,56,6,'#423544');
+      ell(0,-37,30,30,'#543322');ell(0,-37,25,25,'#e7b550');ell(0,-37,10,10,'#935634');
+      break;
+    case '排水弁':
+      rect(-8,-40,16,40,'#484857');ell(0,-34,26,25,'#a13529');ell(0,-34,18,17,'#2f3541');
+      rect(-22,-37,44,7,'#c95b3e');rect(-4,-54,8,40,'#c95b3e');
+      break;
+  }
+  g.restore();
+  g=previous;
+}
+return {battleBackground,battleProp,load,frame,draw,resources};
 })();

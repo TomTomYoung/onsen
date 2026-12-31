@@ -66,7 +66,7 @@ const ScenarioPlayer=(()=>{
     run.frame=blank();
     for(const step of scene.steps.slice(0,run.pos)){
       if(step.visit)continue;
-      run.frame=frame(run.ch,run.frame,step.partner?{...step,cast:step.partner.afterFirst}:step);
+      run.frame=frame(run.ch,run.frame,step);
     }
     return run;
   }
@@ -98,7 +98,7 @@ const ScenarioPlayer=(()=>{
     return {beats,shots:beats.filter(b=>b.step.shot),run};
   }
   function dialogue(step,hero){
-    if(step.ms||step.options||step.visit)return null;
+    if(step.ms||step.options||step.visit||step.encounter)return null;
     const named=s=>s.replaceAll('悠介',hero);
     return {who:named(step.who),body:named(step.body)};
   }

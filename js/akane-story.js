@@ -12,6 +12,7 @@ const AkaneStory = (() => {
     chapters.push({title,steps,stage:number>0?'2.'+number:'2.intro'+chapters.length});
   }
   const put = item => steps.push(item);
+  const fight=(id,sprite,name,opts={})=>put({encounter:{id:'2.'+id,foes:[[sprite,name]],...opts}});
   // Keep the camera set by the cut for every movement and line in that location.
   const wide=[480,228,1];
   // Change the score on this exact cut, including after a resume.
@@ -402,7 +403,7 @@ const AkaneStory = (() => {
   say('茜|こっちだよ、ノコギリザメ！　用務員さん、二人をお願い！');
   pick('水門のノコギリザメ　左に階段が見える。','二人を階段に誘導する');
   go(1060,'hero 89 314 -89,mother 171 349,boy 246 359,rose 638 384,saw 746 398,red 741 320');
-  pick('ノコギリザメ　刃が足場にかかる！','刃をはじく');
+  fight('sluice','saw','ノコギリザメ');
   go(430,'hero 605 408 99,rose:run 866 367 -109','sweep');
   pass({hero:-125},['rose','hero']);
   hit(675,346,'saw 775 403,red 770 325','guard');
@@ -421,7 +422,7 @@ const AkaneStory = (() => {
   pick('屋上のコウモリ男　同じ声が、二か所から聞こえる。','非常階段のスピーカーを切る');
   go(460,'-speaker','snap');
   say('警備員|おい！　こっちだ！　給水塔の裏だ！');
-  pick('コウモリ男が降りてくる。','給水塔へ走る');
+  fight('roof','bat','コウモリ男');
   go(820,'hero 738 315 96,bat 633 330,red 638 256,rose:run 488 349 102');
   pass({hero:-125});
   go(280,'rose:kick 550 286 79','sweep');
@@ -452,7 +453,7 @@ const AkaneStory = (() => {
   hit(517,351,'rose:kneel 358 378 88');
   say("茜|なんで、あたしの技を……",
       "ガニメデキャンサー|何千回見たと思ってんだ");
-  pick('右の鋏が上がる。茜はまだ立てない。','かばう');
+  fight('protect','crab','ガニメデキャンサー',{excluded:[1],summary:'茜の退路を確保した。'});
   go(330,'hero:guard 454 378 118','sweep');
   hit(501,324,'','guard');
   go(1420,'hero:hero -121 372 -103,rose:rose -41 372 -104');
@@ -479,7 +480,7 @@ const AkaneStory = (() => {
   go(450,'rose:run 493 380 116,hero 365 394');
   go(270,'rose:kick 628 326 85,crab 758 398','sweep');
   hit(700,304,'grip 698 306','guard');
-  pick('左の鋏が閉じた。右が動く前に。','ツバメキック||kick');
+  fight('crab','crab','ガニメデキャンサー',{flags:{kick:true}});
   go(380,'hero:yKick 616 391 94','sweep');
   hit(714,339,'-grip,crab 827 420 167 .39,mask 712 403');
   go(770,'hero:hero 542 397 103,rose:rose 421 381 114,crab 729 407 162 .16,face 716 318');
@@ -563,16 +564,8 @@ const AkaneStory = (() => {
   flash('-thread,-core,hero:yCrab 387 397 172',391,309);
   cue('battle');
   say("テッポウウオ|何匹いたって同じだ。さっき、そいつの鋏をぶち抜いたのを見なかったか？");
-  pick('テッポウウオ　貫通砲を充填中！','砲口を挟む|grip','正面から攻撃');
-  shot(670,309,390,317);
-  go(400,'hero 276 393','heavy');
   say('悠介|撃たれてからじゃ間に合わない。砲口を閉じるんだ！');
-  pick('テッポウウオ　再装填','砲口を挟む|grip','正面から攻撃');
-  shot(670,309,276,309);
-  hit(276,320,'hero:yCrab 230 419 135','heavy');
-  pick('敗北　鉄平のコアを取り込む前からやり直す。','第15場の初手へ');
-  put({restart:true});
-  mark('grip');
+  fight('fish','fish','テッポウウオ');
   go(330,'hero 585 397','sweep');
   hit(659,306,'grip 653 307','metal');
   go(310,'rose:kick 594 274 78','sweep');
@@ -609,7 +602,7 @@ const AkaneStory = (() => {
   cut('A1','荷捌き場','hero:yCrab 157 386 151,rose 323 362 117,man:grunt 540 367 -123,van 732 380 207',[457,277,1.08]);
   say('運転手|乗れ。そっちのカニは置いてけ',
       "茜|悪いね。あたし、今日は運転する方");
-  pick('運転席を押さえる','戦闘員を退ける');
+  fight('truck','grunt','戦闘員');
   go(410,'rose:run 603 371 117,hero 404 406','sweep');
   hit(488,308,'man:grunt 777 420 -123 down');
   say('車載端末|行先　本部・収容口');
@@ -623,7 +616,7 @@ const AkaneStory = (() => {
   pick('左右の銃座には鋏が届かない。','青いコアを取り込む||blueCore');
   flash('hero:yFish 453 403 151',456,310);
   say("悠介|茜さん。ちょっと、耳ふさいでてください");
-  pick('テッポウウオ','左右の銃座を撃つ');
+  put({encounter:{id:'2.gates',foes:[['q20','左の銃座'],['q20','右の銃座']]}});
   shot(407,312,161,215,'-gun');
   shot(496,317,805,215,'-other');
   pick('鉄扉の鎖','ガニメデキャンサーに変身');
@@ -704,21 +697,13 @@ const AkaneStory = (() => {
   go(970,'-remote,-signal,aim 168 319');
   cue('quiet');
   say('麦|お母さん！');
-  mark('command');
-  pick('敵　ロゼ・マスカラス　HP 520 / 520　　予告　ツバメキック','変身|change','ツバメキック|unsafe');
-  mark('unsafe');
-  go(480,'hero 238 381 -106');
-  say('悠介|……麦ちゃんがいる。ここじゃ蹴れない');
-  go(470,'hero 293 389 106');
-  jump('command');
-  mark('change');
   say("悠介|……その蹴り、止められる人を、一人知ってます");
   pick('変身する姿を選ぶ','ガニメデキャンサー');
   flash('hero:yCrab 332 401 170,-aim',332,328);
   cue('battle');
+  fight('rose','rose','ロゼ・マスカラス',{excluded:[1],summary:'茜の動きを止めた。'});
   mark('catch');
   go(370,'rose:run 656 373 -125,ring 665 283,lamp 679 284','wood');
-  pick('ロゼ・マスカラス　ツバメキック','左で受ける');
   go(250,'rose:kick 554 324 -96,ring 610 283,lamp 624 283,hero 365 402','sweep');
   hit(474,282,'grip 469 284','guard');
   jump('again','leg');
@@ -733,7 +718,7 @@ const AkaneStory = (() => {
   hit(609,283,'-ring,-lamp,-grip,broken 625 315','metal');
   go(660,'rose:kneel 558 386 -99,broken 628 389');
   cue('quiet');
-  pick('ロゼ・マスカラス　HP 520 / 520','砕けた輪を外す');
+  pick('首の輪','砕けた輪を外す');
   jump('other','leg');
   say('茜|……それ、あいつの二発目と違うじゃない',
       "悠介|……二発目は、茜さんの真似です");
@@ -777,26 +762,19 @@ const AkaneStory = (() => {
   say('麦|用務員さん！　こっちのテレビに、おっきいののお尻が映ってる！');
   pick('巻き取り軸が回るたび、全部の足が動く。','テッポウウオに変身');
   flash('hero:yFish 312 398 159,-tail',312,308);
-  pick('狙いを定める','尾の巻き取り軸に貫通砲|shaft','正面の装甲を撃つ');
-  shot(380,308,600,230);
-  say('麦|もっと後ろ！　くるくる回ってるとこ！');
-  pick('巻き取り軸','貫通砲');
-  mark('shaft');
+  fight('centipede','boss','黒百足');
   shot(380,308,786,347);
   hit(786,347,'-axle,shard 749 413,boss 667 425 255 .1','metal');
   say('茜|さっきの、もう一度いける？');
   pick('二本の顎が茜を狙う。','ガニメデキャンサーに変身');
   flash('hero:yCrab 339 401 175',339,315);
-  pick('黒百足　噛み砕く','両方の顎を挟み止める');
   go(330,'hero 406 389,boss 569 410 269 0','sweep');
   hit(483,283,'grip 486 287','guard');
   go(860,'rose:run 794 369 -112');
   say("茜|用務員さん、離すの、ちょっと早めにね",
       "悠介|大丈夫です。何千回も見てますから");
   go(340,'','wood');go(320,'','wood');
-  pick('ロゼ・マスカラス　予告　ツバメキック','鋏を放す');
   go(250,'-grip,hero:hero 234 389 104,boss 500 409,rose 761 354','wood');
-  pick('悠介　＋　ロゼ・マスカラス','ツバメキック');
   go(350,'hero:yKick 359 325 109,rose:kick 632 324 -97','sweep');
   go(350,'','heavy',['double',414,282,580,282]);
   go(630,'boss 485 318 255 down,hero:yCrab 320 402 157,rose:rose 663 391 -121','heavy',['shake']);
@@ -896,5 +874,16 @@ const AkaneStory = (() => {
   go(1460,'picture 481 246');
   say('麦の絵|ロゼ・マスカラスと、ガニメデキャンサーと、ようむいんさん。');
 
+  // Inclusive offsets in v8. Resume a retired battle menu at the real encounter.
+  const retired={14:[[18,25]],20:[[10,17]],22:[[7,10],[16,16],[24,24],[26,26]]};
+  chapters.resumeV8=state=>{
+    const run={...state,version:9};
+    for(const [a,b] of retired[state.ch]||[])run.pos-=Math.max(0,Math.min(state.pos,b+1)-a);
+    if(state.ch===14&&state.pos>=16&&state.pos<=25)run.pos=17;
+    if(state.ch===20&&state.pos>=21&&state.pos<=23)run.pos=state.flags.leg?14:13;
+    if(state.ch===22&&state.pos>=7&&state.pos<=10)run.pos=6;
+    if(chapters[state.ch].steps[run.pos]?.encounter)delete run.task;
+    return run;
+  };
   return chapters;
 })();

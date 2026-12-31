@@ -10,7 +10,8 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
    const p=await browser.newPage({viewport:{width:800,height:450},hasTouch:true});
    const errors=[];
    p.on('pageerror',e=>{if(!errors.length)console.error(e);errors.push(e.message)});
-   await p.goto(url);
+   await p.addInitScript(require('./regular-battle.cjs'));
+    await p.goto(url);
    await p.click('#q-begin');
    const run=async(list)=>p.evaluate(async list=>{
      const $=s=>document.querySelector('#akane '+s);
@@ -47,6 +48,7 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
            await new Promise(r=>setTimeout(r,10));
          }
          for(let j=0;$('.ak-foot')&&j<500;j++){
+           if(fight){playBattle();continue}
            const opts=[...document.querySelectorAll('#akane .ak-actions button')];
            if(!opts.length){key('a');continue}
            const state=structuredClone(S.episodes[k].run);

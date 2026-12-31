@@ -1,5 +1,5 @@
 'use strict';
-// The theatre never installs its state on S. Story checkpoints include the
+// Theatre combat uses a disposable copy of S. Story checkpoints include the
 // composition and camera so resuming a line never repeats an impact or reward.
 const Akane = (() => {
   const root=el('akane');
@@ -24,7 +24,7 @@ const Akane = (() => {
   let run,step,prev,ctx,clock,raf,token=0,index=0,focus,seconds=0,history=[],interlude=null;
   const pad=n=>String(n).padStart(2,'0');
   const script=()=>chapters[run.ch].steps;
-  const fresh=(ch=0,flags={})=>({version:book?(isMio()?5:6):8,ch,pos:0,flags,frame:{cam:[480,259,1],cast:{}}});
+  const fresh=(ch=0,flags={})=>({version:book?(isMio()?5:7):9,ch,pos:0,flags,frame:{cam:[480,259,1],cast:{}}});
   const sceneName=()=>book?.full||(!run.ch?'噴水広場':'野中 茜');
   const shortTitle=n=>book?chapters[n].title:n===21?'あたしと組んでくれる？':chapters[n].title;
   function enter(view){
@@ -77,7 +77,7 @@ const Akane = (() => {
     // In the other books the battles already form part of the stage script.
     // Index the original chapters so their routes and choices still apply.
     fights=isMio()?EventPlay.battles:chapters.flatMap((c,ch)=>
-      c.steps.some(s=>book?s.stats||s.music==='battle':s.music==='battle'||s.fx?.[0]==='impact')?[{ch}]:[]);
+      c.steps.some(s=>s.encounter||s.battleTrial)?[{ch}]:[]);
     const request=EventPlay.requestFor(k-1);
     if(!isMio()&&request)fights.unshift(request);
     modes=EventPlay.current?['場面一覧']:[isMio()?'場面のみ':'場面一覧',fights.length?'戦闘込み':null,'直前のマップから'];
@@ -171,6 +171,8 @@ const Akane = (() => {
     }else run=state;
     if(!book&&run.version<8)run=ScenarioPlayer.upgradeAkane(chapters[ch],run);
     if(book&&!isMio()&&run.version===5)run=EpisodeDirector.resumeV5(chapters[ch],run);
+    if(book&&!isMio()&&run.version===6)run=EpisodeDirector.resumeV6(chapters[ch],run);
+    if(!book&&run.version===8)run=AkaneStory.resumeV8(run);
     if(chapters[ch]?.scripted)run=ScenarioPlayer.resume(chapters[ch],run);
     if(!Number.isFinite(run.idleMs))run.idleMs=0;
     root.innerHTML='<div class="ak-loading">' + sceneName() + '　　読み込み中…</div>';
@@ -191,24 +193,94 @@ const Akane = (() => {
     bar();
     lastTime=performance.now();
     play();
-    raf=requestAnimationFrame(tick);
+    if(mode==='story')raf=requestAnimationFrame(tick);
   }
-  // A battle uses the actions available on this turn. The order belongs to
-  // this save, so remapping in the theatre never changes the party's setup.
-  let binding=-1;
-  const fighting=()=>!!step?.options&&!!(step.stats||step.vitals||step.opponent||step.music==='battle');
-  const bindings=()=>run.flags.actionKeys||[0,1,2,3];
-  function showKeys(){
-    if(!fighting())return;
-    const order=bindings();
-    root.querySelectorAll('[data-pick]').forEach((button,i)=>{
-      if(i>=4)return;
-      button.setAttribute('aria-keyshortcuts','ASDF'[order.indexOf(i)]);
-      button.title='ASDF'[order.indexOf(i)]+'　'+step.options[i][0];
+  let caller;
+  function launchBattle(encounter){
+    const k=book?.k||2, {id,foes,objective,summary}=encounter;
+    const excluded=[...(encounter.excluded||[])];
+    const spectators=[];
+    // Keep the child in cover. Neither she nor the witness at the door is a unit.
+    if(id==='2.rescue'||id==='2.rose')spectators.push({id:'mugi',row:IdleSprites.resolve('child'),x:80,y:369,h:61});
+    if(id==='2.extortion')spectators.push({id:'akane',row:IdleSprites.resolve('w2'),x:852,y:221,h:78,left:true});
+    if(id==='2.rescue'||id==='2.extortion')excluded.push(1);
+    const enemies=foes.map(([sprite,name,hp=foes.length>1?36:56,damage=7,move='体当たり'])=>{
+      const row=IdleSprites.resolve(sprite,k===2);
+      if(!Number.isInteger(row))throw Error('Missing enemy sprite '+id+' '+sprite);
+      const large=['big','boss','robot','crab','oct','q4','wolf','demon','vamp','gor'].includes(sprite);
+      const voice=['robot','q19','q20'].includes(sprite)?'drone':large?'giant':'punk';
+      return {key:'event-'+sprite,sprite,row,height:large?107:78,name,hp,damage,move,voice};
     });
-    const tag=$('.ak-head span');
-    tag.textContent=pad(run.ch+1)+'　'+run.frame.place.slice(0,10)+'　｜ '+step.options.slice(0,4).map((_,i)=>'ＡＳＤＦ'[order.indexOf(i)]).join(' ')+'　ＷＥ 選択';
-    tag.style.fontSize='15px';
+    // Each sealed coffin removes one recovery reserve from the castle lord.
+    if(id==='21.9.mist'){
+      const unsealed=[1,2,4].filter(bit=>!(run.flags.sealed&bit)).length;
+      enemies[0].hp+=unsealed*8;
+    }
+    caller={lock,title:StartMenu.open(),original:watching?S:null};
+    if(watching){
+      S=structuredClone(S);
+      // A title preview can be entered before the introductory HP cap is lifted.
+      S.mio.run=null;
+      S.mio.hill=false;
+      S.hp=maxHP();
+      S.mp=6;
+    }
+    mode='combat';
+    cancelAnimationFrame(raf);
+    root.hidden=true;
+    el('restart').hidden=true;
+    const map=run.frame.map||chapters[run.ch].map;
+    const hero=run.frame.cast?.hero?.k;
+    const form=k===2&&['yCrab','yFish'].includes(hero)?hero:null;
+    Battle.episode({id,book:k,map,cam:[480,map==='landing'?246:228,1],idleMs:run.idleMs,
+      preview:watching,form,solo:encounter.solo,enemies,excluded,spectators,objective,summary},run.battle);
+  }
+  function attachBattle(d){
+    run.battle=d;
+    if(watching)return;
+    checkpoint();
+    // The normal engine writes its live clock, queues and result through this reference.
+    (book?S.episodes[book.k]:S.akane).run.battle=d;
+  }
+  function resumeBattle(){
+    if(S.akane?.run?.battle){launchAkane(S.akane.run);return true}
+    const k=Object.keys(S.episodes||{}).find(k=>S.episodes[k].run?.battle);
+    if(!k)return false;
+    choose(+k);enter(false);start(structuredClone(S.episodes[k].run));return true;
+  }
+  function finishBattle(d,result){
+    lock=caller.lock;
+    el('restart').hidden=!caller.title;
+    if(caller.original)S=caller.original;
+    caller=null;
+    root.hidden=false;
+    mode='story';
+    if(result==='suspend'){
+      if(proofReturn)return proofReturn();
+      if(watching)return list(returnIndex);
+      checkpoint();close();return;
+    }
+    run.idleMs+=d.time;
+    delete run.battle;
+    if(!watching){
+      if(d.episode.solo==null){
+        S.hp=result==='won'?d.units[0].hp:maxHP();
+        S.mp=result==='won'?d.units[0].mp:6;
+      }
+      S.drinks=d.drink;
+    }
+    if(result==='won'){
+      if(!watching)Growth.award(d.growth);
+      Object.assign(run.flags,step.encounter.flags);
+      if(step.onVictory)step.onVictory();
+      else {delete run.task;run.pos++}
+    }
+    checkpoint();
+    refresh();
+    lastTime=performance.now();
+    const key=token;
+    play();
+    if(key===token&&mode==='story')raf=requestAnimationFrame(tick);
   }
   function pauseMenu(){
     const box=$('.ak-dark');
@@ -216,38 +288,9 @@ const Akane = (() => {
     box.replaceChildren();
     const row=text=>{const node=document.createElement('div');node.textContent=text;box.append(node)};
     row('一時停止　／　第'+pad(run.ch+1)+'場　'+shortTitle(run.ch));
-    if(fighting()){
-      const {stats:s,vitals,opponent}=step;
-      const hp=([name,h,m])=>name+'　HP '+h+' / '+m;
-      const bars=s?[[Commands.heroName(),s.life,90],[s.enemy,s.hp,s.max]]:[vitals,opponent].filter(Boolean);
-      if(step.partner)bars.push([step.partner.enemy,step.partner.hp,s.max]);
-      if(bars.length)row(bars.map(hp).join('　　'));
-      row(binding<0?'技の配置　入れ替えるキーを二つ選択':'ＡＳＤＦ'[binding]+' と入れ替えるキーを選択');
-      const keys=document.createElement('div');
-      keys.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px';
-      bindings().forEach((n,i)=>{
-        const b=document.createElement('button');
-        b.dataset.bind=i;
-        b.style.cssText='font-size:17px;padding:8px;background:'+(i===binding?'#863f4f':'#253458');
-        b.textContent='ＡＳＤＦ'[i]+'　'+(step.options[n]?.[0]||'第'+(n+1)+'枠　空き');
-        keys.append(b);
-      });
-      box.append(keys);
-      row('Ｗ・Ｅ／矢印で選択　決定は Enter　中断は Esc');
-    }else row(run.frame.place);
+    row(run.frame.place);
     const back=document.createElement('button');
     back.dataset.cmd='pause';back.textContent='スペースで再開';box.append(back);
-  }
-  function remap(i){
-    if(binding<0)binding=i;
-    else{
-      const order=bindings();
-      [order[i],order[binding]]=[order[binding],order[i]];
-      run.flags.actionKeys=order;
-      binding=-1;
-      checkpoint();
-    }
-    pauseMenu();
   }
   function bar(){
     const cmd=(name,txt)=>{const b=$('[data-cmd="'+name+'"]');if(b)b.textContent=txt};
@@ -359,6 +402,7 @@ const Akane = (() => {
       if(run.leave)run.pos=script().length;
       step=script()[run.pos];
       if(!step)return finish();
+      if(step.encounter)return launchBattle(step.encounter);
       if(step.visit){
         if(chapters[run.ch].scripted)ScenarioPlayer.advance(chapters[run.ch],run,step);
         else run.pos++;
@@ -387,8 +431,7 @@ const Akane = (() => {
     }else{
       if(step.task)step=EpisodeGames.view(step,run);
       if(step.task==='witnesses'&&step.who)delete step.options;
-      if(step.stats&&!step.task&&step.takeDown!==undefined&&run.flags.lastLife!=null)
-        step={...step,stats:{...step.stats,life:run.flags.lastLife}};
+      if(step.encounter)return launchBattle(step.encounter);
       if(step.duel)return interactive(EventPlay.battles.find(p=>p.key===step.duel));
       const stage=chapters[run.ch].stage||'2.'+(run.ch+1);
       if(!isMio()){
@@ -430,7 +473,7 @@ const Akane = (() => {
           foot.querySelector('.ak-actions').append(b);
         });
       }else foot.innerHTML='<b>'+step.body+'</b><div class="ak-actions">'+step.options.map(([s],i)=>'<button data-pick="'+i+'">'+s+'</button>').join('')+'</div>';
-      select(0);showKeys();
+      select(0);
     }else if(step.film){
       foot.innerHTML='<b>鉄平　　左右で映像を送って、Ａで止める。</b><div class="ak-actions"><button data-cmd="rew">◀</button><input type="range" aria-label="映像の時刻" min="0" max="8" value="0" step=".1"><button data-cmd="fwd">▶</button><button data-cmd="freeze">止める</button></div>';
       $('input').oninput=e=>seek(+e.target.value);
@@ -455,7 +498,6 @@ const Akane = (() => {
   }
   function advance(n=index){
     if(mode!=='story'||paused)return;
-    if(step.reply)return play();
     if(interlude){
       if(clock<interlude.until)return;
     }else if(isMio()){
@@ -476,27 +518,10 @@ const Akane = (() => {
       if(history.length>75)history.shift();
     }
     if(step.task){
-      const old=step;
       if(chapters[run.ch].scripted)ScenarioPlayer.advance(chapters[run.ch],run,step,n);
       else step.act(n);
-      // The decision is final even if the user exits during the following pan.
-      if(!book&&old.task==='duel'&&old.stats.energy&&n===0){
-        checkpoint();
-        const weapon=old.weapon||'bare';
-        const pose=AttackArt.lookup({role:'hero'},weapon),ms=weapon==='wrench'?870:630;
-        const contact=AttackData[pose].contact/120;
-        step={foe:old.foe,ms,motion:{duration:ms},reply:{cue:old.cue,pose,weapon,contact,hold:0,back:ms*(1-contact),sign:1}};
-        clock=0;
-        $('.ak-foot').replaceChildren();
-        draw();return;
-      }
       if(!run.task)checkpoint();
-      if(old.task==='trial'){
-        BattleSound.effect(run.task?.anim==='counter'?'heavy':run.task?.anim==='strike'?'slash':'metal',.23);
-      }else if(old.task==='duel'&&run.task){
-        const hurt=run.task.life<old.stats.life;
-        BattleSound.effect(hurt?'heavy':run.task.energy?'guard':'sweep',.29);
-      }else if(run.task)BattleSound.effect(['prints','wide','seats','camera'].includes(step.task)?'snap':'wood',.25);
+      if(run.task)BattleSound.effect(['prints','wide','seats','camera'].includes(step.task)?'snap':'wood',.25);
       return play();
     }
     if(chapters[run.ch].scripted){
@@ -515,7 +540,7 @@ const Akane = (() => {
     }
     if(book){
       const duration=step.motion.duration;
-      EpisodeArt.draw(ctx,book,chapters[run.ch],run.frame,prev,step,duration?Math.min(1,clock/duration):1,clock,step.stats,run.idleMs);
+      EpisodeArt.draw(ctx,book,chapters[run.ch],run.frame,prev,step,duration?Math.min(1,clock/duration):1,clock,null,run.idleMs);
       EpisodeGames.draw(ctx,step);return;
     }
     const p=step.motion.duration?Math.min(1,clock/step.motion.duration):1;
@@ -536,9 +561,6 @@ const Akane = (() => {
       if(step.timer.remaining<=0){advance(step.timeoutIndex);return}
     }
     if(step.task==='search')run.flags.searchMs+=Math.max(0,dt);
-    if(step.reply&&!step.reply.sounded&&clock>=step.ms*step.reply.contact){
-      step.reply.sounded=true;BattleSound.effect('heavy',.29);
-    }
     clock+=interlude?Math.min(90,dt*speed):dt*speed;
     const autoplay=auto&&(watching||!step.options&&!step.film);
     if(step.film&&autoplay)seek(Math.min(5.8,clock/1000));
@@ -619,7 +641,7 @@ const Akane = (() => {
       }
       case 'inspect':{
         if(paused)return;
-        const story=mode==='story',live=story?step.cue||step.reply?.cue:null;
+        const story=mode==='story',live=story?step.cue:null;
         if(story)paused=true;
         ScenarioInspector.open(story?run.ch:undefined,live,()=>{
           if(story){paused=false;lastTime=performance.now()}
@@ -636,7 +658,7 @@ const Akane = (() => {
       case 'start':return start(fresh(run.ch));
       case 'next':return start(fresh(nextChapter(),run.flags));
       case 'retry':return start(run);
-      case 'pause':paused=!paused;binding=-1;if(paused)pauseMenu();else showKeys();Music.scene(paused?'quiet':run.frame.music);break;
+      case 'pause':paused=!paused;if(paused)pauseMenu();Music.scene(paused?'quiet':run.frame.music);break;
       case 'auto':auto=!auto;break;
       case 'chain':continuous=!continuous;break;
       case 'rate':speed=speed===4?1:speed*2;break;
@@ -649,7 +671,6 @@ const Akane = (() => {
   root.addEventListener('click',e=>{
     const b=e.target.closest('button');
     if(paused){
-      if(b?.hasAttribute('data-bind'))return remap(+b.dataset.bind);
       if(b?.dataset.cmd!=='pause')return;
     }
     if(b?.hasAttribute('data-mode'))return switchMode(+b.dataset.mode);
@@ -681,20 +702,7 @@ const Akane = (() => {
       return switchMode(n);
     }
     if((mode==='story'||paused)&&(k===' '||paused&&k==='escape'))return cmd('pause');
-    const hot='asdf'.indexOf(k);
-    if(paused){
-      if(fighting()&&hot>=0)remap(hot);
-      return;
-    }
-    if(mode==='story'&&fighting()){
-      if(k==='w'||k==='e')return select(index+(k==='w'?-1:1));
-      if(hot>=0){
-        const i=bindings()[hot];
-        if(hot===0&&index!==0)return pick(index);
-        if(i<step.options.length)pick(i);
-        return;
-      }
-    }
+    if(paused)return;
     if(mode==='story'&&k==='s'&&step.cancel!=null)return advance(step.cancel);
     if(['s','escape','x'].includes(k))return back();
     if(mode==='loading')return;
@@ -820,6 +828,6 @@ const Akane = (() => {
   }
   const soundScene=()=>open() && mode==='story' && isMio() && !paused && !step?.ms &&
     run?.frame?.music!=='quiet' ? step?.q : null;
-  return {open,plaza,waypoint,phoneDue,arrive,underground,theatre,catalogue,episodeOption,direct,soundScene,watching:()=>openingProof||(open()&&watching),
+  return {open,plaza,waypoint,phoneDue,arrive,underground,theatre,catalogue,episodeOption,direct,soundScene,attachBattle,finishBattle,resumeBattle,watching:()=>openingProof||((open()||mode==='combat')&&watching),
     option:()=>[S.akane?.pending?waypoint().name:S.akane?.done?'イベント確認':S.akane?.run?'茜の話を再開':S.akane?.reserved?'予約した回に出発':'もう一つの話',story]};
 })();

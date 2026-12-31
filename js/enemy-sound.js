@@ -44,6 +44,7 @@ const EnemySound = (() => {
   ];
   function key(f, slot = -1) {
     const unit = slot === -1 ? f : f.escorts[-slot-2];
+    if(f.episode)return f.episode.enemies[-slot-1].voice;
     if (f.ridge) return unit.species;
     if (slot === -1) return f.id in town ? f.id : 'drone';
     return ({tanuki:'cub',punk:'thug'})[unit.key] || 'drone';

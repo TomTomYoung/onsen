@@ -53,8 +53,7 @@ return [
     s.walk('regroup','grunt',{to:[610,361],face:'left',ms:740});
     s.act('guard','hero','brace',[345,379,adult,'pro'],370);
     s.act('rush','other','lunge',[790,322,adult,'rush'],300);
-    s.battle('rescue',{id:'2.rescue',weapon:'wrench',foe:'grunt',enemy:'戦闘員Ａ',tell:'戦闘員Ａが飛びかかってきた！',
-      defend:'腕を受け止める',strike:'レンチで反撃',partner:{foe:'other',enemy:'戦闘員Ｂ',fallen:[646,435,adult,'fallen']}});
+    s.battle('rescue',{id:'2.rescue',foes:[['grunt','戦闘員Ａ','grunt'],['grunt','戦闘員Ｂ','other']]});
     s.shot('戦闘員二人との戦闘');
     s.stage('lowerWrench',300,{hero:[345,379,adult,'hero'],other:[790,322,adult,'grunt']},{music:'town'});
     s.act('recoil','grunt','recoil',[678,368,adult,'recoil'],360);
@@ -186,8 +185,7 @@ return [
     s.act('guard','hero','brace',[320,356,adult,'pro'],185);
     s.act('punch','man','lunge',[478,346,adult,'swing'],230);
     s.shot('男が殴りかかる');
-    s.battle('collector',{id:'2.extortion',foe:'man',enemy:'チンピラ',tell:'男の拳が飛んできた！',
-      defend:'腕を押さえる',strike:'みぞおちに反撃'});
+    s.battle('collector',{id:'2.extortion',foes:[['collector','チンピラ','man']]});
     s.act('recoil','man','recoil',[522,326,adult,'swing'],300,{music:'town'});
     s.offer('offerBag','pouch','man','hero',570,{hero:[320,356,adult,'look'],man:[522,326,adult,'offer']});
     s.say('mercy','man','すんませんでしたっ！　これで勘弁してください！');
