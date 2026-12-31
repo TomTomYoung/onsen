@@ -10,7 +10,7 @@ const root=path.resolve(__dirname,'..');
     const page=await browser.newPage(),errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     await page.route('http://test.local/**',route=>{
-      const file=path.resolve(root,'.'+new URL(route.request().url()).pathname);
+      const file=path.resolve(root,'.'+decodeURIComponent(new URL(route.request().url()).pathname));
       return file.startsWith(root+path.sep)&&fs.existsSync(file)?route.fulfill({path:file}):route.abort();
     });
     await require('./open-game.cjs')(page,'http://test.local/scenario.html');

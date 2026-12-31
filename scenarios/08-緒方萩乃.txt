@@ -1,0 +1,528 @@
+// @heroine
+{
+  "person": 8,
+  "book": {
+    "title": "神隠し",
+    "entry": {
+      "departure": 420,
+      "tomorrow": true
+    },
+    "request": {
+      "target": "flower",
+      "quest": "朝顔の種",
+      "ask": "噴水の南東の花壇で、朝顔の実が乾いている頃です。茶色い実だけ少し、分けてもらえませんか。",
+      "thanks": "来年も同じ青が咲くかしら。半分はあなたの窓辺にどうぞ。",
+      "date": "「夫には言えませんね。毎朝、向かいの窓が開くのを待っているなんて」",
+      "answer": "明日の朝は手を振ります",
+      "end": "「私も。水やりの時間、合わせましょうね」"
+    },
+    "home": {
+      "craft": 4,
+      "object": "朝顔の種袋",
+      "work": "苗の植え替え",
+      "result": "青い朝顔の鉢に、竹の支柱が立った。",
+      "dish": "茄子の煮びたし",
+      "wake": 520,
+      "morning": 740,
+      "noon": 1035,
+      "afternoon": 1330,
+      "evening": 1605,
+      "sleep": 2115,
+      "am": 3,
+      "pm": 13,
+      "amText": "花壇の草取り",
+      "pmText": "朝顔に水やり",
+      "workLine": "蔓の先を見てください。支柱を少しずらしたのに、もうそっちを向いてる。よく見てますねえ。"
+    },
+    "find": "乾いた実から、黒い種を三つ集めた。"
+  }
+}
+
+// @scene 08.01 緒方 萩乃　朝７時・管理室
+Scenario.define({
+  person: 8,
+  chapter: 1,
+  title: '朝７時・管理室',
+  loc: '朝７時　管理室',
+  map: 'desk',
+  actors: 'H,292,369 guy,574,384,104',
+  cue: ['話す', '誠一から千夏の捜索を引き受ける'],
+  stage: '8.1',
+  history: {removed: [3, 8], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '朝七時。', {talk: false, focus: 'wide'});
+  s.say('', '誠一が千夏を捜してほしいと管理室へ来る。', {talk: false, focus: 'wide'});
+  s.choice('誠一から千夏の捜索を引き受ける', [['話す']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '萩乃と花壇を調べる。', {talk: false, focus: 'wide'});
+  s.say('', '残っている靴は片方だけ。', {talk: false, focus: 'wide'});
+  s.say('萩乃', '美代ちゃんのときも、こうだった', {talk: true, focus: 'partner'});
+  s.say('', '萩乃がそれを持って花壇を出る。', {talk: false, focus: 'wide'});
+  s.say('', '八歳で消えた友達の母、千代はまだ捜している。', {talk: false, focus: 'wide'});
+  s.say('', '二人で杉浦家へ行く。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 08.02 緒方 萩乃　旧水路
+Scenario.define({
+  person: 8,
+  chapter: 2,
+  title: '旧水路',
+  loc: '旧水路',
+  map: 'C0',
+  actors: 'J?,104,254,74 H,198,398 F,292,369 o23!,480,354,65 p10?,668,362,128',
+  cue: ['水面を調べる', '靴を写真と同じ向きに置く'],
+  stage: '8.2',
+  history: {removed: [6], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('千代', 'ここから下りられたの。あの子がいなくなった頃はね', {talk: true, focus: 'school'});
+  s.say('', '写真を開き、階段とその手前の靴の向きを見る。', {talk: false, focus: 'wide'});
+  s.say('', '閉じると同じ位置、同じ向きで今の水路が映る。', {talk: false, focus: 'wide'});
+  s.say('', '同じ場所へ行くと壁。', {talk: false, focus: 'wide'});
+  s.say('', '写真と同じ向きに靴を置き、足元の水面を調べる。', {talk: false, focus: 'wide'});
+  s.choice('靴を写真と同じ向きに置く', [['水面を調べる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.say('', '壁は変わらない。', {talk: false, focus: 'wide'});
+  s.say('', '萩乃も一緒に下りる。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 08.03 緒方 萩乃　水車小屋の前
+Scenario.define({
+  person: 8,
+  chapter: 3,
+  title: '水車小屋の前',
+  loc: '水車小屋の前',
+  map: 'm22',
+  actors: 'B,104,353,120 P,292,369,120 kappa*,668,362,143 kappa,762,397,103',
+  cue: ['!水車小屋の見張り/水しぶき', '見張り'],
+  stage: '8.3',
+  history: {
+    removed: [12],
+    dropped: [5, 7, 8, 10, 11]
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '水車小屋の見張りを退ける。', {talk: false, focus: 'wide'});
+  s.say('', '蓮の葉の切れ目に黄色い星が見え隠れしている。', {talk: false, focus: 'wide'});
+  s.say('', '舟で追うと、御殿の庭に左の靴だけを履いた千夏がいる。', {talk: false, focus: 'wide'});
+  s.say('', '萩乃が花壇で拾った右の靴を差し出すと、自分で履いて、萩乃の手を取り舟に乗る。', {talk: false, focus: 'wide'});
+  s.battle({
+    id: '8.3',
+    foes: [
+      ['kappa', '水車小屋の見張りＡ', 36, 7, '水しぶき'],
+      ['kappa', '水車小屋の見張りＢ', 36, 7, '水しぶき']
+    ],
+    excluded: []
+  });
+  s.move(590, {
+    focus: 'wide',
+    foe: 'kappa',
+    music: 'town',
+    takeDown: true
+  });
+  s.say('悠介', 'お父さんに連絡して、迎えに来てもらおうか', {talk: true, focus: 'lead'});
+  s.say('', '千夏が舟から降りる。', {talk: false, focus: 'wide'});
+  s.say('', 'お父さん、いる？', {talk: false, focus: 'wide'});
+  s.say('悠介', 'まだだよ。どうしたの', {talk: true, focus: 'lead'});
+  s.say('千夏', 'お父さんのとこには、帰りたくない', {talk: true, focus: 'K'});
+  s.say('', 'その子、連れて帰っちゃうの？', {talk: false, focus: 'wide'});
+  s.say('', '千夏と舟の間に女の子が入る。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が捜索ビラを開く。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 08.04 緒方 萩乃　河童の御殿
+Scenario.define({
+  person: 8,
+  chapter: 4,
+  title: '河童の御殿',
+  loc: '河童の御殿',
+  map: 'm21',
+  actors: 'H,198,398 F,386,411 lil,574,384,74 K-,668,362,74',
+  stage: '8.4',
+  history: {
+    removed: [1, 3, 5, 7, 9, 20, 22, 24, 26, 28],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('萩乃', '……美代ちゃん？', {
+    talk: true,
+    focus: 'partner',
+    direction: {bubble: ['F', 'surprise']}
+  });
+  s.say('美代', 'どうして私の名前、知ってるの？', {talk: true, focus: 'lil'});
+  s.say('萩乃', '学校の朝顔、二人で枯らしちゃってさ。夏休みの最後の日に、うちの鉢、学校へ持ってったでしょ', {talk: true, focus: 'partner'});
+  s.say('美代', 'はぎちゃんが、名札だけ替えたんだよ', {talk: true, focus: 'lil'});
+  s.say('萩乃', 'うん。先生にばれた', {talk: true, focus: 'partner'});
+  s.say('', '美代が萩乃を見上げる。', {talk: false, focus: 'wide'});
+  s.say('', '……はぎちゃん？ はぎちゃん、そんなに大きくなっちゃったの？', {talk: false, focus: 'wide'});
+  s.say('', '美代は、母に殴られて家を飛び出した晩のことを話す。', {talk: false, focus: 'wide'});
+  s.say('', '用水路で泣いていた自分を河童が拾った。', {talk: false, focus: 'wide'});
+  s.say('', 'ここにはご飯も寝る場所もある。', {talk: false, focus: 'wide'});
+  s.say('', '誰も殴らない。', {talk: false, focus: 'wide'});
+  s.say('', '三十四年経った今も、美代は八歳の姿をしている。', {talk: false, focus: 'wide'});
+  s.say('', '萩乃がビラを広げる。', {talk: false, focus: 'wide'});
+  s.say('', '美代は最後の二行を指でなぞる。', {talk: false, focus: 'wide'});
+  s.say('萩乃', 'お母さん、今も毎年これを刷ってるよ。会うかどうかは、上に出てから美代ちゃんが決めていいんだよ', {talk: true, focus: 'partner'});
+  s.say('美代', 'お母さん、もうおばあちゃん？', {talk: true, focus: 'lil'});
+  s.say('萩乃', 'うん', {talk: true, focus: 'partner'});
+  s.say('美代', '私が走ったら、もう追いつけない？', {talk: true, focus: 'lil'});
+  s.say('萩乃', 'うん。もう追いつけないよ', {talk: true, focus: 'partner'});
+  s.say('', '美代が萩乃の手を握る。', {talk: false, focus: 'wide'});
+  s.say('', '「じゃあ、はぎちゃんと帰る」。', {talk: false, focus: 'wide'});
+  s.say('', '悠介は舟の上で待つ。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 08.05 緒方 萩乃　舟着き場
+Scenario.define({
+  person: 8,
+  chapter: 5,
+  title: '舟着き場',
+  loc: '舟着き場',
+  map: 'm22',
+  actors: 'kappa,198,398,125 K,386,411,74 lil,480,354,74 F-,574,384 H-,668,362',
+  route: [
+    '一人分しかない舟',
+    ['千夏を乗せる', 6],
+    ['美代を乗せる', 11]
+  ],
+  stage: '8.5',
+  history: {removed: [4, 8, 16], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '帰りの舟を出そうとした渡し守が、笠を脱ぐ。', {talk: false, focus: 'wide'});
+  s.say('', '水車小屋の見張りたちが一斉に頭を下げた。', {
+    talk: false,
+    focus: 'wide',
+    direction: {pose: {kappa: 'bow'}}
+  });
+  s.say('', '舟を漕いできた男が、この国の河童の長だった。', {talk: false, focus: 'wide'});
+  s.say('長', 'お前たちの頼みで、迎えに来た親に子供を渡したことがある。次にその子が来たときは、歩けもしなかったぞ', {talk: true, focus: 'kappa'});
+  s.say('', '美代が千夏の袖をまくる。', {talk: false, focus: 'wide'});
+  s.say('', '千夏が美代から離れ、御殿の奥の河童の方を向く。', {talk: false, focus: 'wide'});
+  s.say('美代', 'この子も、昔の私とおんなじなの。帰したら、またやられるよ', {talk: true, focus: 'lil'});
+  s.say('', '千夏は黙っている。', {talk: false, focus: 'wide'});
+  s.say('', '長が悠介を乗せた舟を岸から離す。', {talk: false, focus: 'wide'});
+  s.say('', '水の中から伸びた腕が、桟橋に残る二人の足首をつかむ。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が武器に手を掛けると、二人の体が一緒に水へ引かれる。', {talk: false, focus: 'wide'});
+  s.say('', '桟橋から萩乃が「待って！」と叫ぶ。', {talk: false, focus: 'wide'});
+  s.say('', '武器から手を離すと二人の顔が水面に戻る。', {talk: false, focus: 'wide'});
+  s.say('長', '一人は返そう。娘か、その女の昔の友達か。どちらか一人は置いていけ', {talk: true, focus: 'kappa'});
+  s.say('', '二人の話を聞き直せる。', {talk: false, focus: 'wide'});
+  s.say('', '舟が水車を過ぎた。来た水路に格子が下りる。', {talk: false, focus: 'wide'});
+  s.choice('一人分しかない舟', [['千夏を乗せる', 6], ['美代を乗せる', 11]]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 08.06 緒方 萩乃　ひなた湯・待合
+Scenario.define({
+  person: 8,
+  chapter: 6,
+  title: 'ひなた湯・待合',
+  loc: '管理室　待合',
+  map: 'desk',
+  actors: 'guy-,198,398,104 H-,386,411 F-,480,354 K-,574,384,74',
+  route: [
+    '管理室の扉を開ける前に',
+    ['奥で話す', 8],
+    ['誠一を廊下に呼ぶ', 8, 'hall'],
+    ['お父さんに引き渡す', 7]
+  ],
+  stage: '8.6',
+  history: {removed: [2, 4, 7, 9], dropped: []}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {
+      move: [
+        ['H', 293, 406],
+        ['guy', 132, 393],
+        ['K', 638, 380]
+      ]
+    }
+  });
+  s.say('', '廊下で誠一が替えの靴を抱えて座っている。', {talk: false, focus: 'wide'});
+  s.say('千夏', 'お父さん、ずっといたの？', {talk: true, focus: 'K'});
+  s.say('誠一', '千夏か？', {talk: true, focus: 'guy'});
+  s.say('', '千夏は萩乃の袖をつかんで、扉の前で足を止めた。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['K', 550, 321]]}
+  });
+  s.say('萩乃', '奥の部屋、使えますか', {talk: true, focus: 'partner'});
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['F', 424, 390], ['K', 525, 352]],
+    flash: false
+  });
+  s.choice('管理室の扉を開ける前に', [
+    ['奥で話す', 8],
+    ['誠一を廊下に呼ぶ', 8, 'hall'],
+    ['お父さんに引き渡す', 7]
+  ]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 08.07 緒方 萩乃　数日後・管理室
+Scenario.define({
+  person: 8,
+  chapter: 7,
+  title: '数日後・管理室',
+  loc: '数日後　管理室',
+  map: 'desk',
+  actors: 'H,292,369 guy,574,384,104',
+  route: -1,
+  stage: '8.7',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '誠一が泣いて礼を言う。', {talk: false, focus: 'wide'});
+  s.say('', '千夏を連れて帰る。', {talk: false, focus: 'wide'});
+  s.say('', '数日後、また誠一が来る。', {talk: false, focus: 'wide'});
+  s.say('', '娘が、また……', {talk: false, focus: 'wide'});
+  s.say('', '同じ向きに靴を置いても水面には壁しかない。', {talk: false, focus: 'wide'});
+  s.say('', '千夏は戻らない。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 08.08 緒方 萩乃　待合の外
+Scenario.define({
+  person: 8,
+  chapter: 8,
+  title: '待合の外',
+  loc: 'ひなた湯　待合と奥の部屋',
+  map: 'm38',
+  actors: 'guy-,198,398,104 H-,386,411 F,574,384 K-,668,362,74',
+  cue: null,
+  stage: '8.8',
+  history: {
+    removed: [1, 6, 12, 14, 19],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['guy', 165, 294], ['H', 292, 329]],
+    flash: false
+  });
+  s.jump('hallYes', 'hall');
+  s.say('', '萩乃が廊下で誠一を止めた。千夏と奥の部屋に入り、扉を閉める。', {talk: false, focus: 'wide'});
+  s.choice('千夏が袖を握っている。', [['隣に座る']]);
+  s.say('千夏', 'お父さんにたたかれた', {talk: true, focus: 'K'});
+  s.jump('hallEnd');
+  s.label('hallYes');
+  s.say('', '誠一が追ってくる。萩乃が千夏と奥の部屋に入った。', {talk: false, focus: 'wide'});
+  s.choice('誠一が扉に手を掛けた。', [['廊下で引き止める']]);
+  s.say('悠介', 'あのあざ、どうしたんですか。どうしてあんなに、あなたを怖がってるんですか', {talk: true, focus: 'lead'});
+  s.say('萩乃', '千夏ちゃんに聞いたわ。「お父さんにたたかれた」って', {talk: true, focus: 'partner'});
+  s.label('hallEnd');
+  s.say('', '警察と児童相談所が来る。', {talk: false, focus: 'wide'});
+  s.say('', '廊下で誠一の声が遠ざかる。', {talk: false, focus: 'wide'});
+  s.say('千夏', '美代ちゃん、夜になると、すごく泣くの', {talk: true, focus: 'K'});
+  s.say('', '千夏に夜の話を聞く。', {talk: false, focus: 'wide'});
+  s.say('', '毎晩、一族が美代の命を吸っている。', {talk: false, focus: 'wide'});
+  s.say('', '蓮池の地図を開くと、水車の裏口に印がつく。', {talk: false, focus: 'wide'});
+  s.say('千夏', '私、ここに隠れてたの', {talk: true, focus: 'K'});
+  s.say('', 'まだ日が高い。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 08.09 緒方 萩乃　日暮れ前・水車小屋
+Scenario.define({
+  person: 8,
+  chapter: 9,
+  title: '日暮れ前・水車小屋',
+  loc: '日暮れ前　水車小屋',
+  map: 'm22.s',
+  actors: 'F,292,369 H+,386,411 pin,198,154',
+  cue: ['裏へ回る', '千夏に教わった裏口から入る'],
+  stage: '8.9',
+  history: {removed: [3], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '水車の裏へ回る。', {talk: false, focus: 'wide'});
+  s.say('', '正面の舟には乗らない。', {talk: false, focus: 'wide'});
+  s.choice('千夏に教わった裏口から入る', [['裏へ回る']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 08.10 緒方 萩乃　河童の長
+Scenario.define({
+  person: 8,
+  chapter: 10,
+  title: '河童の長',
+  loc: '河童の御殿',
+  map: 'm21.red',
+  actors: 'P,292,369,120 kappa*,668,362,186 kappa,762,397,104',
+  cue: ['!河童の長/水の腕', '河童の長'],
+  route: 14,
+  stage: '8.10',
+  history: {
+    removed: [11],
+    dropped: [2, 4, 5, 7, 8]
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '千夏に教わった裏口から萩乃と美代が抜け出す。', {talk: false, focus: 'wide'});
+  s.battle({
+    id: '8.10',
+    foes: [['kappa', '河童の長', 60, 7, '水の腕']],
+    excluded: []
+  });
+  s.move(590, {
+    focus: 'wide',
+    foe: 'kappa',
+    music: 'town',
+    takeDown: true
+  });
+  s.say('', '二人の姿が水車の向こうに消えた。悠介が御殿に火を放つ。', {talk: false, focus: 'wide'});
+  s.say('美代', 'どうしてここが？', {talk: true, focus: 'lil'});
+  s.say('萩乃', '千夏ちゃんが教えてくれたの。', {talk: true, focus: 'partner'});
+  s.say('美代', '……私、千夏ちゃんに会ってもいい？', {talk: true, focus: 'lil'});
+  s.say('萩乃', '聞いてくるね', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 08.11 緒方 萩乃　杉浦家・玄関
+Scenario.define({
+  person: 8,
+  chapter: 11,
+  title: '杉浦家・玄関',
+  loc: '杉浦家　玄関',
+  map: 'f2',
+  actors: 'H,104,353 F,198,398 lil-,386,411,74 gran,574,384,104',
+  stage: '8.11',
+  history: {removed: [5], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '誠一には千夏を見つけられなかったと伝える。', {talk: false, focus: 'wide'});
+  s.say('', '杉浦家の戸の前で美代を待つ。', {talk: false, focus: 'wide'});
+  s.say('', '美代が自分で戸を開ける。', {talk: false, focus: 'wide'});
+  s.say('', '「ただいま」千代は娘の前で泣き崩れ、何度も謝る。', {talk: false, focus: 'wide'});
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['lil', 496, 398]],
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 08.12 緒方 萩乃　数日後・管理室・美代
+Scenario.define({
+  person: 8,
+  chapter: 12,
+  title: '数日後・管理室・美代',
+  loc: '数日後　管理室',
+  map: 'desk',
+  actors: 'H,292,369 lil,574,384,74',
+  stage: '8.12',
+  history: {removed: [1, 6, 8], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('美代', '今日も、あそこの格子、上げに行ってたの？', {talk: true, focus: 'lil'});
+  s.choice('水路　曲がったバールが二本', [['美代のあとを追う', null, null]]);
+  s.say('美代', '朝、ごみを出す時、ここから出るの', {talk: true, focus: 'lil'});
+  s.choice('水車の裏', [['石を一つ外す', null, null]]);
+  s.say('萩乃', '美代ちゃん、あの日もここ、開いたの？', {talk: true, focus: 'partner'});
+  s.say('美代', '私が行く。こっち、足がつくから', {talk: true, focus: 'lil'});
+  s.say('', '御殿は空。', {talk: false, focus: 'wide'});
+  s.say('', '河童を追ってゴミ捨て場に下りる。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 08.13 緒方 萩乃　御殿・ゴミ捨て場
+Scenario.define({
+  person: 8,
+  chapter: 13,
+  title: '御殿・ゴミ捨て場',
+  loc: '御殿　ゴミ捨て場',
+  map: 'm31.d',
+  actors: 'H,292,369 K^,480,354,74 kappa,668,362,133',
+  cue: ['近づく', '捨てられた千夏を見つけた'],
+  route: -1,
+  stage: '8.13',
+  history: {removed: [2, 5], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '捨てられた荷物の間に、小さな靴が片方だけ見えている。', {talk: false, focus: 'wide'});
+  s.choice('捨てられた千夏を見つけた', [['近づく']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('悠介', '千夏ちゃん！', {talk: true, focus: 'lead'});
+  s.say('', '悠介の背後から、水をかく音がした。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が立ち上がった。御殿も、追ってきた河童たちも、炎にのまれる。', {talk: false, focus: 'wide'});
+  s.move(640, {
+    focus: 'kappa',
+    attack: true,
+    foe: 'kappa',
+    ranged: true,
+    sound: 'fire',
+    flash: true
+  });
+  s.move(940, {
+    focus: 'wide',
+    takeDown: true,
+    foe: 'kappa'
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 08.14 緒方 萩乃　二人で過ごす
+Scenario.define({
+  person: 8,
+  chapter: 14,
+  title: '二人で過ごす',
+  loc: '朝　向かいの窓',
+  map: 'm38',
+  actors: 'H,292,369 F-,574,384',
+  date: [
+    '明日の朝は手を振ります',
+    '「私も。水やりの時間、合わせましょうね」',
+    '水当番を曜日で分け、二人の窓に同じ色の札を下げる。'
+  ],
+  stage: '8.14',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('萩乃', '夫には言えませんね。毎朝、向かいの窓が開くのを待っているなんて', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['明日の朝は手を振ります', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「私も。水やりの時間、合わせましょうね」', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '水当番を曜日で分け、二人の窓に同じ色の札を下げる。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

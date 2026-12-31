@@ -1,0 +1,1651 @@
+// @heroine
+{
+  "person": 4,
+  "book": {
+    "title": "殺人鬼から生き延びた少女",
+    "entry": {
+      "departure": 1200,
+      "fusion": true,
+      "requiresPartner": true,
+      "ability": "透明化"
+    },
+    "request": {
+      "target": "alien",
+      "quest": "夜空の訪問者",
+      "ask": "夜ごと噴水の水が空に吸い上げられるの。宇宙人に、もうやめるよう言ってくださらない？",
+      "thanks": "やっぱり円盤だったのね。今夜から星を静かに見られるわ。",
+      "date": "「星の名前なら何百と知ってるのに、あなたの前に立つと一つも出てこないの」",
+      "answer": "僕のことだけ考えていて",
+      "end": "「今、それを白状したつもりよ」紫乃が横目で笑った。"
+    },
+    "home": {
+      "craft": 5,
+      "object": "星座早見盤",
+      "work": "星図の清書",
+      "result": "手描きの星図に、今夜の月の軌道が加わった。",
+      "dish": "星形にんじんのカレー",
+      "wake": 730,
+      "morning": 945,
+      "noon": 1130,
+      "afternoon": 1530,
+      "evening": 1815,
+      "sleep": 2340,
+      "am": "desk",
+      "pm": 2,
+      "amText": "天体写真の整理",
+      "pmText": "月の出を下見",
+      "workLine": "星の位置を鉛筆で写すの。次に晴れたとき、前と少し違っていたら、それが惑星よ。"
+    }
+  },
+  "settings": {
+    "messages": {
+      "events": {
+        "episodeOption": {
+          "dialog": "史郎が戻ってから再開しよう。"
+        }
+      },
+      "games": {
+        "seats": {
+          "ask": "通学帽をかぶった悠介の席は？",
+          "ask2": "紫乃はどの席に座る？",
+          "ask3": "この並びで撮影する？",
+          "ask4": "紫乃",
+          "ask5": "空席",
+          "text": "見本　紫乃・空・悠介・空　時計　３ ← → ９",
+          "text2": "いまの部屋　時計　９ ← → ３",
+          "text3": "　残り ",
+          "text4": " 回",
+          "ask6": "見本を確認中",
+          "ask7": "１　紫乃",
+          "ask8": "２　空席",
+          "ask9": "３　悠介",
+          "ask10": "４　空席",
+          "opt": "いまの部屋",
+          "opt2": "席 ",
+          "opt3": "撮影",
+          "opt4": "天井が落ちた。座席を選ぶ直前からやり直す。",
+          "opt5": "紫乃「悠介君。そっちの写真、３はどっちにある？」",
+          "opt6": "✕　天井が一段下がった。",
+          "opt7": "見本",
+          "opt8": "座り直す"
+        }
+      },
+      "trials": {
+        "negative": {
+          "reveals": "新聞の範囲",
+          "reveals2": "白い星",
+          "reveals3": "星のついた袖",
+          "reveals4": "母の顔",
+          "reveals5": "開いた鉄扉",
+          "replies": "新聞と同じね。右が切れてる",
+          "replies2": "この星、額の裏にあった……",
+          "replies3": "お母さんのブラウスだわ",
+          "replies4": "もう少し右も見せて。戸は？",
+          "detail": "片手で戸を押さえている。",
+          "detail2": "鉄扉は閉じ、母の姿が消えた。",
+          "msg": "透写台",
+          "msg2": "第 ",
+          "msg3": " コマ",
+          "msg4": "全 3 コマ",
+          "text": "左端を少女の両手に合わせた。右の枠を動かせる。",
+          "act": "一コマ送る",
+          "act2": "戻す",
+          "act3": "枠を広げる",
+          "act4": "紫乃に見せる",
+          "act5": "紫乃「このとき、私の手は？」",
+          "act6": "紫乃「",
+          "act7": "ここまでは覚えてる",
+          "act8": "手を放した瞬間に落ちたのかもしれない",
+          "act9": "両手も入れる",
+          "act10": "母だけを拡大"
+        },
+        "screen": {
+          "msg": "天井が下りている。検査鏡で二人の顔を確かめる。",
+          "msg2": "残り ",
+          "msg3": " 手",
+          "msg4": "悠介　透明",
+          "msg5": "紫乃",
+          "act": "紫乃に変装する",
+          "act2": "仕切りを外す",
+          "move": "透明になる",
+          "move2": "検査鏡「人がいません」",
+          "act3": "姿を戻す",
+          "act4": "そのまま撮る",
+          "next": "天井が落ちた。撮影台からやり直す。",
+          "act5": "人がいません。悠介側の出口が開かない。",
+          "act6": "顔が異なる。どちらの戸も開かない。"
+        },
+        "draw": {
+          "text": "開いた鉄扉",
+          "text2": "片手は扉",
+          "text3": "両手は巡査の胸"
+        }
+      }
+    }
+  }
+}
+
+// @scene 04.01 久野 紫乃　久野家・星見部屋
+Scenario.define({
+  person: 4,
+  chapter: 1,
+  title: '久野家・星見部屋',
+  loc: '久野家　星見部屋',
+  map: 'i3',
+  actors: 'H,315,365 F-,655,376 o20!,482,348,131',
+  cue: ['調べる', '机に広げた七海のアルバム'],
+  stage: '4.1',
+  history: {
+    removed: [6, 8, 10, 12, 21, 26],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '１号棟202号室。', {talk: false, focus: 'wide'});
+  s.say('', '玄関で紫乃が「どうぞ。今ここ、私しかいないから。主人は船、娘は寮」。', {talk: false, focus: 'wide'});
+  s.say('', '望遠鏡のそばで「壁の写真を見る」。', {talk: false, focus: 'wide'});
+  s.say('', '星雲、月、南の海の星空。', {talk: false, focus: 'wide'});
+  s.say('', '最後の一枚を開くと、右下に指先が一本だけ入っている。', {talk: false, focus: 'wide'});
+  s.say('悠介', 'これ、指が入っちゃってますよ', {talk: true, focus: 'lead'});
+  s.say('紫乃', 'ああ、それ主人が撮ったやつ', {talk: true, focus: 'partner'});
+  s.say('悠介', 'よく分かりますね', {talk: true, focus: 'lead'});
+  s.say('紫乃', 'わざと入れてるのよ。どれが自分の撮った写真か、私がすぐ分かるようにって', {talk: true, focus: 'partner'});
+  s.say('紫乃', '主人は測量船の航海士でね。一年のほとんどが海の上。結婚してから、', {talk: true, focus: 'partner'});
+  s.say('紫乃', '南の海から送ってくるのはこんなのばっかり', {talk: true, focus: 'partner'});
+  s.say('', '机で「アルバムをめくる」。', {talk: false, focus: 'wide'});
+  s.say('', '最初の一枚は赤ん坊の七海を抱いた紫乃。', {talk: false, focus: 'wide'});
+  s.say('', '次の頁から、高専の寮へ入る日まで七海が大きくなっていく。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '帰ってくるたび、一緒に星を撮りに行くのよ', {talk: true, focus: 'partner'});
+  s.say('', '二人が揃って写っているのは最初の一枚だけだ。', {talk: false, focus: 'wide'});
+  s.choice('机に広げた七海のアルバム', [['調べる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.say('', 'そこへ七海から電話がかかってくる。', {talk: false, focus: 'wide'});
+  s.say('', '七海『お母さん、卒業式来られる？', {talk: false, focus: 'wide'});
+  s.say('紫乃', '行くわよ。いいカメラ持っていくから', {talk: true, focus: 'partner'});
+  s.say('', '七海『今度は一緒に撮ろうよ』', {talk: false, focus: 'wide'});
+  s.say('紫乃', '……考えとく', {talk: true, focus: 'partner'});
+  s.say('', '電話を切った紫乃は、悠介がまだアルバムを開いているのに気づいて笑う。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '撮られるの、苦手なのよ。昔から', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.02 久野 紫乃　見学廊・写真展
+Scenario.define({
+  person: 4,
+  chapter: 2,
+  title: '見学廊・写真展',
+  loc: '見学廊　写真展',
+  map: 'm10',
+  actors: 'H,231,394 cop,662,336,110 p10,527,373,109 F-,823,381',
+  cue: ['話す', '展示を手伝う大庭巡査部長'],
+  stage: '4.2',
+  history: {
+    removed: [12, 15, 17, 19, 21, 23],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '数日後。', {talk: false, focus: 'wide'});
+  s.say('', '団地の創立五十周年を記念して、地下の浄水設備に併設された見学廊で「ひなた団地の五十年」', {talk: false, focus: 'wide'});
+  s.say('', 'という写真展が開かれることになった。', {talk: false, focus: 'wide'});
+  s.say('', '団地の建設風景、商店街の祭り、まだ苗木だった桜の下での集合写真。', {talk: false, focus: 'wide'});
+  s.say('', '悠介は悠介の仕事で展示用のパネルを運んでいる。', {talk: false, focus: 'wide'});
+  s.say('', '展示を取り仕切る白井は、近所で写真館を営む老人だ。', {talk: false, focus: 'wide'});
+  s.say('', '若い頃は隣町の地方新聞社でカメラマンをしていた。', {talk: false, focus: 'wide'});
+  s.say('', '実演用の暗室を設営している白井に、澪が展示物の搬入表を預かっておくと声を掛ける。', {talk: false, focus: 'wide'});
+  s.say('', 'もう一人、制服姿で脚立を運んでいるのが大庭巡査部長だ。', {talk: false, focus: 'wide'});
+  s.say('', '長年この地域を担当し、子供たちには「大庭のおじちゃん」と呼ばれている。', {talk: false, focus: 'wide'});
+  s.say('', 'もうすぐ定年を迎える。', {talk: false, focus: 'wide'});
+  s.choice('展示を手伝う大庭巡査部長', [['話す']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('大庭', 'いやあ、助かるよ。さすがにこの歳になると、腰がねえ', {talk: true, focus: 'cop'});
+  s.say('悠介', 'そっちも運びますよ', {talk: true, focus: 'lead'});
+  s.say('大庭', '頼むよ。明日には久野さんも来るからね', {talk: true, focus: 'cop'});
+  s.say('悠介', '久野さん？', {talk: true, focus: 'lead'});
+  s.say('大庭', 'あの人が刑事になったのは、まあ、私にも少しばかり関係があってね', {talk: true, focus: 'cop'});
+  s.say('', '大庭は嬉しそうに笑った。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.03 久野 紫乃　浄水設備・見学廊
+Scenario.define({
+  person: 4,
+  chapter: 3,
+  title: '浄水設備・見学廊',
+  loc: '浄水設備　見学廊',
+  map: 'm19',
+  actors: 'H,285,407 F-!,622,361 o21,340,375,60',
+  cue: ['渡す', '紫乃に封筒を届ける'],
+  stage: '4.3',
+  history: {removed: [4, 25], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '写真展の前日、午後八時。', {talk: false, focus: 'wide'});
+  s.say('', '２号棟の管理室にいる悠介のもとへ、大家の三浦澪から電話が入る。', {talk: false, focus: 'wide'});
+  s.say('', '澪『悠介君、ちょっとお願いしてもいい？', {talk: false, focus: 'wide'});
+  s.say('悠介', 'はい', {talk: true, focus: 'lead'});
+  s.say('', '澪『写真屋の白井さんが亡くなったの』', {talk: false, focus: 'wide'});
+  s.say('悠介', '……えっ？', {
+    talk: true,
+    focus: 'lead',
+    direction: {bubble: ['H', 'confusion']}
+  });
+  s.say('', '澪『殺されたらしいのよ。', {talk: false, focus: 'wide'});
+  s.say('', 'それを聞いた久野さんが、急に写真展の会場へ行っちゃって』', {talk: false, focus: 'wide'});
+  s.say('', '紫乃はさっきまで澪と一緒に、展示に使う資料を確認していたという。', {talk: false, focus: 'wide'});
+  s.say('', '電話で白井の死を知らされると、資料を置いたまま飛び出していった。', {talk: false, focus: 'wide'});
+  s.say('', '澪『白井さんから預かってるものがあるの。', {talk: false, focus: 'wide'});
+  s.say('', '久野さんに届けてもらえる？', {talk: false, focus: 'wide'});
+  s.say('', 'それと、できればしばらく一緒にいてあげて。', {talk: false, focus: 'wide'});
+  s.say('', 'あの人、様子がおかしかったから』', {talk: false, focus: 'wide'});
+  s.say('', '澪から封筒を受け取る。', {talk: false, focus: 'wide'});
+  s.say('', '中には機材の搬入表と、展示の最後の一枚に添える予定だった古い新聞の切り抜きが入っている。', {talk: false, focus: 'wide'});
+  s.say('', '連続監禁殺人事件 少女を無事救出', {talk: false, focus: 'wide'});
+  s.say('', '紙面を開く。', {talk: false, focus: 'wide'});
+  s.say('', '泣いている少女を抱き上げた若い巡査。', {talk: false, focus: 'wide'});
+  s.say('', '二十八年前の記事だ。', {talk: false, focus: 'wide'});
+  s.say('', '撮影は白井。', {talk: false, focus: 'wide'});
+  s.say('', '印刷されている写真は少女と巡査のところで切れている。', {talk: false, focus: 'wide'});
+  s.say('', '封筒を持って、浄水設備の見学廊にいる紫乃を訪ねる。', {talk: false, focus: 'wide'});
+  s.choice('紫乃に封筒を届ける', [['渡す']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.04 久野 紫乃　写真展・新聞の切り抜き
+Scenario.define({
+  person: 4,
+  chapter: 4,
+  title: '写真展・新聞の切り抜き',
+  loc: '写真展　新聞の切り抜き',
+  map: 'm10',
+  actors: 'H,304,358 F-,531,335 o18!,424,340,86',
+  cue: ['渡す', '二十八年前の新聞を紫乃に見せる'],
+  stage: '4.4',
+  history: {
+    removed: [7, 13, 19, 22, 24, 26, 28, 34, 36, 38],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '悠介が会場に着くと、紫乃と大庭がいた。', {talk: false, focus: 'wide'});
+  s.say('', '白井の死で写真展は延期になり、大庭が展示用の幕を取り外している。', {talk: false, focus: 'wide'});
+  s.say('', '脚立から下りてきた大庭に話しかける。', {talk: false, focus: 'wide'});
+  s.say('大庭', '懐かしいねえ、その写真', {talk: true, focus: 'cop'});
+  s.say('', '大庭は紫乃の方を見た。', {talk: false, focus: 'wide'});
+  s.say('大庭', 'この子がね、今じゃ立派な刑事だよ', {talk: true, focus: 'cop'});
+  s.say('悠介', '……この女の子、久野さんなんですか？', {talk: true, focus: 'lead'});
+  s.say('大庭', 'そうだとも。明日ここで、もう一度二人で写真を撮ってもらうはずだったんだがねえ', {talk: true, focus: 'cop'});
+  s.say('', '大庭が紫乃の隣、新聞の巡査と同じ側に一歩寄る。', {talk: false, focus: 'wide'});
+  s.say('', '紫乃はその分だけ離れる。', {talk: false, focus: 'wide'});
+  s.say('大庭', 'このときと同じ格好でね', {talk: true, focus: 'cop'});
+  s.say('紫乃', 'その話は、お断りしたはずです', {talk: true, focus: 'partner'});
+  s.say('', '紫乃は大庭の方を見ようともしない。', {talk: false, focus: 'wide'});
+  s.say('', '気まずい沈黙のあと、大庭は脚立を畳んで搬出口へ消えた。', {talk: false, focus: 'wide'});
+  s.say('', '悠介は紫乃に新聞を渡す。', {talk: false, focus: 'wide'});
+  s.say('', '紫乃はしばらく黙って写真を眺めていた。', {talk: false, focus: 'wide'});
+  s.choice('二十八年前の新聞を紫乃に見せる', [['渡す']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('紫乃', 'ねえ、悠介君', {talk: true, focus: 'partner'});
+  s.say('悠介', 'はい', {talk: true, focus: 'lead'});
+  s.say('紫乃', 'この写真、私がお巡りさんにしがみついてるように見える？', {talk: true, focus: 'partner'});
+  s.say('悠介', '……違うんですか？', {talk: true, focus: 'lead'});
+  s.say('', '新聞をもう一度開く。', {talk: false, focus: 'wide'});
+  s.say('', '今度は少女の両手まで寄る。', {talk: false, focus: 'wide'});
+  s.say('', '巡査の胸に両方の手のひらが当たっている。', {talk: false, focus: 'wide'});
+  s.say('', '紫乃が話し出すまで、その一枚のまま待つ。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '押してるのよ', {talk: true, focus: 'partner'});
+  s.say('悠介', '押してる？', {talk: true, focus: 'lead'});
+  s.say('紫乃', 'お母さんのところへ戻りたくて', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.05 久野 紫乃　二十八年前・撮影室
+Scenario.define({
+  person: 4,
+  chapter: 5,
+  title: '二十八年前・撮影室',
+  loc: '二十八年前　撮影室',
+  map: 'm13.past',
+  actors: 'seats,0,360 lil-,396,357,82 W-,704,367',
+  stage: '4.5',
+  history: {
+    removed: [4, 17, 19, 21, 24, 27, 29],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '紫乃が新聞の下の方に載っている、前の二件の記事を指す。', {talk: false, focus: 'wide'});
+  s.say('', '当時、隣町では何者かが人をさらい、窓のない部屋に閉じ込める事件が続いていた。', {talk: false, focus: 'wide'});
+  s.say('', '最初の事件で二人、次の事件で三人が亡くなった。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '三件目が、私とお母さん。私、十二だった', {talk: true, focus: 'partner'});
+  s.say('', '新聞の少女を残し、周囲を暗くする。', {talk: false, focus: 'wide'});
+  s.say('', '「二十八年前 隣町」。', {talk: false, focus: 'wide'});
+  s.say('', '灯りがつくと、同じ少女が母の隣にいる。', {talk: false, focus: 'wide'});
+  s.say('', '部屋には椅子や机、時計、人形、カメラが置いてある。', {talk: false, focus: 'wide'});
+  s.say('', '母親の手元には一枚の見本写真。', {talk: false, focus: 'wide'});
+  s.say('', '天井のスピーカーから男の声がする。', {talk: false, focus: 'wide'});
+  s.say('', '男『見本と同じ写真を撮ってください』', {talk: false, focus: 'wide'});
+  s.say('', '大きなバツ。', {talk: false, focus: 'wide'});
+  s.say('', '母が椅子を動かして撮り直す。', {talk: false, focus: 'wide'});
+  s.say('', 'またバツ。', {talk: false, focus: 'wide'});
+  s.say('', '次の一枚では母はもう立てず、椅子の横に膝をついている。', {talk: false, focus: 'wide'});
+  s.say('母', '紫乃、そっちの椅子に座って', {talk: true, focus: 'W'});
+  s.say('紫乃', 'もうやだあ……', {talk: true, focus: 'partner'});
+  s.say('母', '大丈夫。お母さん、分かったから', {talk: true, focus: 'W'});
+  s.say('', '母親は紫乃を椅子に座らせる。', {talk: false, focus: 'wide'});
+  s.say('母', 'ほら、帽子曲がってる', {talk: true, focus: 'W'});
+  s.say('', '母親が紫乃の黄色い通学帽を直す。', {talk: false, focus: 'wide'});
+  s.say('紫乃', 'お母さんもこっち来てよ……', {talk: true, focus: 'partner'});
+  s.say('母', 'うん。すぐ隣にいるからね', {talk: true, focus: 'W'});
+  s.say('', 'シャッター音。', {talk: false, focus: 'wide'});
+  s.say('', 'さっきバツがついた位置に、今度は赤い二重丸。', {talk: false, focus: 'wide'});
+  s.say('', '右下を大きく見せる。', {talk: false, focus: 'wide'});
+  s.say('', '内側の丸から耳が二つ出ている。', {talk: false, focus: 'wide'});
+  s.say('', 'それと同時に天井が止まり、出口の重い鉄扉が上がった。', {talk: false, focus: 'wide'});
+  s.say('母', 'ほら！ 開いた！', {talk: true, focus: 'W'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.06 久野 紫乃　二十八年前・鉄扉
+Scenario.define({
+  person: 4,
+  chapter: 6,
+  title: '二十八年前・鉄扉',
+  loc: '二十八年前　鉄扉',
+  map: 'm13.past',
+  actors: 'W,431,255,84 lil-,520,375,78 cop,782,391,122',
+  stage: '4.6',
+  history: {removed: [2, 4, 10, 13], dropped: []},
+  staging: {groups: [['lil', 'hand']]}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '先に外へ出た紫乃は、少し離れたところに制服姿の警察官を見つける。', {talk: false, focus: 'wide'});
+  s.say('紫乃', 'お母さん！ お巡りさんいるよ！', {talk: true, focus: 'partner'});
+  s.say('母', '呼んできて！ あっ、紫乃、ちょっとだけその戸を押さえててね。お母さんもすぐ行くから！', {talk: true, focus: 'W'});
+  s.say('', '鉄扉に寄る。', {talk: false, focus: 'wide'});
+  s.choice('お母さんがまだ中にいる。', [['戸を押さえる']]);
+  s.move(560, {
+    move: [
+      ['lil', 483, 348, 'lil-'],
+      ['hand', 474, 291, 'ret', 35]
+    ],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.choice('片手で戸を支えたまま、もう一方の手を上げる。', [['巡査を呼ぶ']]);
+  s.say('紫乃', 'お巡りさーん！', {talk: true, focus: 'partner'});
+  s.say('', '巡査が駆け寄ってくる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['cop', 598, 366]]}
+  });
+  s.say('紫乃', '中にお母さんがいるの！ 助けて！', {talk: true, focus: 'partner'});
+  s.say('', '巡査が紫乃を抱き上げたところで、手の小窓が消える。', {talk: false, focus: 'wide'});
+  s.move(560, {
+    move: [
+      ['hand', null],
+      ['cop', 570, 369],
+      ['lil', 513, 333]
+    ],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.say('紫乃', 'お母さん！', {talk: true, focus: 'partner'});
+  s.say('', '少女が巡査の胸を両手で押す。', {talk: false, focus: 'wide'});
+  s.say('', 'シャッター音で静止。', {talk: false, focus: 'wide'});
+  s.say('', '白井の撮った新聞の写真に替わる。', {talk: false, focus: 'wide'});
+  s.say('', '紙面を下へ送る。', {talk: false, focus: 'wide'});
+  s.say('', '母親は室内で死亡。七人のうち生還したのは少女一人。犯人は逃走。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.07 久野 紫乃　見学廊
+Scenario.define({
+  person: 4,
+  chapter: 7,
+  title: '見学廊',
+  loc: '見学廊',
+  map: 'm19',
+  actors: 'H,311,355 F-,519,349',
+  stage: '4.7',
+  history: {
+    removed: [4, 6, 8, 14, 17, 19],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '見学廊。', {talk: false, focus: 'wide'});
+  s.say('', '幕を外したままの展示台。', {talk: false, focus: 'wide'});
+  s.say('', '紫乃が新聞を畳む。', {talk: false, focus: 'wide'});
+  s.say('紫乃', 'お母さん、最後の問題、ちゃんと解いたのよ', {talk: true, focus: 'partner'});
+  s.say('悠介', '……', {talk: true, focus: 'lead'});
+  s.say('紫乃', '私があの戸を押さえてさえいれば、お母さんも出られたの', {talk: true, focus: 'partner'});
+  s.say('紫乃', 'ほんのちょっとでよかったのにね', {talk: true, focus: 'partner'});
+  s.say('紫乃', 'あのあと何度も夢に見た。お母さんの声がして、私の手が離れて、ドンって。カメラを向けられると、', {talk: true, focus: 'partner'});
+  s.say('紫乃', 'あの部屋にいるみたいで息ができなくなるの', {talk: true, focus: 'partner'});
+  s.say('紫乃', 'どうにかしたくて、自分でカメラを持ってみたの。人を撮るのも怖かったから、最初は夜、空に向けて', {talk: true, focus: 'partner'});
+  s.say('悠介', 'それで、あの望遠鏡のところに……', {talk: true, focus: 'lead'});
+  s.say('', '紫乃がうなずく。', {
+    talk: false,
+    focus: 'wide',
+    direction: {pose: {F: 'nod'}}
+  });
+  s.say('紫乃', 'お母さんを殺した奴を、自分の手で捕まえたかったの。それで刑事になったんだけど。……もう二十八年よ', {talk: true, focus: 'partner'});
+  s.say('紫乃', 'それがね。昨日、白井さんから電話があったのよ', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.08 久野 紫乃　昨日の電話
+Scenario.define({
+  person: 4,
+  chapter: 8,
+  title: '昨日の電話',
+  loc: '昨日の電話',
+  map: 'm11.past',
+  actors: 'ins-,323,374 camera,493,317 o18,624,370,121',
+  stage: '4.8',
+  history: {removed: [1, 3], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('悠介', '白井さんが、どうして今になって？', {talk: true, focus: 'lead'});
+  s.say('紫乃', '展示用に大きく焼くからって、昔いた新聞社にネガを借りに行ったの。', {talk: true, focus: 'partner'});
+  s.say('紫乃', '新聞に入らなかった端まで見直したんだって', {talk: true, focus: 'partner'});
+  s.say('', '「昨日 久野家」。', {talk: false, focus: 'wide'});
+  s.say('', '机にアルバムのある星見部屋で、紫乃が電話を取る。', {talk: false, focus: 'wide'});
+  s.say('', '白井の側は声だけ。', {talk: false, focus: 'wide'});
+  s.say('', '白井『紫乃ちゃん。', {talk: false, focus: 'wide'});
+  s.say('', '君、昔、私に言ったよね。', {talk: false, focus: 'wide'});
+  s.say('', '自分が手を離したから戸が閉まったんだって』', {talk: false, focus: 'wide'});
+  s.say('', '紫乃『……はい』', {talk: false, focus: 'wide'});
+  s.say('', '白井『あのね。', {talk: false, focus: 'wide'});
+  s.say('', '今、昔の写真を見てるんだけどね』', {talk: false, focus: 'wide'});
+  s.say('', '白井『君が手を離したあとも、戸は開いてたよ』', {talk: false, focus: 'wide'});
+  s.say('', '紫乃『えっ？', {talk: false, focus: 'wide'});
+  s.say('', '白井『新聞に載らなかったところに、お母さんが写ってるんだ』', {talk: false, focus: 'wide'});
+  s.say('', '会場でその写真を見せてもらう約束をした。', {talk: false, focus: 'wide'});
+  s.say('', 'ところが今日、白井は殺された。', {talk: false, focus: 'wide'});
+  s.say('', '紫乃が澪のところから飛び出してきたのは、一刻も早く自分の目で確かめたかったからだ。', {talk: false, focus: 'wide'});
+  s.say('', '電話の声が切れ、今の見学廊に戻る。', {talk: false, focus: 'wide'});
+  s.say('', '奥へ歩く紫乃についていく。', {talk: false, focus: 'wide'});
+  s.say('', '最後の額を調べる。', {talk: false, focus: 'wide'});
+  s.say('', '白井が焼き直したはずの写真が入っていない。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.09 久野 紫乃　見学廊・写真を比較
+Scenario.define({
+  person: 4,
+  chapter: 9,
+  title: '見学廊・写真を比較',
+  loc: '見学廊　写真を比較',
+  map: 'm10',
+  actors: 'H,174,369 F-,800,387 blank,361,250,172,207 rabbit,405,305 blank,589,250,172,207 rabbit,635,305 ret,408,299,38 ret,636,299,38',
+  stage: '4.9',
+  history: {
+    removed: [1, 3, 15, 17, 21, 23],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('悠介', '白井さんは、どうやって亡くなったんですか？', {talk: true, focus: 'lead'});
+  s.say('紫乃', '写真館の撮影室で見つかったの', {talk: true, focus: 'partner'});
+  s.say('', '白井の店には、大人数の集合写真を撮るときに照明や背景幕の高さを調節できる、', {talk: false, focus: 'wide'});
+  s.say('', '大きな昇降式の鉄骨があった。', {talk: false, focus: 'wide'});
+  s.say('', '今夕、撮影室の床すれすれまでその鉄骨が下りていて、白井は下敷きになって亡くなっていた。', {talk: false, focus: 'wide'});
+  s.say('', '紫乃が同僚から届いた現場の画像を開く。', {talk: false, focus: 'wide'});
+  s.say('', '撮影室の外に一枚の写真が落ちていたという。', {talk: false, focus: 'wide'});
+  s.say('', '現場にあった見本と同じ姿勢で椅子に座った白井。', {talk: false, focus: 'wide'});
+  s.say('', '右下に、兎の耳がついた赤い二重丸。', {talk: false, focus: 'wide'});
+  s.say('', '二枚の右下を同じ大きさで並べる。', {talk: false, focus: 'wide'});
+  s.say('', 'まったく同じ兎だ。', {talk: false, focus: 'wide'});
+  s.say('紫乃', 'この兎のことは、警察は一度も公表してないの', {talk: true, focus: 'partner'});
+  s.say('悠介', 'じゃあ……', {talk: true, focus: 'lead'});
+  s.say('紫乃', '二十八年前の犯人が、また動き出した可能性がある', {talk: true, focus: 'partner'});
+  s.say('', '紫乃はもう一度、白井の写真を見た。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '白井さん、正解してるのよ', {talk: true, focus: 'partner'});
+  s.say('悠介', 'え？', {talk: true, focus: 'lead'});
+  s.say('紫乃', 'この兎は、正解したときにつく印なの。だから白井さんは、助かるはずだった', {talk: true, focus: 'partner'});
+  s.say('紫乃', 'お母さんのときも、そうだった', {talk: true, focus: 'partner'});
+  s.say('', '正解すれば助かるはずのゲームで、正解した人間が二人とも殺されている。', {talk: false, focus: 'wide'});
+  s.say('', '白井が残そうとした写真を探すことにする。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.10 久野 紫乃　見学廊・空の額縁
+Scenario.define({
+  person: 4,
+  chapter: 10,
+  title: '見学廊・空の額縁',
+  loc: '見学廊　空の額縁',
+  map: 'm10',
+  actors: 'blank,469,135,241,152 ret,562,183,27 pin,566,113 H+,461,352 F-,624,343 card,-200,259,144,69~切れ端　★ card,-380,259,144,69~母の袖　★',
+  cue: ['調べる', '裏板の隅に挟まった印画紙'],
+  stage: '4.10',
+  history: {removed: [10], dropped: []},
+  staging: {groups: [['card', 'card_2']]}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.move(510, {focus: 'ret', zoom: 1.36});
+  s.choice('裏板の隅に挟まった印画紙', [['調べる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.say('', '額の隅から印画紙を抜いた。', {talk: false, focus: 'wide'});
+  s.say('', '紺の布地に白い星。', {talk: false, focus: 'wide'});
+  s.say('', '紫乃が手帳の写真を開く。', {talk: false, focus: 'wide'});
+  s.choice('紫乃の手帳と印画紙の切れ端。', [['袖口を比べる']]);
+  s.move(560, {
+    move: [
+      ['card', 365, 259],
+      ['card_2', 585, 259]
+    ],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.say('', '母のブラウスにも同じ白い星。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '……本当に、ここまで持ってきてくれてたんだ', {talk: true, focus: 'partner'});
+  s.say('', '白井は母親の写った写真を実際に焼き、この額に入れていた。', {talk: false, focus: 'wide'});
+  s.say('', '誰かが中身を抜き取ったのだ。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.11 久野 紫乃　写真館・引き伸ばし機
+Scenario.define({
+  person: 4,
+  chapter: 11,
+  title: '写真館・引き伸ばし機',
+  loc: '写真館　引き伸ばし機',
+  map: 'm11',
+  actors: 'H,339,403 F-,515,395 pin,210,221',
+  cue: ['調べる', '白井が使っていた機材を確かめる'],
+  stage: '4.11',
+  history: {removed: [8, 10, 13], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '悠介は澪から預かった搬入表を開く。', {talk: false, focus: 'wide'});
+  s.say('', '会場の一角で昔の写真現像を実演するために、フィルムのネガを印画紙に拡大して焼き付ける「引き伸ばし', {talk: false, focus: 'wide'});
+  s.say('', '機」が運び込まれている。', {talk: false, focus: 'wide'});
+  s.say('', 'ところが実演台に機械がない。', {talk: false, focus: 'wide'});
+  s.say('', '澪に電話をする。', {talk: false, focus: 'wide'});
+  s.say('', '澪『白井さん、その機械だけは設定を変えないでくれって言ってたわよ。', {talk: false, focus: 'wide'});
+  s.say('', '久野さんが来たら、本人に見てもらいながら、もう一度焼き直すからって』', {talk: false, focus: 'wide'});
+  s.say('紫乃', '待って。ということは……', {talk: true, focus: 'partner'});
+  s.choice('白井が使っていた機材を確かめる', [['調べる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.say('悠介', 'ネガがまだ機械に入ってるかもしれない？', {talk: true, focus: 'lead'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.12 久野 紫乃　搬出口
+Scenario.define({
+  person: 4,
+  chapter: 12,
+  title: '搬出口',
+  loc: '搬出口',
+  map: 'm1',
+  actors: 'wheel,585,196 H,316,387 F,216,354 ret,596,247,41',
+  cue: ['照合する', '片側だけ二重の跡と搬入表を比べる'],
+  stage: '4.12',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '床に、実演台から搬出口へ続く台車の跡がある。', {talk: false, focus: 'wide'});
+  s.say('', '片側だけ二重の線。', {talk: false, focus: 'wide'});
+  s.say('', '搬入表の備考欄と照らし合わせると、引き伸ばし機を載せた台車だけが、', {talk: false, focus: 'wide'});
+  s.say('', '補修のため片方の車輪を二枚重ねにしてある。', {talk: false, focus: 'wide'});
+  s.move(510, {focus: 'wheel', zoom: 1.36});
+  s.choice('片側だけ二重の跡と搬入表を比べる', [['照合する']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.say('', '表の返却先は「地上駐車場・移動写真館」。', {talk: false, focus: 'wide'});
+  s.say('', '白井が昔、団地を巡回して家族写真を撮っていた古いトラックだ。', {talk: false, focus: 'wide'});
+  s.say('', '荷台には、その場で写真を現像するための暗室がある。', {talk: false, focus: 'wide'});
+  s.say('', '二人は地上へ向かう。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.13 久野 紫乃　移動写真館
+Scenario.define({
+  person: 4,
+  chapter: 13,
+  title: '移動写真館',
+  loc: '移動写真館',
+  map: 'm12',
+  actors: 'H,408,377 F-,495,377 pin,523,228',
+  cue: ['調べる', '透明なまま荷台へ回り込む'],
+  stage: '4.13',
+  history: {
+    removed: [6, 13, 15, 17, 21, 25, 28, 30, 32],
+    dropped: []
+  },
+  staging: {lanes: {H: -87}}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '駐車場の隅にトラックが停まっている。', {talk: false, focus: 'wide'});
+  s.say('', '紫乃は無線で車の位置を伝え、応援を要請する。', {talk: false, focus: 'wide'});
+  s.say('', 'ほかの仲間が同行していれば、地上への案内を頼む。', {talk: false, focus: 'wide'});
+  s.say('', '荷台から女性の悲鳴が上がった。', {talk: false, focus: 'wide'});
+  s.say('', '開けて！ お願い！ 誰か！', {talk: false, focus: 'wide'});
+  s.say('紫乃', '中に人がいる！', {talk: true, focus: 'partner'});
+  s.say('', 'もう天井が！ 早く！', {talk: false, focus: 'wide'});
+  s.say('', '後部扉の小窓から、椅子と天井に挟まれた女性の腕が見える。', {talk: false, focus: 'wide'});
+  s.say('', 'モーターが回り、女性の頭上の天井が下がり始める。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '下がって！', {talk: true, focus: 'partner'});
+  s.say('', '二人が物陰に入ると白い枠が消え、機械音が止まった。', {talk: false, focus: 'wide'});
+  s.say('悠介', '人の顔が映ると、天井が下がるんですね', {talk: true, focus: 'lead'});
+  s.say('紫乃', 'カメラを何とかしないと近づけないわ', {talk: true, focus: 'partner'});
+  s.say('悠介', 'ちょっと待ってください', {talk: true, focus: 'lead'});
+  s.choice('小窓のカメラが扉の前を映している。', [['透明になる']]);
+  s.move(560, {
+    move: [['H', 408, 377, 'H?']],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.say('紫乃', '……え？', {talk: true, focus: 'partner'});
+  s.say('', '紫乃は驚いて手を伸ばす。', {talk: false, focus: 'wide'});
+  s.say('', '見えない悠介の腕に触れる。', {talk: false, focus: 'wide'});
+  s.choice('透明なまま荷台へ回り込む', [['調べる']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'snap',
+    move: [['H', 630, 325, 'H?']],
+    flash: false
+  });
+  s.say('紫乃', 'いる……', {talk: true, focus: 'partner'});
+  s.say('悠介', 'いますよ', {talk: true, focus: 'lead'});
+  s.say('紫乃', '……よし。行って', {talk: true, focus: 'partner'});
+  s.choice('カメラの死角に入った。', [['布をかける']]);
+  s.move(560, {
+    move: [['pin', null], ['H', 612, 347, 'H']],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.choice('白い枠は出ていない。', [['後部扉を開ける']]);
+  s.say('紫乃', 'せーのっ！', {talk: true, focus: 'partner'});
+  s.say('', '異様に軽い。', {talk: false, focus: 'wide'});
+  s.say('', '床に転がったのは、展示用のマネキンだった。', {talk: false, focus: 'wide'});
+  s.say('', '足元のスピーカーから、さっきと同じ抑揚で声が流れる。', {talk: false, focus: 'wide'});
+  s.say('', '開けて！ お願い！ 誰か！', {talk: false, focus: 'wide'});
+  s.say('紫乃', '降りて！', {talk: true, focus: 'partner'});
+  s.say('', '二人が後ろを向くより早く扉が閉まり、トラックが発進した。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.14 久野 紫乃　移動写真館・暗室
+Scenario.define({
+  person: 4,
+  chapter: 14,
+  title: '移動写真館・暗室',
+  loc: '移動写真館　暗室',
+  map: 'm11',
+  actors: 'H+,454,388 F,298,375 o23!,466,210,80',
+  cue: ['調べる', '引き伸ばし機の金具を確かめる'],
+  stage: '4.14',
+  history: {removed: [11, 20], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '後部扉を破ろうとした悠介の前で、壁のモニターが点灯する。', {talk: false, focus: 'wide'});
+  s.say('', '椅子に縛られた大庭が映っている。', {talk: false, focus: 'wide'});
+  s.say('', '頭上には、さっき荷台で見たのと同じように上下する天井。', {talk: false, focus: 'wide'});
+  s.say('', '男『壁を壊したら、この人の部屋の天井を下ろします』', {talk: false, focus: 'wide'});
+  s.say('大庭', 'うっ……やめてくれ！', {talk: true, focus: 'cop'});
+  s.say('', '悠介が拳を下ろす。', {talk: false, focus: 'wide'});
+  s.say('', '天井が止まった。', {talk: false, focus: 'wide'});
+  s.say('', '男『紫乃ちゃん。', {talk: false, focus: 'wide'});
+  s.say('', 'お巡りさんも連れてきましたよ』', {talk: false, focus: 'wide'});
+  s.say('', '二十八年前、母と一緒に聞いた男の声だった。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '……あんたなの？', {talk: true, focus: 'partner'});
+  s.say('', '返事はない。', {talk: false, focus: 'wide'});
+  s.say('', '金属で囲まれた荷台では無線も通じない。', {talk: false, focus: 'wide'});
+  s.say('', '大庭の命がかかっている以上、悠介はもう一度扉を殴って試すわけにもいかない。', {talk: false, focus: 'wide'});
+  s.say('', '二重になった片輪の上に、探していた引き伸ばし機がある。', {talk: false, focus: 'wide'});
+  s.say('', 'フィルムを固定する金具を開くと、三コマの連続写真を含むネガが、', {talk: false, focus: 'wide'});
+  s.say('', '白井が焼き直しに備えて残したままの状態で出てくる。', {talk: false, focus: 'wide'});
+  s.say('', '紫乃が内ポケットにしまう。', {talk: false, focus: 'wide'});
+  s.choice('引き伸ばし機の金具を確かめる', [['調べる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.say('', '長い坂を上ってトラックが止まる。', {talk: false, focus: 'wide'});
+  s.say('', '荷台の奥が開いた。', {talk: false, focus: 'wide'});
+  s.say('', '車は建物の搬入口にぴたりと横付けされている。', {talk: false, focus: 'wide'});
+  s.say('', '向こうに四脚の椅子と一台のカメラが見える。', {talk: false, focus: 'wide'});
+  s.say('', '男『それでは、始めましょう』', {talk: false, focus: 'wide'});
+  s.say('', '二人は撮影室へ移る。', {talk: false, focus: 'wide'});
+  s.say('', '背後の鉄扉が閉じた。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.15 久野 紫乃　第一問・撮影見本
+Scenario.define({
+  person: 4,
+  chapter: 15,
+  title: '第一問・撮影見本',
+  loc: '第一問　撮影見本',
+  map: 'm13',
+  actors: 'seats,0,366 H,201,440 F-,732,441 rabbit,734,170',
+  cue: ['裏返す', '見本と実物で兎の耳が逆になっている'],
+  game: 'seats',
+  stage: '4.15',
+  history: {
+    removed: [5, 7, 9, 18, 21],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '窓のない部屋。', {talk: false, focus: 'wide'});
+  s.say('', '四脚の椅子。', {talk: false, focus: 'wide'});
+  s.say('', '壁掛け時計と片方の耳が欠けた木彫りの兎。', {talk: false, focus: 'wide'});
+  s.say('', '天井には押し潰された照明器具がいくつも食い込んでいる。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '……同じだ', {talk: true, focus: 'partner'});
+  s.say('悠介', '何がですか？', {talk: true, focus: 'lead'});
+  s.say('紫乃', '私とお母さんが閉じ込められた部屋と、まったく同じ', {talk: true, focus: 'partner'});
+  s.say('', '男『見本と同じ写真を撮ってください。', {talk: false, focus: 'wide'});
+  s.say('', '撮り直しは、天井がつかえるまで』', {talk: false, focus: 'wide'});
+  s.say('', 'カメラの側から見て左から一番、二番、三番、四番。', {talk: false, focus: 'wide'});
+  s.say('', '見本では一番に帽子なしの人、三番に黄色い通学帽の人が座り、二番と四番が空いている。', {talk: false, focus: 'wide'});
+  s.say('', '椅子に置かれた黄色い通学帽のひさしの裏には、ひらがなで「しの」。', {talk: false, focus: 'wide'});
+  s.say('', '紫乃は帽子から手を引っ込めた。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が代わりに拾う。', {
+    talk: false,
+    focus: 'wide',
+    direction: {gesture: ['H', 'inspectGround']}
+  });
+  s.say('悠介', 'じゃあ、僕がこっちですね', {talk: true, focus: 'lead'});
+  s.say('', '悠介は見るからに小さな通学帽を頭に載せる。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '……似合ってるわよ', {talk: true, focus: 'partner'});
+  s.say('', '見本の時計は左が３、右が９。', {talk: false, focus: 'wide'});
+  s.say('', '木彫りの兎も、見本では向かって右耳が欠けているのに、実物は左耳が欠けている。', {talk: false, focus: 'wide'});
+  s.task('seats');
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: true
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.16 久野 紫乃　第一問・撮影席
+Scenario.define({
+  person: 4,
+  chapter: 16,
+  title: '第一問・撮影席',
+  loc: '第一問　撮影席',
+  map: 'm13',
+  actors: 'seats,0,370 H,394,370 F-,705,373 camera,526,461 tag,400,202~黄色い帽子',
+  cue: ['撮影する', '二番に悠介、四番に紫乃を座らせた'],
+  stage: '4.16',
+  history: {
+    removed: [1, 7, 9, 11, 13],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.choice('二番に悠介、四番に紫乃を座らせた', [['撮影する']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'snap',
+    move: [['F', 704, 361], ['H', 390, 361]],
+    flash: true
+  });
+  s.say('', '右下に兎の二重丸がついた写真が出てくる。天井が止まり、出口が開いた。', {talk: false, focus: 'wide'});
+  s.say('', '二番には黄色い帽子をかぶった自分、四番には母。', {talk: false, focus: 'wide'});
+  s.say('', '今、自分が座っていたのは、あの日の母の席だった。', {talk: false, focus: 'wide'});
+  s.say('悠介', '行きましょう', {talk: true, focus: 'lead'});
+  s.say('紫乃', '待って', {talk: true, focus: 'partner'});
+  s.say('悠介', 'どうしました？', {talk: true, focus: 'lead'});
+  s.say('紫乃', 'お母さんがこれを解いたあと、私はもう外に出られたの', {talk: true, focus: 'partner'});
+  s.say('', '開いた扉の向こうには、さらに別の部屋が続いている。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '……今日は、まだ終わりじゃないのね', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.17 久野 紫乃　白井のネガ・１コマ目
+Scenario.define({
+  person: 4,
+  chapter: 17,
+  title: '白井のネガ・１コマ目',
+  loc: '白井のネガ　１コマ目',
+  map: 'm13.past',
+  actors: 'W,446,246 lil-,537,335,79 cop,746,368,115 pic,489,267,171',
+  cue: ['紫乃に見せる', '一コマ目。片手は扉、もう片方は巡査に向いている。'],
+  stage: '4.17',
+  history: {removed: [3, 8, 11], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '次の部屋の中央に、下から光を当ててネガを確認するための透写台がある。', {talk: false, focus: 'wide'});
+  s.say('', '壁のモニターには、相変わらず縛られた大庭が映っている。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '悠介君。少しだけ、時間をもらっていい？', {talk: true, focus: 'partner'});
+  s.say('', '枠の外は暗い。', {talk: false, focus: 'wide'});
+  s.say('', '幼い紫乃が片手で鉄扉を押さえ、もう一方の手で巡査を呼んでいる。', {talk: false, focus: 'wide'});
+  s.say('', '母親はまだ室内にいる。', {talk: false, focus: 'wide'});
+  s.choice('一コマ目。片手は扉、もう片方は巡査に向いている。', [['紫乃に見せる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'metal',
+    flash: false
+  });
+  s.say('紫乃', 'ここまでは覚えてる', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.18 久野 紫乃　白井のネガ・２コマ目
+Scenario.define({
+  person: 4,
+  chapter: 18,
+  title: '白井のネガ・２コマ目',
+  loc: '白井のネガ　２コマ目',
+  map: 'm13.past',
+  actors: 'passage,551,377 W-,635,357,123 cop,292,355,118 lil-,248,354,85',
+  game: 'trial',
+  trial: 'negative',
+  stage: '4.18',
+  history: {
+    removed: [4, 6, 8, 10, 12],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.task('trial', {
+    trial: 'negative',
+    id: '4.18.negative',
+    battleTrial: false
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '少女の両手は巡査の胸にある。その右に、母が自分の足で立っている。鉄扉は開いたままだ。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '……お母さん', {talk: true, focus: 'partner'});
+  s.say('悠介', '久野さん、ここ', {talk: true, focus: 'lead'});
+  s.say('紫乃', 'うん', {talk: true, focus: 'partner'});
+  s.say('悠介', 'もう、手、離してますよ', {talk: true, focus: 'lead'});
+  s.say('紫乃', '……うん', {talk: true, focus: 'partner'});
+  s.say('', '紫乃はしばらく写真を見続ける。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '白井さん、ほんとだ', {talk: true, focus: 'partner'});
+  s.say('紫乃', '私が放しても、開いてた', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.19 久野 紫乃　白井のネガ・３コマ目
+Scenario.define({
+  person: 4,
+  chapter: 19,
+  title: '白井のネガ・３コマ目',
+  loc: '白井のネガ　３コマ目',
+  map: 'm13.past',
+  actors: 'lil-,596,365,83 cop,649,363,117 tag,475,174~鉄扉',
+  cue: ['一コマ送る', '少女の両手と、開いた鉄扉を確かめた。'],
+  stage: '4.19',
+  history: {removed: [7], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.move(510, {focus: 'cop', zoom: 1.36});
+  s.choice('少女の両手と、開いた鉄扉を確かめた。', [['一コマ送る']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'metal',
+    flash: false
+  });
+  s.say('', '一コマ送ると、鉄扉が完全に閉じ、母親の姿が消えている。', {talk: false, focus: 'wide'});
+  s.say('', '少女の背に回った大庭の右手に、小さな黒い物が見える。', {talk: false, focus: 'wide'});
+  s.say('', '少女の身体に隠れていて、何を持っているかまでは分からない。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '……じゃあ、どうして閉まったの？', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.20 久野 紫乃　撮影室・監視映像
+Scenario.define({
+  person: 4,
+  chapter: 20,
+  title: '撮影室・監視映像',
+  loc: '撮影室　監視映像',
+  map: 'm11',
+  actors: 'tv,473,164,293,174 cop,476,235,125 P,266,397,115 F-,689,384',
+  cue: ['もう一度、拳を上げてみる', 'くしゃみの印と、拳を上げる時刻を比べる。'],
+  stage: '4.20',
+  history: {
+    removed: [
+      2,
+      6,
+      13,
+      20,
+      22,
+      27,
+      29,
+      49,
+      51,
+      56,
+      58
+    ],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', 'モニターの中の大庭がくしゃみをする。', {talk: false, focus: 'wide'});
+  s.say('大庭', '……へっくしょん！', {talk: true, focus: 'cop'});
+  s.say('', 'しばらくすると、もう一度。', {talk: false, focus: 'wide'});
+  s.say('大庭', '……へっくしょん！', {talk: true, focus: 'cop'});
+  s.say('紫乃', '悠介君。ちょっと待って', {talk: true, focus: 'partner'});
+  s.say('', 'くしゃみの時刻に印がつく。', {talk: false, focus: 'wide'});
+  s.say('', '時計が数十秒戻る。', {talk: false, focus: 'wide'});
+  s.say('', '大庭が顔を上げ、印のところでまたくしゃみ。', {talk: false, focus: 'wide'});
+  s.say('', '続いて天井が下がる。', {talk: false, focus: 'wide'});
+  s.say('紫乃', 'ちょっと、壁を殴るふりしてみて', {talk: true, focus: 'partner'});
+  s.choice('くしゃみの印と、拳を上げる時刻を比べる。', [['もう一度、拳を上げてみる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '悠介が拳を上げた時刻に二つ目の印。', {talk: false, focus: 'wide'});
+  s.say('', '何も起きない。', {talk: false, focus: 'wide'});
+  s.say('', '下ろして待つ。', {talk: false, focus: 'wide'});
+  s.say('', 'また最初の印でくしゃみ、その直後に天井が下がる。', {talk: false, focus: 'wide'});
+  s.say('悠介', '……録画？', {talk: true, focus: 'lead'});
+  s.say('紫乃', 'そうみたいね', {talk: true, focus: 'partner'});
+  s.say('', 'モニターの裏に、隣室を確認できる小窓がある。', {talk: false, focus: 'wide'});
+  s.say('', '映像と同じ椅子に、ほどいた縄が置かれている。', {talk: false, focus: 'wide'});
+  s.say('', '大庭の姿はない。', {talk: false, focus: 'wide'});
+  s.say('悠介', '大庭さん、逃げられたんでしょうか', {talk: true, focus: 'lead'});
+  s.say('紫乃', '逃げたのかもしれない。犯人に連れていかれたのかもしれない', {talk: true, focus: 'partner'});
+  s.say('紫乃', '……最初から、自分であそこに座ったのかもしれない', {talk: true, focus: 'partner'});
+  s.say('', '今の大庭の居場所も、誰が映像を流しているのかも分からない。', {talk: false, focus: 'wide'});
+  s.say('', '小窓の向こうの部屋も行き止まりだ。', {talk: false, focus: 'wide'});
+  s.say('', '外壁は厚いコンクリートで、その先は土に埋まっている。', {talk: false, focus: 'wide'});
+  s.say('', '証明写真を撮るボックスが二台並んでいる。', {talk: false, focus: 'wide'});
+  s.say('', '間は薄い仕切り一枚。', {talk: false, focus: 'wide'});
+  s.say('', '奥に独立した出口が一つずつある。', {talk: false, focus: 'wide'});
+  s.say('', '男『一人ずつお入りください』', {talk: false, focus: 'wide'});
+  s.say('', '男『見本と同じ顔の人だけ、外へ出ることができます』', {talk: false, focus: 'wide'});
+  s.say('', '二人がそれぞれの見本を確認する。', {talk: false, focus: 'wide'});
+  s.say('', '左は第一問で四番に座っていた紫乃の顔。', {talk: false, focus: 'wide'});
+  s.say('', '右も紫乃の顔だ。', {talk: false, focus: 'wide'});
+  s.say('', '撮影は二台一斉に一度だけ。', {talk: false, focus: 'wide'});
+  s.say('', '不合格の側には天井が落ちる。', {talk: false, focus: 'wide'});
+  s.say('', '紫乃が左を覗くと「撮影できます」。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が右を覗くと「顔が違います」。', {talk: false, focus: 'wide'});
+  s.say('', '紫乃が右へ移ると「撮影できます」。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '……なるほどね', {talk: true, focus: 'partner'});
+  s.say('悠介', 'これ、僕はどうやって出ればいいんでしょう', {talk: true, focus: 'lead'});
+  s.say('紫乃', 'こいつ、私だけを外に出したいんだわ', {talk: true, focus: 'partner'});
+  s.say('', '二十八年前にも、自分が先に外へ出た。', {talk: false, focus: 'wide'});
+  s.say('', 'その後ろで、母が死んだ。', {talk: false, focus: 'wide'});
+  s.say('紫乃', 'ふざけんな……', {
+    talk: true,
+    focus: 'partner',
+    direction: {gesture: ['F', 'angry']}
+  });
+  s.say('悠介', '久野さん？', {talk: true, focus: 'lead'});
+  s.say('紫乃', 'あんたを置いていくぐらいなら、こんなところから出なくていい', {talk: true, focus: 'partner'});
+  s.say('', '背後の戸が閉まり、天井が下がり始める。', {talk: false, focus: 'wide'});
+  s.say('', '残り三手。', {talk: false, focus: 'wide'});
+  s.task('trial', {
+    trial: 'screen',
+    dest: {"left": 21, "right": 22},
+    id: '4.20.screen',
+    battleTrial: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.21 久野 紫乃　第二問・変装
+Scenario.define({
+  person: 4,
+  chapter: 21,
+  title: '第二問・変装',
+  loc: '第二問　変装',
+  map: 'm14',
+  actors: 'F,329,328 F-,640,331 tag,327,170~悠介 tag,641,170~紫乃',
+  cue: ['二人で正面を向く', '両方の鏡が「撮影できます」に変わった。'],
+  route: 23,
+  stage: '4.21',
+  history: {
+    removed: [1, 3, 5, 10, 12, 14, 19, 21, 23],
+    dropped: []
+  }
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    move: [['F', 315, 395, 'H']]
+  });
+  s.say('悠介', '顔だけで判定してるんですよね？', {talk: true, focus: 'lead'});
+  s.say('紫乃', 'そうね', {talk: true, focus: 'partner'});
+  s.say('悠介', 'ちょっと、こっち向いてもらえますか？', {talk: true, focus: 'lead'});
+  s.choice('悠介が紫乃の顔を正面から見る。', [['紫乃に変装する']]);
+  s.move(560, {
+    move: [['F', 315, 395, 'F']],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.say('', '紫乃の目の前に、もう一人の紫乃が現れる。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '…………', {talk: true, focus: 'partner'});
+  s.say('悠介', 'どうです？', {talk: true, focus: 'lead'});
+  s.say('紫乃', 'ちょっと待ちなさい', {talk: true, focus: 'partner'});
+  s.say('', '紫乃は自分そっくりの相手をまじまじと見る。', {talk: false, focus: 'wide'});
+  s.say('', '声だけは悠介のままだ。', {talk: false, focus: 'wide'});
+  s.say('紫乃', 'さっき消えたのもそうだけど、あんた、一体何なの？', {talk: true, focus: 'partner'});
+  s.say('悠介', 'それはあとで……', {talk: true, focus: 'lead'});
+  s.say('紫乃', '今までこれで何したかも、あとで全部聞くからね', {talk: true, focus: 'partner'});
+  s.choice('両方の鏡が「撮影できます」に変わった。', [['二人で正面を向く']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [
+      ['F', 315, 395, 'F'],
+      ['F_2', 664, 390]
+    ],
+    flash: false
+  });
+  s.say('', '両方の写真に兎の二重丸がつき、二つの出口が開く。', {talk: false, focus: 'wide'});
+  s.say('', '二人が土間に出ると、悠介が変装を解く。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.22 久野 紫乃　第二問・仕切りを外す
+Scenario.define({
+  person: 4,
+  chapter: 22,
+  title: '第二問・仕切りを外す',
+  loc: '第二問　仕切りを外す',
+  map: 'm14',
+  actors: 'H+,536,366 F-,622,354 camera,415,366',
+  cue: ['身を伏せて紫乃を撮る', '紫乃だけが鏡に映っている。'],
+  stage: '4.22',
+  history: {removed: [3, 5], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '薄い仕切りを外した。', {talk: false, focus: 'wide'});
+  s.choice('隣のボックスが空いた。', [['二人で片方に入る', null, null]]);
+  s.say('悠介', '久野さん、鏡を見ててください。', {talk: true, focus: 'lead'});
+  s.choice('紫乃だけが鏡に映っている。', [['身を伏せて紫乃を撮る']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: true
+  });
+  s.say('', 'カメラに写るのは紫乃の顔だけ。', {talk: false, focus: 'wide'});
+  s.say('', '二人のいる側の出口が開き、空になった隣のボックスに天井が落ちた。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.23 久野 紫乃　旧職員棟・２階
+Scenario.define({
+  person: 4,
+  chapter: 23,
+  title: '旧職員棟・２階',
+  loc: '旧職員棟　２階',
+  map: 'm38.n',
+  actors: 'H,361,387 F-,577,389 panel,465,156~ひなた団地　旧職員棟/２階　北口　→',
+  cue: ['調べる', '廊下の案内板で現在地を確かめる'],
+  stage: '4.23',
+  history: {
+    removed: [4, 6, 8, 11, 14, 19, 24, 30],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '薄暗い土間の壁に、大きな夜景の写真が掛かっている。', {talk: false, focus: 'wide'});
+  s.say('', '見覚えのある白い団地。', {talk: false, focus: 'wide'});
+  s.say('', '二階のベランダには天体望遠鏡がある。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '……これ、うちだわ', {talk: true, focus: 'partner'});
+  s.say('悠介', 'え？', {talk: true, focus: 'lead'});
+  s.say('紫乃', 'あのベランダ、私の部屋。ほら、望遠鏡があるでしょ', {talk: true, focus: 'partner'});
+  s.say('', '写真の下の方に赤い布が見える。', {talk: false, focus: 'wide'});
+  s.say('悠介', 'あれ、ひなた湯の暖簾じゃないですか？', {talk: true, focus: 'lead'});
+  s.say('', '次の瞬間、赤い暖簾が風に揺れた。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '……えっ？', {talk: true, focus: 'partner'});
+  s.say('', '悠介が近づいて調べる。', {talk: false, focus: 'wide'});
+  s.say('', '額に見えたのは大きな窓の枠だった。', {talk: false, focus: 'wide'});
+  s.say('', '眼下の噴水の横を、応援に来たパトカーが走っていく。', {talk: false, focus: 'wide'});
+  s.say('悠介', 'ここ、団地の中ですよ！', {talk: true, focus: 'lead'});
+  s.say('', 'ひなた団地の敷地のはずれに建つ旧職員棟、その二階。', {talk: false, focus: 'wide'});
+  s.say('', '建物は山の斜面にあって、裏の坂を上れば二階の搬入口まで車をつけられる。', {talk: false, focus: 'wide'});
+  s.say('', 'トラックは遠回りして、同じ団地に戻ってきていた。', {talk: false, focus: 'wide'});
+  s.choice('廊下の案内板で現在地を確かめる', [['調べる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.say('', '案内板の「北口」を見た悠介は悠介の鍵束を開く。', {talk: false, focus: 'wide'});
+  s.say('', '一度も使ったことのない「旧職員棟・北口」の鍵がある。', {talk: false, focus: 'wide'});
+  s.say('', '窓際で無線が通じた。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '久野です。旧職員棟、北側二階。被監禁者二名、生存。もう一名の所在を確認中。正面と北口、', {talk: true, focus: 'partner'});
+  s.say('紫乃', '両方に人を回してください', {talk: true, focus: 'partner'});
+  s.say('', '外廊下で足音がした。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.24 久野 紫乃　鉄扉の向こう
+Scenario.define({
+  person: 4,
+  chapter: 24,
+  title: '鉄扉の向こう',
+  loc: '鉄扉の向こう',
+  map: 'm13',
+  actors: 'H,190,399 F,306,375 cop,628,326,117 camera,783,295',
+  route: [
+    '大庭が出口に立っている',
+    ['二人で走る', 25],
+    ['姿を消して待つ', 26]
+  ],
+  stage: '4.24',
+  history: {
+    removed: [3, 6, 15, 17, 19],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '紫乃ちゃん！', {talk: false, focus: 'wide'});
+  s.say('', '開いている最後の鉄扉の向こうに、制服姿の大庭が立っている。', {talk: false, focus: 'wide'});
+  s.say('大庭', 'よかった！ 無事だったんだね！', {talk: true, focus: 'cop'});
+  s.say('', '大庭は両手を広げる。', {talk: false, focus: 'wide'});
+  s.say('大庭', 'もう大丈夫だ。こっちへおいで！', {talk: true, focus: 'cop'});
+  s.say('', '紫乃は動けなくなる。', {talk: false, focus: 'wide'});
+  s.say('', '重い鉄扉。', {talk: false, focus: 'wide'});
+  s.say('', 'その向こうから自分を呼ぶ、制服姿の巡査。', {talk: false, focus: 'wide'});
+  s.say('', 'そして今度も、自分の背後にはまだ部屋から出ていない人が一人いる。', {talk: false, focus: 'wide'});
+  s.say('', '大庭の斜め後ろに三脚が立っている。', {talk: false, focus: 'wide'});
+  s.say('', 'カメラのレンズは、扉と大庭の両腕を横から撮影する位置に向いている。', {talk: false, focus: 'wide'});
+  s.say('', '大庭は右手を背中に回している。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '悠介君', {talk: true, focus: 'partner'});
+  s.say('悠介', 'はい', {talk: true, focus: 'lead'});
+  s.say('紫乃', 'あの日、あの人も、あそこにカメラがあるのを知ってたのかしら', {talk: true, focus: 'partner'});
+  s.choice('大庭が出口に立っている', [['二人で走る', 25], ['姿を消して待つ', 26]]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.25 久野 紫乃　旧職員棟・裏階段
+Scenario.define({
+  person: 4,
+  chapter: 25,
+  title: '旧職員棟・裏階段',
+  loc: '旧職員棟　裏階段',
+  map: 'm38.n',
+  actors: 'F,258,375 H,365,376 o25!,648,324,83',
+  cue: ['鍵を選ぶ', '裏階段を通って先回りする'],
+  route: 28,
+  puzzle: [
+    '大庭が向かったのは？',
+    '旧職員棟・北口',
+    '正門',
+    '正門には警官がいる。廊下の案内板には、もう一つ階段があった。'
+  ],
+  stage: '4.25',
+  history: {removed: [9, 11, 14], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '悠介と紫乃が一緒に出口へ走る。', {talk: false, focus: 'wide'});
+  s.say('', '二人目の姿を見た大庭の表情が変わった。', {talk: false, focus: 'wide'});
+  s.say('大庭', 'なんで……', {talk: true, focus: 'cop'});
+  s.say('', '短い電子音。', {talk: false, focus: 'wide'});
+  s.say('', '大庭の背後で黒い送信機が光り、鉄扉が一段下がる。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が敷居に入ると扉が止まる。', {talk: false, focus: 'wide'});
+  s.say('', '落下音。', {talk: false, focus: 'wide'});
+  s.say('', '三脚が倒れ、大庭は階段へ走る。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '北口へ行った！', {talk: true, focus: 'partner'});
+  s.say('悠介', '僕、そこの鍵を持ってます！', {talk: true, focus: 'lead'});
+  s.say('', '大庭は途中で防火扉を閉める。', {talk: false, focus: 'wide'});
+  s.label('ask');
+  s.choice('大庭が向かったのは？', [['旧職員棟・北口', 'yes'], ['正門', 'no']], {solution: 0});
+  s.label('no');
+  s.move(400, {focus: 'wide', sound: 'wood'});
+  s.say('', '正門には警官がいる。廊下の案内板には、もう一つ階段があった。', {talk: false, focus: 'wide'});
+  s.jump('ask');
+  s.label('yes');
+  s.move(460, {
+    focus: 'wide',
+    sound: 'metal',
+    flash: false
+  });
+  s.say('', '北側に呼んでおいた警察官と挟み撃ちにし、紫乃が大庭を逮捕する。', {talk: false, focus: 'wide'});
+  s.say('', '黒い送信機を押収。', {talk: false, focus: 'wide'});
+  s.say('', '倒れたカメラに写っていたのは床だけだ。', {talk: false, focus: 'wide'});
+  s.say('', '後に旧職員棟の録画機器から人質映像の続きが見つかる。', {talk: false, focus: 'wide'});
+  s.say('', '大庭は自分で縄をほどき、カメラの前で何度も少女を抱き上げる練習をしていた。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.26 久野 紫乃　旧職員棟・鉄扉
+Scenario.define({
+  person: 4,
+  chapter: 26,
+  title: '旧職員棟・鉄扉',
+  loc: '旧職員棟　鉄扉',
+  map: 'm13',
+  actors: 'H,379,395 F,497,375 cop,676,367,120 camera,798,294',
+  cue: ['鉄扉を支える', '大庭の右手が背中に隠れた。'],
+  stage: '4.26',
+  history: {
+    removed: [
+      1,
+      3,
+      5,
+      11,
+      13,
+      15,
+      19,
+      23,
+      25,
+      27,
+      29,
+      33,
+      47
+    ],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('悠介', '久野さん。一人で出ていってください', {talk: true, focus: 'lead'});
+  s.say('紫乃', '何言ってんのよ', {talk: true, focus: 'partner'});
+  s.say('悠介', '僕はここにいます', {talk: true, focus: 'lead'});
+  s.choice('紫乃のすぐ隣で。', [['透明になる']]);
+  s.move(560, {
+    move: [['H', 379, 395, 'H?']],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.say('', '紫乃は誰もいないように見える場所に手を伸ばす。', {talk: false, focus: 'wide'});
+  s.say('', 'トラックの前でそうしたように、悠介の腕に触れる。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '……いる', {talk: true, focus: 'partner'});
+  s.say('悠介', 'はい', {talk: true, focus: 'lead'});
+  s.say('紫乃', 'よし', {talk: true, focus: 'partner'});
+  s.say('', '紫乃が一人で鉄扉をくぐる。', {talk: false, focus: 'wide'});
+  s.say('', '大庭の顔が喜びに満ちる。', {talk: false, focus: 'wide'});
+  s.say('大庭', '紫乃ちゃん！', {talk: true, focus: 'cop'});
+  s.say('', '大庭が両腕を広げる。', {talk: false, focus: 'wide'});
+  s.say('', '紫乃はその胸に両手をつき、二十八年前と同じ言葉を口にする。', {talk: false, focus: 'wide'});
+  s.say('紫乃', 'お巡りさん', {talk: true, focus: 'partner'});
+  s.say('大庭', 'なんだい？', {talk: true, focus: 'cop'});
+  s.say('紫乃', '中にまだ一人いるんです。助けてください', {talk: true, focus: 'partner'});
+  s.choice('大庭の右手が背中に隠れた。', [['鉄扉を支える']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'metal',
+    move: [['H', 381, 373, 'H?']],
+    flash: false
+  });
+  s.say('', '大庭が微笑む。', {talk: false, focus: 'wide'});
+  s.say('大庭', '今度は、ちゃんと抱きついてくれよ', {talk: true, focus: 'cop'});
+  s.say('', '電子音。', {talk: false, focus: 'wide'});
+  s.say('', '鉄扉の落下音に、奥の椅子が押し潰される音が続く。', {talk: false, focus: 'wide'});
+  s.say('', '大庭の背に隠れた右手はこの角度からは見えない。', {talk: false, focus: 'wide'});
+  s.say('', 'ところが、鉄扉は途中で止まっている。', {talk: false, focus: 'wide'});
+  s.say('大庭', '……？', {talk: true, focus: 'cop'});
+  s.say('', 'もう一度、送信機を押す。', {talk: false, focus: 'wide'});
+  s.say('', '動かない。', {talk: false, focus: 'wide'});
+  s.choice('電子音がもう一度鳴った。', [['支えたまま姿を戻す']]);
+  s.move(560, {
+    move: [['H', 381, 373, 'H']],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.say('', '鉄扉の下に、両手で扉を支えている悠介の姿が現れる。', {talk: false, focus: 'wide'});
+  s.say('大庭', 'なっ……！', {talk: true, focus: 'cop'});
+  s.say('', '紫乃が送信機を持った大庭の腕をつかむ。', {talk: false, focus: 'wide'});
+  s.say('紫乃', 'ねえ、お巡りさん', {talk: true, focus: 'partner'});
+  s.say('紫乃', 'あの日も私、こうやって頼んだよね', {talk: true, focus: 'partner'});
+  s.say('', '大庭が一歩退く。', {talk: false, focus: 'wide'});
+  s.say('', '紫乃が正面に回り込む。', {talk: false, focus: 'wide'});
+  s.choice('紫乃が大庭の正面に回り込んだ。', [['手錠を掛ける']]);
+  s.say('', '金具が二度鳴るが、閉まる音がしない。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.27 久野 紫乃　三脚のカメラ
+Scenario.define({
+  person: 4,
+  chapter: 27,
+  title: '三脚のカメラ',
+  loc: '三脚のカメラ',
+  map: 'm13',
+  actors: 'H,238,379 F,380,345 cop,601,340,128 o15*,677,322,59 camera,787,358',
+  cue: ['再生する', '大庭の背中側から撮った一枚'],
+  stage: '4.27',
+  history: {removed: [1, 3, 5, 7, 22], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('悠介', '久野さん、代わりますか？', {talk: true, focus: 'lead'});
+  s.say('紫乃', 'そこ、放さないで！', {talk: true, focus: 'partner'});
+  s.say('悠介', '……はい', {talk: true, focus: 'lead'});
+  s.say('紫乃', 'すぐ済むから', {talk: true, focus: 'partner'});
+  s.say('', '手錠の掛かる音がする。', {talk: false, focus: 'wide'});
+  s.say('', '応援の警察官に大庭を引き渡し、紫乃は鉄扉を支えている悠介のところへ戻る。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['F', 320, 429, 'F-']]}
+  });
+  s.say('紫乃', '悠介君、こっち', {talk: true, focus: 'partner'});
+  s.say('', '扉の下にいる悠介を外側の一マスへ動かす。', {talk: false, focus: 'wide'});
+  s.say('', '敷居が空いても扉はまだ止まっている。', {talk: false, focus: 'wide'});
+  s.say('', '紫乃が悠介の足元を確かめる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {gesture: ['F', 'inspectGround']}
+  });
+  s.say('紫乃', 'もういいよ。今度は、放していい', {talk: true, focus: 'partner'});
+  s.say('', '二人の背後で重い鉄扉が落ちる。', {talk: false, focus: 'wide'});
+  s.say('', '二十八年前と同じ音だった。', {talk: false, focus: 'wide'});
+  s.say('', '今度は二人とも外にいる。', {talk: false, focus: 'wide'});
+  s.say('', '二十八年前、少女の背中に隠れていた大庭の右手。', {talk: false, focus: 'wide'});
+  s.say('', '今度の一枚には、黒い送信機のボタンを押す親指まで写っていた。', {talk: false, focus: 'wide'});
+  s.say('', '紫乃が大庭の欲しがっていた写真を証拠品の袋に収める。', {talk: false, focus: 'wide'});
+  s.choice('大庭の背中側から撮った一枚', [['再生する']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.28 久野 紫乃　最初の救出
+Scenario.define({
+  person: 4,
+  chapter: 28,
+  title: '最初の救出',
+  loc: '最初の救出',
+  map: 'm13.past',
+  actors: 'cop-,336,351,115 W-,563,344 H-,718,408 tag,448,160~最初の救出',
+  route: [
+    '署内　白井が撮った三コマ',
+    ['捜査資料を開く', 29],
+    ['二コマ目に進む', 30]
+  ],
+  stage: '4.28',
+  history: {removed: [3], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '「逮捕から数日後 署内」。', {talk: false, focus: 'wide'});
+  s.say('', '同僚が紫乃の前に押収した送信機を置く。', {talk: false, focus: 'wide'});
+  s.say('紫乃', 'お母さんまで出られたのに、どうして閉めたんですか', {talk: true, focus: 'partner'});
+  s.choice('署内　白井が撮った三コマ', [['捜査資料を開く', 29], ['二コマ目に進む', 30]]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.29 久野 紫乃　残された記録
+Scenario.define({
+  person: 4,
+  chapter: 29,
+  title: '残された記録',
+  loc: '残された記録',
+  map: 'm13.d',
+  actors: 'seats,0,334 camera,471,413 panel,476,131~最初の事件/二人とも解けなかった',
+  stage: '4.29',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.label('files');
+  s.choice('駐在所　最初の救出', [['川から引き上げた少年の写真を見る', null, null]]);
+  s.say('大庭の供述', '学校の帰り、四時十分になるとね、向こうの角から声がするんです', {talk: true, focus: 'wide'});
+  s.say('少年の声', 'お巡りさーん！', {talk: true, focus: 'wide'});
+  s.choice('転居を知らせるはがき', [['巡回記録を重ねる', null, null]]);
+  s.say('', '川沿いを何度も往復した跡がある。', {talk: false, focus: 'wide'});
+  s.say('大庭の供述', '誰も落ちませんでした。あんなに毎日、通ったんですけどね', {talk: true, focus: 'wide'});
+  s.say('', '一件目の監視写真。天井の下には二人。隣の写真では三人。どちらの扉の外にも制服の大庭がいる。', {talk: false, focus: 'wide'});
+  s.choice('二件の死者　計五人', [['聴取記録を聞く', null, null]]);
+  s.say('聴取官', '途中で止められましたね', {talk: true, focus: 'wide'});
+  s.say('大庭', 'はい', {talk: true, focus: 'cop'});
+  s.say('聴取官', 'どうして', {talk: true, focus: 'wide'});
+  s.say('大庭', '開けた時、私を見てほしかったんです。自分で解いて出てくるまで、待ってました', {talk: true, focus: 'cop'});
+  s.choice('三件目　母が席を選び直した時刻', [['白井への通話を再生する', null, null]]);
+  s.say('大庭', '入口に来てください。今から私が助けます', {talk: true, focus: 'cop'});
+  s.choice('署内', [['資料を閉じる', null, null]]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.30 久野 紫乃　鉄扉の前・右手
+Scenario.define({
+  person: 4,
+  chapter: 30,
+  title: '鉄扉の前・右手',
+  loc: '鉄扉の前　右手',
+  map: 'm13.past',
+  actors: 'lil-,526,381,78 cop,584,377,136 o15*,659,336,53',
+  stage: '4.30',
+  history: {removed: [5], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.choice('白井の写真', [['二コマ目に進む', null, null]]);
+  s.say('', '抱き上げられた紫乃の両手が、大庭の胸を押している。右端の戸口には母。', {talk: false, focus: 'wide'});
+  s.choice('三コマ目', [['二枚を重ねる', null, null]]);
+  s.say('', '母の立っていた戸口が切れている。紫乃の両手は一度も大庭の背中に回っていない。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '……あの時だ。写真展の話、私が断った時', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.31 久野 紫乃　大庭の机
+Scenario.define({
+  person: 4,
+  chapter: 31,
+  title: '大庭の机',
+  loc: '大庭の机',
+  map: 'm9.past',
+  actors: 'F,349,354 cop,599,354,113 o20,452,259,93',
+  stage: '4.31',
+  history: {
+    removed: [3, 13, 15, 17, 19],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '額に収まっているのは、母が切れている方の新聞写真だ。', {talk: false, focus: 'wide'});
+  s.say('', '大庭は二十八年間、この写真を指しては人に話していた。', {talk: false, focus: 'wide'});
+  s.say('大庭', 'この子、今は刑事なんですよ', {talk: true, focus: 'cop'});
+  s.say('大庭', '私に憧れて警察官になったんです', {talk: true, focus: 'cop'});
+  s.say('', '「定年の二か月前」。', {talk: false, focus: 'wide'});
+  s.say('', '写真展の企画書がその額の横に置かれる。', {talk: false, focus: 'wide'});
+  s.say('', '大庭が紫乃に記念撮影を持ちかける。', {talk: false, focus: 'wide'});
+  s.say('大庭', 'せっかくだから、昔と同じ格好で撮ろうじゃないか', {talk: true, focus: 'cop'});
+  s.say('', '紫乃は断った。', {talk: false, focus: 'wide'});
+  s.say('大庭', '君が私に憧れて警察官になったって話も、一緒に紹介してもらおうと思ってね', {talk: true, focus: 'cop'});
+  s.say('', '紫乃は、長年我慢していたことを初めて口にした。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '私、お母さんを殺した奴を捕まえたくて刑事になったんです', {talk: true, focus: 'partner'});
+  s.say('大庭', '……え？', {talk: true, focus: 'cop'});
+  s.say('紫乃', 'あなたに憧れたことなんて、一度もありません', {talk: true, focus: 'partner'});
+  s.say('紫乃', 'あの写真だって、私、あなたを押してるんですよ。お母さんのところへ戻りたかったから', {talk: true, focus: 'partner'});
+  s.say('', '大庭の机に写真展の企画書が残った。', {talk: false, focus: 'wide'});
+  s.move(730, {place: '旧職員棟', sound: 'metal'});
+  s.say('', '巡回用の鍵で戸を開けた大庭が、一番の札の椅子を運び込んだ。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.32 久野 紫乃　写真館・白井の証言
+Scenario.define({
+  person: 4,
+  chapter: 32,
+  title: '写真館・白井の証言',
+  loc: '写真館　白井の証言',
+  map: 'm11.past',
+  actors: 'ins-,341,372,113 cop,661,378,116 camera,518,329',
+  stage: '4.32',
+  history: {removed: [3, 6], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', 'その準備が進んでいた頃、白井が写真の右端に紫乃の母を見つけた。', {talk: false, focus: 'wide'});
+  s.say('', '紫乃に電話したあと、当時そこにいたもう一人にも連絡していた。', {talk: false, focus: 'wide'});
+  s.say('白井', '大庭さん、ちょっと聞きたいことがあるんですがね', {talk: true, focus: 'ins'});
+  s.say('白井', 'お母さん、まだ生きてたんですよ。あの子を抱き上げたときに', {talk: true, focus: 'ins'});
+  s.say('白井', 'あのあと、何があったんです？', {talk: true, focus: 'ins'});
+  s.say('', '大庭は写真展の準備を手伝う立場を利用して白井の店に入り、', {talk: false, focus: 'wide'});
+  s.say('', '既存の照明と背景幕の昇降設備を使って白井を殺した。', {talk: false, focus: 'wide'});
+  s.say('', '見本どおりに座った白井の写真に、あの兎を残した。', {talk: false, focus: 'wide'});
+  s.say('', '紫乃が見れば、母と同じように正解した人がまた死んだと気づく。', {talk: false, focus: 'wide'});
+  s.say('', '店からネガの保管袋を持ち去り、見学廊の額からも写真を抜いた。', {talk: false, focus: 'wide'});
+  s.say('', '白井が切り分けた一続きのフィルムだけは、まだ引き伸ばし機に挟まっていた。', {talk: false, focus: 'wide'});
+  s.say('', '大庭はそれを見落とし、台車ごと機材をトラックへ戻した。', {talk: false, focus: 'wide'});
+  s.say('', '紫乃なら白井が残した写真を探しに来る。', {talk: false, focus: 'wide'});
+  s.say('', '搬出口の先には、女性が助けを求める声を仕込んだ移動写真館が待っている。', {talk: false, focus: 'wide'});
+  s.say('', '見学廊で悠介と紫乃に別れた大庭は、搬出口から運転席へ先回りしていた。', {talk: false, focus: 'wide'});
+  s.say('', '当初は第一問のもう一人の席に、帽子をかぶせた人形を置くつもりだった。', {talk: false, focus: 'wide'});
+  s.say('', 'ところが、紫乃と一緒に悠介が乗り込んだ。', {talk: false, focus: 'wide'});
+  s.say('', '大庭にとっては願ってもないことだった。', {talk: false, focus: 'wide'});
+  s.say('大庭の供述', '今度も一人だけ助けたら、私を頼ってくれると思ったんです', {talk: true, focus: 'wide'});
+  s.say('', '署内。', {talk: false, focus: 'wide'});
+  s.say('', '紫乃が供述調書を閉じる。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.33 久野 紫乃　写真展・片付け
+Scenario.define({
+  person: 4,
+  chapter: 33,
+  title: '写真展・片付け',
+  loc: '写真展　片付け',
+  map: 'm10',
+  actors: 'H,330,383 F-,511,362 camera,608,370',
+  stage: '4.33',
+  history: {
+    removed: [3, 5, 7, 17, 23, 25, 27, 29],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '延期になった写真展の会場。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が貸し出した脚立を回収しに行くと、紫乃が一人で展示物を片づけている。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '取り調べの内容、聞いたわ', {talk: true, focus: 'partner'});
+  s.say('悠介', '……はい', {talk: true, focus: 'lead'});
+  s.say('紫乃', 'お母さんが出てきたら、私がお母さんのほうに行っちゃうからだって', {talk: true, focus: 'partner'});
+  s.say('', '悠介は何も言えない。', {talk: false, focus: 'wide'});
+  s.say('紫乃', 'そりゃ、行くわよ', {talk: true, focus: 'partner'});
+  s.say('紫乃', 'お母さんだもん', {talk: true, focus: 'partner'});
+  s.say('', 'そのすぐ後ろで、出口までたどり着いている母親。', {talk: false, focus: 'wide'});
+  s.say('', '左右の端まで入った一枚だ。', {talk: false, focus: 'wide'});
+  s.say('紫乃', 'こんなところまで来てたんだね、お母さん', {talk: true, focus: 'partner'});
+  s.say('', 'あとほんの数歩で外へ出られるところだった。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '私さ。ずっと、あの部屋の椅子に座ってるお母さんのことばっかり思い出してたの', {talk: true, focus: 'partner'});
+  s.say('紫乃', '帽子、曲がってるって', {talk: true, focus: 'partner'});
+  s.say('', '声だけが一度重なる。', {talk: false, focus: 'wide'});
+  s.say('母', 'ほら、帽子曲がってる', {talk: true, focus: 'W'});
+  s.say('', '紫乃が見ている写真の母は、椅子を立って戸口まで来ている。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '私、ちゃんとお巡りさんを呼んだんだよね', {talk: true, focus: 'partner'});
+  s.say('悠介', 'はい', {talk: true, focus: 'lead'});
+  s.say('紫乃', 'お母さんに言われたとおりに', {talk: true, focus: 'partner'});
+  s.say('悠介', 'はい', {talk: true, focus: 'lead'});
+  s.say('紫乃', '……よりにもよって、あいつを呼んじゃったんだね', {talk: true, focus: 'partner'});
+  s.say('', 'しばらく二人とも黙っている。', {talk: false, focus: 'wide'});
+  s.say('', 'やがて紫乃は、空になっていた額縁を悠介に渡した。', {talk: false, focus: 'wide'});
+  s.say('紫乃', 'これ、入れるの手伝ってくれる？', {talk: true, focus: 'partner'});
+  s.say('', '空の額に写真を置く。', {talk: false, focus: 'wide'});
+  s.say('', '「額に収める」。', {talk: false, focus: 'wide'});
+  s.say('', '紫乃が額の反対側を支え、二人で壁に掛ける。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.34 久野 紫乃　卒業式
+Scenario.define({
+  person: 4,
+  chapter: 34,
+  title: '卒業式',
+  loc: '卒業式',
+  map: 'm16',
+  actors: 'H,204,393 camera,275,362 F,514,341 school,675,341,92 pic,592,304,131',
+  stage: '4.34',
+  history: {
+    removed: [3, 14, 16, 22, 31, 34],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '後日、悠介のもとに紫乃から電話がかかってくる。', {talk: false, focus: 'wide'});
+  s.say('', '紫乃『悠介君、今度の日曜日、空いてる？', {talk: false, focus: 'wide'});
+  s.say('悠介', 'はい。何かありました？', {talk: true, focus: 'lead'});
+  s.say('', '紫乃『娘の卒業式なのよ』', {talk: false, focus: 'wide'});
+  s.say('悠介', 'おめでとうございます', {talk: true, focus: 'lead'});
+  s.say('', '紫乃『それでね。', {talk: false, focus: 'wide'});
+  s.say('', 'ちょっと、写真を撮ってほしくて』', {talk: false, focus: 'wide'});
+  s.say('悠介', '僕がですか？ 久野さんのほうが上手じゃ……', {talk: true, focus: 'lead'});
+  s.say('', '紫乃『私も写りたいのよ』', {talk: false, focus: 'wide'});
+  s.say('', '卒業式当日。', {talk: false, focus: 'wide'});
+  s.say('', '卒業証書を手にした七海の隣に紫乃が立つ。', {talk: false, focus: 'wide'});
+  s.say('', '紺色のブラウスの袖口には、小さな白い星の刺繍が一つ。', {talk: false, focus: 'wide'});
+  s.say('七海', 'お母さん、大丈夫？ 嫌だったら無理しなくていいよ', {talk: true, focus: 'school'});
+  s.say('紫乃', 'ちょっと待って', {talk: true, focus: 'partner'});
+  s.say('', 'ファインダーに母娘を入れる。', {talk: false, focus: 'wide'});
+  s.say('', '七海との間が一歩空いたまま。', {talk: false, focus: 'wide'});
+  s.say('', '「ちょっと待って」の間はシャッターを切らず、紫乃の方から声を掛けるのを待つ。', {talk: false, focus: 'wide'});
+  s.say('紫乃', '七海、あんた、もうちょっとこっち来なさい', {talk: true, focus: 'partner'});
+  s.say('七海', 'ん？', {talk: true, focus: 'school'});
+  s.say('', '紫乃が娘を思い切り抱き締める。', {talk: false, focus: 'wide'});
+  s.say('七海', 'ちょっと、お母さん！ 苦しいって！', {talk: true, focus: 'school'});
+  s.say('', '七海は笑いながら母親の胸を両手で押す。', {talk: false, focus: 'wide'});
+  s.say('', '紫乃が七海に寄ったら「撮る」。', {talk: false, focus: 'wide'});
+  s.say('', 'シャッター音のあと、卒業写真が一枚だけ出る。', {talk: false, focus: 'wide'});
+  s.say('', '紫乃は娘を抱き締め、七海は笑って母の胸を両手で押している。', {talk: false, focus: 'wide'});
+  s.say('', '昔の新聞写真は重ねない。', {talk: false, focus: 'wide'});
+  s.say('悠介', '……撮り直しましょうか？', {talk: true, focus: 'lead'});
+  s.say('', '紫乃は写真を確かめて笑う。', {talk: false, focus: 'wide'});
+  s.say('紫乃', 'ううん。今の、私が抱きついたんだって、ちゃんと写ってる？', {talk: true, focus: 'partner'});
+  s.say('', '後日、管理室にも一枚届いた卒業写真。', {talk: false, focus: 'wide'});
+  s.say('', '右下には、カメラに不慣れな悠介の指がほんの少し写り込んでいる。', {talk: false, focus: 'wide'});
+  s.say('', '海の上で同じ写真を見た航から、悠介に短いメールが届く。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 04.35 久野 紫乃　二人で過ごす
+Scenario.define({
+  person: 4,
+  chapter: 35,
+  title: '二人で過ごす',
+  loc: '星見部屋の外',
+  map: 'C1.n',
+  actors: 'H,363,373 F-,534,368 o3,652,389,73',
+  date: [
+    '僕のことだけ考えていて',
+    '「今、それを白状したつもりよ」紫乃が横目で笑った。',
+    '七海から送られてきた星の写真を、紫乃と二人で撮影者別に分ける。紫乃が星を一つも見ずに「これは航」。右下に丸い指の先が少しだけ写っている。'
+  ],
+  stage: '4.35',
+  history: {removed: [1, 3, 12], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('悠介', '代わりましょうか', {talk: true, focus: 'lead'});
+  s.say('紫乃', 'ううん。今日は私も写る。タイマー、お願い', {talk: true, focus: 'partner'});
+  s.choice('三脚のカメラ', [['タイマーを押して戻る', null, null]]);
+  s.choice('どう答える？', [
+    ['僕のことだけ考えていて', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「今、それを白状したつもりよ」紫乃が横目で笑った。', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '七海から送られてきた星の写真を、紫乃と二人で撮影者別に分ける。紫乃が星を一つも見ずに「これは航」。', {talk: false, focus: 'wide'});
+  s.say('', '右下に丸い指の先が少しだけ写っている。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

@@ -1,0 +1,626 @@
+// @heroine
+{
+  "person": 20,
+  "book": {
+    "title": "今夜、妻の体をお借りします",
+    "entry": {
+      "departure": 600
+    },
+    "request": {
+      "target": "tanuki",
+      "quest": "糸玉のゆくえ",
+      "ask": "遊び場まで毛糸をたどっていったら、先っぽにタヌキがいて！　糸玉を取り返してくれない？",
+      "thanks": "ほどけても大丈夫。また巻き直せるもの。あなた、両手を出してね。",
+      "date": "毛糸が二人の手首を何周もしている。「ねえ。このまま帰れなくなったら、困る？」",
+      "answer": "もう少し巻いておこう",
+      "end": "「じゃあ、もう一玉」紬が鞄から赤い毛糸を取り出した。"
+    },
+    "home": {
+      "craft": 8,
+      "object": "赤い毛糸のかせ",
+      "work": "毛糸を巻く",
+      "result": "大きなかせが、手のひら大の毛糸玉になった。",
+      "dish": "ロールキャベツ",
+      "wake": 620,
+      "morning": 810,
+      "noon": 1125,
+      "afternoon": 1400,
+      "evening": 1625,
+      "sleep": 2255,
+      "am": 7,
+      "pm": "hall",
+      "amText": "落とし物探し",
+      "pmText": "編み物の集い",
+      "workLine": "両手をちょっと貸して。そう、そこに毛糸をかけるから、しばらく動いちゃだめだよ。"
+    }
+  },
+  "settings": {
+    "messages": {
+      "games": {
+        "ring": {
+          "ask": "指輪が机に落ち、機械の手が拾った。",
+          "ask2": "右手が引っ込んだ。落ちた指輪を機械の手が拾った。",
+          "ask3": "紬「取らないで。私、渡すつもりないから」",
+          "ask4": "左　機械の手",
+          "ask5": "右　紬の手",
+          "opt": "指輪を受け取る",
+          "opt2": "Ｓ　断る"
+        }
+      },
+      "trials": {
+        "assembly": {
+          "msg": "機械兵が検品台を通過する。",
+          "msg2": "検品台に一台止まっている。",
+          "msg3": "二列目の修理機が遮断機を上げた。",
+          "msg4": "修理機が停止した。二列目を止めよう。",
+          "msg5": "二台目が検品台で止まった。",
+          "msg6": "返送した二台が後続を塞いだ。",
+          "msg7": "二列目",
+          "msg8": "一列目",
+          "msg9": "遮断機　閉",
+          "msg10": "遮断機　開",
+          "msg11": "返送 ",
+          "act": "奥の扉を開ける",
+          "move": "返送",
+          "act2": "通過",
+          "move2": "遮断機を下ろす",
+          "hint": "検品台に機体がない。"
+        },
+        "target": {
+          "msg": "機械の手の印がある端子を選ぶ。",
+          "msg2": "「西尾紬・損傷許容０」の表示が点いた。",
+          "msg3": "接続台が砲台と人形の間に入った。",
+          "msg4": "紬",
+          "msg5": "未接続",
+          "msg6": "運搬機",
+          "msg7": "射撃停止",
+          "msg8": "照準　人形",
+          "move": "運搬機に接続",
+          "hint": "修理機を調べる",
+          "hint2": "運搬機に接続しよう。",
+          "move2": "中央の射線に入れる",
+          "hint3": "端に寄せる",
+          "hint4": "その位置では人形を守れない。",
+          "act": "修理機へ"
+        },
+        "armor": {
+          "msg": "機械の手の印を調べる。",
+          "msg2": "修理機に一つ指示できる。",
+          "msg3": "装甲車が下降ボタンを塞いでいる。",
+          "msg4": "砲台と装甲車が止まった。運搬機と修理機が待機に入る。",
+          "msg5": "砲台　解体済",
+          "msg6": "砲台　停止中",
+          "msg7": "装甲車　撃破",
+          "msg8": "装甲車　稼働",
+          "move": "修理機に接続",
+          "act": "停止中の砲台を解体",
+          "move2": "悠介に交代",
+          "act2": "下降ボタンを押す"
+        },
+        "draw": {
+          "text8": "照準　人形",
+          "text9": "回収対象を検知"
+        }
+      }
+    }
+  }
+}
+
+// @scene 20.01 西尾 紬　七番待避所・実演台
+Scenario.define({
+  person: 20,
+  chapter: 1,
+  title: '七番待避所・実演台',
+  loc: '七番待避所　実演台',
+  map: 'm54',
+  actors: 'H,292,369 F-,668,362 ring,532,348,56 robot,480,354,94',
+  stage: '20.1',
+  history: {removed: [7, 12, 21], dropped: []}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {move: [['F', 1030, 362]]}
+  });
+  s.say('', '係員に案内されて着くと、赤い毛糸が通路を横切っている。', {talk: false, focus: 'wide'});
+  s.say('', '糸の先にいる創に話す。', {talk: false, focus: 'wide'});
+  s.say('創', '三回引いたら、こっちに来てってこと。暗くて何にも見えなくても分かるよ', {talk: true, focus: 'wide'});
+  s.choice('仕切り越しに、創へ合図を送る。', [['三回引く']]);
+  s.say('', '短い音に合わせ、手元の輪が一回ずつ計三回光る。', {talk: false, focus: 'wide'});
+  s.say('', '仕切りの向こうから紬が歩いてくる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['F', 671, 363]]}
+  });
+  s.say('紬', '本当だ。これなら声もいらないね', {talk: true, focus: 'partner'});
+  s.say('紬', '今夜の実演、仕切りの向こうから人を助け出す役は、この子がやります', {talk: true, focus: 'partner'});
+  s.say('', '隣の救助人形に機械の手の印がある。', {talk: false, focus: 'wide'});
+  s.say('', '用務員さんは助けられるほう、お願いできます？', {talk: false, focus: 'wide'});
+  s.say('悠介', 'はい。僕でよければ', {talk: true, focus: 'lead'});
+  s.say('', '机に機械の手とオルゴール。', {talk: false, focus: 'wide'});
+  s.say('', '紬が左手で曲をかける。', {talk: false, focus: 'wide'});
+  s.say('', '右手が創の毛糸の結び目をなぞる。', {talk: false, focus: 'wide'});
+  s.say('', '卓上のスピーカーから男の声。', {talk: false, focus: 'wide'});
+  s.say('', '丸、丸、長い輪。……あいつ、こんなの結べるようになったんだ', {talk: false, focus: 'wide'});
+  s.say('', '右に紬の手、左に機械の手。', {talk: false, focus: 'wide'});
+  s.say('', '指輪の絵が右から中央へ出る。', {talk: false, focus: 'wide'});
+  s.say('紬', '取らないで。私、渡すつもりないから', {talk: true, focus: 'partner'});
+  s.say('男', 'もうちょっとだけ', {talk: true, focus: 'wide'});
+  s.say('紬', '一曲って約束でしょ', {talk: true, focus: 'partner'});
+  s.task('ring');
+  s.say('紬', '落としたのが主人。拾ったのは私です', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 20.02 西尾 紬　卓上図
+Scenario.define({
+  person: 20,
+  chapter: 2,
+  title: '卓上図',
+  loc: '卓上図',
+  map: 'm54',
+  actors: 'H,198,398 F-,762,397 panel,480,204~章吾　→　紬の右腕/紬　→　機械の手',
+  cue: ['確認', '右手が動いていた間の接続先を読む'],
+  stage: '20.2',
+  history: {removed: [8, 11], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.choice('指輪を渡す前の記録を再生する。', [['卓上図を調べる', null, null]]);
+  s.say('', '章吾 → 紬の右腕 ／ 紬 → 機械の手', {talk: false, focus: 'wide'});
+  s.choice('オルゴールが止まった。', [['接続を戻す', null, null]]);
+  s.say('', '紬 → 自分の右腕 ／ 章吾 → 機械の手', {talk: false, focus: 'wide'});
+  s.say('', '機械の手が空になっている。', {talk: false, focus: 'wide'});
+  s.say('', '紬に頼まれ、机の赤いプラグを抜く。', {talk: false, focus: 'wide'});
+  s.say('', '紬に指輪を渡すと右手にはめ直す。', {talk: false, focus: 'wide'});
+  s.say('紬', 'あの人ね、この手を貸してる間だけ、触った感じが分かるんです', {talk: true, focus: 'partner'});
+  s.say('', '準備室の扉で「開場まで進める」。', {talk: false, focus: 'wide'});
+  s.choice('右手が動いていた間の接続先を読む', [['確認']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 20.03 西尾 紬　西の非常口
+Scenario.define({
+  person: 20,
+  chapter: 3,
+  title: '西の非常口',
+  loc: '西の非常口',
+  map: 'm54.s',
+  actors: 'H,198,398 J,104,353,74 F,574,384 robot-,480,354,131 robot,668,362,135 robot,574,304,124 path,267,352,70,331',
+  cue: ['開ける', '客と創を先に逃がす'],
+  game: 'trial',
+  trial: 'carry',
+  stage: '20.3',
+  history: {removed: [7], dropped: [13]},
+  staging: {
+    exit: {J: [-70, 341], robot_3: [1070, 221]}
+  }
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {
+      move: [
+        ['robot_2', 1060, 383],
+        ['robot_3', 1060, 231],
+        ['F', 399, 389],
+        ['robot', 535, 390]
+      ]
+    }
+  });
+  s.say('', '救助役の人形一体と、赤い糸の張られた仕切りがある。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が仕切りの奥へ入ると、東の搬入口から運搬機が次々に現れる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {
+      move: [
+        ['robot_2', 817, 388],
+        ['robot_3', 684, 238]
+      ]
+    }
+  });
+  s.say('係員', '西尾先生、動かすのはあの一体だけですよね？', {talk: true, focus: 'wide'});
+  s.say('', '先頭の機体から朝の声。', {talk: false, focus: 'wide'});
+  s.say('先頭の運搬機', '紬を迎えに来た。ほかの人は、どいてくれるかな', {talk: true, focus: 'wide'});
+  s.choice('東から運搬機が迫る。客と創を逃がそう。', [['西の非常口を開ける']]);
+  s.say('紬', '創、係の人と先に出て！', {
+    talk: true,
+    focus: 'partner',
+    direction: {bubble: ['F', 'sweat']}
+  });
+  s.move(560, {
+    move: [['J', null], ['robot_3', null]],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.say('スピーカーの男', '構うな！', {talk: true, focus: 'wide'});
+  s.say('', '振り上げた腕が、紬を乗せた荷台の手前で止まる。', {talk: false, focus: 'wide'});
+  s.choice('運搬機　解放レバー', [['レバーを引く', null, null]]);
+  s.battle({
+    id: '20.3.carry',
+    foes: [['robot', '運搬機Ａ'], ['robot', '運搬機Ｂ']],
+    objective: null,
+    flags: {}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '係員が避難側から防火扉を閉めた。', {talk: false, focus: 'wide'});
+  s.say('', '無線で「全員、外です。創君はおばあちゃんに引き渡します」', {talk: false, focus: 'wide'});
+  s.choice('防火扉の向こうに創の声がした。', [['回収票を拾う', null, null]]);
+  s.say('', '回収対象 西尾紬。損傷許容 ０。搬送先 地下二階・全身接続台。', {talk: false, focus: 'wide'});
+  s.say('紬', '……あの台、捨ててって言ったのに', {talk: true, focus: 'partner'});
+  s.say('', '実演場の救助人形を載せた床が下がる。', {talk: false, focus: 'wide'});
+  s.say('', '操作盤「接続後、自動で実演場へ戻ります」', {talk: false, focus: 'wide'});
+  s.say('紬', '下の研究室に主人がいます。あの人に止めさせます', {talk: true, focus: 'partner'});
+  s.say('', '悠介と北の職員階段を下りる。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 20.04 西尾 紬　西尾研究室・観察窓
+Scenario.define({
+  person: 20,
+  chapter: 4,
+  title: '西尾研究室・観察窓',
+  loc: '西尾研究室　観察窓',
+  map: 'm28',
+  actors: 'H,198,398 F,292,369 panel,574,204~全身接続の予約/章吾　→　紬の全身/紬　→　救助人形',
+  cue: ['予約を開く', '今度は返す時刻が書かれていない'],
+  stage: '20.4',
+  history: {removed: [7, 21], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '窓を調べる。', {talk: false, focus: 'wide'});
+  s.say('', 'ガラスの向こうに、脳の浮いた水槽がある。', {talk: false, focus: 'wide'});
+  s.say('', '「生命維持」と「機体送信」のランプが別々に点灯。', {talk: false, focus: 'wide'});
+  s.say('', '「機体送信」のランプが声に合わせて明滅する。', {talk: false, focus: 'wide'});
+  s.say('', '水槽から朝の声。', {talk: false, focus: 'wide'});
+  s.say('', '「紬、来てくれたんだ」。', {talk: false, focus: 'wide'});
+  s.say('紬', '主人です。三年前の事故で、私が助けられたのは、これだけでした', {talk: true, focus: 'partner'});
+  s.say('章吾', '今朝、創の毛糸、触らせてくれたろ。最後の輪っかだけ、ずいぶん大きかったな', {talk: true, focus: 'wide'});
+  s.say('紬', 'あそこに、助けてもらう人が指を掛けるの', {talk: true, focus: 'partner'});
+  s.say('章吾', '先週、借りた手であいつの頭を撫でたんだ。そうしたらね、オルゴールが鳴りやんだ。あいつ、', {talk: true, focus: 'wide'});
+  s.say('章吾', 'まだこっちに頭くっつけてたのに', {talk: true, focus: 'wide'});
+  s.say('紬', '……今度から一曲で切るの、やめようか', {talk: true, focus: 'partner'});
+  s.say('章吾', '返す時が来るのが、もう嫌なんだ', {talk: true, focus: 'wide'});
+  s.say('', '窓の脇で「全身接続の予約」を開く。', {talk: false, focus: 'wide'});
+  s.say('', '章吾 → 紬の全身 ／ 紬 → 救助人形', {talk: false, focus: 'wide'});
+  s.say('', '終了時刻は空欄。', {talk: false, focus: 'wide'});
+  s.say('', '登録された被験者は開発者の紬一人。', {talk: false, focus: 'wide'});
+  s.say('紬', '私のほう、何に触っても分からなくなるよ', {talk: true, focus: 'partner'});
+  s.say('章吾', '知ってる。三年、僕がそうだったから', {talk: true, focus: 'wide'});
+  s.choice('今度は返す時刻が書かれていない', [['予約を開く']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 20.05 西尾 紬　組立ライン
+Scenario.define({
+  person: 20,
+  chapter: 5,
+  title: '組立ライン',
+  loc: '組立ライン',
+  map: 'm54.d',
+  actors: 'H,198,398 F,292,369 robot!,480,354,145 robot,668,362,138 robot,856,366,130 path,502,294,640,292',
+  cue: ['返送', '検品台の一台で後続を塞ぐ'],
+  game: 'trial',
+  trial: 'assembly',
+  stage: '20.5',
+  history: {removed: [2], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '章吾が窓のシャッターを下ろす。', {talk: false, focus: 'wide'});
+  s.say('紬', '朝のプラグは右腕だけ。送信室の赤いのを抜けば、ここの機械が全部止まります', {talk: true, focus: 'partner'});
+  s.say('', '壁の案内図に送信室が点灯。', {talk: false, focus: 'wide'});
+  s.say('', '東の組立室へ入ると、奥の扉の前を機械兵が横切り続けている。', {talk: false, focus: 'wide'});
+  s.task('trial', {
+    trial: 'assembly',
+    id: '20.5.assembly',
+    battleTrial: true,
+    encounterSpec: {"foes":[["q19","修理機"]]}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '北の赤いプラグを調べる。', {talk: false, focus: 'wide'});
+  s.say('', '鉄蓋が下り、脇の端子に機械の手の印が点く。', {talk: false, focus: 'wide'});
+  s.say('紬', '整備用の手で押さえてる間しか開かないんです。朝の救助人形にも同じ手が……', {talk: true, focus: 'partner'});
+  s.say('', '西の昇降台に朝の救助人形と全身接続台。', {talk: false, focus: 'wide'});
+  s.say('', '紬が人形に近づくと、背後の運搬機が起動。', {talk: false, focus: 'wide'});
+  s.say('', '回収対象、到着', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 20.06 西尾 紬　昇降台・柵の前
+Scenario.define({
+  person: 20,
+  chapter: 6,
+  title: '昇降台・柵の前',
+  loc: '昇降台　柵の前',
+  map: 'm54.v',
+  actors: 'H,198,398 F-,762,397 robot,480,354,103 cord,264,323,449,323 o19,386,411,65',
+  cue: ['三回引き返す', '手元の輪が三回光った。朝、創が教えてくれた合図だ。'],
+  stage: '20.6',
+  history: {removed: [14], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '運搬機が紬を接続台に載せ、台の柵が悠介の前で閉じる。', {talk: false, focus: 'wide'});
+  s.say('', 'スピーカーが切れる。', {talk: false, focus: 'wide'});
+  s.say('', '全身接続中', {talk: false, focus: 'wide'});
+  s.say('', '紬の顔と名前で「……足が、冷たい」。', {talk: false, focus: 'wide'});
+  s.say('', '朝と同じ小窓。', {talk: false, focus: 'wide'});
+  s.say('', '右の手から指輪が落ち、左の人形の手に移る。', {talk: false, focus: 'wide'});
+  s.say('', '小窓を閉じても名前はまだ「紬」。', {talk: false, focus: 'wide'});
+  s.say('', '運搬機ごと昇降台が実演場へ上がり、職員階段に通じる道が空く。', {talk: false, focus: 'wide'});
+  s.say('', '階段を上がった悠介に、台の上から紬の声。', {talk: false, focus: 'wide'});
+  s.say('', '「用務員さん！ そいつに体を取られる！ 早く人形を壊して！」。', {talk: false, focus: 'wide'});
+  s.say('', '仕切りの向こうにいる人形の足元から、悠介のそばまで赤い糸が延びている。', {talk: false, focus: 'wide'});
+  s.say('', 'キュッ、キュッ、キュッ。', {talk: false, focus: 'wide'});
+  s.say('', '音に合わせて手元の輪が三度光る。', {talk: false, focus: 'wide'});
+  s.choice('手元の輪が三回光った。朝、創が教えてくれた合図だ。', [['三回引き返す']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['robot', 280, 365]],
+    flash: false
+  });
+  s.say('', '人形が仕切りを回って悠介の前に来た。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 20.07 西尾 紬　実演台
+Scenario.define({
+  person: 20,
+  chapter: 7,
+  title: '実演台',
+  loc: '実演台',
+  map: 'm54.v',
+  actors: 'H,292,369 robot,480,354,104 ring,423,347,43 F-,762,397',
+  cue: ['指輪を受け取る', '朝と同じ動きで指輪を差し出す人形'],
+  stage: '20.7',
+  history: {removed: [4, 7], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '人形が差し出す指輪に「指輪を受け取る」。', {talk: false, focus: 'wide'});
+  s.say('', '左側に朝と同じ機械の手と指輪。', {talk: false, focus: 'wide'});
+  s.say('', '受け取ったところで悠介が人形の方へ向き直る。', {talk: false, focus: 'wide'});
+  s.say('悠介', '……紬さん。今度は、どこにお返しすればいいですか', {talk: true, focus: 'lead'});
+  s.say('', '人形が下降ボタンの前へ歩く。', {talk: false, focus: 'wide'});
+  s.choice('朝と同じ動きで指輪を差し出す人形', [['指輪を受け取る']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '名前の表示が替わる。紬・救助人形 ／ 章吾・紬の体', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 20.08 西尾 紬　実演場・中央
+Scenario.define({
+  person: 20,
+  chapter: 8,
+  title: '実演場・中央',
+  loc: '実演場　中央',
+  map: 'm54.red',
+  actors: 'robot,198,398,97 F-,480,354 q20,762,397,120 H,292,369 cord,256,313,696,313',
+  cue: ['運搬機を動かす', '接続台を砲台と人形の間へ入れる'],
+  game: 'trial',
+  trial: 'target',
+  stage: '20.8',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('章吾', '全機、その人形を壊せ！', {talk: true, focus: 'wide'});
+  s.say('', '昇降台の正面に砲台、脇に接続台を積んだ運搬機、東に修理機。', {talk: false, focus: 'wide'});
+  s.say('', '下降ボタンを装甲車が塞ぐ。', {talk: false, focus: 'wide'});
+  s.say('', '砲台は人形を狙う。', {talk: false, focus: 'wide'});
+  s.task('trial', {
+    trial: 'target',
+    id: '20.8.target',
+    battleTrial: false
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('砲台', '回収対象を検知。射撃を中止します', {talk: true, focus: 'wide'});
+  s.say('章吾', 'いいから撃て！', {talk: true, focus: 'wide'});
+  s.say('砲台', '先に西尾紬を降ろしてください', {talk: true, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 20.09 西尾 紬　実演場・修理機
+Scenario.define({
+  person: 20,
+  chapter: 9,
+  title: '実演場・修理機',
+  loc: '実演場　修理機',
+  map: 'm54',
+  actors: 'robot,198,398,93 q19-,386,411,132 q20,668,362,109',
+  cue: ['決定', '機械の手の端子に接続した'],
+  game: 'trial',
+  trial: 'armor',
+  stage: '20.9',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.task('trial', {
+    trial: 'armor',
+    id: '20.9.armor',
+    battleTrial: true,
+    encounterSpec: {"foes":[["q20","装甲車"]]}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 20.10 西尾 紬　送信室
+Scenario.define({
+  person: 20,
+  chapter: 10,
+  title: '送信室',
+  loc: '送信室',
+  map: 'm71',
+  actors: 'H,386,411 robot,668,362,98 cord,490,302,685,348 cord,492,305,344,192 orb!,490,306,35',
+  cue: ['赤いプラグを抜く', '鉄蓋が開いた。操作が悠介に戻る。'],
+  stage: '20.10',
+  history: {removed: [8], dropped: []},
+  staging: {groups: [['robot', 'H']]}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '接続台を載せた運搬機がレールで昇降台へ戻る。', {talk: false, focus: 'wide'});
+  s.choice('昇降台に運搬機が戻った。', [['悠介を乗せる']]);
+  s.move(560, {
+    move: [['H', 638, 274]],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.choice('人形を操作して昇降台を下ろそう。', [['下降ボタンを押す']]);
+  s.move(560, {
+    move: [['robot', 543, 350], ['H', 518, 258]],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.choice('鉄蓋はロックされている。', [['機械の手の印を押さえる']]);
+  s.move(560, {
+    move: [['orb', 488, 303, 'orb!']],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.choice('鉄蓋が開いた。操作が悠介に戻る。', [['赤いプラグを抜く']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.move(560, {
+    move: [
+      ['cord', null],
+      ['cord_2', null],
+      ['orb', null]
+    ],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.say('', '赤いプラグを抜くと二本の線が消え、軍団が止まる。', {talk: false, focus: 'wide'});
+  s.say('', '紬が自分の足で接続台を降りる。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 20.11 西尾 紬　水槽の前
+Scenario.define({
+  person: 20,
+  chapter: 11,
+  title: '水槽の前',
+  loc: '水槽の前',
+  map: 'm28',
+  actors: 'H,292,369 F-,668,362 ring,480,354,58 panel,480,154~生命維持　作動中/送信　停止',
+  cue: ['離れる', '緑のランプが点いたままなのを確かめる'],
+  stage: '20.11',
+  history: {removed: [2, 16], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '紬に話して、指輪を返す。', {talk: false, focus: 'wide'});
+  s.say('紬', 'ありがとうございます。これね、借り物なんです', {talk: true, focus: 'partner'});
+  s.say('', '朝と同じ窓で、紬が指輪を裏返す。', {talk: false, focus: 'wide'});
+  s.say('', '「章吾へ 紬」。', {talk: false, focus: 'wide'});
+  s.say('', '朝から右手にはめていたのは夫の結婚指輪だった。', {talk: false, focus: 'wide'});
+  s.say('紬', '私の手じゃ、指の太さまで違うでしょ。せめて指輪の感触ぐらい、自分の手と同じにしてあげたくて', {talk: true, focus: 'partner'});
+  s.say('', '送信が切れて開いた連絡扉から水槽の前へ出る。', {talk: false, focus: 'wide'});
+  s.say('', '紬が水槽の前の受け皿に指輪を置く。', {talk: false, focus: 'wide'});
+  s.say('', '所持品から指輪が消える。', {talk: false, focus: 'wide'});
+  s.say('章吾', '紬。もう一度だけ、手、貸してくれないか', {talk: true, focus: 'wide'});
+  s.say('紬', 'いやです', {talk: true, focus: 'partner'});
+  s.say('', '紬が通話を切る。', {talk: false, focus: 'wide'});
+  s.say('', '水槽の生命維持灯は緑のままだ。', {talk: false, focus: 'wide'});
+  s.move(650, {music: 'quiet'});
+  s.choice('緑のランプが点いたままなのを確かめる', [['離れる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 20.12 西尾 紬　４号棟１０２号室
+Scenario.define({
+  person: 20,
+  chapter: 12,
+  title: '４号棟１０２号室',
+  loc: '４号棟１０２号室',
+  map: 'flat',
+  actors: 'H,198,398 F,386,411 J,574,384,74 o19,480,354,74',
+  cue: ['話す', '創が抱えていた毛糸の輪を調べる'],
+  stage: '20.12',
+  history: {removed: [5, 9], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '手芸室に入ると、創が輪にした毛糸を抱えている。', {talk: false, focus: 'wide'});
+  s.say('創', 'お母さん、ちょっと手ぇ貸して', {talk: true, focus: 'wide'});
+  s.say('', '紬の返事がない。', {talk: false, focus: 'wide'});
+  s.say('創', '……自分でやる', {talk: true, focus: 'wide'});
+  s.say('紬', '待って。今、両方あいてる', {talk: true, focus: 'partner'});
+  s.say('', '悠介が椅子を引く。', {talk: false, focus: 'wide'});
+  s.say('', '創が母の両手に毛糸の輪を掛け、端から巻き取っていく。', {talk: false, focus: 'wide'});
+  s.choice('創が抱えていた毛糸の輪を調べる', [['話す']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 20.13 西尾 紬　二人で過ごす
+Scenario.define({
+  person: 20,
+  chapter: 13,
+  title: '二人で過ごす',
+  loc: '手芸室',
+  map: 'flat',
+  actors: 'H,292,369 F-,574,384 cord,318,326,552,325 o19,480,354,58',
+  date: [
+    'もう少し巻いておこう',
+    '「じゃあ、もう一玉」紬が鞄から赤い毛糸を取り出した。',
+    '創と三人で誰でも触れる案内板を編む。'
+  ],
+  stage: '20.13',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('紬', 'ねえ。このまま帰れなくなったら、困る？', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['もう少し巻いておこう', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「じゃあ、もう一玉」紬が鞄から赤い毛糸を取り出した。', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '創と三人で誰でも触れる案内板を編む。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

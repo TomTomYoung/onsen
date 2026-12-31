@@ -1,0 +1,1592 @@
+// @heroine
+{
+  "person": 3,
+  "book": {
+    "title": "極道ゾンビ大戦争",
+    "entry": {
+      "departure": 570,
+      "skipRequest": true,
+      "fusion": true
+    },
+    "request": {
+      "target": "bike",
+      "quest": "迷子の自転車",
+      "ask": "夫が赤い自転車を借りたまま、返した場所を忘れたの。駐輪場の赤い一台、前籠に軍手が入ってるか見てきて。",
+      "thanks": "軍手、両方あった？　じゃあ、間違いない。借りた人に謝りに行かなくちゃ。",
+      "date": "「あなたと歩くと自転車、邪魔だね」直美は鍵を抜き、来た道をゆっくり引き返した。",
+      "answer": "今日は遠回りしよう",
+      "end": "「坂の上までね」直美があなたのシャツの裾をつまんだ。"
+    },
+    "home": {
+      "craft": 6,
+      "object": "自転車用の工具箱",
+      "work": "ブレーキの調整",
+      "result": "磨いた六角レンチが長さの順に並んでいる。",
+      "dish": "鶏の照り焼き",
+      "wake": 640,
+      "morning": 930,
+      "noon": 1120,
+      "afternoon": 1340,
+      "evening": 1640,
+      "sleep": 2220,
+      "am": "hall",
+      "pm": 9,
+      "amText": "空気入れを貸す",
+      "pmText": "自転車の点検",
+      "workLine": "ブレーキを握ってみて。ほら、指一本で止まる。夫の自転車より、こっちのほうが直しがいがあるよ。"
+    },
+    "find": "前籠の中に、泥のついた軍手が二枚そろっていた。"
+  }
+}
+
+// @scene 03.01 堤 直美　商店街・八百屋の前
+Scenario.define({
+  person: 3,
+  chapter: 1,
+  title: '商店街・八百屋の前',
+  loc: '商店街　八百屋の前',
+  map: 'm0',
+  actors: 'F,205,375 H,393,395 teen,562,378,110 suit,692,322',
+  cue: ['!チンピラ/体当たり', '直美の前に入る'],
+  stage: '3.1',
+  history: {
+    removed: [3, 5, 16, 27, 29],
+    dropped: [5, 7, 8, 10, 11]
+  },
+  staging: {lanes: {H: -113}}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {move: [['H', -75, 404]]}
+  });
+  s.say('', '八百屋の軒先で、細い縁の眼鏡をかけた女性が、買い物袋を両手で抱え直す。', {talk: false, focus: 'wide'});
+  s.say('', '店へ戻ろうにも、男たちに道を塞がれている。', {talk: false, focus: 'wide'});
+  s.say('直美', 'すみません。お豆腐、崩れちゃいますから……', {talk: true, focus: 'partner'});
+  s.say('悠介', '通してあげてください', {
+    talk: true,
+    focus: 'lead',
+    direction: {move: [['H', 393, 395]]}
+  });
+  s.battle({
+    id: '3.1',
+    foes: [['teen', 'チンピラ', 60, 7, '体当たり']],
+    excluded: []
+  });
+  s.move(590, {
+    focus: 'wide',
+    foe: 'teen',
+    music: 'town',
+    takeDown: true
+  });
+  s.say('', '女性は八百屋の方へ、次に悠介の方へ向き直って何度も頭を下げる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {
+      pose: {F: 'bow'},
+      move: [
+        ['teen', 1040, 410],
+        ['suit', 1040, 310]
+      ]
+    }
+  });
+  s.jump('knownYes', 'known');
+  s.say('直美', '私、１号棟の堤です。よろしかったら今晩、うちでご飯でも召し上がっていきませんか。', {talk: true, focus: 'partner'});
+  s.say('直美', '主人にもちゃんとお礼を言わせたいので', {talk: true, focus: 'partner'});
+  s.jump('knownEnd');
+  s.label('knownYes');
+  s.say('直美', '用務員さん、ありがとうございます。よろしかったら今晩、うちでご飯でも召し上がっていきませんか。', {talk: true, focus: 'partner'});
+  s.say('直美', '主人にもちゃんとお礼を言わせたいので', {talk: true, focus: 'partner'});
+  s.label('knownEnd');
+  s.say('', '夕方。', {talk: false, focus: 'wide'});
+  s.say('', '管理室に直美が迎えに来る。', {talk: false, focus: 'wide'});
+  s.say('', '１号棟を通り過ぎ、商店街を抜けても、まだ歩く。', {talk: false, focus: 'wide'});
+  s.say('悠介', '……お宅、１号棟じゃ？', {talk: true, focus: 'lead'});
+  s.say('直美', 'ええ。今日は主人のほうで', {talk: true, focus: 'partner'});
+  s.say('', '直美の後を歩いて大きな日本家屋の門に着く。', {talk: false, focus: 'wide'});
+  s.say('', '門が開くと、左右の黒服が一斉にこちらを向く。', {talk: false, focus: 'wide'});
+  s.say('', '姐さん、お帰りなさいませ！！', {talk: false, focus: 'wide'});
+  s.say('', '悠介が門の外で止まる。', {talk: false, focus: 'wide'});
+  s.say('', '直美が二歩戻ってくる。', {talk: false, focus: 'wide'});
+  s.say('直美', 'あら。私、言ってませんでしたっけ', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 03.02 堤 直美　堤組・奥座敷
+Scenario.define({
+  person: 3,
+  chapter: 2,
+  title: '堤組・奥座敷',
+  loc: '堤組　奥座敷',
+  map: 'm3',
+  actors: 'yaku-,329,344,112 H,447,378 F-,632,348 suit,770,303',
+  stage: '3.2',
+  history: {
+    removed: [
+      4,
+      6,
+      8,
+      10,
+      15,
+      17,
+      19,
+      26,
+      32,
+      34,
+      36,
+      40,
+      42
+    ],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '座敷の上座に紋付の大男が座っている。', {talk: false, focus: 'wide'});
+  s.say('', '床の間に「堤組」の看板。', {talk: false, focus: 'wide'});
+  s.say('', '悠介の後ろで襖が閉まる。', {talk: false, focus: 'wide'});
+  s.say('登', 'お前か。うちの女房にちょっかい出したっちゅうのは', {talk: true, focus: 'yaku'});
+  s.say('悠介', 'えっ', {
+    talk: true,
+    focus: 'lead',
+    direction: {bubble: ['H', 'surprise']}
+  });
+  s.say('直美', 'あなた。逆です', {talk: true, focus: 'partner'});
+  s.say('登', '……おう！ そうかそうか！ まあ座れや！', {talk: true, focus: 'yaku'});
+  s.say('', '榊が座布団を運び、登が上座から悠介の隣へ移る。', {talk: false, focus: 'wide'});
+  s.say('', '松が鍋を開ける。', {talk: false, focus: 'wide'});
+  s.say('登', 'なあ、こいつの工房、夜は何時ごろまで明かりついとる？', {talk: true, focus: 'yaku'});
+  s.say('悠介', '九時を過ぎても、ついてる日がありますね', {talk: true, focus: 'lead'});
+  s.say('登', 'ほな、晩飯はいつ食うとるんや。まさかまた、パン一個で……', {talk: true, focus: 'yaku'});
+  s.say('直美', 'あなた。聞きたいことがあるんなら、毎晩ちゃんと帰ってきて、私に聞いたらどうですか', {talk: true, focus: 'partner'});
+  s.say('松', '姐さんがこっちへ越して来はったら、毎晩一緒に飯食えますやん', {talk: true, focus: 'wide'});
+  s.say('榊', '松、お前……', {talk: true, focus: 'wide'});
+  s.say('', '直美が箸を止める。', {talk: false, focus: 'wide'});
+  s.say('', '直美が門の方を向く。', {talk: false, focus: 'wide'});
+  s.say('直美', '松ちゃん。私、この人があの門から出てくるの、何年待ったと思う？', {talk: true, focus: 'partner'});
+  s.say('登', '俺が足洗うた日にな', {talk: true, focus: 'yaku'});
+  s.say('', '「二人が結婚した日」。', {talk: false, focus: 'wide'});
+  s.say('', '黒服の列はなく、門の外に婚姻届を持った直美が一人。', {talk: false, focus: 'wide'});
+  s.say('登', '先代に挨拶して門出たら、こいつ、婚姻届持って立っとんねん', {talk: true, focus: 'yaku'});
+  s.say('', '鍋の煮える音で、今の座敷へ戻る。', {talk: false, focus: 'wide'});
+  s.say('直美', '『カタギになったら結婚しよう』って、あなたがおっしゃったんでしょう？', {talk: true, focus: 'partner'});
+  s.say('登', 'そら言うたけど、タクシーまで待たせてあるとは思わんがな', {talk: true, focus: 'yaku'});
+  s.say('直美', 'その日のうちに二人で婚姻届を出して、新居に借りたのが１号棟の201号室なんです', {talk: true, focus: 'partner'});
+  s.say('', '直美が登の器に豆腐をよそう。', {talk: false, focus: 'wide'});
+  s.say('直美', '私までこっちに来ちゃったら、あなた、どこに帰るの？', {talk: true, focus: 'partner'});
+  s.say('登', '……明日、何時ごろ帰ったらええ？', {talk: true, focus: 'yaku'});
+  s.say('直美', '七時。用務員さんも、またいらしてくださいね', {talk: true, focus: 'partner'});
+  s.say('', '帰り際、門まで送ってきた登がひなた湯の卓球台はまだあるかと聞く。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 03.03 堤 直美　ひなた湯・卓球台
+Scenario.define({
+  person: 3,
+  chapter: 3,
+  title: 'ひなた湯・卓球台',
+  loc: 'ひなた湯　卓球台',
+  map: 'hall',
+  actors: 'ping,477,362 H,250,396 yaku,695,373,109 pin,551,290',
+  cue: ['打ち返す', '球の正面へ回り込む'],
+  puzzle: [
+    '登のサーブが台の端で跳ねた',
+    '角へ打ち返す',
+    '中央で待つ',
+    '球がラケットの脇を抜けた。登がもう一本、同じ所へ打ってきた。'
+  ],
+  stage: '3.3',
+  history: {
+    removed: [9, 11, 22, 24, 26],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '翌日。', {talk: false, focus: 'wide'});
+  s.say('', 'ひなた湯の下駄箱の前から噴水まで黒服が並んでいる。', {talk: false, focus: 'wide'});
+  s.say('', '子供を連れた客が引き返す。', {talk: false, focus: 'wide'});
+  s.say('澪', '用務員さん、あの方たち、みんなお風呂に入るの？', {talk: true, focus: 'wide'});
+  s.say('松', 'いえ。親父が上がるのを待ってます', {talk: true, focus: 'wide'});
+  s.say('澪', 'じゃあ、おうちで待ちましょうね', {talk: true, focus: 'wide'});
+  s.say('', '風呂上がりの登が浴衣で出てくる。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が組員を帰したと聞くと、笑いながら卓球のラケットを二本持ってくる。', {talk: false, focus: 'wide'});
+  s.say('登', '俺、もう十年負けなしやぞ', {talk: true, focus: 'yaku'});
+  s.label('ask');
+  s.choice('登のサーブが台の端で跳ねた', [['中央で待つ', 'no'], ['角へ打ち返す', 'yes']], {solution: 1});
+  s.label('no');
+  s.move(400, {focus: 'wide', sound: 'wood'});
+  s.say('', '球がラケットの脇を抜けた。登がもう一本、同じ所へ打ってきた。', {talk: false, focus: 'wide'});
+  s.jump('ask');
+  s.label('yes');
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['H', 298, 349]],
+    flash: false
+  });
+  s.say('', '悠介のサーブが決まる。', {talk: false, focus: 'wide'});
+  s.say('', '登はしばらく台の向こうを見ている。', {talk: false, focus: 'wide'});
+  s.say('登', '……今の、お前んとこでは入っとるんか？', {talk: true, focus: 'yaku'});
+  s.say('悠介', 'はい。こっちの端に当たりました', {talk: true, focus: 'lead'});
+  s.say('登', '松はいつも、そっからちょっと出てました言うて……', {talk: true, focus: 'yaku'});
+  s.say('', '何本打っても同じサーブが決まる。', {talk: false, focus: 'wide'});
+  s.say('', '大差で敗れた登は台を離れない。', {talk: false, focus: 'wide'});
+  s.say('澪', '登さん。直美さんからお電話。『あと五分で七時ですよ』って', {talk: true, focus: 'wide'});
+  s.say('', '登がラケットを二本とも悠介に預け、脱衣所へ駆け込む。', {talk: false, focus: 'wide'});
+  s.say('', '翌朝、管理室に電話。', {talk: false, focus: 'wide'});
+  s.say('', '登『今日、何時に仕事終わる？', {talk: false, focus: 'wide'});
+  s.record('tableTennis');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 03.04 堤 直美　商店街・食堂
+Scenario.define({
+  person: 3,
+  chapter: 4,
+  title: '商店街・食堂',
+  loc: '商店街　食堂',
+  map: 'm41',
+  actors: 'chef-,301,341 plate,406,349 o9!,561,363,81 H-,668,387',
+  cue: ['受け取る', '焼き飯の出前を二軒に届ける'],
+  stage: '3.4',
+  history: {removed: [16, 19, 60], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '数日後、登が昼の管理室をのぞく。', {talk: false, focus: 'wide'});
+  s.say('登', 'ちょっと付き合えや。うまいもん食わしたる', {talk: true, focus: 'yaku'});
+  s.say('', '着いた店の暖簾をくぐるなり、登は「今月の分、もらいに来たで」。', {talk: false, focus: 'wide'});
+  s.say('', '店主は入院中。', {talk: false, focus: 'wide'});
+  s.say('', '娘の千春が一人で電話を取り、焦げた鍋から煙が上がっている。', {talk: false, focus: 'wide'});
+  s.say('千春', '今日の昼の売り上げが入ったら、少しだけでも……', {talk: true, focus: 'wide'});
+  s.say('登', '貸せ', {talk: true, focus: 'yaku'});
+  s.say('登', 'そっちやない。お玉', {talk: true, focus: 'yaku'});
+  s.say('', '登が割烹着を着る。', {talk: false, focus: 'wide'});
+  s.say('', '注文がたまった岡持ちを二つ、悠介に渡す。', {talk: false, focus: 'wide'});
+  s.choice('注文がたまった。まずどこへ？', [['理髪店へ届ける', null, null]]);
+  s.choice('次の包みを取った。', [['詰所へ届ける', null, null]]);
+  s.say('', '理髪店にカツ丼、工事現場の詰所に焼き飯。', {talk: false, focus: 'wide'});
+  s.say('', '詰所で一口食べた男が、岡持ちを提げて帰りかけた悠介を呼び止める。', {talk: false, focus: 'wide'});
+  s.say('作業員', 'おい、これ、堤さんの焼き飯だろ。団地の食堂、また開いたのか？', {talk: true, focus: 'wide'});
+  s.choice('焼き飯の出前を二軒に届ける', [['受け取る']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'bell',
+    move: [['plate', 513, 341]],
+    flash: false
+  });
+  s.say('悠介', 'いえ、今日は商店街の千春さんのところで……', {talk: true, focus: 'lead'});
+  s.say('作業員', 'おーい！ 今日、千春んとこ行きゃ、堤さんの焼き飯が食えるぞ！', {talk: true, focus: 'wide'});
+  s.say('', '商店街へ戻ると、別の金貸しの手下がレジを持って出てくる。', {talk: false, focus: 'wide'});
+  s.say('登', 'おい。俺が朝から稼いだ金やぞ', {talk: true, focus: 'yaku'});
+  s.say('悠介', 'お昼からです', {talk: true, focus: 'lead'});
+  s.say('', '二人でレジを取り戻す。', {talk: false, focus: 'wide'});
+  s.say('', '千春が二人の前にカツ丼を置く。', {talk: false, focus: 'wide'});
+  s.say('', '登は飯を半分、悠介の丼へ移す。', {talk: false, focus: 'wide'});
+  s.say('登', '味見、しすぎたわ', {talk: true, focus: 'yaku'});
+  s.say('', '千春が下げに来る前に、登は丼の下へ札を二枚置く。', {talk: false, focus: 'wide'});
+  s.say('', '帰り道。', {talk: false, focus: 'wide'});
+  s.say('悠介', '結局、お金は？', {talk: true, focus: 'lead'});
+  s.say('登', '……今日のことは直美に言うなよ', {talk: true, focus: 'yaku'});
+  s.say('', '午後二時過ぎ、団地へ戻る。', {talk: false, focus: 'wide'});
+  s.say('', '登が自転車の並んだ修理工房の前で足を止める。', {talk: false, focus: 'wide'});
+  s.say('悠介', 'さっき、出前先で聞かれたんです。団地の食堂、また開いたのかって', {talk: true, focus: 'lead'});
+  s.say('登', 'ここやで', {talk: true, focus: 'yaku'});
+  s.say('', '自転車の奥のガラスケースを調べる。', {talk: false, focus: 'wide'});
+  s.say('', '工具の棚の下に、日に焼けた焼き飯の見本と値札が一つ残っている。', {talk: false, focus: 'wide'});
+  s.say('悠介', '……ここ、直美さんの工房ですよね？', {talk: true, focus: 'lead'});
+  s.say('登', 'おう。新婚の頃は、ここが俺らの飯屋やったんや。俺が鍋振って、直美が自転車で出前や', {talk: true, focus: 'yaku'});
+  s.say('登', '昼時にパンクしてみい。自転車屋を待っとったら麺がのびる。あいつ、とうとう自分で直すようになってな', {talk: true, focus: 'yaku'});
+  s.say('悠介', 'どうして、組に戻ったんですか？', {talk: true, focus: 'lead'});
+  s.say('登', '堤組の先代が亡くなってな。次は誰やいうて、組が真っ二つに割れたんや', {talk: true, focus: 'yaku'});
+  s.say('登', 'ある晩、片っぽの連中が店に来てな', {talk: true, focus: 'yaku'});
+  s.say('', '工房と同じ間取りの食堂に替わる。', {talk: false, focus: 'wide'});
+  s.say('', '入口に男たちが並び、一斉に頭を下げる。', {talk: false, focus: 'wide'});
+  s.say('', '兄貴が継いでくれるんやったら、うちは引きます', {talk: false, focus: 'wide'});
+  s.say('悠介', 'もう片方の人たちは？', {talk: true, focus: 'lead'});
+  s.say('登', '裏口に来とった。おんなじこと言いに', {talk: true, focus: 'yaku'});
+  s.say('', '裏口にも一列、頭を下げた男たち。', {talk: false, focus: 'wide'});
+  s.say('', 'ガラスケースの前に戻る。', {talk: false, focus: 'wide'});
+  s.say('登', 'どっちも俺が若頭の頃に面倒見とった連中や。俺が断ったら、明日にもあいつら同士で殺し合いや', {talk: true, focus: 'yaku'});
+  s.say('', '登が工房の脇に残っている料理見本のケースを指す。', {talk: false, focus: 'wide'});
+  s.say('', '調べると、色あせた焼き飯の横に、手書きの札が立っている。', {talk: false, focus: 'wide'});
+  s.say('', '本日休業', {talk: false, focus: 'wide'});
+  s.say('登', '俺が跡目を継いだ日に、ここに『閉店』て貼ったんや。ほんなら直美の奴、勝手に書き直しよって', {talk: true, focus: 'yaku'});
+  s.say('登', '……えらい長い一日になってもうたなあ', {talk: true, focus: 'yaku'});
+  s.record('diner');
+  s.choice('工房の裏口', [['直美に声を掛ける', null, null]]);
+  s.say('直美', 'ちょうどよかった。そこの二台、外に出してくれる？', {talk: true, focus: 'partner'});
+  s.choice('引き戸の前', [['自転車をどける', null, null]]);
+  s.move(590, {sound: 'wood', place: '工房の奥　厨房'});
+  s.say('直美', 'あなた、ついでに鍋、焼いといて', {talk: true, focus: 'partner'});
+  s.say('登', 'こないだもやったやろ', {talk: true, focus: 'yaku'});
+  s.say('直美', 'ひと月も前よ', {talk: true, focus: 'partner'});
+  s.move(580, {sound: 'fire'});
+  s.say('直美', '……ほらね。あの人、鍋のこと言うと帰ってこられるの', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 03.05 堤 直美　倉庫街・海沿い
+Scenario.define({
+  person: 3,
+  chapter: 5,
+  title: '倉庫街・海沿い',
+  loc: '倉庫街　海沿い',
+  map: 'm2',
+  actors: 'H,357,381 door,509,304 chain,393,165,393,330 guy,664,381 yaku,771,371,112 pin,391,135',
+  cue: ['鎖を引く', '登が松を連れ出すまで鉄扉を支える'],
+  stage: '3.5',
+  history: {removed: [6, 8, 13, 20], dropped: []},
+  staging: {enter: {guy: [518, 283]}}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {
+      move: [['yaku', 1040, 366], ['guy', null]]
+    }
+  });
+  s.say('', 'ひなた湯の卓球台に登が来ない。', {talk: false, focus: 'wide'});
+  s.say('', '組の前で榊が電話を切る。', {talk: false, focus: 'wide'});
+  s.say('', '揉めている相手に松をさらわれた。', {talk: false, focus: 'wide'});
+  s.say('', '登は「一人で来い」と言われ、もう出たという。', {talk: false, focus: 'wide'});
+  s.say('', '倉庫街で追いつく。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['yaku', 757, 365]]}
+  });
+  s.say('登', '一人で来い言われとるんや', {talk: true, focus: 'yaku'});
+  s.say('悠介', 'じゃ、僕が松さんを連れて帰ります。帰りは三人で', {talk: true, focus: 'lead'});
+  s.say('', '海沿いの倉庫を抜け、二人で見張りを倒す。', {talk: false, focus: 'wide'});
+  s.say('', '一番奥から松の返事がする。', {talk: false, focus: 'wide'});
+  s.say('', '扉の横の鎖を引いている間だけ、鉄扉が持ち上がる。', {talk: false, focus: 'wide'});
+  s.choice('登が松を連れ出すまで鉄扉を支える', [['鎖を引く']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'metal',
+    move: [
+      ['door', 509, 172],
+      ['yaku', 640, 389],
+      ['guy', 497, 390]
+    ],
+    flash: false
+  });
+  s.say('', '悠介が鎖を引くと登が中へ入り、松を連れて戻ってくる。', {talk: false, focus: 'wide'});
+  s.record('matsu');
+  s.say('', '帰り道、松を迎えの車に乗せてから、二人で屋台に寄る。', {talk: false, focus: 'wide'});
+  s.say('', '登が小さな盃を悠介の前に置く。', {talk: false, focus: 'wide'});
+  s.say('登', 'どうや。俺と兄弟にならんか', {talk: true, focus: 'yaku'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 03.06 堤 直美　屋台・兄弟盃
+Scenario.define({
+  person: 3,
+  chapter: 6,
+  title: '屋台・兄弟盃',
+  loc: '屋台　兄弟盃',
+  map: 'A0.n',
+  actors: 'H,379,389 yaku,579,380,118 o14,476,370,46',
+  stage: '3.6',
+  history: {removed: [1, 3, 7], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('悠介', '僕、ヤクザになるつもりは……', {talk: true, focus: 'lead'});
+  s.say('登', '誰がヤクザになれ言うた。俺とお前の話や', {talk: true, focus: 'yaku'});
+  s.say('', '悠介が受けた盃を飲み、登に返す。', {talk: false, focus: 'wide'});
+  s.say('', '登も飲む。', {talk: false, focus: 'wide'});
+  s.say('登', 'ほな兄弟。明日こそ、あのサーブの取り方教えてくれや', {talk: true, focus: 'yaku'});
+  s.record('brothers');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 03.07 堤 直美　１号棟・夜回り
+Scenario.define({
+  person: 3,
+  chapter: 7,
+  title: '１号棟・夜回り',
+  loc: '１号棟　夜回り',
+  map: 'bld.n',
+  actors: 'P,281,383,127 yaku-,167,338,117 zom*,672,394,154',
+  cue: ['!噛みつく男/噛みつき', '男'],
+  stage: '3.7',
+  history: {
+    removed: [20, 28, 30, 32, 34],
+    dropped: [3, 5, 6, 8, 9]
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '夜間に人が襲われる事件が三晩続く。', {talk: false, focus: 'wide'});
+  s.say('', '１号棟の階段で男が住人の腕に噛みつこうとしている。', {talk: false, focus: 'wide'});
+  s.battle({
+    id: '3.7',
+    foes: [['zom', '噛みつく男', 60, 7, '噛みつき']],
+    excluded: []
+  });
+  s.move(590, {
+    focus: 'wide',
+    foe: 'zom',
+    music: 'town',
+    takeDown: true
+  });
+  s.say('', '男を押さえると、助けた住人のほうが悲鳴を上げる。', {talk: false, focus: 'wide'});
+  s.say('', '嘘だろ。俺、先週この人の葬式に行ってきたんだぞ！', {talk: false, focus: 'wide'});
+  s.say('', '駆け下りてきた妻が男の名を呼ぶと、男は一度、いつもの調子で「おう」と返事をする。', {talk: false, focus: 'wide'});
+  s.say('', '妻が差し出した手に、歯をむく。', {talk: false, focus: 'wide'});
+  s.say('妻', '昨日まではちゃんと二人でご飯を食べてたんです。……私のことも、分かってたんですよ', {talk: true, focus: 'wide'});
+  s.say('', '通夜の晩に「もう一度ご主人と暮らせる」と持ちかけられ、死蝋会（しろうかい）から買ったゾンビ薬。', {talk: false, focus: 'wide'});
+  s.say('', '葬儀のあとに使うと、夫は火葬場へ向かう車の中で起き上がった。', {talk: false, focus: 'wide'});
+  s.say('', '名刺の裏には「お困りの際は引き取りに伺います」。', {talk: false, focus: 'wide'});
+  s.say('', '妻が震える手で番号を押す。', {talk: false, focus: 'wide'});
+  s.say('', '男を見張る間に悠介が名刺の写真を送ると、登がすぐに駆けつける。', {talk: false, focus: 'wide'});
+  s.say('登', '……あのアホ。とうとう外に売りよったんか', {talk: true, focus: 'yaku'});
+  s.say('', '登が悠介を階段の踊り場へ呼ぶ。', {talk: false, focus: 'wide'});
+  s.say('登', '何年か前にな。俺が堤組を継いで、しばらく経った頃や。今度は本家の会長が、ぽっくり逝ってもうてな', {talk: true, focus: 'yaku'});
+  s.say('登', 'うちも死蝋会も、その人の傘下や。次の会長は俺や言う連中と、死蝋会の組長、犬養修二を推す連中で、', {talk: true, focus: 'yaku'});
+  s.say('登', '今にもドンパチや', {talk: true, focus: 'yaku'});
+  s.say('登', '俺と犬養は兄弟分やぞ。二人してやめえ言うてんのに、誰も聞きよらん。あいつらを黙らせられるんは、', {talk: true, focus: 'yaku'});
+  s.say('登', '親父一人やった', {talk: true, focus: 'yaku'});
+  s.say('悠介', '……それで、この薬を？', {talk: true, focus: 'lead'});
+  s.say('登', 'おう。犬養と俺で、会長を生き返らせたんや', {talk: true, focus: 'yaku'});
+  s.say('悠介', 'その会長さんも、人を襲ったりするんですか', {talk: true, focus: 'lead'});
+  s.say('登', '腹いっぱい肉食わせときゃ大人しい。犬養が毎日、豚一頭入れとる言うてたわ', {talk: true, focus: 'yaku'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 03.08 堤 直美　回収車の後
+Scenario.define({
+  person: 3,
+  chapter: 8,
+  title: '回収車の後',
+  loc: '回収車の後',
+  map: 'm39.n',
+  actors: 'van!,650,352,170 H,252,365 yaku-,368,396,118',
+  cue: ['追う', '川を越えた白い車を追う'],
+  stage: '3.8',
+  history: {removed: [2, 9, 15, 18], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '引き取りの電話を入れた妻が、化粧を直して別の服に着替えている。', {talk: false, focus: 'wide'});
+  s.say('悠介', 'あれ、奥さんも行かれるんですか', {talk: true, focus: 'lead'});
+  s.say('妻', 'ええ。向こうで家族の話を聞くからって。上の階のお嫁さんも、一緒に行ったそうですよ', {talk: true, focus: 'wide'});
+  s.say('', '上階では弟が、義姉は兄を送っていったきり三日も帰らない、と言う。', {talk: false, focus: 'wide'});
+  s.say('', 'もう一軒の娘は、母の迎えに付き添った父を捜してすでに警察に届けていた。', {talk: false, focus: 'wide'});
+  s.say('', '二人の携帯はつながらない。', {talk: false, focus: 'wide'});
+  s.say('', '戻ってきた悠介の前で、妻が後部座席に乗り込もうとしている。', {talk: false, focus: 'wide'});
+  s.say('登', '奥さん、悪い。ちょっとだけ、この子の話聞いたってくれへんか', {talk: true, focus: 'yaku'});
+  s.say('', '付き添った二人の話を聞くと、妻が車を降りる。', {talk: false, focus: 'wide'});
+  s.say('', '回収係は登の顔を見て、無理に連れていくのを諦める。', {talk: false, focus: 'wide'});
+  s.say('', '澪に妻を頼み、回収車の番号を警察に知らせる。', {talk: false, focus: 'wide'});
+  s.say('', '回収車の後を追う。', {talk: false, focus: 'wide'});
+  s.choice('川を越えた白い車を追う', [['追う']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['van', 824, 235]],
+    flash: false
+  });
+  s.say('登', '……この先、親父んちしかないで', {talk: true, focus: 'yaku'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 03.09 堤 直美　屋敷の地下・牢
+Scenario.define({
+  person: 3,
+  chapter: 9,
+  title: '屋敷の地下・牢',
+  loc: '屋敷の地下　牢',
+  map: 'm64',
+  actors: 'W,267,333 guy,195,371 door,346,334 H-,442,358 yaku,726,390,115 tech^,630,376',
+  cue: ['牢を開ける', '反対の牢から二人が呼んでいる。'],
+  stage: '3.9',
+  history: {
+    removed: [13, 20, 24, 31, 33],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '悠介が警察に居場所を伝える。', {talk: false, focus: 'wide'});
+  s.say('', '裏門の守衛は登に一礼して通す。', {talk: false, focus: 'wide'});
+  s.say('', '地下では回収車から降ろされた死者が鉄格子の中へ押し込まれる。', {talk: false, focus: 'wide'});
+  s.say('', '反対の牢から呼ばれる。', {talk: false, focus: 'wide'});
+  s.say('', '用務員さん！ ここ！ 上の階の……', {talk: false, focus: 'wide'});
+  s.say('', '隣にはもう一軒の父親がいる。', {talk: false, focus: 'wide'});
+  s.say('', '二人とも歩ける。', {talk: false, focus: 'wide'});
+  s.say('', 'さらに奥では組員が、両手を縛られた別の男を連れていく。', {talk: false, focus: 'wide'});
+  s.say('組員', '会長、お食事です', {talk: true, focus: 'wide'});
+  s.say('', '悲鳴。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が戸を開ける。', {talk: false, focus: 'wide'});
+  s.say('', '登が駆け寄ると老人がこちらを向く。', {talk: false, focus: 'wide'});
+  s.say('登', '……親父？', {talk: true, focus: 'yaku'});
+  s.say('会長', 'おお、登か。久しぶりやなあ', {talk: true, focus: 'big'});
+  s.say('', '会長は座布団を一枚、隣へ引き寄せる。', {talk: false, focus: 'wide'});
+  s.say('会長', 'お前も食うか？', {talk: true, focus: 'big'});
+  s.say('', '登は止まったまま。', {talk: false, focus: 'wide'});
+  s.say('', '倒れた男のところに「……助けて」。', {talk: false, focus: 'wide'});
+  s.say('悠介', '登さん、この人、生きてます！', {talk: true, focus: 'lead'});
+  s.choice('倒れている男にまだ息がある。', [['引き離す', null, null]]);
+  s.say('', '登が男を抱え上げた。同行 負傷者一人', {talk: false, focus: 'wide'});
+  s.choice('反対の牢から二人が呼んでいる。', [['牢を開ける']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['door', 490, 136]],
+    flash: false
+  });
+  s.choice('二人が続いた。', [['戸を閉める', null, null]]);
+  s.battle({
+    id: '3.9.rearGuard',
+    foes: [['suit', '見張り']],
+    flags: {rescued: 3}
+  });
+  s.say('', '救急隊に三人を引き渡した。', {talk: false, focus: 'wide'});
+  s.say('担架の男', '奥にも、もう一部屋ある。俺が戸を叩くと、向こうからも返ってきたんだ', {talk: true, focus: 'wide'});
+  s.say('悠介', 'どこへ行くんですか', {talk: true, focus: 'lead'});
+  s.say('登', '犬養んとこや', {talk: true, focus: 'yaku'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 03.10 堤 直美　死蝋会事務所
+Scenario.define({
+  person: 3,
+  chapter: 10,
+  title: '死蝋会事務所',
+  loc: '死蝋会事務所',
+  map: 'm3',
+  actors: 'H,228,373 yaku-,363,360,126 suit,655,358,118',
+  stage: '3.10',
+  history: {
+    removed: [
+      1,
+      7,
+      9,
+      11,
+      14,
+      16,
+      18,
+      20,
+      22,
+      29,
+      31,
+      33
+    ],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('犬養', 'おう、兄弟。珍しいな、こんなとこまで', {talk: true, focus: 'suit'});
+  s.say('', '登がいきなり犬養を殴り飛ばす。', {talk: false, focus: 'wide'});
+  s.say('', '応接机の上の灰皿が跳ねる。', {talk: false, focus: 'wide'});
+  s.say('', '犬養が床から登を見上げる。', {talk: false, focus: 'wide'});
+  s.say('犬養', '……なんや、いきなり', {talk: true, focus: 'suit'});
+  s.say('登', '親父に何食わせとんねん', {talk: true, focus: 'yaku'});
+  s.say('犬養', '…………', {talk: true, focus: 'suit'});
+  s.say('登', '豚肉いうとったやんけ！！', {talk: true, focus: 'yaku'});
+  s.say('', '犬養は立とうとして、ソファの縁に腰を落とす。', {talk: false, focus: 'wide'});
+  s.say('犬養', '最初は豚でよかったんや。……だんだん、口つけんようになってな', {talk: true, focus: 'suit'});
+  s.say('登', 'それでよその人間さらうて来たんか、お前！', {talk: true, focus: 'yaku'});
+  s.say('犬養', '俺かて何遍も、もう勘弁してくれ言うたわ', {talk: true, focus: 'suit'});
+  s.say('登', 'ほんならなんでや！', {talk: true, focus: 'yaku'});
+  s.say('犬養', '……妹や', {talk: true, focus: 'suit'});
+  s.say('', '登の手が止まる。', {talk: false, focus: 'wide'});
+  s.say('犬養', 'こないだ、あいつが親父に茶ぁ持っていってな。帰ったあとで親父が言いよった。次、', {talk: true, focus: 'suit'});
+  s.say('犬養', '用意できひんかったら、今の子でええわ、って', {talk: true, focus: 'suit'});
+  s.say('犬養', '俺、妹を食われる思うたら、もう……', {talk: true, focus: 'suit'});
+  s.say('', '応接間の登と悠介が並んで聞いている。', {talk: false, focus: 'wide'});
+  s.say('登', '……あいつ、まだ俺のこと、のぼる兄ちゃんて呼びよんねんぞ', {talk: true, focus: 'yaku'});
+  s.say('犬養', 'すまん……兄弟、すまん……', {talk: true, focus: 'suit'});
+  s.say('登', 'なんで俺に相談せえへんかったんや', {talk: true, focus: 'yaku'});
+  s.say('', '悠介の前で、登が犬養の腕を引いて立たせる。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 03.11 堤 直美　兄弟盃の屋台
+Scenario.define({
+  person: 3,
+  chapter: 11,
+  title: '兄弟盃の屋台',
+  loc: '兄弟盃の屋台',
+  map: 'A0.d',
+  actors: 'H,338,377 yaku,593,391,124',
+  stage: '3.11',
+  history: {
+    removed: [4, 6, 16, 18, 24, 26, 28],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', 'その晩、兄弟盃の屋台。', {talk: false, focus: 'wide'});
+  s.say('', '登の隣に座っても返事がない。', {talk: false, focus: 'wide'});
+  s.say('', '目の前の皿から湯気が消える。', {talk: false, focus: 'wide'});
+  s.say('悠介', '会長とは、いつからですか', {talk: true, focus: 'lead'});
+  s.say('登', '俺な、ガキの頃、よう万引きしとったんや。ある日とうとう捕まって、店の親父にしばかれとったとこを、', {talk: true, focus: 'yaku'});
+  s.say('登', 'あの人に助けてもろてな', {talk: true, focus: 'yaku'});
+  s.say('', '飯食わせてもろて、寝床もろて。……まあ、ろくな大人にはならんかったけどな', {talk: false, focus: 'wide'});
+  s.say('', '「初めて飯食わしてくれた日も、ああやってな。座布団、隣に引いてくれてん」。', {talk: false, focus: 'wide'});
+  s.say('', '食事部屋で会長が隣に一枚、座布団を引いたところだけが戻る。', {talk: false, focus: 'wide'});
+  s.say('会長', 'お前も食うか？', {talk: true, focus: 'big'});
+  s.say('', 'すぐに屋台で皿を下げる音。', {talk: false, focus: 'wide'});
+  s.say('', '屋台の親父が冷めた皿を鍋のそばへ下げる。', {talk: false, focus: 'wide'});
+  s.say('登', '兄弟。俺、親父を殺すわ', {talk: true, focus: 'yaku'});
+  s.say('悠介', '……はい', {talk: true, focus: 'lead'});
+  s.say('登', '俺らが生き返らせたんや。俺らが始末せなあかん', {talk: true, focus: 'yaku'});
+  s.say('', '翌日。', {talk: false, focus: 'wide'});
+  s.say('', '犬養は黙って聞き終えてから、自分が会長の側近を遠ざけ、地下の大広間まで案内すると申し出る。', {talk: false, focus: 'wide'});
+  s.say('犬養', '俺もやる。お前一人に親殺しなんぞさせられるかい', {talk: true, focus: 'suit'});
+  s.say('犬養', '急ぐで。今夜、奥の部屋も空にする言うとる', {talk: true, focus: 'suit'});
+  s.say('悠介', '登さん、僕を裏門から入れてください。奥の部屋、まだ人がいます', {talk: true, focus: 'lead'});
+  s.say('登', '警察には？', {talk: true, focus: 'yaku'});
+  s.say('悠介', '場所は話しました。表に来てくれるそうです。僕、中から開けます', {talk: true, focus: 'lead'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 03.12 堤 直美　地下大広間
+Scenario.define({
+  person: 3,
+  chapter: 12,
+  title: '地下大広間',
+  loc: '地下大広間',
+  map: 'm6',
+  actors: 'P,265,379,120 yaku-,157,328,118 zom,580,362,136 zom,738,414,131 suit,821,234,90',
+  cue: ['!ゾンビの群れ/つかみかかり', '左のゾンビ'],
+  stage: '3.12',
+  history: {
+    removed: [2, 5, 8, 12, 17, 19, 21, 24, 26, 36],
+    dropped: [20, 22, 23, 25, 26]
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.move(580, {place: '約束の夜　裏門', sound: 'metal'});
+  s.say('登', 'こっちや。奥の戸、開けたってくれ', {talk: true, focus: 'yaku'});
+  s.choice('奥の部屋', [['掛け金を外す', null, null]]);
+  s.say('悠介', 'このまま表へ。警察がいます', {talk: true, focus: 'lead'});
+  s.choice('二人が裏門を出た', [['大広間へ', null, null]]);
+  s.say('犬養', '上の連中、どかしてくる', {talk: true, focus: 'suit'});
+  s.say('', '大広間には誰もいない。', {talk: false, focus: 'wide'});
+  s.say('', '背後で鉄扉が落ちる。', {talk: false, focus: 'wide'});
+  s.say('登', '……犬養？', {talk: true, focus: 'yaku'});
+  s.say('', '大広間の四方の戸が開く。', {talk: false, focus: 'wide'});
+  s.say('', '地下で見た回収車と同じ、死蝋会の紋を付けた檻。', {talk: false, focus: 'wide'});
+  s.say('', '中から一斉に死人が出てくる。', {talk: false, focus: 'wide'});
+  s.say('犬養', 'すまんなあ、兄弟', {talk: true, focus: 'suit'});
+  s.say('登', 'お前……妹は……', {talk: true, focus: 'yaku'});
+  s.say('犬養', '妹？', {talk: true, focus: 'suit'});
+  s.say('犬養', 'あいつ、今、旦那とハワイ行っとるわ', {talk: true, focus: 'suit'});
+  s.say('登', '…………', {talk: true, focus: 'yaku'});
+  s.say('犬養', '親父が人間食うようになってから、俺の頼みは何でも聞いてくれるんやぞ。なんで俺が殺さなあかんねん', {talk: true, focus: 'suit'});
+  s.say('', 'ほんで今晩、俺が親殺しを止めた。お前、これで次の会長、どっちやと思う？', {talk: false, focus: 'wide'});
+  s.battle({
+    id: '3.12',
+    foes: [
+      ['zom', 'ゾンビの群れＡ', 36, 7, 'つかみかかり'],
+      ['zom', 'ゾンビの群れＢ', 36, 7, 'つかみかかり']
+    ],
+    excluded: []
+  });
+  s.move(590, {
+    focus: 'wide',
+    foe: 'zom',
+    music: 'town',
+    takeDown: true
+  });
+  s.say('登', '兄弟、左や！ あの戸の向こう、外へ抜けとる！', {talk: true, focus: 'yaku'});
+  s.say('', '左の通路を塞ぐ大男を二人で倒す。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が先に敷居をまたぐ。', {talk: false, focus: 'wide'});
+  s.say('', '回廊から一発。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が崩れ落ちる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {pose: {P: 'fall'}}
+  });
+  s.say('', '犬養の手に拳銃。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 03.13 堤 直美　地下通路・出口
+Scenario.define({
+  person: 3,
+  chapter: 13,
+  title: '地下通路・出口',
+  loc: '地下通路　出口',
+  map: 'm13',
+  actors: 'yaku-,313,367,124 door,498,344 chain,396,136,381,314 H-,644,382',
+  stage: '3.13',
+  history: {
+    removed: [6, 11, 13, 15, 20],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '登が悠介を抱き起こす。', {talk: false, focus: 'wide'});
+  s.say('', '銃声を聞きつけた死人が背後に迫る。', {talk: false, focus: 'wide'});
+  s.say('', '登が振り払った一体が、その腕に食いつく。', {talk: false, focus: 'wide'});
+  s.say('', '突き当たりに、松を助けた倉庫と同じ手鎖の鉄扉。', {talk: false, focus: 'wide'});
+  s.say('', '登が鎖を引き、悠介を先に通す。', {talk: false, focus: 'wide'});
+  s.say('悠介', '代わります。登さん、こっちに……', {talk: true, focus: 'lead'});
+  s.say('', '外側には鎖がない。', {talk: false, focus: 'wide'});
+  s.say('', '登の背後から死人が押し寄せる。', {talk: false, focus: 'wide'});
+  s.say('', '登は噛まれた腕で鎖を巻き取っている。', {talk: false, focus: 'wide'});
+  s.say('登', '俺はもうあかんわ', {talk: true, focus: 'yaku'});
+  s.say('悠介', 'まだ……！', {talk: true, focus: 'lead'});
+  s.say('登', 'お前まで死んだら、誰が直美に教えたんねん', {talk: true, focus: 'yaku'});
+  s.say('', '一体を蹴り返す。', {talk: false, focus: 'wide'});
+  s.say('', '登が一度だけこちらを向く。', {talk: false, focus: 'wide'});
+  s.say('登', '直美を頼んだ、兄弟', {talk: true, focus: 'yaku'});
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['H', 790, 389], ['door', 498, 374]],
+    flash: false
+  });
+  s.say('', '鉄扉が落ちる。', {talk: false, focus: 'wide'});
+  s.say('', '扉を調べると、向こうからまだ登の怒鳴り声と、何かがひっくり返る音がする。', {talk: false, focus: 'wide'});
+  s.say('', 'やがて静かになる。', {talk: false, focus: 'wide'});
+  s.say('', '夜の団地。', {talk: false, focus: 'wide'});
+  s.say('', '歩くたびに足が遅くなる。', {talk: false, focus: 'wide'});
+  s.say('', '１号棟の二階、201号室の窓にまだ明かりがついている。', {talk: false, focus: 'wide'});
+  s.say('', '呼び鈴を押す。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 03.14 堤 直美　１号棟２０１号室
+Scenario.define({
+  person: 3,
+  chapter: 14,
+  title: '１号棟２０１号室',
+  loc: '１号棟２０１号室',
+  map: 'm38.n',
+  actors: 'H+,508,349 pin,605,237',
+  cue: ['呼び鈴を押す', '直美の家までたどり着いた'],
+  stage: '3.14',
+  history: {removed: [1, 5], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('直美', 'はーい', {talk: true, focus: 'partner'});
+  s.say('', '戸が開く。', {talk: false, focus: 'wide'});
+  s.say('直美', '……えっ？', {talk: true, focus: 'partner'});
+  s.choice('直美の家までたどり着いた', [['呼び鈴を押す']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 03.15 堤 直美　堤組・封書
+Scenario.define({
+  person: 3,
+  chapter: 15,
+  title: '堤組・封書',
+  loc: '堤組　封書',
+  map: 'm3',
+  actors: 'F,212,372 H-,643,366 panel,465,180~破門状/堤組組長　堤_登/死蝋会会長 o21,462,367,88',
+  cue: ['確認', '封書に書かれた会長の名を確かめる'],
+  stage: '3.15',
+  history: {removed: [2, 7, 11, 23], dropped: []}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {
+      pose: {H: 'sleep', F: 'sleep'},
+      move: [
+        ['F', 392, 367, 'F', 110],
+        ['H', 540, 372, 'H-', 110]
+      ],
+      decor: 'resting',
+      place: '療養中'
+    }
+  });
+  s.say('', '悠介が起きようとすると、布団のそばで眠っていた直美が目を覚ます。', {
+    talk: false,
+    focus: 'wide',
+    direction: {pose: {H: 'wake', F: 'wake'}}
+  });
+  s.say('直美', 'あ……よかった。気がついたんですね。お水、飲めます？', {talk: true, focus: 'partner'});
+  s.say('', 'コップを両手で支えてくれる。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が飲み終わるのを待つ。', {talk: false, focus: 'wide'});
+  s.say('直美', '……あの、主人は？', {talk: true, focus: 'partner'});
+  s.say('悠介', '登さん、僕を外に出して……', {talk: true, focus: 'lead'});
+  s.say('', '呼び鈴。', {talk: false, focus: 'wide'});
+  s.say('', '玄関に榊が立っている。', {talk: false, focus: 'wide'});
+  s.say('直美', '榊さん。主人は？', {talk: true, focus: 'partner'});
+  s.say('榊', '……姐さん。事務所まで、お越しいただけますか', {talk: true, focus: 'wide'});
+  s.say('', '堤組。', {
+    talk: false,
+    focus: 'wide',
+    direction: {
+      move: [['F', 244, 372], ['H', 665, 366]],
+      decor: 'hall',
+      map: 'm3',
+      place: '堤組　座敷'
+    }
+  });
+  s.say('', '最初の夜に鍋を囲んだ座敷。', {talk: false, focus: 'wide'});
+  s.say('', '登が座り直した場所に、白い布を掛けた遺体がある。', {talk: false, focus: 'wide'});
+  s.say('', '布をめくる。', {talk: false, focus: 'wide'});
+  s.say('', '肩から胸まで噛み傷。', {talk: false, focus: 'wide'});
+  s.say('榊', '今朝、御本家から……こちらも一緒に', {
+    talk: true,
+    focus: 'wide',
+    direction: {decor: 'letter', place: '堤組　封書'}
+  });
+  s.say('', '直美の手から紙が落ちる。', {talk: false, focus: 'wide'});
+  s.say('', '> 破門状 > > 堤組組長', {talk: false, focus: 'wide'});
+  s.say('', '堤 登 > > 右の者、当会会長の殺害を企てしにつき、破門に処す。', {talk: false, focus: 'wide'});
+  s.choice('封書に書かれた会長の名を確かめる', [['確認']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.say('', '暗転。', {talk: false, focus: 'wide'});
+  s.say('', '読経が聞こえる。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 03.16 堤 直美　堤組・告別式
+Scenario.define({
+  person: 3,
+  chapter: 16,
+  title: '堤組・告別式',
+  loc: '堤組　告別式',
+  map: 'm4',
+  actors: 'mourning-,365,372,106 H-,509,377 suit,830,295',
+  stage: '3.16',
+  history: {
+    removed: [
+      16,
+      18,
+      20,
+      26,
+      28,
+      34,
+      36,
+      38,
+      41,
+      43,
+      55,
+      57,
+      59,
+      61,
+      63
+    ],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', 'その日の夕刻。', {talk: false, focus: 'wide'});
+  s.say('', '堤組の座敷で、近しい人だけを呼んで執り行う葬式。', {talk: false, focus: 'wide'});
+  s.say('', '遺影の中の登が、歯を見せて笑っている。', {talk: false, focus: 'wide'});
+  s.say('', '入口に松が立っている。', {talk: false, focus: 'wide'});
+  s.say('', '看板を外した跡が壁に白く残っている。', {talk: false, focus: 'wide'});
+  s.say('松', '本家から、堤の葬式に顔出した奴は、そいつも破門やって。……誰が来たか聞かれても、俺、', {talk: true, focus: 'wide'});
+  s.say('松', '名前なんか覚えてませんから', {talk: true, focus: 'wide'});
+  s.say('', '松は受付の芳名帳を伏せる。', {talk: false, focus: 'wide'});
+  s.say('', '玄関に見覚えのある岡持ちが幾つも積まれている。', {talk: false, focus: 'wide'});
+  s.say('', '千春が割烹着のまま台所と座敷を往復している。', {talk: false, focus: 'wide'});
+  s.say('', 'ひなた湯の澪が焼香に立つ。', {talk: false, focus: 'wide'});
+  s.say('', '後ろには作業着の男たち。', {talk: false, focus: 'wide'});
+  s.say('', '登に焼き飯を作ってもらった詰所の連中だ。', {talk: false, focus: 'wide'});
+  s.say('', '悠介も焼香を済ませ、末席へ下がろうとする。', {talk: false, focus: 'wide'});
+  s.say('', '喪主の直美が、隣の座布団を軽く叩く。', {talk: false, focus: 'wide'});
+  s.say('悠介', 'そこ、ご親族の……', {talk: true, focus: 'lead'});
+  s.say('直美', '主人から電話があったんです。こないだ、夜中に。『お前に弟ができたぞ』って', {talk: true, focus: 'partner'});
+  s.say('直美', 'だから、ここ。私のお隣です', {talk: true, focus: 'partner'});
+  s.say('', '悠介が直美の隣に座る。', {talk: false, focus: 'wide'});
+  s.say('', '松が、ひなた湯で使った登のラケットを二本、棺の脇に置いていく。', {talk: false, focus: 'wide'});
+  s.say('', '晃が迎えに来た実母と帰り、松が最後の弔問客を送っていく。', {talk: false, focus: 'wide'});
+  s.say('', '直美がラケットを一本、棺に納める。', {talk: false, focus: 'wide'});
+  s.say('悠介', 'もう一本は、僕が持っていきます。……いつか、向こうに行くときに', {talk: true, focus: 'lead'});
+  s.say('直美', 'そんなの、ずうっと先でいいんですよ', {talk: true, focus: 'partner'});
+  s.say('', '出棺前に人払いを頼む。', {talk: false, focus: 'wide'});
+  s.say('', '二人きりになる。', {talk: false, focus: 'wide'});
+  s.say('直美', '今朝から、みんな私に、主人がどうしてあんなことをしたんだろうって聞くんです。……', {talk: true, focus: 'partner'});
+  s.say('直美', '一緒にいらしたんでしょう。聞かせてください', {talk: true, focus: 'partner'});
+  s.say('悠介', '登さんと犬養さんが、会長を生き返らせたんです。僕も見ました。あの人が、生きてる人を食べてるところを', {talk: true, focus: 'lead'});
+  s.say('直美', 'それで、主人は会長を……', {talk: true, focus: 'partner'});
+  s.say('悠介', '犬養さんは妹さんを食われるって言ってました。でも、僕らを閉じ込めてから、自分で笑って……妹は今、', {talk: true, focus: 'lead'});
+  s.say('悠介', 'ハワイだって', {talk: true, focus: 'lead'});
+  s.say('直美', '主人、あなたを置いて逃げたりは、しませんでしたか', {talk: true, focus: 'partner'});
+  s.say('悠介', '……逆です', {talk: true, focus: 'lead'});
+  s.say('', '直美が顔を上げる。', {talk: false, focus: 'wide'});
+  s.say('悠介', '僕を外に出して、自分は中に残りました', {talk: true, focus: 'lead'});
+  s.say('', '手鎖の鳴る音。', {talk: false, focus: 'wide'});
+  s.say('', '地下の鉄扉が下りる直前、登だけが向こう側で鎖を引いていた一場面に戻る。', {talk: false, focus: 'wide'});
+  s.say('登', '直美を頼んだ、兄弟', {talk: true, focus: 'yaku'});
+  s.say('', '鎖の音が途切れ、喪主の隣に座る悠介へ戻る。', {talk: false, focus: 'wide'});
+  s.say('', '直美は棺の縁に手を掛け、ようやく声を上げて泣く。', {talk: false, focus: 'wide'});
+  s.say('', '何度も夫の名を呼ぶ。', {talk: false, focus: 'wide'});
+  s.say('', '悠介は隣に座ったまま待つ。', {talk: false, focus: 'wide'});
+  s.say('', 'やがて、直美が喪服の袖で眼鏡を拭く。', {talk: false, focus: 'wide'});
+  s.say('直美', '犬養さん、今も会長のお屋敷に？', {talk: true, focus: 'partner'});
+  s.say('悠介', 'その後は、分かりません', {talk: true, focus: 'lead'});
+  s.say('直美', 'そう。……じゃあ、榊さんに車を出してもらいましょう', {talk: true, focus: 'partner'});
+  s.say('悠介', 'どこへ行くんですか', {talk: true, focus: 'lead'});
+  s.say('直美', '主人の仇を討ちに', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 03.17 堤 直美　斎場・座敷
+Scenario.define({
+  person: 3,
+  chapter: 17,
+  title: '斎場・座敷',
+  loc: '斎場　座敷',
+  map: 'm4',
+  actors: 'coffin,744,263 P,367,392,126 mourning-,248,347,111 suit*,572,383,123 teen,790,403,117',
+  cue: ['!榊の手下/背後からの一撃', '手下'],
+  stage: '3.17',
+  history: {
+    removed: [5, 22, 24, 34, 36],
+    dropped: [24, 26, 27, 29, 30]
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '悠介が廊下で声を掛けると、榊が黒服を二人連れてくる。', {talk: false, focus: 'wide'});
+  s.say('榊', '車でしたら、もう回してあります。あんたは病院まで送らせますわ', {talk: true, focus: 'wide'});
+  s.say('', '悠介が断るより早く、黒服が左右に立つ。', {talk: false, focus: 'wide'});
+  s.say('', '目の前で襖が閉まる。', {talk: false, focus: 'wide'});
+  s.say('直美', '榊さん。犬養さんの居場所、分かりますね', {talk: true, focus: 'partner'});
+  s.say('榊', '今夜は本家です。会長から跡目の内祝いに呼ばれまして。私もこれからご挨拶に', {talk: true, focus: 'wide'});
+  s.say('直美', 'あなたも？', {talk: true, focus: 'partner'});
+  s.say('榊', 'ええ。昨日のうちに犬養さんとは話ついてましたから。私が応援を出さんかったら、', {talk: true, focus: 'wide'});
+  s.say('榊', '堤は私がもらういうことで', {talk: true, focus: 'wide'});
+  s.say('直美', '……それで、あの人を迎えに行かなかったの', {talk: true, focus: 'partner'});
+  s.say('', '榊が直美の前に膝をつく。', {talk: false, focus: 'wide'});
+  s.say('榊', '姐さんも、いつまでも死んだ男のそばにおらんでもええでしょう', {talk: true, focus: 'wide'});
+  s.say('直美', '手をお放しなさい', {talk: true, focus: 'partner'});
+  s.say('榊', '親父のもんは、全部俺がいただくことになってましてね', {talk: true, focus: 'wide'});
+  s.say('', '榊が腕を掴んで引き寄せる。', {talk: false, focus: 'wide'});
+  s.say('', '廊下で悠介が黒服を振り切り、襖を開ける。', {talk: false, focus: 'wide'});
+  s.say('', '目の前を榊が横切り、畳に叩きつけられる。', {talk: false, focus: 'wide'});
+  s.say('', '直美が眼鏡を外して、祭壇の脇に置く。', {talk: false, focus: 'wide'});
+  s.say('', '結い上げていた髪が腰まで落ちる。', {talk: false, focus: 'wide'});
+  s.say('直美', '誰の女に手ぇ出しとるんじゃ、この三下がァ！！', {talk: true, focus: 'partner'});
+  s.say('悠介', '……直美さん？', {talk: true, focus: 'lead'});
+  s.say('直美', '用務員さん。傷、開きますから、そこ、どいててくださいね', {talk: true, focus: 'partner'});
+  s.say('', '悠介が後ろから直美に飛びかかった一人を止める。', {talk: false, focus: 'wide'});
+  s.battle({
+    id: '3.17',
+    foes: [['suit', '榊の手下', 60, 7, '背後からの一撃']],
+    excluded: []
+  });
+  s.move(590, {
+    focus: 'wide',
+    foe: 'suit',
+    music: 'town',
+    takeDown: true
+  });
+  s.say('悠介', '後ろは僕が見ます', {talk: true, focus: 'lead'});
+  s.say('直美', '……じゃあ、お願いします', {talk: true, focus: 'partner'});
+  s.say('', '榊の最後の突進を悠介が横から止め、直美が正面から蹴り飛ばす。', {talk: false, focus: 'wide'});
+  s.say('', '台の折れる音。', {talk: false, focus: 'wide'});
+  s.say('', '全員が止まる。', {talk: false, focus: 'wide'});
+  s.say('', '榊の背中が棺にぶつかった。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 03.18 堤 直美　斎場・棺の前
+Scenario.define({
+  person: 3,
+  chapter: 18,
+  title: '斎場・棺の前',
+  loc: '斎場　棺の前',
+  map: 'm4',
+  actors: 'coffin,485,328 yaku,491,281,127 mourning-,280,381,110 H,159,394 suit^,685,378',
+  stage: '3.18',
+  history: {
+    removed: [
+      5,
+      7,
+      10,
+      15,
+      17,
+      19,
+      24,
+      26,
+      28,
+      30,
+      34,
+      36
+    ],
+    dropped: []
+  },
+  staging: {enter: {yaku: [489, 303]}}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    move: [['yaku', null]]
+  });
+  s.say('', '……痛ぇなあ', {talk: false, focus: 'wide'});
+  s.say('', '榊が声のした方を向いたまま二歩下がる。', {talk: false, focus: 'wide'});
+  s.say('', '誰や。人が寝とるとこに', {talk: false, focus: 'wide'});
+  s.say('榊', 'お、お、お、おやじぃぃぃぃ！？', {talk: true, focus: 'wide'});
+  s.say('登', '榊ぃ', {talk: true, focus: 'yaku'});
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['yaku', 562, 371, 'yaku', 127]],
+    flash: false
+  });
+  s.say('榊', 'は、はいっ！', {talk: true, focus: 'wide'});
+  s.say('登', 'お前、さっきから、うちの女房に何しとんねん', {talk: true, focus: 'yaku'});
+  s.say('榊', '……聞こえてたんですか', {talk: true, focus: 'wide'});
+  s.say('登', 'お前の声だけ、よう通んねん', {talk: true, focus: 'yaku'});
+  s.say('', '榊が今度は廊下まで吹っ飛ぶ。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['suit', 1080, 370]]}
+  });
+  s.say('直美', '……あなた？', {talk: true, focus: 'partner'});
+  s.say('登', 'おう', {talk: true, focus: 'yaku'});
+  s.say('直美', 'あなたぁっ！', {talk: true, focus: 'partner'});
+  s.say('', '直美が登の正面に駆け込む。', {talk: false, focus: 'wide'});
+  s.say('', '直美は登の胸に顔を埋めたままだ。', {talk: false, focus: 'wide'});
+  s.say('', '登が直美の肩越しに悠介を見つける。', {talk: false, focus: 'wide'});
+  s.say('登', '……おう、兄弟', {talk: true, focus: 'yaku'});
+  s.say('悠介', '登さん……', {talk: true, focus: 'lead'});
+  s.say('登', 'お前、生きとったか！', {talk: true, focus: 'yaku'});
+  s.say('悠介', '……それ、こっちの台詞ですよ', {talk: true, focus: 'lead'});
+  s.say('', '登が手を伸ばし、悠介の肩も抱き寄せる。', {talk: false, focus: 'wide'});
+  s.say('', '傷に響いて悠介がうずくまる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {gesture: ['H', 'crouch']}
+  });
+  s.say('直美', 'あなたっ、この人、撃たれてるの！', {talk: true, focus: 'partner'});
+  s.say('登', 'おお、すまん。……すまん、兄弟。ほんまに、よう帰ってくれた', {talk: true, focus: 'yaku'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 03.19 堤 直美　斎場・出発前
+Scenario.define({
+  person: 3,
+  chapter: 19,
+  title: '斎場・出発前',
+  loc: '斎場　出発前',
+  map: 'm4',
+  actors: 'H,290,358 mourning-,412,398,109 yaku,610,354,117',
+  stage: '3.19',
+  history: {
+    removed: [
+      4,
+      10,
+      12,
+      14,
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      32,
+      34,
+      41
+    ],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '松が廊下を駆けてくる。', {talk: false, focus: 'wide'});
+  s.say('', '榊をまたいだところで登と目が合う。', {talk: false, focus: 'wide'});
+  s.say('松', '……お焼香、もう一遍したほうがええですか', {talk: true, focus: 'wide'});
+  s.say('登', 'お前、先にそいつ縛っとけ', {talk: true, focus: 'yaku'});
+  s.say('', '直美が登の襟を合わせようとする。', {talk: false, focus: 'wide'});
+  s.say('', '胸の傷が開いたままだ。', {talk: false, focus: 'wide'});
+  s.say('', '指を当てる。', {talk: false, focus: 'wide'});
+  s.say('', 'しばらく待っても、鼓動がない。', {talk: false, focus: 'wide'});
+  s.say('悠介', '登さん、あのとき腕を噛まれましたよね。……誰か、登さんにあの薬を？', {talk: true, focus: 'lead'});
+  s.say('直美', 'いいえ。帰ってきてからは、ずっと私がそばにいました', {talk: true, focus: 'partner'});
+  s.say('登', '薬を使うた親父と、同じや。……俺は噛まれただけやのにな', {talk: true, focus: 'yaku'});
+  s.say('', '登は腕を曲げ伸ばしする。', {talk: false, focus: 'wide'});
+  s.say('', '直美は一度その手を握り、離す。', {talk: false, focus: 'wide'});
+  s.say('直美', '犬養さん、今夜は本家ですって。会長と跡目のお祝いをするそうです。榊さんも、あの人と組んでました', {talk: true, focus: 'partner'});
+  s.say('登', 'あいつ、昨日、俺が出てく時に『ご武運を』言いよったぞ', {talk: true, focus: 'yaku'});
+  s.say('直美', '私ね、あなたの仇を討ちに行こうと思ってたんですよ', {talk: true, focus: 'partner'});
+  s.say('登', 'おう。じゃあ俺も行くわ', {talk: true, focus: 'yaku'});
+  s.say('直美', 'え？', {talk: true, focus: 'partner'});
+  s.say('登', '俺を殺したんやぞ。俺が行かんでどうすんねん', {talk: true, focus: 'yaku'});
+  s.say('', '登は棺のそばに転がっていた守り刀を拾い、白装束の懐へ入れる。', {talk: false, focus: 'wide'});
+  s.say('', '直美も祭壇の脇に置いた眼鏡を取り、立ち上がる。', {talk: false, focus: 'wide'});
+  s.say('登', '兄弟。もういっぺん、付き合うてくれるか', {talk: true, focus: 'yaku'});
+  s.say('悠介', '今度は、三人で帰りましょう', {talk: true, focus: 'lead'});
+  s.say('', '松に榊たちを警察へ引き渡してから、本家の門まで応援に来てほしいと頼む。', {talk: false, focus: 'wide'});
+  s.say('', '悠介は澪に、回収車を団地に入れず、行方の分からない家族がほかにもいたら連絡してほしいと伝える。', {talk: false, focus: 'wide'});
+  s.say('', '玄関。', {talk: false, focus: 'wide'});
+  s.say('', '松が一人で靴を探している。', {talk: false, focus: 'wide'});
+  s.say('松', '親父の靴……あっ、棺に入れてもうた', {talk: true, focus: 'wide'});
+  s.say('登', 'ほな取ってこい！', {talk: true, focus: 'yaku'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 03.20 堤 直美　屋敷・庭園
+Scenario.define({
+  person: 3,
+  chapter: 20,
+  title: '屋敷・庭園',
+  loc: '屋敷　庭園',
+  map: 'm7.n',
+  actors: 'H,310,362 mourning-,191,386 yaku-,406,407,107 W-,619,347 o25!,518,365,54',
+  cue: ['受け取る', '給仕から配膳口の鍵を受け取る'],
+  stage: '3.20',
+  history: {removed: [5, 18, 23, 25], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '門前に黒塗りの車が並んでいる。', {talk: false, focus: 'wide'});
+  s.say('', '白装束の登と喪服の直美が並んで歩いていく。', {talk: false, focus: 'wide'});
+  s.say('', '遅れて悠介が門をくぐる。', {talk: false, focus: 'wide'});
+  s.say('門番', '本日はどちら様の……', {talk: true, focus: 'wide'});
+  s.say('登', '堤や。犬養に御祝儀持ってきた', {talk: true, focus: 'yaku'});
+  s.say('門番', '堤の……どなたで？', {talk: true, focus: 'wide'});
+  s.say('登', '死んだほうや', {talk: true, focus: 'yaku'});
+  s.say('', '正門の組員を倒す。', {talk: false, focus: 'wide'});
+  s.say('', '庭園の石橋を渡ると、鎖を引きずったゾンビ犬が池の両側から来る。', {talk: false, focus: 'wide'});
+  s.say('', '登の足元を素通りして、悠介と直美ばかり狙う。', {talk: false, focus: 'wide'});
+  s.say('登', '俺、犬にまで死んどる思われてんのか', {talk: true, focus: 'yaku'});
+  s.say('', '犬を退けて大広間に入る。', {talk: false, focus: 'wide'});
+  s.say('', '内祝いの膳が並び、屏風の向こうで給仕がゾンビになった組員たちに囲まれている。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が一体を引きつけ、直美が別の一体の腕を受け流す。', {talk: false, focus: 'wide'});
+  s.say('', '登が給仕と群れの間に入る。', {talk: false, focus: 'wide'});
+  s.say('給仕', '下で人が暴れだして、運んでた連中が逃げちゃって……。私、鍵を預かったままで', {talk: true, focus: 'wide'});
+  s.choice('給仕から配膳口の鍵を受け取る', [['受け取る']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'metal',
+    flash: false
+  });
+  s.say('', '差し出された手の甲に血がにじんでいる。', {talk: false, focus: 'wide'});
+  s.say('', '登が膳をまたいで、その手に顔を近づける。', {talk: false, focus: 'wide'});
+  s.say('直美', '……あなた？', {talk: true, focus: 'partner'});
+  s.say('登', '……ああ。兄弟、鍵もろてくれ', {talk: true, focus: 'yaku'});
+  s.say('', '直美は給仕に布を巻き、門に着いた松たちに出口で引き渡す。', {talk: false, focus: 'wide'});
+  s.say('松', '榊は警察に渡しました。外は任せてください', {talk: true, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 03.21 堤 直美　地下牢・鉄扉
+Scenario.define({
+  person: 3,
+  chapter: 21,
+  title: '地下牢・鉄扉',
+  loc: '地下牢　鉄扉',
+  map: 'm64',
+  actors: 'H,371,380 chain,414,137,405,335 door,484,326 yaku,603,363,113 mourning,720,345',
+  stage: '3.21',
+  history: {
+    removed: [11, 18, 20, 36, 38, 40],
+    dropped: []
+  }
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {move: [['H', 367, 422]]}
+  });
+  s.say('', '配膳口の鍵で地下へ降りる。', {talk: false, focus: 'wide'});
+  s.say('', '保管室に団地の遺族が見せたものと同じ薬が何箱もある。', {talk: false, focus: 'wide'});
+  s.say('', '回収先の名簿には悠介たちが助けた三人のほかに、今日の日付で二人。', {talk: false, focus: 'wide'});
+  s.say('', '澪から電話。', {talk: false, focus: 'wide'});
+  s.say('', '昨夜の騒ぎのあとも、別の車で二人が連れていかれている。', {talk: false, focus: 'wide'});
+  s.say('', '名前が合う。', {talk: false, focus: 'wide'});
+  s.say('', '牢を開ける。', {talk: false, focus: 'wide'});
+  s.say('', '中の一人が立ち上がれない。', {talk: false, focus: 'wide'});
+  s.say('', '登が背負おうと近づく。', {talk: false, focus: 'wide'});
+  s.say('', '男が怯えて、壁際まで下がる。', {talk: false, focus: 'wide'});
+  s.say('登', '……せやな。俺、この格好やもんな', {talk: true, focus: 'yaku'});
+  s.say('', '男の膝から血が出ている。', {talk: false, focus: 'wide'});
+  s.say('', '登のほうから離れる。', {talk: false, focus: 'wide'});
+  s.say('登', '直美。悪い。お前が背負うたってくれるか', {talk: true, focus: 'yaku'});
+  s.say('', '出口には昨夜の鉄扉。', {talk: false, focus: 'wide'});
+  s.say('', '登が手鎖に手を伸ばすより早く、悠介が握る。', {talk: false, focus: 'wide'});
+  s.say('悠介', '今日は僕が持ちます。登さん、こっちにいてください', {talk: true, focus: 'lead'});
+  s.move(790, {
+    focus: 'wide',
+    sound: 'metal',
+    move: [
+      ['door', 484, 171],
+      ['yaku', 238, 279],
+      ['mourning', 535, 385]
+    ],
+    flash: false
+  });
+  s.say('', '悠介が鉄扉を二度叩く。', {talk: false, focus: 'wide'});
+  s.say('', '外からも、二度。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が鎖を引く。', {talk: false, focus: 'wide'});
+  s.say('', '戸の下から松の靴が見える。', {talk: false, focus: 'wide'});
+  s.say('', '直美が一人を背負い、もう一人がその後ろを通る。', {talk: false, focus: 'wide'});
+  s.say('', '松たちが二人を受け取る。', {talk: false, focus: 'wide'});
+  s.say('', '直美が内側へ戻る。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['mourning', 644, 382]]}
+  });
+  s.say('', '悠介が手を離す。', {talk: false, focus: 'wide'});
+  s.say('', '鉄扉が落ちる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['door', 484, 326]]}
+  });
+  s.say('', '今度は三人とも同じ側にいる。', {talk: false, focus: 'wide'});
+  s.say('松の声', '兄貴！ 二人とも救急車に乗りました！', {talk: true, focus: 'wide'});
+  s.say('', '悠介が松に、保管室の場所と残りの薬の確保を警察に伝えてくれるよう頼む。', {talk: false, focus: 'wide'});
+  s.say('', '帳場に残っていた組員から、犬養が会長を連れて奥座敷へ下がったと聞く。', {talk: false, focus: 'wide'});
+  s.say('', '階段の途中、登が直美を呼び止める。', {talk: false, focus: 'wide'});
+  s.say('登', 'さっきの人、よう背負わんかった', {talk: true, focus: 'yaku'});
+  s.say('直美', '……ええ', {talk: true, focus: 'partner'});
+  s.say('登', '近くに寄ったら、俺、あの人に噛みついとったわ', {talk: true, focus: 'yaku'});
+  s.say('', '直美はしばらく階段の上で待つ。', {talk: false, focus: 'wide'});
+  s.say('', '登が追いついてから、二人並んで上がっていく。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 03.22 堤 直美　奥座敷・祝い膳
+Scenario.define({
+  person: 3,
+  chapter: 22,
+  title: '奥座敷・祝い膳',
+  loc: '奥座敷　祝い膳',
+  map: 'm3',
+  actors: 'P,359,399,128 mourning-,280,301,110 yaku-,157,368,122 suit*,661,380,136 zom,810,346,119',
+  cue: ['!犬養修二/発砲', '犬養修二'],
+  stage: '3.22',
+  history: {
+    removed: [
+      5,
+      7,
+      9,
+      11,
+      15,
+      22,
+      24,
+      26,
+      31,
+      43,
+      45,
+      51
+    ],
+    dropped: [24, 26, 27, 29, 30]
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '金屏風の前に二つの席。', {talk: false, focus: 'wide'});
+  s.say('', '会長は箸を置いたまま。', {talk: false, focus: 'wide'});
+  s.say('', '犬養が傘下の組長たちに酒を注いでいる。', {talk: false, focus: 'wide'});
+  s.say('', '襖が開く。', {talk: false, focus: 'wide'});
+  s.say('犬養', '……登？', {talk: true, focus: 'suit'});
+  s.say('登', 'よう、兄弟', {talk: true, focus: 'yaku'});
+  s.say('犬養', 'なんでお前が生きてんねん！', {talk: true, focus: 'suit'});
+  s.say('登', '死んどるわ！！', {talk: true, focus: 'yaku'});
+  s.say('', '列席者が総立ちになる。', {talk: false, focus: 'wide'});
+  s.say('', '直美が末席から一人ずつ顔を見ていく。', {talk: false, focus: 'wide'});
+  s.say('直美', '叔父さん方。うちの人の葬式に来られへんいうのは、こちらがお忙しかったんですね', {talk: true, focus: 'partner'});
+  s.say('', '誰も目を合わせない。', {talk: false, focus: 'wide'});
+  s.say('', '直美が襖をもう一枚開ける。', {talk: false, focus: 'wide'});
+  s.say('直美', 'お帰りは、あちらです', {talk: true, focus: 'partner'});
+  s.say('', '一人が頭を下げて出ていく。', {talk: false, focus: 'wide'});
+  s.say('', '犬養のそばには、生きていた頃の代紋をつけた用心棒だけが残る。', {talk: false, focus: 'wide'});
+  s.say('犬養', 'お前も今に分かるわ。腹が減って、ほんまに辛うなったら、言え。いくらでも用意したる', {talk: true, focus: 'suit'});
+  s.say('登', '……お前、親父にもそう言うたんか', {talk: true, focus: 'yaku'});
+  s.say('犬養', '助かった言うて、泣いて喜んどったで。あの親父が、俺の手ぇ取って', {talk: true, focus: 'suit'});
+  s.say('', '登が拳を握る。', {talk: false, focus: 'wide'});
+  s.say('', '犬養の銃口が登から悠介へ移る。', {talk: false, focus: 'wide'});
+  s.say('犬養', 'ほな、まずそいつから片づけよか', {talk: true, focus: 'suit'});
+  s.say('登', '二遍もやらすかい！', {talk: true, focus: 'yaku'});
+  s.battle({
+    id: '3.22',
+    foes: [['suit', '犬養修二', 60, 7, '発砲']],
+    excluded: []
+  });
+  s.move(590, {
+    focus: 'wide',
+    foe: 'suit',
+    music: 'town',
+    takeDown: true
+  });
+  s.say('', '今度は登が割って入る。', {talk: false, focus: 'wide'});
+  s.say('', '直美が懐へ入り銃を畳に落とす。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が犬養の退路を塞ぐ。', {talk: false, focus: 'wide'});
+  s.say('犬養', '待て、姐さん。こいつもいっぺんは俺と一緒に親父を生き返らせたんや。あんた、そこんとこ聞いとるんか！', {talk: true, focus: 'suit'});
+  s.say('直美', 'ええ。この人から、ちゃんと', {talk: true, focus: 'partner'});
+  s.say('', '直美が悠介のほうを一度見る。', {talk: false, focus: 'wide'});
+  s.say('直美', 'それから先のことも、全部', {talk: true, focus: 'partner'});
+  s.say('', '直美の一撃で犬養が上座まで吹っ飛ぶ。', {talk: false, focus: 'wide'});
+  s.say('', '倒れたまま、会長の膝にすがりつく。', {talk: false, focus: 'wide'});
+  s.say('犬養', '親父……俺や。修二や。助けてくれ……', {talk: true, focus: 'suit'});
+  s.say('会長', '遅かったなあ、修二。待ちくたびれたわ', {talk: true, focus: 'big'});
+  s.say('', '犬養の肩から力が抜ける。', {talk: false, focus: 'wide'});
+  s.say('会長', '今日は、お前か', {talk: true, focus: 'big'});
+  s.say('', '屏風が倒れる。', {talk: false, focus: 'wide'});
+  s.say('', '向こうから一度だけ犬養の声がする。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 03.23 堤 直美　庭園・会長戦
+Scenario.define({
+  person: 3,
+  chapter: 23,
+  title: '庭園・会長戦',
+  loc: '庭園　会長戦',
+  map: 'm7.n',
+  actors: 'P,249,402,127 mourning-,146,335,110 yaku-,486,331,114 big,670,399,239 ret,570,295,39',
+  cue: ['!死蝋会会長/握りつぶす', '右手'],
+  game: 'trial',
+  trial: 'chairman',
+  stage: '3.23',
+  history: {
+    removed: [8, 11, 19, 21],
+    dropped: [14]
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '金屏風の下から犬養の盃が転がってくる。', {talk: false, focus: 'wide'});
+  s.say('', '会長が立つ。', {talk: false, focus: 'wide'});
+  s.say('', '膳が次々にひっくり返る。', {talk: false, focus: 'wide'});
+  s.say('', '柱が一本倒れ、障子ごと縁側が庭に落ちる。', {talk: false, focus: 'wide'});
+  s.say('', '何年も人を食い続けた身体が、やっと座敷から出てくる。', {talk: false, focus: 'wide'});
+  s.say('', '肩には破れた紋付が引っ掛かっている。', {talk: false, focus: 'wide'});
+  s.say('', '顔は、登が知っている人のままだ。', {talk: false, focus: 'wide'});
+  s.say('会長', '登。直美ちゃん来とるやないか。こっち座ってもらえ', {talk: true, focus: 'big'});
+  s.say('', '畳の上で大きな手が座布団を引く。', {talk: false, focus: 'wide'});
+  s.say('登', '……親父。もう、ええわ', {talk: true, focus: 'yaku'});
+  s.say('', '会長の手が直美へ伸びる。', {talk: false, focus: 'wide'});
+  s.say('', '登が飛び込む。', {talk: false, focus: 'wide'});
+  s.battle({
+    id: '3.23.chairman',
+    foes: [['big', '死蝋会会長']],
+    flags: {chairmanFree: true}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '登の正面が空く。', {talk: false, focus: 'wide'});
+  s.say('会長', '登ぅ。腹減ったなぁ', {talk: true, focus: 'big'});
+  s.say('登', '……せやなあ。俺もや', {talk: true, focus: 'yaku'});
+  s.say('登', '親父。遅うなって、すんまへんでした', {talk: true, focus: 'yaku'});
+  s.say('', '登が会長を仕留める。', {talk: false, focus: 'wide'});
+  s.say('', '会長の手が座布団から離れる。', {talk: false, focus: 'wide'});
+  s.say('', '登がそのそばに膝をつく。', {talk: false, focus: 'wide'});
+  s.say('', '直美が主人の隣に座る。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が倒れた柱の向こうから、二人のところへ戻ってくる。', {talk: false, focus: 'wide'});
+  s.say('', '東の空が白み始めている。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 03.24 堤 直美　夜明けの庭
+Scenario.define({
+  person: 3,
+  chapter: 24,
+  title: '夜明けの庭',
+  loc: '夜明けの庭',
+  map: 'm7',
+  actors: 'mourning-,308,375,114 yaku!,637,361,113',
+  cue: ['話す', '飛び石を渡り、登の隣へ'],
+  route: ['登のいる庭へ', ['飛び石を渡る', 25]],
+  stage: '3.24',
+  history: {
+    removed: [
+      7,
+      10,
+      15,
+      17,
+      19,
+      25,
+      27,
+      29,
+      31,
+      35,
+      37,
+      41,
+      44,
+      46,
+      54
+    ],
+    dropped: []
+  }
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'quiet',
+    direction: {move: [['H', 150, 393]]}
+  });
+  s.say('', '松から電話が入る。', {talk: false, focus: 'wide'});
+  s.say('', '最後の救急車が出た。', {talk: false, focus: 'wide'});
+  s.say('', '門の前で待っているという。', {talk: false, focus: 'wide'});
+  s.say('', '直美が草履を片方、飛び石の間から拾って履く。', {talk: false, focus: 'wide'});
+  s.choice('松が門の向こうで待っている。', [['悠介を門の外へ', null, null]]);
+  s.move(560, {
+    move: [['H', -110, 378]],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.choice('飛び石を渡り、登の隣へ', [['話す']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['mourning', 542, 364]],
+    flash: false
+  });
+  s.say('直美', 'ねえ、あなた。お店の『本日休業』、もう外してもいいでしょう？', {talk: true, focus: 'partner'});
+  s.say('直美', '帰りましょう、あなた', {talk: true, focus: 'partner'});
+  s.say('', '返事がない。', {talk: false, focus: 'wide'});
+  s.say('', '直美がもう半歩近づく。', {talk: false, focus: 'wide'});
+  s.say('登', '直美。ちょっと離れてくれるか', {talk: true, focus: 'yaku'});
+  s.say('直美', '……どうしたんですか', {talk: true, focus: 'partner'});
+  s.say('登', 'さっきからよ', {talk: true, focus: 'yaku'});
+  s.say('', '登が妻を見る。', {talk: false, focus: 'wide'});
+  s.say('登', 'お前が、うまそうに見えてしょうがないんや', {talk: true, focus: 'yaku'});
+  s.say('', '直美の手がゆっくり下がる。', {talk: false, focus: 'wide'});
+  s.say('', '直美が棺の中に、夫の手に添えて入れたものだ。', {talk: false, focus: 'wide'});
+  s.say('直美', '……嫌です', {talk: true, focus: 'partner'});
+  s.say('登', '頼む', {talk: true, focus: 'yaku'});
+  s.say('直美', '嫌です。せっかく、帰ってきてくれたのに', {talk: true, focus: 'partner'});
+  s.say('登', '俺があの爺さんみたいになるとこ、お前、見たいか', {talk: true, focus: 'yaku'});
+  s.say('', '直美は目を伏せる。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が一歩寄る。', {talk: false, focus: 'wide'});
+  s.say('悠介', '登さん。僕が……', {talk: true, focus: 'lead'});
+  s.say('登', '兄弟', {talk: true, focus: 'yaku'});
+  s.say('', '悠介が止まる。', {talk: false, focus: 'wide'});
+  s.say('登', 'あの晩、頼んだこと。まだ、頼んどいてええか', {talk: true, focus: 'yaku'});
+  s.say('悠介', '……はい', {talk: true, focus: 'lead'});
+  s.say('', '直美が短刀を受け取る。', {talk: false, focus: 'wide'});
+  s.say('直美', '用務員さん。少しだけ、二人にしていただけますか', {talk: true, focus: 'partner'});
+  s.say('悠介', '門のところにいます', {talk: true, focus: 'lead'});
+  s.say('', '悠介が庭を出る。', {talk: false, focus: 'wide'});
+  s.say('', '門の外で振り返り、そこに立つ。', {talk: false, focus: 'wide'});
+  s.say('', '池の向こうで鳥が鳴く。', {talk: false, focus: 'wide'});
+  s.say('', '登は飛び石の先、縁側の残ったところに腰を下ろしている。', {talk: false, focus: 'wide'});
+  s.say('', '直美をそこまで歩かせる。', {talk: false, focus: 'wide'});
+  s.say('', '話しかけると登が少し横にずれて、直美の座る場所を空ける。', {talk: false, focus: 'wide'});
+  s.say('登', 'なあ、直美', {talk: true, focus: 'yaku'});
+  s.choice('登のいる庭へ', [['飛び石を渡る', 25]]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 03.25 堤 直美　夜明けの庭・登
+Scenario.define({
+  person: 3,
+  chapter: 25,
+  title: '夜明けの庭・登',
+  loc: '夜明けの庭',
+  map: 'm7.s',
+  actors: 'mourning-,435,359,116 yaku,531,368,120',
+  stage: '3.25',
+  history: {
+    removed: [
+      1,
+      3,
+      5,
+      7,
+      9,
+      13,
+      15,
+      17,
+      19,
+      21,
+      23,
+      25,
+      27,
+      32,
+      34,
+      36,
+      41,
+      43,
+      48,
+      50,
+      52,
+      59,
+      61
+    ],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('直美', 'はい', {talk: true, focus: 'partner'});
+  s.say('登', '俺の葬式、誰が来てくれた？', {talk: true, focus: 'yaku'});
+  s.say('直美', '……そんなこと、気になるの？', {talk: true, focus: 'partner'});
+  s.say('登', 'そら気になるがな。声は聞こえても、誰の顔も見えへんねんぞ', {talk: true, focus: 'yaku'});
+  s.say('直美', 'こっちからは、あなたのお顔、よく見えてましたよ', {talk: true, focus: 'partner'});
+  s.say('', '二人が少し笑う。', {talk: false, focus: 'wide'});
+  s.say('直美', '澪さん。商店街の皆さん。ほら、あなたが焼き飯を届けた工事の人たちも', {talk: true, focus: 'partner'});
+  s.say('登', 'あれ、運んだんは兄弟や。俺は作っただけや', {talk: true, focus: 'yaku'});
+  s.say('直美', 'そうでした。千春ちゃんはね、お店、お休みにして。うちの台所でずっと、お斎の支度をしてくれて', {talk: true, focus: 'partner'});
+  s.say('登', 'あいつ、親父さんの病院代が要るのに……', {talk: true, focus: 'yaku'});
+  s.say('直美', '松ちゃんがね、卓球のラケット、持ってきてくれたの', {talk: true, focus: 'partner'});
+  s.say('登', '入れてくれたんか？', {talk: true, focus: 'yaku'});
+  s.say('直美', 'ええ。一本だけ。もう一本は、用務員さんが今度そっちに行くときに持ってくって', {talk: true, focus: 'partner'});
+  s.say('登', '……あいつは、当分来んでええわ', {talk: true, focus: 'yaku'});
+  s.say('直美', '私も、そう言っときました', {talk: true, focus: 'partner'});
+  s.say('', '登が笑う。', {talk: false, focus: 'wide'});
+  s.say('', 'さっきと同じ膝の上の手。', {talk: false, focus: 'wide'});
+  s.say('', '今はもう一方の手で手首を押さえている。', {talk: false, focus: 'wide'});
+  s.say('登', '……あいつ、どこ座らせた？', {talk: true, focus: 'yaku'});
+  s.say('直美', '私の隣。あなたの弟でしょう', {talk: true, focus: 'partner'});
+  s.say('登', '……そうか', {talk: true, focus: 'yaku'});
+  s.say('', '夜が明ける。', {talk: false, focus: 'wide'});
+  s.say('', '池の水が、端のほうから金色に変わっていく。', {talk: false, focus: 'wide'});
+  s.say('登', 'いい葬式やったか？', {talk: true, focus: 'yaku'});
+  s.say('直美', 'はい。立派なお葬式でしたよ', {talk: true, focus: 'partner'});
+  s.say('登', 'そら、よかった', {talk: true, focus: 'yaku'});
+  s.say('', '登が庭へ降り、朝日のほうを向いて座り直す。', {talk: false, focus: 'wide'});
+  s.say('', '直美がその後ろに立つ。', {talk: false, focus: 'wide'});
+  s.say('登', '直美', {talk: true, focus: 'yaku'});
+  s.say('直美', 'はい', {talk: true, focus: 'partner'});
+  s.say('登', 'おおきにな', {talk: true, focus: 'yaku'});
+  s.move(1090, {
+    focus: 'wide',
+    move: [['mourning', 470, 303]]
+  });
+  s.move(1150, {
+    sound: 'slash',
+    dark: true,
+    caption: '夜明けの庭'
+  });
+  s.move(1410, {dark: true, caption: '　'});
+  s.say('', '朝日が二人のところまで届く。', {talk: false, focus: 'wide'});
+  s.say('', '庭から鳥の声だけが聞こえる。', {talk: false, focus: 'wide'});
+  s.say('', 'しばらくして、門の内側から小さな声がする。', {talk: false, focus: 'wide'});
+  s.say('直美', '……用務員さん', {talk: true, focus: 'partner'});
+  s.say('悠介', 'はい', {talk: true, focus: 'lead'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 03.26 堤 直美　二人で過ごす
+Scenario.define({
+  person: 3,
+  chapter: 26,
+  title: '二人で過ごす',
+  loc: '夕方　駐輪場',
+  map: 'shop',
+  actors: 'H,327,408 F-,514,401 p14,661,401,108',
+  date: [
+    '今日は遠回りしよう',
+    '「坂の上までね」直美があなたのシャツの裾をつまんだ。',
+    '二人で返却場所を一周して番号札を取り付ける。'
+  ],
+  stage: '3.26',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('直美', 'あなたと歩くと自転車、邪魔だね', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['今日は遠回りしよう', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「坂の上までね」直美があなたのシャツの裾をつまんだ。', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '二人で返却場所を一周して番号札を取り付ける。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

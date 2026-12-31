@@ -8,7 +8,7 @@ const ScenarioEditor=(()=>{
       <h2><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9h18v11H3zM3 9l-1-4 18-4 1 4zM7 4l3 3m3-4 3 3M10 12l5 2.5-5 2.5z"/></svg>台本エディター</h2>
       <select id="se-person" aria-label="シナリオを選ぶ"></select>
       <select id="se-scene" aria-label="編集する場面"></select>
-      <input hidden type="file" id="se-file" multiple accept=".txt,.js,.onsen,.scenario,text/plain">
+      <input hidden type="file" id="se-file" multiple accept=".txt,.js,.onsen,.scenario,.json,text/plain">
       <button id="se-open" title="UTF-8の台本を選ぶか、この画面にドロップ">台本を開く</button>
       <span class="se-hint">編集はこのタブだけ</span>
       <button id="se-close" aria-label="エディターを閉じる">閉じる　×</button>
@@ -333,7 +333,9 @@ const ScenarioEditor=(()=>{
       if(!files.length)return;
       const entries=[];
       try{
-        for(const file of files){
+        const scripts=files.filter(file=>file.name!=='common.json');
+        if(!scripts.length)throw Error('プレビューするヒロインの台本を選んでください。');
+        for(const file of scripts){
           if(file.size>8000000)throw Error('台本は1ファイル8 MBまでです。');
           const text=(await file.text()).replace(/\r\n?/g,'\n');
           const {pages}=ScenarioBook.split(text);

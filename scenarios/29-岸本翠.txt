@@ -1,0 +1,655 @@
+// @heroine
+{
+  "person": 29,
+  "book": {
+    "title": "写真の中で引っ越しが終わらない",
+    "entry": {
+      "departure": 900,
+      "continueDarkroom": 13
+    },
+    "request": {
+      "target": "bench",
+      "quest": "古い写真の場所",
+      "ask": "この写真、噴水の左上のベンチで撮ったはず。背もたれの三日月の傷、今も残ってるかしら。",
+      "thanks": "まだあったのね。私がここに越してきた日につけた傷なの。",
+      "date": "翠は古い写真と同じ場所に立った。「今の私の隣には、あなたにいてほしい」",
+      "answer": "肩を寄せて一緒に写る",
+      "end": "「この一枚は私だけの宝物ね」翠は写真を定期入れにしまった。"
+    },
+    "home": {
+      "craft": 9,
+      "object": "定期入れと古い印画紙",
+      "work": "写真を復元",
+      "result": "折り目の消えた一枚に、昔の噴水が写っている。",
+      "dish": "豆ご飯と焼き魚",
+      "wake": 645,
+      "morning": 915,
+      "noon": 1140,
+      "afternoon": 1425,
+      "evening": 1655,
+      "sleep": 2245,
+      "am": "desk",
+      "pm": "hall",
+      "amText": "古い写真の整理",
+      "pmText": "昔の写真を展示",
+      "workLine": "古い写真の傷を消しているの。この白い線は噴水の水だから、消しちゃいけないのよ。"
+    },
+    "find": "背もたれの右端に三日月の傷が残っていた。"
+  },
+  "settings": {
+    "messages": {
+      "events": {
+        "episodeOption": {
+          "text3": "暗室の続き・後日談",
+          "dialog2": "広い枠　残り ",
+          "dialog3": " 秒",
+          "dialog4": "母と続きを焼く"
+        }
+      },
+      "mountain": {
+        "residents": {
+          "28": "主人と昔の建物を記録してるの。送迎バスまで残ってるなんてね。"
+        }
+      },
+      "games": {
+        "wide": {
+          "desc": "誰もいない階段",
+          "desc2": "父が枠を出た",
+          "desc3": "父が走っている",
+          "desc4": "初めて父の顔が見えた",
+          "desc5": "一階へ下りた",
+          "desc6": "箪笥で顔が見えない",
+          "title": "第",
+          "title2": "枚　",
+          "title3": "焼き枠　",
+          "title4": "全景",
+          "title5": "左右に覆い",
+          "ask": "残り1秒 → 0秒　この先は焼き直せません",
+          "ask2": "30秒 → 29秒　試し焼きでも一秒進みます",
+          "ask3": "残り ",
+          "ask4": " 秒",
+          "ask5": "未露光",
+          "ask6": "渡した紙　",
+          "ask7": " 枚目",
+          "text": "母「",
+          "text2": "あの人、こっちに走ってきたのね。",
+          "text3": "顔が見えたわ。",
+          "text4": "もう、お父さんの顔、見えた？",
+          "ask8": "母「あの人、こっちに走ってきたのね」",
+          "opt": "母とうなずき合う",
+          "text5": "暗室の外　母「……まだ？」",
+          "opt2": "乾かす",
+          "opt3": "乾燥済み",
+          "opt4": "手渡す",
+          "opt5": "枚目を母に渡した。",
+          "opt6": "最後の一枚を母へ",
+          "opt7": "この枠で焼く",
+          "opt8": "露光済み",
+          "opt9": "枚目　乾燥して母に渡した。",
+          "opt10": "覆いを外してネガを見る",
+          "opt11": "母に残りを預ける",
+          "opt12": "誕生日に続きを焼く",
+          "opt13": "写真の確認"
+        }
+      }
+    },
+    "records": {
+      "narrow51": {
+        "set": {
+          "darkroom": {
+            "left": 10,
+            "last": 50,
+            "wide": false
+          }
+        }
+      },
+      "uncover": {
+        "merge": {
+          "darkroom": {
+            "wide": true
+          }
+        },
+        "defaults": {
+          "darkroom": {
+            "left": 30,
+            "last": 30
+          }
+        }
+      },
+      "lastPrint": {
+        "set": {
+          "darkroom": {
+            "left": 0,
+            "last": 60,
+            "wide": true,
+            "mother": true
+          }
+        }
+      }
+    }
+  }
+}
+
+// @scene 29.01 岸本 翠　展示台・全景写真
+Scenario.define({
+  person: 29,
+  chapter: 1,
+  title: '展示台・全景写真',
+  loc: '展示台　全景写真',
+  map: 'm44.d',
+  actors: 'reel,480,281,1,1 ret,376,234,25',
+  cue: ['袖口を拡大', '階段で箪笥を運ぶ男の緑のボタンを見る'],
+  stage: '29.1',
+  history: {removed: [6], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '展示台の全景写真から額を外す。', {talk: false, focus: 'wide'});
+  s.say('', '裏に三十枚。', {talk: false, focus: 'wide'});
+  s.say('', '撮影位置を合わせて古い順に重ねると、もうない六号棟の階段がつながる。', {talk: false, focus: 'wide'});
+  s.say('', '撮影年を一つずつ送る。', {talk: false, focus: 'wide'});
+  s.say('', '階段とベンチは動かず、箪笥だけが少しずつ下りる。', {talk: false, focus: 'wide'});
+  s.say('翠', 'この人、去年はまだ二階にいた', {talk: true, focus: 'partner'});
+  s.say('', '顔は箪笥の陰。', {talk: false, focus: 'wide'});
+  s.move(510, {focus: 'ret', zoom: 1.36});
+  s.choice('階段で箪笥を運ぶ男の緑のボタンを見る', [['袖口を拡大']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '「この緑のボタン、お父さんとおそろいだった」。', {talk: false, focus: 'wide'});
+  s.say('', '三十年前の引っ越しの日を母に電話で聞く。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 29.02 岸本 翠　展示台・搬出日誌
+Scenario.define({
+  person: 29,
+  chapter: 2,
+  title: '展示台・搬出日誌',
+  loc: '展示台　搬出日誌',
+  map: 'm44',
+  actors: 'H,292,369 F-,668,362 o21,386,411,80 o15,480,354,56 panel,480,154~引っ越しの日/父の事故は半年後',
+  cue: ['日付を比べる', '母への電話と搬出日誌を照合する'],
+  stage: '29.2',
+  history: {removed: [7], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '搬出日誌と母の話を合わせる。', {talk: false, focus: 'wide'});
+  s.say('', 'フィルムが覚えているのは撮影直後の一分間。', {talk: false, focus: 'wide'});
+  s.say('', '一年に一枚焼き、一枚につき一秒進んだ。', {talk: false, focus: 'wide'});
+  s.say('', '日誌の引っ越し日と父の事故の日を比べる。', {talk: false, focus: 'wide'});
+  s.say('', '事故は半年後。', {talk: false, focus: 'wide'});
+  s.say('母', '焼き終わったら、初めて見るあの人、もういなくなるでしょう', {talk: true, focus: 'W'});
+  s.choice('母への電話と搬出日誌を照合する', [['日付を比べる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '残り三十秒。', {talk: false, focus: 'wide'});
+  s.say('潤', 'いつも撮る方のおじいちゃんが写ってる', {talk: true, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 29.03 岸本 翠　暗室・印画紙の箱
+Scenario.define({
+  person: 29,
+  chapter: 3,
+  title: '暗室・印画紙の箱',
+  loc: '暗室　印画紙の箱',
+  map: 'm11',
+  actors: 'H,198,398 F-,480,354 gran,668,362,104 o21,386,411,78',
+  stage: '29.3',
+  history: {removed: [5], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '三十年ぶりに、母が誕生日以外の日に箱を開ける。', {talk: false, focus: 'wide'});
+  s.say('', '翠が印画紙を取り出し、床に落とす。', {
+    talk: false,
+    focus: 'wide',
+    direction: {gesture: ['F', 'takeOut']}
+  });
+  s.say('', 'もう一枚取る。', {talk: false, focus: 'wide'});
+  s.say('', 'また落とす。', {talk: false, focus: 'wide'});
+  s.say('翠', '私が一枚焼いたら、お母さんの来年の分、なくなっちゃうんでしょう', {talk: true, focus: 'partner'});
+  s.say('', '母が落ちた紙を拾う。', {talk: false, focus: 'wide'});
+  s.say('', '「まだ焼いてないから。ほら」。', {talk: false, focus: 'wide'});
+  s.say('', '明かり台の「残り三十秒」は動いていない。', {talk: false, focus: 'wide'});
+  s.say('', 'しばらく待っても、翠は三枚目を取らない。', {talk: false, focus: 'wide'});
+  s.say('翠', '用務員さん、お願いしていいですか。……お父さんが階段を下りてくる速さ、私、決められない', {talk: true, focus: 'partner'});
+  s.say('', '母娘は廊下で待つ。', {talk: false, focus: 'wide'});
+  s.say('', '受け渡し口は写真が一枚ずつ通る幅しかない。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が中から戸を閉める。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 29.04 岸本 翠　明かり台・位置合わせ
+Scenario.define({
+  person: 29,
+  chapter: 4,
+  title: '明かり台・位置合わせ',
+  loc: '明かり台　位置合わせ',
+  map: 'm11.d',
+  actors: 'H,198,398 o20,386,411,97 o21,480,354,83 panel,480,154~古い写真　３０枚/残り　３０秒',
+  cue: ['額を裏返す', '額の裏に鉛筆の跡がある。'],
+  puzzle: [
+    '古い三十枚を重ね直す',
+    'ベンチの傷で合わせる',
+    '六号棟で合わせる',
+    '箪笥は動くが、手前の景色がずれる。'
+  ],
+  stage: '29.4',
+  history: {removed: [7], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.choice('明かり台に古い三十枚を重ねた。', [['六号棟をそろえる', null, null]]);
+  s.say('', '六号棟をそろえると、箪笥を運ぶ父が動く。', {talk: false, focus: 'wide'});
+  s.choice('左端のガラスを見比べる。', [['ベンチの傷に合わせ直す', null, null]]);
+  s.say('', 'ベンチの傷に合わせ直すと、左端のガラスに子供の靴先が一度だけ跳ねる。', {talk: false, focus: 'wide'});
+  s.choice('搬出日誌がある。', [['日誌を開く', null, null]]);
+  s.say('', '搬出日誌には「下で娘さんが待っているので、箪笥を先に」。', {talk: false, focus: 'wide'});
+  s.label('ask');
+  s.choice('古い三十枚を重ね直す', [
+    ['ベンチの傷で合わせる', 'yes'],
+    ['六号棟で合わせる', 'no']
+  ], {solution: 0});
+  s.label('no');
+  s.move(400, {focus: 'wide', sound: 'wood'});
+  s.say('', '箪笥は動くが、手前の景色がずれる。', {talk: false, focus: 'wide'});
+  s.jump('ask');
+  s.label('yes');
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '額の裏には「左右、各二寸落とす」。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 29.05 岸本 翠　焼き枠・試し焼き
+Scenario.define({
+  person: 29,
+  chapter: 5,
+  title: '焼き枠・試し焼き',
+  loc: '焼き枠　試し焼き',
+  map: 'm11',
+  actors: 'H,292,369 o21,480,354,92 panel,480,154~未使用の印画紙　３０枚/残り　３０秒',
+  route: 6,
+  cue: ['母に確かめる', '30秒 → 29秒　試し焼きでも一秒進みます。'],
+  stage: '29.5',
+  history: {removed: [4], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '未使用の印画紙を一枚、焼き枠に入れた。', {talk: false, focus: 'wide'});
+  s.say('', '写っている時間 残り30秒', {talk: false, focus: 'wide'});
+  s.choice('覆いを動かしても秒数は減らない。', [['焼くに合わせる', null, null]]);
+  s.choice('30秒 → 29秒　試し焼きでも一秒進みます。', [['母に確かめる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('母', 'ええ。お願いします。', {talk: true, focus: 'W'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 29.06 岸本 翠　焼き枠・一枚ずつ
+Scenario.define({
+  person: 29,
+  chapter: 6,
+  title: '焼き枠・一枚ずつ',
+  loc: '暗室　焼き枠',
+  map: 'm11.d',
+  actors: 'reel,480,272,1,1',
+  cue: ['乾かす', '初めて父の顔が見えた。受け渡し口へ'],
+  game: 'prints',
+  stage: '29.6',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('母', 'もう、お父さんの顔、見えた？', {talk: true, focus: 'W'});
+  s.task('prints', {dest: {"timeout": 9, "wide": 11, "later": 7}});
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 29.07 岸本 翠　自宅・残りを母に預ける
+Scenario.define({
+  person: 29,
+  chapter: 7,
+  title: '自宅・残りを母に預ける',
+  loc: '自宅　残りを母に預ける',
+  map: 'flat',
+  actors: 'H,198,398 F,292,369 gran,668,362,104 o20,386,411,85 o21,480,354,69',
+  cue: ['渡す', '次の誕生日から一年ずつ日付を入れる'],
+  route: 0,
+  stage: '29.7',
+  history: {removed: [2, 7], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '残りの印画紙を母に渡す。', {talk: false, focus: 'wide'});
+  s.choice('次の誕生日から一年ずつ日付を入れる', [['渡す']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '母は手帳の誕生日に次の一秒を予約した。最初の欄だけ空けて、翠に鉛筆を渡す。', {talk: false, focus: 'wide'});
+  s.say('母', '来年、あんたの字で書いといて', {talk: true, focus: 'W'});
+  s.say('翠', 'じゃ、お母さんも来てね', {talk: true, focus: 'partner'});
+  s.choice('母が押さえる手帳', [['最初の欄に翠の名前を書く', null, null]]);
+  s.jump('photo', 'fifty');
+  s.say('母', '来年は顔、見えるかしら。', {talk: true, focus: 'W'});
+  s.jump('finish');
+  s.label('photo');
+  s.say('', '母は父の顔が見えた一枚を居間に掛けた。', {talk: false, focus: 'wide'});
+  s.label('finish');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 29.08 岸本 翠　五十一枚目から・狭い枠
+Scenario.define({
+  person: 29,
+  chapter: 8,
+  title: '五十一枚目から・狭い枠',
+  loc: '五十一秒目　残り９秒',
+  map: 'm11.d',
+  actors: 'reel,480,272,3,1',
+  cue: ['手渡す', '箪笥を下ろした父が左へ走り出した'],
+  game: 'prints',
+  stage: '29.8',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.record('narrow51');
+  s.task('prints', {dest: {"timeout": 9, "wide": 11, "later": 7}});
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 29.09 岸本 翠　六十枚目・狭い枠
+Scenario.define({
+  person: 29,
+  chapter: 9,
+  title: '六十枚目・狭い枠',
+  loc: '六十枚目　狭い枠',
+  map: 'm11.d',
+  actors: 'reel,480,272,4,1 note,481,480~残り　０秒',
+  cue: ['確認する', '写真には誰もいない階段だけが残った'],
+  stage: '29.9',
+  history: {removed: [3], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '決定すると六十枚目は無人の階段。', {talk: false, focus: 'wide'});
+  s.say('', '後から覆いを外して見られるのは最初のネガまで。', {talk: false, focus: 'wide'});
+  s.choice('写真には誰もいない階段だけが残った', [['確認する']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.say('', '展示台に戻る。', {talk: false, focus: 'wide'});
+  s.say('潤', 'これ、上に載せていい？', {talk: true, focus: 'wide'});
+  s.choice('誰もいない階段', [['潤が続きを描いた透明板を重ねる', null, null]]);
+  s.choice('展示台', [['板を持ち上げて六十枚目を見る', null, null]]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 29.10 岸本 翠　展示台・透明板
+Scenario.define({
+  person: 29,
+  chapter: 10,
+  title: '展示台・透明板',
+  loc: '展示台　透明板',
+  map: 'm44',
+  actors: 'H,198,398 F,292,369 kid2,574,384,74 o20,480,354,79',
+  cue: ['重ねる', '潤が透明板の左端に描き足した二人を見る'],
+  route: 0,
+  stage: '29.10',
+  history: {removed: [2], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '展示台の写真には階段しか写っていない。潤が透明な板を載せた。', {talk: false, focus: 'wide'});
+  s.choice('潤が透明板の左端に描き足した二人を見る', [['重ねる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '枠の外、左の縁に、小さな女の子と祖父が描き足されている。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 29.11 岸本 翠　最初のネガ・左右の覆いを外す
+Scenario.define({
+  person: 29,
+  chapter: 11,
+  title: '最初のネガ・左右の覆いを外す',
+  loc: '最初のネガ　左右の覆いを外す',
+  map: 'm11.d',
+  actors: 'reel,480,272,1,0 ret,234,255,48',
+  cue: ['紐をたどる', 'ガラス戸に映った三脚と踏み台を拡大する'],
+  stage: '29.11',
+  history: {removed: [8], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.record('uncover');
+  s.say('', '最後を焼く前に左右の覆いを外す。', {talk: false, focus: 'wide'});
+  s.say('', '最初のネガの左端、ガラス戸に三脚と踏み台が映る。', {talk: false, focus: 'wide'});
+  s.move(510, {focus: 'ret', zoom: 1.36});
+  s.choice('ガラス戸に映った三脚と踏み台を拡大する', [['紐をたどる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '端を握っているのは、踏み台に乗った小さな翠だ。', {talk: false, focus: 'wide'});
+  s.say('悠介', '翠さん。撮った人、分かりましたよ', {talk: true, focus: 'lead'});
+  s.say('', '母娘を明かり台の前へ招く。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 29.12 岸本 翠　暗室・仕事着の袖口
+Scenario.define({
+  person: 29,
+  chapter: 12,
+  title: '暗室・仕事着の袖口',
+  loc: '暗室　仕事着の袖口',
+  map: 'm11',
+  actors: 'H,198,398 F,386,411 gran,668,362,104 o20,480,354,76',
+  cue: ['焼き枠を広げる', '左右に二寸ずつ。'],
+  stage: '29.12',
+  history: {removed: [1, 8], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('翠', 'お母さん、これ、私が撮ったの？', {
+    talk: true,
+    focus: 'partner',
+    direction: {bubble: ['F', 'confusion']}
+  });
+  s.say('母', 'ちょっと、待ってて', {talk: true, focus: 'W'});
+  s.say('', '虫眼鏡を持ったまま廊下へ出る。', {talk: false, focus: 'wide'});
+  s.say('', '足音が遠ざかり、戻ってくる。', {talk: false, focus: 'wide'});
+  s.choice('ガラスに映る袖と、母が持ってきた仕事着の袖を並べた。', [['袖口を拡大する', null, null]]);
+  s.say('', '同じ緑のボタン。', {talk: false, focus: 'wide'});
+  s.choice('左右に二寸ずつ。', [['焼き枠を広げる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '焼き枠を左右に広げる。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 29.13 岸本 翠　暗室・広い枠
+Scenario.define({
+  person: 29,
+  chapter: 13,
+  title: '暗室・広い枠',
+  loc: '暗室　広い枠',
+  map: 'm11',
+  actors: 'reel,480,272,1,0',
+  cue: ['一枚渡す', '最後の露光は母の手で'],
+  game: 'wide',
+  stage: '29.13',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.task('wide', {dest: {"timeout": 9, "wide": 11, "later": 7}});
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.jump('laterYes', 'later');
+  s.say('母', '最後の一枚だけ、私にやらせて。', {talk: true, focus: 'W'});
+  s.say('', '残り一秒。母が両手で印画紙を受け取った。', {talk: false, focus: 'wide'});
+  s.jump('laterEnd');
+  s.label('laterYes');
+  s.label('laterEnd');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 29.14 岸本 翠　六十枚目・広い枠
+Scenario.define({
+  person: 29,
+  chapter: 14,
+  title: '六十枚目・広い枠',
+  loc: '六十枚目　広い枠',
+  map: 'm11.d',
+  actors: 'reel,480,272,4,0',
+  cue: ['左端を見る', '六十枚目。階段の左にも続きがある。'],
+  stage: '29.14',
+  history: {removed: [4], dropped: []}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    shutter: true
+  });
+  s.say('', '中央には誰もいない階段。', {talk: false, focus: 'wide'});
+  s.choice('六十枚目。階段の左にも続きがある。', [['左端を見る']]);
+  s.move(1240, {
+    focus: 'wide',
+    shutter: false,
+    sound: 'snap'
+  });
+  s.record('lastPrint');
+  s.say('', 'ガラス戸に、踏み台から落ちかけた幼い翠と、後ろから抱き上げる父が映っていた。', {talk: false, focus: 'wide'});
+  s.say('', '二人の袖に、緑のボタンが一つずつ並んでいる。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 29.15 岸本 翠　暗室・赤い灯り
+Scenario.define({
+  person: 29,
+  chapter: 15,
+  title: '暗室・赤い灯り',
+  loc: '暗室　赤い灯り',
+  map: 'm11',
+  actors: 'H,198,398 F,386,411 gran,574,384,104 o20,480,354,84',
+  stage: '29.15',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('母', 'そうだ、これ、あんたが撮ってくれたんだった', {talk: true, focus: 'W'});
+  s.say('', '母はその写真を両手で持ったまま、翠、悠介と一緒に暗室を出る。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 29.16 岸本 翠　展示会・潤の一枚
+Scenario.define({
+  person: 29,
+  chapter: 16,
+  title: '展示会・潤の一枚',
+  loc: '展示会　潤の一枚',
+  map: 'm10',
+  actors: 'kid2-,198,398,74 camera,274,323 F,480,354 gran,574,384,104 H-,668,362 pic,574,313,75 o20,574,384,48',
+  cue: ['拡大する', '母の両手の間からのぞく写真の端を見る'],
+  stage: '29.16',
+  history: {removed: [5], dropped: []},
+  staging: {groups: [['kid2', 'camera']]}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'quiet',
+    direction: {
+      move: [
+        ['kid2', -76, 398],
+        ['camera', -12, 323],
+        ['pic', 574, -160]
+      ]
+    }
+  });
+  s.say('', '展示会で全景写真の下を調べる。', {talk: false, focus: 'wide'});
+  s.say('', '撮影者の名札は子供の頃の翠。', {talk: false, focus: 'wide'});
+  s.say('', '六十枚目を飾るはずだった場所に、別の写真がある。', {talk: false, focus: 'wide'});
+  s.say('', '廊下で待っていた潤が、暗室から出る母と翠と悠介を撮っていた。', {
+    talk: false,
+    focus: 'wide',
+    direction: {
+      move: [
+        ['kid2', 198, 398],
+        ['camera', 274, 323]
+      ]
+    }
+  });
+  s.choice('母の両手の間からのぞく写真の端を見る', [['拡大する']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '六十枚目の端がほんの少し見える。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['pic', 574, 313]]}
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 29.17 岸本 翠　二人で過ごす
+Scenario.define({
+  person: 29,
+  chapter: 17,
+  title: '二人で過ごす',
+  loc: '全景写真を撮った場所',
+  map: 'bld.s',
+  actors: 'H,386,411 F-,480,354 camera,328,339',
+  date: [
+    '肩を寄せて一緒に写る',
+    '「この一枚は私だけの宝物ね」翠は写真を定期入れにしまった。',
+    '二人で同じ画角の無人の写真を撮り、昔と今を重ねる透明板を作る。'
+  ],
+  stage: '29.17',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('翠', '今の私の隣には、あなたにいてほしい', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['肩を寄せて一緒に写る', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「この一枚は私だけの宝物ね」翠は写真を定期入れにしまった。', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '二人で同じ画角の無人の写真を撮り、昔と今を重ねる透明板を作る。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

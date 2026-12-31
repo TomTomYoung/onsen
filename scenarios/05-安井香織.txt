@@ -1,0 +1,989 @@
+// @heroine
+{
+  "person": 5,
+  "book": {
+    "title": "風呂から上がれない",
+    "entry": {
+      "departure": 840,
+      "underground": true
+    },
+    "request": {
+      "target": "bench",
+      "quest": "読みかけの推理小説",
+      "ask": "噴水の北西のベンチに文庫本を忘れました。犯人の名前が書いてあるので、最後のページは見ないでね。",
+      "thanks": "挟んだ栞もそのままね。ふふ、あなたは信用できる人だわ。",
+      "date": "香織が本を閉じた。「名探偵なら、私がどうして毎日ここで本を読むのか、当てられる？」",
+      "answer": "僕が通るのを待ってる",
+      "end": "「ご名答。でも、あなたが気づくまでに三冊も読み切っちゃった」"
+    },
+    "home": {
+      "craft": 1,
+      "object": "栞を挟んだ推理小説",
+      "work": "読書メモを書く",
+      "result": "「合鍵を作れたのは誰？」と赤線が引いてある。",
+      "dish": "きのこの混ぜご飯",
+      "wake": 655,
+      "morning": 835,
+      "noon": 1055,
+      "afternoon": 1325,
+      "evening": 1555,
+      "sleep": 2250,
+      "am": "hall",
+      "pm": 10,
+      "amText": "読書会の司会",
+      "pmText": "ベンチで読書",
+      "workLine": "結末を読む前に、犯人の名前をここへ書くんです。今月はまだ全敗。黙っていてね。"
+    },
+    "find": "ベンチの下に栞を挟んだ文庫本がある。開かずに鞄にしまった。"
+  },
+  "settings": {
+    "messages": {
+      "events": {
+        "underground": {
+          "dialog": "ひなた湯　番台",
+          "dialog2": "地下二階　岩風呂",
+          "dialog3": "岩風呂へ",
+          "dialog4": "届いた下駄を預かる",
+          "dialog5": "預かり札",
+          "dialog6": "三回忌の帰りに拾いました",
+          "dialog7": "北西のベンチへ",
+          "dialog8": "あとで返す",
+          "dialog9": "戻る"
+        },
+        "episodeOption": {
+          "text4": "賢二の下駄",
+          "dialog7": "ひなた湯　番台",
+          "dialog8": "地下湯の忘れ物を番台で預かっている。",
+          "dialog9": "番台へ向かう"
+        }
+      },
+      "mountain": {
+        "shrine": [
+          [
+            "香織",
+            "その赤い鈴、ちょっと鳴らしてくれる？　狐の口にある方。"
+          ],
+          [
+            "用務員",
+            "ちりん。……反対側からも、ちりん。"
+          ],
+          [
+            "香織",
+            "やっぱり。片方隠して、私が探し回るのを見てたのね。"
+          ],
+          [
+            "森の稲荷社",
+            "二匹の狐の足元に、牛乳が１本ずつ置かれていた。牛乳を２本手に入れた。"
+          ]
+        ],
+        "shrineAgain": [
+          [
+            "香織",
+            "二匹とも、ちゃんと鈴を返してくれたわね。"
+          ]
+        ]
+      },
+      "games": {
+        "witnesses": {
+          "text": "次へ",
+          "ask": "最後に覚えていることを聞く"
+        },
+        "statues": {
+          "sequence": "石像の肩に残った手形を数える",
+          "sequence2": "四つの像を追う",
+          "sequence3": "二つの像を追う",
+          "sequence4": "二人分の手が載っているのは、どっちだ？",
+          "sequence5": "糸が一本切れた。重くて走れない",
+          "sequence6": "香織に回り道を頼む",
+          "sequence7": "走って追う",
+          "sequence8": "足が地面を離れない。もう一方の道を塞ごう。",
+          "sequence9": "鬼が止まった。双子に背中を向ける",
+          "sequence10": "背を寄せる"
+        },
+        "twins": {
+          "sequence": "双子が手を伸ばしている",
+          "sequence2": "鬼に背を寄せる",
+          "sequence3": "正面に立つ",
+          "sequence4": "二人とも鬼の背中にいる。",
+          "sequence5": "手が届くところまで腰を落とす",
+          "sequence6": "しゃがむ",
+          "sequence7": "立ち上がる",
+          "sequence8": "背中が高すぎて、手が届かない。"
+        }
+      }
+    },
+    "layouts": {
+      "5-7": {
+        "n": 5,
+        "i": 7,
+        "head": "14:00　２号棟・管理室",
+        "map": "desk",
+        "actors": "H+,451,385,112",
+        "cue": "call"
+      },
+      "5-12": {
+        "n": 5,
+        "i": 12,
+        "head": "14:04　１号棟・踊り場",
+        "map": "ksLanding",
+        "actors": "gran,756,230,97 oldm,511,376,111 H+,414,469,111",
+        "cue": ""
+      },
+      "5-23": {
+        "n": 5,
+        "i": 23,
+        "head": "14:17　管理室・奥の待合",
+        "map": "ksWaiting",
+        "actors": "oldm-,372,243,104 matron,511,243,106 chef,693,243,107 H+,372,385,112 F+,614,384,115",
+        "cue": "ask"
+      },
+      "5-31": {
+        "n": 5,
+        "i": 31,
+        "head": "14:31　高置水槽",
+        "map": "ksRoof",
+        "actors": "H,182,402,112 F,345,439,106 gh,709,333,124",
+        "cue": "roof"
+      },
+      "5-37": {
+        "n": 5,
+        "i": 37,
+        "head": "14:35　管理室・奥の待合",
+        "map": "ksWaiting",
+        "actors": "oldm-,372,243,104 matron,511,243,106 chef,693,243,107 w1+,373,371,111",
+        "cue": "again"
+      },
+      "5-43": {
+        "n": 5,
+        "i": 43,
+        "head": "14:46　地下・ろ過池",
+        "map": "ksFilter",
+        "actors": "F,85,381,99 H,435,499,108 monk,630,495,115",
+        "cue": "filter",
+        "cam": [
+          480,
+          307,
+          1
+        ]
+      },
+      "5-49": {
+        "n": 5,
+        "i": 49,
+        "head": "14:51　浄水設備・操作室",
+        "map": "ksControl",
+        "actors": "tech-,227,362,108 H-,451,373,112 F-,713,360,109",
+        "cue": "control"
+      },
+      "5-57": {
+        "n": 5,
+        "i": 57,
+        "head": "15:00　ひなた湯・番台",
+        "map": "lobby",
+        "actors": "w1-,510,177,102 H,313,340,113 F-,670,342,111",
+        "cue": "lobby"
+      },
+      "5-62": {
+        "n": 5,
+        "i": 62,
+        "head": "15:04　旧大湯船",
+        "map": "ksSeal",
+        "actors": "H,276,339,112 F-,661,313,115",
+        "cue": ""
+      },
+      "5-66": {
+        "n": 5,
+        "i": 66,
+        "head": "15:04　旧大湯船",
+        "map": "ksSeal",
+        "actors": "F-,570,303,112 H-,680,264,113",
+        "cue": "",
+        "cam": [
+          562,
+          261,
+          1.25
+        ]
+      },
+      "5-71": {
+        "n": 5,
+        "i": 71,
+        "head": "直後　旧大湯船",
+        "map": "ksOpen",
+        "actors": "w1,485,170,84 H-,667,278,114 F-,575,306,111",
+        "cue": "water"
+      },
+      "5-76": {
+        "n": 5,
+        "i": 76,
+        "head": "旧大湯船　石段",
+        "map": "ksOpen",
+        "actors": "w1,312,175,102 D,473,180,99 H-,622,338,113",
+        "cue": "proof"
+      },
+      "5-84": {
+        "n": 5,
+        "i": 84,
+        "head": "旧大湯船　左岸",
+        "map": "ksOpen",
+        "actors": "w1,475,172,89 H,159,340,114 D-,339,337,110",
+        "cue": "book"
+      },
+      "5-98": {
+        "n": 5,
+        "i": 98,
+        "head": "黄泉　湯殿",
+        "map": "ksHall",
+        "actors": "oldm?,628,303,118 H,336,352,112 D,462,413,108",
+        "cue": ""
+      },
+      "5-109": {
+        "n": 5,
+        "i": 109,
+        "head": "黄泉　一番湯",
+        "map": "ksYomi",
+        "actors": "D,161,357,113 oni,620,310,126 F-,746,303,114 H,399,430,111",
+        "cue": ""
+      },
+      "5-119": {
+        "n": 5,
+        "i": 119,
+        "head": "黄泉　一番湯",
+        "map": "ksYomi",
+        "actors": "D,161,357,113 oni,408,327,126 F-,515,326,114 H,356,420,109",
+        "cue": ""
+      },
+      "5-122": {
+        "n": 5,
+        "i": 122,
+        "head": "黄泉　一番湯",
+        "map": "ksYomi",
+        "actors": "D,161,357,113 oni,408,327,126 F-,515,326,114 H,356,420,109",
+        "cue": "",
+        "cam": [
+          443,
+          302,
+          1.3
+        ]
+      },
+      "5-125": {
+        "n": 5,
+        "i": 125,
+        "head": "黄泉　一番湯",
+        "map": "ksYomi",
+        "actors": "D,140,367,114 oni,294,333,125 F-,524,329,115 H,421,352,113",
+        "cue": "geta",
+        "half": true
+      },
+      "5-129": {
+        "n": 5,
+        "i": 129,
+        "head": "黄泉　一番湯",
+        "map": "ksYomi",
+        "actors": "D,382,333,110 F-,505,330,112 H-,690,395,111",
+        "cue": "geta",
+        "half": true
+      },
+      "5-135": {
+        "n": 5,
+        "i": 135,
+        "head": "帰還　旧大湯船",
+        "map": "ksOpen",
+        "actors": "w1,485,176,94 H,255,348,110 D-,622,408,107 F-,706,275,115",
+        "cue": "",
+        "half": true
+      },
+      "5-143": {
+        "n": 5,
+        "i": 143,
+        "head": "17:10　地下２階・岩風呂前",
+        "map": "ksEntry",
+        "actors": "H,309,357,114 oldm,576,355,109 gran,722,352,105",
+        "cue": ""
+      },
+      "5-148": {
+        "n": 5,
+        "i": 148,
+        "head": "17:15　地下２階・岩風呂前",
+        "map": "ksEntry",
+        "actors": "H,143,371,111 F,289,348,113 K-,461,345,80 K-,568,384,81 D-,750,333,111",
+        "cue": "shampoo"
+      },
+      "5-160": {
+        "n": 5,
+        "i": 160,
+        "head": "17:50　地下２階・岩風呂",
+        "map": "ksBath",
+        "actors": "H+,443,367,112",
+        "cue": "ticket"
+      },
+      "5-166": {
+        "n": 5,
+        "i": 166,
+        "head": "後日　北西のベンチ",
+        "map": "ksPark",
+        "actors": "F,421,221,107 H-,541,221,106",
+        "cue": "novel",
+        "cam": [
+          481,
+          233,
+          1.23
+        ]
+      }
+    }
+  }
+}
+
+// @scene 05.01 安井 香織　風呂から上がれない
+Scenario.define({
+  person: 5,
+  chapter: 1,
+  title: '風呂から上がれない',
+  loc: '14:00　２号棟・管理室',
+  layout: '5-7',
+  map: 'desk',
+  actors: 'H+,451,385,112',
+  stage: 'layout.5.1',
+  history: {removed: [4], dropped: []},
+  onFinish: {underground: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.move(490, {sound: 'bell'});
+  s.choice('管理室の電話', [['受話器を取る']]);
+  s.say('女の声', 'すみません、一号棟の階段まで来ていただけませんか', {talk: true, focus: 'wide'});
+  s.say('悠介', 'どなたか転びました？', {talk: true, focus: 'lead'});
+  s.say('女の声', '主人がもう三十分も踊り場から動かないんです。私が行くと、先に上がってろって', {talk: true, focus: 'wide'});
+  s.say('悠介', 'いま何階ですか？', {talk: true, focus: 'lead'});
+  s.say('女の声', '二階に上がる途中です。坂口です。うちの玄関から見えます', {talk: true, focus: 'wide'});
+  s.say('悠介', 'すぐ行きます。そこで待っててください', {talk: true, focus: 'lead'});
+  s.choice('１号棟', [['階段へ向かう']]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 05.02 安井 香織　一号棟の下足番
+Scenario.define({
+  person: 5,
+  chapter: 2,
+  title: '一号棟の下足番',
+  loc: '14:04　１号棟・踊り場',
+  layout: '5-12',
+  map: 'ksLanding',
+  actors: 'gran,756,230,97 oldm,511,376,111 H+,414,469,111',
+  stage: 'layout.5.2',
+  history: {removed: [2, 7, 16], dropped: []},
+  onFinish: {underground: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('坂口', 'おい、下足番。わしの下駄を出せ。', {talk: true, focus: 'wide'});
+  s.say('悠介', '坂口さん、僕です。ここの用務員の', {talk: true, focus: 'lead'});
+  s.say('坂口', 'ここで脱いだんだ。おまえに預けた', {talk: true, focus: 'wide'});
+  s.say('坂口の妻', 'この人、下駄なんて一足も持ってませんよ', {talk: true, focus: 'wide'});
+  s.move(740, {
+    move: [['F', 646, 314, 'F-', 106]],
+    sound: 'wood'
+  });
+  s.say('香織', '坂口さん。私の声、聞こえます？', {talk: true, focus: 'partner'});
+  s.say('坂口', 'おい、下足番。', {talk: true, focus: 'wide'});
+  s.say('香織', '……ちょっと、ご本人に代わってもらいますね。', {talk: true, focus: 'partner'});
+  s.move(490, {sound: 'bell', flash: true});
+  s.say('坂口', '……あれ。おれ、パンツは？', {talk: true, focus: 'wide'});
+  s.say('坂口の妻', 'はいてます。ズボンも。私がはかせました。', {talk: true, focus: 'wide'});
+  s.move(490, {sound: 'bell'});
+  s.say('澪・電話', '用務員さん？ 三号棟と五号棟からも、いま、似たような電話があったの。', {talk: true, focus: 'wide'});
+  s.say('悠介', 'そちらの二人も、ご家族と管理室に来てもらえますか。僕らもそちらへ。', {talk: true, focus: 'lead'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 05.03 安井 香織　三人とも風呂にいた？
+Scenario.define({
+  person: 5,
+  chapter: 3,
+  title: '三人とも風呂にいた？',
+  loc: '14:17　管理室・奥の待合',
+  layout: '5-23',
+  map: 'ksWaiting',
+  actors: 'oldm-,372,243,104 matron,511,243,106 chef,693,243,107 H+,372,385,112 F+,614,384,115',
+  opening: {decor: ''},
+  stage: 'layout.5.3',
+  history: {removed: [3, 6, 9, 11], dropped: []},
+  onFinish: {underground: true}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    decor: ''
+  });
+  s.say('店の奥さん', 'おい、下足番。わしの下駄を出せ。', {talk: true, focus: 'wide'});
+  s.say('五号棟の爺さん', 'ここで脱いだんだ。おまえに預けた。', {talk: true, focus: 'wide'});
+  s.say('香織', '声まで坂口さんとおんなじ。……二人とも、聞こえますか。', {talk: true, focus: 'partner'});
+  s.move(490, {sound: 'bell', flash: true});
+  s.say('悠介', '最後に覚えてること、順番に聞かせてもらえますか。', {talk: true, focus: 'lead'});
+  s.task('witnesses', {
+    people: [
+      ['坂口', '風呂がぬるくてな。湯を足そうとしたら、蛇口から男の声がして'],
+      [
+        '店の奥さん',
+        '店先の水道で染み抜きしてたの。蛇口のところで男の声がしたわ'
+      ],
+      [
+        '五号棟の爺さん',
+        '金魚の水替えだよ。蛇口をひねったら、誰かしゃべっとるんだ'
+      ]
+    ]
+  });
+  s.say('香織', 'お風呂に入ってたの、坂口さんだけか', {talk: true, focus: 'partner'});
+  s.say('悠介', '三軒とも蛇口だ。澪さん、断水の放送を。汲んだ水も使わないようにって', {talk: true, focus: 'lead'});
+  s.choice('管理室の電話', [['設備係に聞く']]);
+  s.say('悠介', '今朝、何か変えました？', {talk: true, focus: 'lead'});
+  s.say('係員', '一号井が工事でね。今朝から二号井だよ。いま止める', {talk: true, focus: 'wide'});
+  s.say('悠介', '屋上のタンクも空にしてください。三棟ともあそこを通ってる', {talk: true, focus: 'lead'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 05.04 安井 香織　屋上の女
+Scenario.define({
+  person: 5,
+  chapter: 4,
+  title: '屋上の女',
+  loc: '14:31　高置水槽',
+  layout: '5-31',
+  map: 'ksRoof',
+  actors: 'H,182,402,112 F,345,439,106 gh,709,333,124',
+  opening: {move: [['gh', null]]},
+  stage: 'layout.5.4',
+  history: {removed: [5, 17], dropped: []},
+  onFinish: {underground: true}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    move: [['gh', null]]
+  });
+  s.choice('高置水槽', [['水位計を調べる']]);
+  s.choice('水位　０', [['水槽の右へ回る']]);
+  s.say('女の声', '……誰か。誰か、助けて', {talk: true, focus: 'wide'});
+  s.move(740, {move: [['gh', 709, 333, 'gh', 124]]});
+  s.say('悠介', 'もう大丈夫ですよ。こっちから出られます', {talk: true, focus: 'lead'});
+  s.say('水槽の女', '下から、あの人がついてくる', {talk: true, focus: 'wide'});
+  s.move(740, {move: [['F', 470, 417]]});
+  s.move(740, {move: [['gh', 780, 333]]});
+  s.choice('屋上の扉', [['通り道を空ける']]);
+  s.say('悠介', 'ちょっと、そっちに寄ってもらえます？', {talk: true, focus: 'lead'});
+  s.move(740, {move: [['F', 365, 479]]});
+  s.move(1450, {move: [['gh', 206, 345]]});
+  s.say('水槽の女', 'もう一人、下にいるの。砂の所に', {talk: true, focus: 'wide'});
+  s.move(740, {move: [['gh', null]]});
+  s.say('悠介', '砂？ ……地下のろ過池か', {talk: true, focus: 'lead'});
+  s.say('香織', 'その前に、三人がどうしてるか聞いてくれる？', {talk: true, focus: 'partner'});
+  s.choice('携帯電話', [['待合に電話する']]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 05.05 安井 香織　一度目の再発
+Scenario.define({
+  person: 5,
+  chapter: 5,
+  title: '一度目の再発',
+  loc: '14:35　管理室・奥の待合',
+  layout: '5-37',
+  map: 'ksWaiting',
+  actors: 'oldm-,372,243,104 matron,511,243,106 chef,693,243,107 w1+,373,371,111',
+  stage: 'layout.5.5',
+  history: {removed: [7], dropped: []},
+  onFinish: {underground: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('澪', '三人とも、ちゃんとお話しできてる。今、坂口さんに代わるわね。', {talk: true, focus: 'wide'});
+  s.say('坂口', 'さっきは世話になったな、用務員さん。おれ、もう……', {talk: true, focus: 'wide'});
+  s.move(490, {sound: 'wood'});
+  s.say('坂口', 'おい、下足番。わしの下駄を出せ。', {talk: true, focus: 'wide'});
+  s.say('店の奥さん', 'おい、下足番', {talk: true, focus: 'wide'});
+  s.say('澪', '聞こえた？ こっち、誰も水なんか使ってないのよ', {talk: true, focus: 'wide'});
+  s.say('悠介', '三人はそこに。地下のろ過池へ行きます。屋上へ上げる前に、井戸の水をそこで砂に通してるんです', {talk: true, focus: 'lead'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 05.06 安井 香織　砂の上の足音
+Scenario.define({
+  person: 5,
+  chapter: 6,
+  title: '砂の上の足音',
+  loc: '14:46　地下・ろ過池',
+  layout: '5-43',
+  map: 'ksFilter',
+  actors: 'F,85,381,99 H,435,499,108 monk,630,495,115',
+  opening: {
+    move: [['F', 391, 462], ['H', 212, 497]]
+  },
+  stage: 'layout.5.6',
+  history: {removed: [5, 12], dropped: []},
+  onFinish: {underground: true}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    move: [['F', 391, 462], ['H', 212, 497]]
+  });
+  s.say('砂まみれの男', 'その女をこっちへ寄こすな！', {talk: true, focus: 'wide'});
+  s.move(740, {
+    move: [['F', 85, 381], ['H', 435, 499]],
+    order: ['F', 'H']
+  });
+  s.say('砂まみれの男', '上に女が一人おらんかったか。わしと一緒に逃げたんだ', {talk: true, focus: 'wide'});
+  s.choice('砂まみれの男', [['悠介で話しかける']]);
+  s.say('悠介', '屋上で会いましたよ。先に逃げました。あなたがここにいるって教えてくれました', {talk: true, focus: 'lead'});
+  s.say('砂まみれの男', '……そうか。あいつ、出られたか', {talk: true, focus: 'wide'});
+  s.move(740, {move: [['monk', 903, 426]]});
+  s.move(740, {move: [['monk', 964, 338]]});
+  s.move(740, {move: [['monk', null]]});
+  s.say('悠介', '……あの人も、香織さんが近づいた時だけ、下がりましたね', {talk: true, focus: 'lead'});
+  s.say('香織', '私、祓うのが仕事だもの', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 05.07 安井 香織　二号井
+Scenario.define({
+  person: 5,
+  chapter: 7,
+  title: '二号井',
+  loc: '14:51　浄水設備・操作室',
+  layout: '5-49',
+  map: 'ksControl',
+  actors: 'tech-,227,362,108 H-,451,373,112 F-,713,360,109',
+  stage: 'layout.5.7',
+  history: {removed: [5, 11, 13], dropped: []},
+  onFinish: {underground: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.move(490, {sound: 'bell'});
+  s.say('澪・電話', '今度もいったん戻ったの。今、電話を三人のそばに置くわよ。', {talk: true, focus: 'wide'});
+  s.say('電話の向こうの三人', 'おい、下足番。わしの下駄を出せ。', {talk: true, focus: 'wide'});
+  s.choice('操作室', [['二号井の図面を調べる']]);
+  s.say('悠介', '二号井の図面、見せてもらえますか。底の、この点線は？', {talk: true, focus: 'lead'});
+  s.say('係員', '岩の割れ目。ひなた湯の真下まで続いてるよ', {talk: true, focus: 'wide'});
+  s.say('悠介', '番台の下だ。……澪さん、そこ、何かありました？', {talk: true, focus: 'lead'});
+  s.say('澪・電話', '昔の大湯船。悪霊が人を引きずり込むんで、湧き口ごと塞いだの。', {talk: true, focus: 'wide'});
+  s.say('澪・電話', '山からお湯を引いたのは、そのあとよ。', {talk: true, focus: 'wide'});
+  s.say('香織', '二号井の水に、そこの霊が混じったとしたら？', {talk: true, focus: 'partner'});
+  s.say('悠介', '二号井は止めたままでお願いします。僕、図面を借りていきます。', {talk: true, focus: 'lead'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 05.08 安井 香織　番台の下
+Scenario.define({
+  person: 5,
+  chapter: 8,
+  title: '番台の下',
+  loc: '15:00　ひなた湯・番台',
+  layout: '5-57',
+  map: 'lobby',
+  actors: 'w1-,510,177,102 H,313,340,113 F-,670,342,111',
+  stage: 'layout.5.8',
+  history: {removed: [2, 5, 8], dropped: []},
+  onFinish: {underground: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('澪', 'こっちが古い館内図。二号井と、この大湯船がつながるのね。', {talk: true, focus: 'wide'});
+  s.say('香織', '下を見せてください。三人に憑いたものを、元から祓います。', {talk: true, focus: 'partner'});
+  s.say('澪', '鍵は開けるわ。でも、湧き口の封印には触らないで。', {talk: true, focus: 'wide'});
+  s.say('悠介', '閉じたときのこと、もう少し分かりませんか。どんな霊だったのかとか。', {talk: true, focus: 'lead'});
+  s.say('澪', '温泉寺で縁起を刷り直してるの。絵の続きを見た人に聞いてみる', {talk: true, focus: 'wide'});
+  s.say('香織', 'じゃ、行きましょう。用務員さん', {talk: true, focus: 'partner'});
+  s.move(740, {move: [['F', 1010, 333]]});
+  s.move(740, {move: [['H', 1020, 331]]});
+  s.move(490, {sound: 'bell'});
+  s.say('澪', '安井さん？ 香織さんが今、昔の大湯船に……', {talk: true, focus: 'wide'});
+  s.say('男の声', '下へは？ もう下りたんですか！', {talk: true, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 05.09 安井 香織　約束
+Scenario.define({
+  person: 5,
+  chapter: 9,
+  title: '約束',
+  loc: '15:04　旧大湯船',
+  layout: '5-62',
+  map: 'ksSeal',
+  actors: 'H,276,339,112 F-,661,313,115',
+  opening: {move: [['H', 374, 211]]},
+  stage: 'layout.5.9',
+  history: {removed: [1, 5, 11], dropped: []},
+  onFinish: {underground: true}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    move: [['H', 374, 211]]
+  });
+  s.say('香織', '用務員さん。そこ、左に立って', {talk: true, focus: 'partner'});
+  s.move(740, {move: [['H', 276, 339]]});
+  s.say('澪の声', '用務員さん！ 香織さんを蓋に近づけないで！', {talk: true, focus: 'wide'});
+  s.say('悠介', '香織さん、待って！', {talk: true, focus: 'lead'});
+  s.choice('旧大湯船', [['奥の通路を回る']]);
+  s.move(740, {move: [['H', 279, 220]]});
+  s.move(1050, {move: [['H', 680, 222]]});
+  s.move(680, {layout: '5-66'});
+  s.say('香織', 'おい、下足番。', {talk: true, focus: 'partner'});
+  s.move(490, {sound: 'metal'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 05.10 安井 香織　遅かったか
+Scenario.define({
+  person: 5,
+  chapter: 10,
+  title: '遅かったか',
+  loc: '直後　旧大湯船',
+  layout: '5-71',
+  map: 'ksOpen',
+  actors: 'w1,485,170,84 H-,667,278,114 F-,575,306,111',
+  stage: 'layout.5.10',
+  history: {removed: [1], dropped: []},
+  onFinish: {underground: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('悠介', '香織さん！', {talk: true, focus: 'lead'});
+  s.move(430, {move: [['F', 499, 316]]});
+  s.move(740, {move: [['F', null]], sound: 'sweep'});
+  s.choice('右岸', [['湯の中を調べる']]);
+  s.say('澪', 'そっちから潜っちゃだめ！ 昔の湯船の絵、今、持ってきてくれるから', {talk: true, focus: 'wide'});
+  s.move(490, {sound: 'wood'});
+  s.cut({ms: 680, layout: '5-76', cut: true});
+  s.say('男', '……遅かったか', {talk: true, focus: 'wide'});
+  s.say('澪', 'ご主人の賢二さん。下の絵を見せてあげて', {talk: true, focus: 'wide'});
+  s.say('悠介', '安井さん！ 奥さんが、封印を……', {talk: true, focus: 'lead'});
+  s.say('賢二', '娘たち、隣に預けてきた。下駄つっかけてるときに、やっと話してくれてね。今朝、', {talk: true, focus: 'wide'});
+  s.say('賢二', '風呂の蛇口から男の声がしたって', {talk: true, focus: 'wide'});
+  s.say('賢二', '香織が娘をどけて、代わりにのぞいた。そしたら今度は、香織の口からだ。『おい、下足番。', {talk: true, focus: 'wide'});
+  s.say('賢二', 'わしの下駄を出せ』って', {talk: true, focus: 'wide'});
+  s.say('悠介', '……朝から、もう', {talk: true, focus: 'lead'});
+  s.say('賢二', 'あの蓋を開けられるのは、代々あれを守ってきた家の者だけだ。この団地じゃ、うちの女房一人だよ', {talk: true, focus: 'wide'});
+  s.say('賢二', '用務員さん。あんた、泳げる？', {talk: true, focus: 'wide'});
+  s.say('悠介', '……あんまり。', {talk: true, focus: 'lead'});
+  s.say('賢二', '俺もだ。先に、行き先だけ見とこう。', {talk: true, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 05.11 安井 香織　死人の湯
+Scenario.define({
+  person: 5,
+  chapter: 11,
+  title: '死人の湯',
+  loc: '旧大湯船　左岸',
+  layout: '5-84',
+  map: 'ksOpen',
+  actors: 'w1,475,172,89 H,159,340,114 D-,339,337,110',
+  stage: 'layout.5.11',
+  history: {removed: [4], dropped: []},
+  onFinish: {underground: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.choice('温泉寺の縁起', [['校正刷りを開く']]);
+  s.say('賢二', '澪さんが言ってた校正、請け負ったのは俺だ。これ、温泉寺の縁起の校正刷り。', {talk: true, focus: 'wide'});
+  s.say('賢二', '八百年前に疫病がはやって、お坊さんが七日七晩、薬師さんに祈った。七日目の朝、湯が湧いた。', {talk: true, focus: 'wide'});
+  s.say('悠介', 'ここまで、ひなた湯に飾ってある絵と同じですね。', {talk: true, focus: 'lead'});
+  s.say('賢二', 'その下だ。もう一つ、同じ湯船が描いてある。こっちの脱衣場に並んでるの、全部、墓石だよ。', {talk: true, focus: 'wide'});
+  s.say('賢二', '死人の湯。亡くなった人も、ひとっ風呂浴びに来る。湯の向こうは黄泉の国だ。', {talk: true, focus: 'wide'});
+  s.say('賢二', 'ある晩から、生きた客を沈めて、その体で帰ろうとする奴が出た。それで封じた。', {talk: true, focus: 'wide'});
+  s.say('賢二', '井戸越しに憑いても、体を借りられるのはほんのしばらくだ。死人の湯に沈められたら、もう戻らない。', {talk: true, focus: 'wide'});
+  s.say('悠介', 'あの男、香織さんの体で上がってくるつもりだ。', {talk: true, focus: 'lead'});
+  s.choice('賢二と湧き口へ', [['先に入る', 'dive'], ['帰り道を聞く', 'way']]);
+  s.label('way');
+  s.say('賢二', '湯から出た場所を覚えとけ。間違えて向こうの玄関から出ると、あの世だよ。', {talk: true, focus: 'wide'});
+  s.label('dive');
+  s.move(430, {move: [['H', 219, 439]], decor: ''});
+  s.move(600, {move: [['H', 437, 441]]});
+  s.move(465, {move: [['H', 432, 320]]});
+  s.move(740, {move: [['H', null]], sound: 'sweep'});
+  s.move(740, {move: [['D', 435, 328]]});
+  s.move(740, {move: [['D', null]], sound: 'sweep'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 05.12 安井 香織　三回忌
+Scenario.define({
+  person: 5,
+  chapter: 12,
+  title: '三回忌',
+  loc: '黄泉　湯殿',
+  layout: '5-98',
+  map: 'ksHall',
+  actors: 'oldm?,628,303,118 H,336,352,112 D,462,413,108',
+  stage: 'layout.5.12',
+  history: {removed: [2], dropped: []},
+  onFinish: {underground: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('爺さん', 'お兄さん、今日、何日だい？', {talk: true, focus: 'wide'});
+  s.say('悠介', 'ええと、今日は……。', {talk: true, focus: 'lead'});
+  s.choice('湯殿の客', [['今日の日付を教える']]);
+  s.say('爺さん', 'いかん。わし、今日、三回忌だ。', {talk: true, focus: 'wide'});
+  s.say('賢二', '待ってくれ。今、生きた女の人が一人、通らなかったか？', {talk: true, focus: 'wide'});
+  s.say('爺さん', '一番湯だよ。下駄、下駄って、男の声でうるさいのが一緒だ。左の奥。', {talk: true, focus: 'wide'});
+  s.move(740, {move: [['oldm', 1030, 303]]});
+  s.say('賢二', '俺、下駄で来たんだ。', {talk: true, focus: 'wide'});
+  s.say('悠介', '……知ってます。階段、すごい音でした。', {talk: true, focus: 'lead'});
+  s.say('賢二', 'あいつ、下駄の音に釣られて出てくるかな。', {talk: true, focus: 'wide'});
+  s.choice('左の廊下', [['一番湯へ']]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 05.13 安井 香織　音のする方へ
+Scenario.define({
+  person: 5,
+  chapter: 13,
+  title: '音のする方へ',
+  loc: '黄泉　一番湯',
+  layout: '5-109',
+  map: 'ksYomi',
+  actors: 'D,161,357,113 oni,620,310,126 F-,746,303,114 H,399,430,111',
+  opening: {move: [['oni', null]]},
+  stage: 'layout.5.13',
+  history: {removed: [10, 50], dropped: []},
+  onFinish: {underground: true}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    move: [['oni', null]]
+  });
+  s.say('香織の声', 'おい、下足番。わしの下駄を出せ。', {talk: true, focus: 'wide'});
+  s.say('賢二', 'お待ちどう。お履き物はこちらですよ。', {talk: true, focus: 'wide'});
+  s.move(490, {sound: 'wood'});
+  s.move(490, {sound: 'wood'});
+  s.move(740, {move: [['oni', 620, 310, 'oni', 126]]});
+  s.say('一番湯の亡者', '……そこにあったか。', {talk: true, focus: 'wide'});
+  s.say('賢二', '用務員さん。こいつが俺の方へ来たら、家内の前を頼む。', {talk: true, focus: 'wide'});
+  s.choice('賢二が下駄を鳴らした', [['ここで待つ', 'wait'], ['香織を呼ぶ', 'call']]);
+  s.label('call');
+  s.say('悠介', '香織さん！', {talk: true, focus: 'lead'});
+  s.say('一番湯の亡者', 'この体はまだ返さんぞ。', {talk: true, focus: 'wide'});
+  s.say('賢二', 'そっちを向かせたら駄目だ。俺がもう一度やる。', {talk: true, focus: 'wide'});
+  s.label('wait');
+  s.move(490, {sound: 'wood'});
+  s.move(680, {layout: '5-119'});
+  s.say('賢二', '……おい。何で、あいつまでついてくるんだ', {talk: true, focus: 'wide'});
+  s.say('一番湯の亡者', 'わしだって、あの日、ちゃんと歩いてここへ来たと思うとった。', {talk: true, focus: 'wide'});
+  s.say('一番湯の亡者', '七日目の朝だ。杖を突いた坊主が、まだそこにおった。わしが一番に入った。', {talk: true, focus: 'wide'});
+  s.say('一番湯の亡者', '二番目の婆さんは歩いて帰った。三番目の小僧も、母親に手を引かれて帰った。', {talk: true, focus: 'wide'});
+  s.say('一番湯の亡者', 'わしの下駄だけ、どこを捜してもなかった。', {talk: true, focus: 'wide'});
+  s.move(680, {layout: '5-122'});
+  s.say('一番湯の亡者', '裸足で家まで帰ったら、女房がわしの顔に、白い布を掛けておった。', {talk: true, focus: 'wide'});
+  s.say('一番湯の亡者', '……六日目の晩に、死んどったんだと。', {talk: true, focus: 'wide'});
+  s.say('一番湯の亡者', '今度は、この女の足で帰る。', {talk: true, focus: 'wide'});
+  s.choice('一番湯の亡者', [
+    ['賢二が引きつける', 'lure'],
+    ['間に飛び込む', 'early']
+  ]);
+  s.label('early');
+  s.move(740, {move: [['H', 371, 414]]});
+  s.say('悠介', '駄目だ、香織さんまでついてくる！', {talk: true, focus: 'lead'});
+  s.move(740, {move: [['H', 356, 420]]});
+  s.choice('下駄の音', [['賢二が引きつける']]);
+  s.label('lure');
+  s.move(490, {sound: 'wood'});
+  s.move(740, {
+    move: [['H', 242, 372]],
+    sound: 'sweep',
+    music: 'battle'
+  });
+  s.choice('賢二に湯が押し寄せる', [['かばう']]);
+  s.move(490, {sound: 'heavy', flash: true});
+  s.move(740, {
+    move: [['D', 140, 367]],
+    decor: 'geta',
+    sound: 'wood'
+  });
+  s.say('賢二', 'へい。お客さん、右からどうぞ', {talk: true, focus: 'wide'});
+  s.move(740, {
+    move: [['oni', 294, 333], ['F', 524, 329]]
+  });
+  s.choice('亡者が右の下駄に足をかけた', [['二人の間に入る']]);
+  s.move(430, {move: [['H', 245, 452]]});
+  s.move(550, {move: [['H', 422, 452]]});
+  s.move(410, {layout: '5-125'});
+  s.say('悠介', '香織さん、今です。こっち！', {talk: true, focus: 'lead'});
+  s.move(740, {move: [['F', 599, 329]]});
+  s.say('亡者', '……もう片っぽは？', {talk: true, focus: 'wide'});
+  s.move(740, {move: [['oni', null]], sound: 'sweep'});
+  s.move(740, {
+    move: [['H', 690, 435]],
+    lanes: {H: 84}
+  });
+  s.move(680, {layout: '5-129', music: 'quiet'});
+  s.say('香織', '……賢二さん。', {talk: true, focus: 'partner'});
+  s.say('賢二', 'おう。', {talk: true, focus: 'wide'});
+  s.say('香織', '桃子と梨子は？', {talk: true, focus: 'partner'});
+  s.say('賢二', '隣に頼んだ。晩ご飯までには帰るって言ってきた。', {talk: true, focus: 'wide'});
+  s.say('香織', '……私ね、朝からずっと、それが聞きたかったの。', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 05.14 安井 香織　三人で帰る
+Scenario.define({
+  person: 5,
+  chapter: 14,
+  title: '三人で帰る',
+  loc: '帰還　旧大湯船',
+  layout: '5-135',
+  map: 'ksOpen',
+  actors: 'w1,485,176,94 H,255,348,110 D-,622,408,107 F-,706,275,115',
+  stage: 'layout.5.14',
+  history: {removed: [2, 4, 6, 8], dropped: []},
+  onFinish: {underground: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('澪', 'おかえり。三人とも正気に戻ったわ。坂口さん、今は奥さんと電話の取りっこしてる', {talk: true, focus: 'wide'});
+  s.say('悠介', '水槽の人も、砂まみれの人も……僕らが、あいつを連れてったんだ', {talk: true, focus: 'lead'});
+  s.say('香織', '二人とも、私が近づくと逃げたでしょう', {talk: true, focus: 'partner'});
+  s.say('悠介', '……ここまでの図面を持ってきたの、僕です', {talk: true, focus: 'lead'});
+  s.say('香織', '私を迎えに来てくれたのも、あなたでしょ', {talk: true, focus: 'partner'});
+  s.say('賢二', '待ってくれ。俺、片っぽ、下駄、向こうへ脱いできた。', {talk: true, focus: 'wide'});
+  s.say('香織', '閉じます。', {talk: true, focus: 'partner'});
+  s.move(490, {sound: 'metal', flash: true});
+  s.cut({
+    ms: 620,
+    layout: '5-62',
+    move: [
+      ['H', 255, 348],
+      ['D', 622, 408, 'D-', 107],
+      ['F', 706, 275],
+      ['w1', 485, 176, 'w1', 94]
+    ],
+    cut: true,
+    place: '旧大湯船　封印後'
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 05.15 安井 香織　地下湯の一番客
+Scenario.define({
+  person: 5,
+  chapter: 15,
+  title: '地下湯の一番客',
+  loc: '17:10　地下２階・岩風呂前',
+  layout: '5-143',
+  map: 'ksEntry',
+  actors: 'H,309,357,114 oldm,576,355,109 gran,722,352,105',
+  stage: 'layout.5.15',
+  history: {removed: [4], dropped: []},
+  onFinish: {underground: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('澪・館内放送', 'お待たせしました。井戸の点検と配管の洗浄が済みました。お水、お使いいただけます。', {talk: true, focus: 'wide'});
+  s.say('澪・館内放送', '地下二階の岩風呂も、ただいまからご利用ください。', {talk: true, focus: 'wide'});
+  s.say('坂口', 'おい、下足番。', {talk: true, focus: 'wide'});
+  s.say('悠介', '……坂口さん？', {talk: true, focus: 'lead'});
+  s.say('坂口の妻', 'よしなさいよ。あの子、本気にするでしょ。', {talk: true, focus: 'wide'});
+  s.say('坂口', 'はは。用務員さん。今度こそ、風呂に入りに来たよ。', {talk: true, focus: 'wide'});
+  s.say('悠介', '上がるとき、大丈夫ですか？', {talk: true, focus: 'lead'});
+  s.say('坂口の妻', '出るときは私がいますから。', {talk: true, focus: 'wide'});
+  s.move(740, {move: [['gran', 1060, 352]]});
+  s.move(740, {move: [['oldm', 1000, 354]]});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 05.16 安井 香織　下駄の行方
+Scenario.define({
+  person: 5,
+  chapter: 16,
+  title: '下駄の行方',
+  loc: '17:15　地下２階・岩風呂前',
+  layout: '5-148',
+  map: 'ksEntry',
+  actors: 'H,143,371,111 F,289,348,113 K-,461,345,80 K-,568,384,81 D-,750,333,111',
+  route: [
+    '地下湯が利用できるようになった。',
+    ['岩風呂を見に行く', 17, 'bath'],
+    ['今日は帰る', 0, 'returnKey']
+  ],
+  stage: 'layout.5.16',
+  history: {removed: [1, 6], dropped: []},
+  onFinish: {underground: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('香織', 'うちのお風呂、もう使えるってよ。', {talk: true, focus: 'partner'});
+  s.say('桃子', 'うん。だから、お母さんのシャンプーも持ってきた。', {talk: true, focus: 'wide'});
+  s.say('梨子', '今日は、こっちでしょ。', {talk: true, focus: 'wide'});
+  s.say('賢二', '用務員さん。あの、忘れ物って、向こうから届いたりします？', {talk: true, focus: 'wide'});
+  s.say('悠介', '安井さんの下駄ですか。', {talk: true, focus: 'lead'});
+  s.say('賢二', 'うん。', {talk: true, focus: 'wide'});
+  s.say('悠介', '……僕、下足番じゃありませんからね。', {talk: true, focus: 'lead'});
+  s.choice('地下湯が利用できるようになった。', [
+    ['岩風呂を見に行く', 17, 'bath'],
+    ['今日は帰る', 0, 'returnKey']
+  ]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 05.17 安井 香織　地下湯
+Scenario.define({
+  person: 5,
+  chapter: 17,
+  title: '地下湯',
+  loc: '17:50　地下２階・岩風呂',
+  layout: '5-160',
+  map: 'ksBath',
+  actors: 'H+,443,367,112',
+  opening: {decor: ''},
+  stage: 'layout.5.17',
+  history: {removed: [1], dropped: []},
+  onFinish: {underground: true}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'quiet',
+    decor: ''
+  });
+  s.say('悠介', '……あったかい', {talk: true, focus: 'lead'});
+  s.choice('湯の縁に右の下駄がある', [['鼻緒に結んだ札を読む']]);
+  s.move(490, {sound: 'wood', decor: 'ticket'});
+  s.choice('預かり札', [['下駄を預かる', null, 'geta']]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 05.18 安井 香織　二人で過ごす
+Scenario.define({
+  person: 5,
+  chapter: 18,
+  title: '二人で過ごす',
+  loc: '後日　北西のベンチ',
+  layout: '5-166',
+  map: 'ksPark',
+  actors: 'F,421,221,107 H-,541,221,106',
+  date: [
+    '僕が通るのを待ってる',
+    'ご名答。でも、あなたが気づくまでに三冊も読み切っちゃった。',
+    'じゃ、お願い。今度は最後のページまで読んでね。'
+  ],
+  stage: 'layout.5.18',
+  history: {removed: [2, 9, 11], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.choice('北西のベンチ', [['下駄を返す']]);
+  s.say('香織', 'ありがとう。……あ、待って。ここの犯人、誰だと思う？', {talk: true, focus: 'partner'});
+  s.move(490, {sound: 'wood'});
+  s.choice('翌日', [['ベンチに寄る']]);
+  s.move(490, {sound: 'wood'});
+  s.choice('三日目', [['先に座って待つ']]);
+  s.say('香織', '今日は、聞かれる前に当てるつもり？', {talk: true, focus: 'partner'});
+  s.say('悠介', 'その本、栞、最後のページですよ。もう読み終わってますよね', {talk: true, focus: 'lead'});
+  s.say('香織', '名探偵。じゃあ、私がどうして毎日ここで本を読んでるのか、当てられる？', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['僕が通るのを待ってる', 'love', 'love'],
+    ['新作の感想を聞きたい', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.say('香織', 'ご名答。でも、あなたが気づくまでに三冊も読み切っちゃった。', {talk: true, focus: 'partner'});
+  s.jump('last');
+  s.label('friends');
+  s.say('香織', 'じゃ、お願い。今度は最後のページまで読んでね。', {talk: true, focus: 'partner'});
+  s.label('last');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

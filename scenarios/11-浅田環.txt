@@ -1,0 +1,521 @@
+// @heroine
+{
+  "person": 11,
+  "book": {
+    "title": "十円の神様",
+    "entry": {
+      "departure": 990
+    },
+    "request": {
+      "target": "punk",
+      "quest": "自治会の領収書",
+      "ask": "うちの自治会を名乗って自販機前で集金してる人がいるの。偽の領収書、回収をお願い。",
+      "thanks": "宛名も印鑑も手書き！　証拠は私が預かるわ。助かった。",
+      "date": "「私たちのことは議事録には残せないわね」環は手帳を閉じ、眼鏡を外した。",
+      "answer": "二人だけの秘密にしよう",
+      "end": "「忘れちゃ嫌よ」手帳の今日の日付に、小さな赤い丸がついた。"
+    },
+    "home": {
+      "craft": 1,
+      "object": "自治会の出納帳",
+      "work": "伝票を照合",
+      "result": "帳簿の合計欄に、検算済みの丸印がある。",
+      "dish": "さばの味噌煮",
+      "wake": 630,
+      "morning": 900,
+      "noon": 1115,
+      "afternoon": 1420,
+      "evening": 1725,
+      "sleep": 2230,
+      "am": "hall",
+      "pm": 12,
+      "amText": "会費の集計",
+      "pmText": "掲示物を配る",
+      "workLine": "十円足りなくてね。夫が自分の財布から出したから、余計にわからなくなったの。"
+    }
+  },
+  "settings": {
+    "messages": {
+      "trials": {
+        "fortune": {
+          "msg": "光「あっち！　鐘の方！」",
+          "msg2": "均が金色の小槌を振りかぶった。光の進路が塞がれている。",
+          "msg3": "環の車椅子が均の横へ出た。",
+          "msg4": "小槌が床に刺さった。光が祭壇の裏へ走る！",
+          "msg5": "留め金が外れた。環の名札の槽で光の粒が渦を巻く。",
+          "msg6": "鐘まで ",
+          "msg7": " 手",
+          "msg8": "撞木　落下",
+          "msg9": "出口　環",
+          "msg10": "出口　均",
+          "msg11": "光　レバー前",
+          "msg12": "光　祭壇前",
+          "act": "吊り綱を切る",
+          "act2": "均を狙う",
+          "act3": "足場が抜けた！　均が集めた福を使っている。",
+          "move": "光を出口へ誘導する",
+          "act4": "光を走らせる",
+          "next": "光が止まった。出口を確認しよう。",
+          "move2": "持ち主へ戻す",
+          "act5": "環の槽を割る",
+          "hint": "貯蔵槽を割る",
+          "hint2": "光「出口がまだお父さんの方！」"
+        }
+      }
+    }
+  }
+}
+
+// @scene 11.01 浅田 環　管理室・光の地図
+Scenario.define({
+  person: 11,
+  chapter: 1,
+  title: '管理室・光の地図',
+  loc: '管理室　光の地図',
+  map: 'desk',
+  actors: 'H,292,369 school,668,362,104 p9,480,354,149 orb,452,307 orb,478,329 orb,515,296 orb,535,365 orb,442,371',
+  cue: ['日付を追う', '地図の赤い丸を順にたどる'],
+  stage: '11.1',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '光が管理室で地図を広げる。', {talk: false, focus: 'wide'});
+  s.say('', 'お財布落としたとか、買ったばかりのラジオが壊れたとか、昔からそういうのはしょっちゅうでした。', {talk: false, focus: 'wide'});
+  s.say('', 'でも、これ、全部このひと月なんです', {talk: false, focus: 'wide'});
+  s.say('', '横断歩道では車にはねられ、工事現場では鉄骨の下敷きになりかけ、道の真ん中でマンホールに落ちた。', {talk: false, focus: 'wide'});
+  s.say('', '四つ目は自宅。', {talk: false, focus: 'wide'});
+  s.say('', '台所のガス爆発で入院し、昨日ようやく退院した。', {talk: false, focus: 'wide'});
+  s.say('', '五つ目は今朝。', {talk: false, focus: 'wide'});
+  s.move(510, {focus: 'orb', zoom: 1.36});
+  s.choice('地図の赤い丸を順にたどる', [['日付を追う']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '病室で環に話す。', {talk: false, focus: 'wide'});
+  s.say('', '「今度は窓際！ ほら、あの川の曲がってるとこ。あのおじさん、もう七匹よ」。', {talk: false, focus: 'wide'});
+  s.say('', '退院日に赤い丸をつけた手帳を見せてくれる。', {talk: false, focus: 'wide'});
+  s.say('', 'スーパーの卵の特売日だ。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 11.02 浅田 環　窓際のベッド
+Scenario.define({
+  person: 11,
+  chapter: 2,
+  title: '窓際のベッド',
+  loc: '窓際のベッド',
+  map: 'm5',
+  actors: 'F,480,354 H,292,369 path,532,326,708,333',
+  cue: ['移す', 'カーテンの金具が外れる前に環を移す'],
+  stage: '11.2',
+  history: {removed: [6, 12], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '帰り際、カーテンを引くと、頭上で金具の外れる音がする。', {talk: false, focus: 'wide'});
+  s.say('', 'ベッド脇の空いた場所へ環を移す。', {talk: false, focus: 'wide'});
+  s.say('', '枕の真ん中にレールが落ちる。', {talk: false, focus: 'wide'});
+  s.say('', '悠介がナースコールを押す横で、環は窓の外を指さす。', {talk: false, focus: 'wide'});
+  s.say('', '八匹目。今の、見た？', {talk: false, focus: 'wide'});
+  s.choice('カーテンの金具が外れる前に環を移す', [['移す']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['F', 385, 354]],
+    flash: false
+  });
+  s.say('', '廊下で光が地図を畳む。', {talk: false, focus: 'wide'});
+  s.say('', '「病院から家まで、歩いて十分なんです。その十分が怖いんです」。', {talk: false, focus: 'wide'});
+  s.say('', '次の退院日に環を迎えに行くと約束する。', {talk: false, focus: 'wide'});
+  s.say('悠介', 'お父さんには？', {talk: true, focus: 'lead'});
+  s.say('光', '事故のたびにかけてます。今朝も秘書の人が、先生にはお伝えしますって', {talk: true, focus: 'wide'});
+  s.say('', '鞄から『明朝の輪', {talk: false, focus: 'wide'});
+  s.say('', '教祖の名は浅田均。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 11.03 浅田 環　病院の廊下
+Scenario.define({
+  person: 11,
+  chapter: 3,
+  title: '病院の廊下',
+  loc: '病院の廊下',
+  map: 'm29',
+  actors: 'H,292,369 school,574,384,104 panel,480,154~大福殿　予行の日/四つ目の丸　台所の爆発',
+  cue: ['見比べる', '撮影日と光の地図を照合する'],
+  route: [
+    '退院した環を迎えにいく',
+    ['スーパーへ向かう', 4],
+    ['裏路地を通る', 5, 'alley']
+  ],
+  stage: '11.3',
+  history: {removed: [18, 21], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '病室の戸が閉まる。', {talk: false, focus: 'wide'});
+  s.say('光', 'お母さんの前でこれを流すと、すぐお父さんに電話しちゃうから。私、受付を手伝ってるんです。これ、', {talk: true, focus: 'wide'});
+  s.say('光', '予行のときに地下で撮りました', {talk: true, focus: 'wide'});
+  s.say('', '携帯に「祈祷祭・予行」の録画。', {talk: false, focus: 'wide'});
+  s.say('', '大福殿の祭壇が映る。', {talk: false, focus: 'wide'});
+  s.say('', '十円玉が一枚落ちるたびに、願い主の名札へ金色の粒が流れ込む。', {talk: false, focus: 'wide'});
+  s.say('', '映像を巻き戻し、粒が出てくる槽から太い管をたどる。', {talk: false, focus: 'wide'});
+  s.say('', '『浅田環』の札の横で針が赤い目盛りに入っている。', {talk: false, focus: 'wide'});
+  s.say('光', 'お母さんのところ、赤い針が出てるよ', {talk: true, focus: 'wide'});
+  s.say('均', 'そりゃ、お母さんについてる福の神がくれる分を、もう使い切ったから', {talk: true, focus: 'wide'});
+  s.say('光', 'じゃあ今、何が流れてるの', {
+    talk: true,
+    focus: 'wide',
+    direction: {bubble: ['school', 'confusion']}
+  });
+  s.say('均', 'お母さんの分だよ', {talk: true, focus: 'wide'});
+  s.say('光', '父は人から取った福を、別の人に渡せるんです。前は母が人より余計にもらう分だけだったんですって。', {talk: true, focus: 'wide'});
+  s.say('光', '信者が増えたから、先月から取る量を増やしたって、父が', {talk: true, focus: 'wide'});
+  s.say('', '撮影日と地図を見比べる。', {talk: false, focus: 'wide'});
+  s.say('', '予行の日は四つ目の丸、台所が吹き飛んだ日だ。', {talk: false, focus: 'wide'});
+  s.say('', 'それまで寸前でかわせたはずの災難が、今は環にまともに降りかかる。', {talk: false, focus: 'wide'});
+  s.choice('撮影日と光の地図を照合する', [['見比べる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('悠介', 'ここで止めたら、またつながれる？', {talk: true, focus: 'lead'});
+  s.say('光', '最初に二人でつないだんです。切ったら、お母さんがもう一度いいって言うまでは、父にもつなげません', {talk: true, focus: 'wide'});
+  s.say('', '光が祭りの進行表を開く。', {talk: false, focus: 'wide'});
+  s.say('', '退院日の夕方六時、鐘と同時に一万人の札を開く。', {talk: false, focus: 'wide'});
+  s.say('光', '予行は百人でした。……一万人もやったら、お母さん、死んじゃうよ', {talk: true, focus: 'wide'});
+  s.say('', '光は当日、受付から地下に入って父に中止を求める。', {talk: false, focus: 'wide'});
+  s.say('', '悠介は退院まで光と交代で付き添い、当日は環を家まで送る。', {talk: false, focus: 'wide'});
+  s.say('', '病室の環は、今も夫が人助けをしていると思っている。', {talk: false, focus: 'wide'});
+  s.choice('退院した環を迎えにいく', [
+    ['スーパーへ向かう', 4],
+    ['裏路地を通る', 5, 'alley']
+  ]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 11.04 浅田 環　退院日・１６時
+Scenario.define({
+  person: 11,
+  chapter: 4,
+  title: '退院日・１６時',
+  loc: '退院日　１６時',
+  map: 'm0',
+  actors: 'F,386,411 H,292,369 chef,668,362,104 path,519,366,724,314',
+  cue: ['店員を呼ぶ', '正面を避けて搬入口に回る'],
+  route: 6,
+  stage: '11.4',
+  history: {removed: [4], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '午後四時。', {talk: false, focus: 'wide'});
+  s.say('', '環「六個入り、まだあるかしら」ひさしから金具の音。', {talk: false, focus: 'wide'});
+  s.say('', '店員を呼ぶ。', {talk: false, focus: 'wide'});
+  s.choice('正面を避けて搬入口に回る', [['店員を呼ぶ']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '看板が落ちる。', {talk: false, focus: 'wide'});
+  s.say('', '裏から卵を買えた環はもうプリンの話をしている。', {talk: false, focus: 'wide'});
+  s.say('', '卵を持って帰る。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 11.05 浅田 環　裏路地
+Scenario.define({
+  person: 11,
+  chapter: 5,
+  title: '裏路地',
+  loc: '裏路地',
+  map: 'm1',
+  actors: 'van,762,397,166 F,386,411 H,292,369 pin,198,154',
+  cue: ['避ける', '塀のくぼみで軽トラをやり過ごす'],
+  stage: '11.5',
+  history: {removed: [5], dropped: []}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {move: [['van', 1110, 304]]}
+  });
+  s.say('', '路地で環が迷い猫を見つける。', {talk: false, focus: 'wide'});
+  s.say('', '軽トラの音が近づく。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['van', 822, 304]]}
+  });
+  s.say('', '猫を追わず車椅子ごと塀のくぼみへ入る。', {
+    talk: false,
+    focus: 'wide',
+    direction: {
+      move: [['F', 395, 444], ['H', 284, 438]]
+    }
+  });
+  s.say('', '軽トラが通り過ぎるまで、ここで待つ。', {talk: false, focus: 'wide'});
+  s.choice('塀のくぼみで軽トラをやり過ごす', [['避ける']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['van', -179, 310]],
+    flash: false
+  });
+  s.say('', '環「この子、誰か捜してるかも」写真を一枚撮る。', {
+    talk: false,
+    focus: 'wide',
+    direction: {
+      move: [['F', 438, 368], ['H', 313, 375]]
+    }
+  });
+  s.say('', 'こちらの手元に卵はない。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 11.06 浅田 環　１７時・団地の門
+Scenario.define({
+  person: 11,
+  chapter: 6,
+  title: '１７時・団地の門',
+  loc: '１７時　団地の門',
+  map: 'gate',
+  actors: 'F,480,354 H,292,369 glow,524,381,24 pin,480,354 tag,574,154~十円',
+  cue: ['拾う', '環が足元で十円を見つけた'],
+  stage: '11.6',
+  history: {removed: [3, 9], dropped: []}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {
+      move: [
+        ['F', 468, 408, 'F'],
+        ['H', 292, 415],
+        ['glow', 509, 409],
+        ['pin', 509, 409]
+      ]
+    }
+  });
+  s.say('', '門で環が十円を拾おうと身をかがめる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {gesture: ['F', 'inspectGround']}
+  });
+  s.say('', '直前までいた場所に室外機が落ちる。', {talk: false, focus: 'wide'});
+  s.choice('環が足元で十円を見つけた', [['拾う']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '部屋に入り、夫の電話をスピーカーで聞く。', {talk: false, focus: 'wide'});
+  s.say('', '「家から出すな」。', {talk: false, focus: 'wide'});
+  s.say('', '環が玄関の鍵を掛けかけて止まる。', {talk: false, focus: 'wide'});
+  s.say('環', '昔は、いつも外から掛かってたのよ', {talk: true, focus: 'partner'});
+  s.say('', '廊下に均が来て、外から鍵を開ける。', {talk: false, focus: 'wide'});
+  s.say('', '猫が塀を越した方で鈴が鳴る。', {talk: false, focus: 'wide'});
+  s.say('', '二人の抜けた表門は静かだ。', {talk: false, focus: 'wide'});
+  s.say('', '玄関へ戻ると、環が自分で鍵を開ける。', {talk: false, focus: 'wide'});
+  s.say('', 'あの人に会って、私が聞くわ', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 11.07 浅田 環　大福殿・点検窓
+Scenario.define({
+  person: 11,
+  chapter: 7,
+  title: '大福殿・点検窓',
+  loc: '大福殿　点検窓',
+  map: 'm33',
+  actors: 'H,292,369 F-,574,384 door,483,325 ret,488,277,35',
+  cue: ['十円を入れる', '格子の投入口に拾った硬貨を入れる'],
+  puzzle: [
+    '格子の細い投入口',
+    '拾った十円を入れる',
+    '鍵を差し込む',
+    '鍵穴の奥は空洞だ。丸い硬貨が一枚だけ、横に引っかかっている。'
+  ],
+  stage: '11.7',
+  history: {removed: [9], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '回収係の落とした十円を招き猫の前脚が追い、壁にめり込んだ。', {talk: false, focus: 'wide'});
+  s.choice('格子戸の前', [['環が十円を転がす', null, null]]);
+  s.move(630, {sound: 'heavy'});
+  s.choice('釣銭口', [['十円を拾い直す', null, null]]);
+  s.say('光', 'お母さん、ここにも十円の投入口がある', {talk: true, focus: 'wide'});
+  s.choice('点検窓', [['拾い直した十円を入れる', null, null]]);
+  s.say('', '小さな神が一粒ずつ丸める福を管がさらう。', {talk: false, focus: 'wide'});
+  s.say('', '姿が見えるのは悠介だけ。', {talk: false, focus: 'wide'});
+  s.label('ask');
+  s.choice('格子の細い投入口', [['鍵を差し込む', 'no'], ['拾った十円を入れる', 'yes']], {solution: 1});
+  s.label('no');
+  s.move(400, {focus: 'wide', sound: 'wood'});
+  s.say('', '鍵穴の奥は空洞だ。丸い硬貨が一枚だけ、横に引っかかっている。', {talk: false, focus: 'wide'});
+  s.jump('ask');
+  s.label('yes');
+  s.move(790, {
+    focus: 'wide',
+    sound: 'metal',
+    move: [['door', 510, 196]],
+    flash: false
+  });
+  s.say('', '今日、環に届いたのはあの十円。', {talk: false, focus: 'wide'});
+  s.say('', '光が流れを戻せるレバーを探し当てる。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 11.08 浅田 環　大福殿・１７時５５分
+Scenario.define({
+  person: 11,
+  chapter: 8,
+  title: '大福殿・１７時５５分',
+  loc: '大福殿　１７時５５分',
+  map: 'm33',
+  actors: 'F,386,411 H,198,398 god,668,362,159 rope,439,119,420,300 o14,386,104,69',
+  stage: '11.8',
+  history: {removed: [3], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '五時五十五分。', {talk: false, focus: 'wide'});
+  s.say('均', '光。お母さんを部屋へ連れていけ。鍵は俺が持っとく', {talk: true, focus: 'wide'});
+  s.say('環', '昔はね、あんた、私の部屋の鍵、開ける方だったのよ', {talk: true, focus: 'partner'});
+  s.choice('光', [['車椅子を父へ向ける', null, null]]);
+  s.choice('取っ手', [['両手を放す', null, null]]);
+  s.say('', '環が均と光の間に入った。巨大な撞木が揺れ始める。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 11.09 浅田 環　大福殿・祭壇
+Scenario.define({
+  person: 11,
+  chapter: 9,
+  title: '大福殿・祭壇',
+  loc: '大福殿　祭壇',
+  map: 'm33.v',
+  actors: 'B,104,353,120 P,292,369,120 god,762,397,141 p6*,574,384,112 school,386,411,104',
+  cue: ['!浅田均/小槌', '貯蔵槽'],
+  route: {alley: 11, default: 10},
+  game: 'trial',
+  trial: 'fortune',
+    dest: {"miss": 8},
+  stage: '11.9',
+  history: {removed: [10], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '均が集めた福を自分に注ぎ込んでいる。鐘が鳴れば一万人が一斉に祈り始める。', {talk: false, focus: 'wide'});
+  s.task('trial', {
+    trial: 'fortune',
+    dest: {"miss": 8},
+    id: '11.9.fortune',
+    battleTrial: true,
+    encounterSpec: {"foes":[["god","浅田均"]]}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '環の手首から最後の管が抜け落ちた。', {talk: false, focus: 'wide'});
+  s.move(560, {
+    move: [
+      ['p6', null],
+      ['god', 721, 388, 'god^']
+    ],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.say('', '貯蔵槽の福が一斉に環に戻った。均が小槌を拾おうとして袖を踏む。', {talk: false, focus: 'wide'});
+  s.say('', '環が車輪に引っかかった裾を右足で払った。飛んだ靴が均の額に命中。天井から金ぴかの「開運」', {talk: false, focus: 'wide'});
+  s.say('', 'の額が落ちてきた。', {talk: false, focus: 'wide'});
+  s.say('', '環が口を押さえた。肩が震えている。', {talk: false, focus: 'wide'});
+  s.say('環', '……やだ。あの晩もね、こんなふうに笑っちゃったのよ', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 11.10 浅田 環　翌朝・台所
+Scenario.define({
+  person: 11,
+  chapter: 10,
+  title: '翌朝・台所',
+  loc: '翌朝　台所',
+  map: 'u1',
+  actors: 'H,292,369 F-,574,384 pin,198,154',
+  cue: ['冷蔵庫を開く', '昨日買った卵で作ったプリン'],
+  route: 12,
+  stage: '11.10',
+  history: {removed: [2], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '包帯も財布の中身も昨日のまま。', {talk: false, focus: 'wide'});
+  s.choice('昨日買った卵で作ったプリン', [['冷蔵庫を開く']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '昨日の卵で作ったプリンが、ひとつも欠けずに型から抜けた。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 11.11 浅田 環　翌朝・裏路地
+Scenario.define({
+  person: 11,
+  chapter: 11,
+  title: '翌朝・裏路地',
+  loc: '翌朝　裏路地',
+  map: 'm1',
+  actors: 'F,198,398 H,386,411 W-,668,362 camera,492,329 tag,480,154~飼い主からの連絡',
+  cue: ['読む', '迷い猫の写真に返事が届いた'],
+  stage: '11.11',
+  history: {removed: [3], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '環が自分で車輪を回す。廊下の角で、かたん。光だけが振り返る。環はもう角を曲がっている。', {talk: false, focus: 'wide'});
+  s.say('', '翌朝。環の携帯が鳴った。', {talk: false, focus: 'wide'});
+  s.choice('迷い猫の写真に返事が届いた', [['読む']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '迷い猫の写真に返事が来た。角を曲がると、猫が飼い主と一緒に帰っていく。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 11.12 浅田 環　二人で過ごす
+Scenario.define({
+  person: 11,
+  chapter: 12,
+  title: '二人で過ごす',
+  loc: '集会室',
+  map: 'hall',
+  actors: 'H,386,411 F-,480,354 o10,574,384,68',
+  date: [
+    '二人だけの秘密にしよう',
+    '「忘れちゃ嫌よ」手帳の今日の日付に、小さな赤い丸がついた。',
+    '次は光も誘って三人で釣ろうと話す。環は手帳の余白に、「三人分」と書いて、その下に釣り針の絵を三つ並べる。'
+  ],
+  stage: '11.12',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('環', '私たちのことは議事録には残せないわね', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['二人だけの秘密にしよう', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「忘れちゃ嫌よ」手帳の今日の日付に、小さな赤い丸がついた。', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '次は光も誘って三人で釣ろうと話す。環は手帳の余白に、「三人分」と書いて、', {talk: false, focus: 'wide'});
+  s.say('', 'その下に釣り針の絵を三つ並べる。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

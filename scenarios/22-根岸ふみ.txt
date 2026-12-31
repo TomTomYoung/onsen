@@ -1,0 +1,393 @@
+// @heroine
+{
+  "person": 22,
+  "book": {
+    "title": "貸出期間、懲役十二年",
+    "entry": {
+      "departure": 810
+    },
+    "request": {
+      "target": "punk",
+      "quest": "借りっぱなしの本",
+      "ask": "自販機前のチンピラ、図書当番の私を見ると逃げるの。延滞中の詩集を取り戻して。",
+      "thanks": "余白に自作の詩がびっしり。これはこれで、たいした情熱だわ。",
+      "date": "「好きな詩を一行ずつ読んでみない？」ふみの指が、恋文のような一節で止まった。",
+      "answer": "目を見てその一節を読む",
+      "end": "「いけないわ。詩人の名前より、あなたの声を覚えてしまう」"
+    },
+    "home": {
+      "craft": 1,
+      "object": "図書当番の貸出票",
+      "work": "詩集の修繕",
+      "result": "傷んだ背表紙に薄い和紙が貼られている。",
+      "dish": "鮭の塩焼き",
+      "wake": 600,
+      "morning": 830,
+      "noon": 1110,
+      "afternoon": 1350,
+      "evening": 1710,
+      "sleep": 2200,
+      "am": "hall",
+      "pm": "hall",
+      "amText": "図書の貸し出し",
+      "pmText": "返却本の整理",
+      "workLine": "ページの角を折る人が二人いるのよ。同じところが折れてると、お友達になれそうだなって思うの。"
+    }
+  },
+  "settings": {
+    "messages": {
+      "games": {
+        "letters": {
+          "ask": "誕生日の便り　",
+          "ask2": " 年目　／　十二年分を照合する",
+          "ask3": "詩集　",
+          "ask4": "年目",
+          "ask5": "封筒　",
+          "ask6": "年目・未開封",
+          "ask7": "便り　",
+          "text": "階段を降りたら…　　封はそのまま　　誕生日の献立",
+          "text2": "志津ちゃんへ　　同じ日の消印　　明るい近況",
+          "opt": "前年",
+          "opt2": "翌年",
+          "opt3": "三点を照合",
+          "opt4": "年目にも封が。最初の誕生日の控えを見よう。"
+        }
+      }
+    }
+  }
+}
+
+// @scene 22.01 根岸 ふみ　図書室・返却台
+Scenario.define({
+  person: 22,
+  chapter: 1,
+  title: '図書室・返却台',
+  loc: '図書室　返却台',
+  map: 'm43',
+  actors: 'H,198,398 F-,668,362 W,762,397 o4,386,411,93 o18,480,354,87',
+  cue: ['見比べる', '詩集に挟んだ記事の余白に二人の筆跡'],
+  stage: '22.1',
+  history: {removed: [9, 11, 13], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '図書室で出所した志津が詩集を返す。', {talk: false, focus: 'wide'});
+  s.say('', '「今夜七時、いつもの自販機で、しのに会いたい」。', {talk: false, focus: 'wide'});
+  s.say('', 'ふみが宿の鍵を渡し「娘の返事は私が電話します」。', {talk: false, focus: 'wide'});
+  s.say('', '返却台で詩集を開く。', {talk: false, focus: 'wide'});
+  s.say('', '記事には階段から転落した男と、逮捕された志津の名。', {talk: false, focus: 'wide'});
+  s.choice('転落事故の記事が貼ってある。', [['余白を拡大する', null, null]]);
+  s.say('', '「私が押した」', {talk: false, focus: 'wide'});
+  s.say('', '次の行は別の筆跡で「分かってる。あの子には言わない」。', {talk: false, focus: 'wide'});
+  s.say('悠介', '上の行、誰が？', {talk: true, focus: 'lead'});
+  s.say('ふみ', '私です。あの人を階段から突き落としたのは、私です', {talk: true, focus: 'partner'});
+  s.choice('詩集に挟んだ記事の余白に二人の筆跡', [['見比べる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '男は娘のしのにつきまとっていた。', {talk: false, focus: 'wide'});
+  s.say('', '志津がなぜ十二年も罪をかぶったのか、本人の所へ戻る。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 22.02 根岸 ふみ　図書室・窓際
+Scenario.define({
+  person: 22,
+  chapter: 2,
+  title: '図書室・窓際',
+  loc: '図書室　窓際',
+  map: 'm43.s',
+  actors: 'H,198,398 W,480,354 F-,668,362 o21,386,411,92 panel,480,154~来年、七時にいつもの自販機で',
+  cue: ['開いてもらう', '志津に届いた最後の手紙を読む'],
+  stage: '22.2',
+  history: {removed: [2, 8, 16, 19], dropped: []}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {
+      move: [['F', 1030, 362], ['panel', 480, -140]]
+    }
+  });
+  s.say('志津', '私がしのをあいつから引っぺがして、そのあと押したのはふみ。私、見てたもの', {talk: true, focus: 'wide'});
+  s.say('悠介', 'それで、どうして自分がやったって……', {talk: true, focus: 'lead'});
+  s.say('志津', 'お母さんまでいなくなったら、あの子一人になるでしょ', {talk: true, focus: 'wide'});
+  s.say('悠介', 'じゃあ、ふみさんは一度も……', {
+    talk: true,
+    focus: 'lead',
+    direction: {bubble: ['H', 'sadness']}
+  });
+  s.say('志津', '一度だけ', {talk: true, focus: 'wide'});
+  s.say('', '面会室のガラス越しに「十二年前 最初の面会」。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['F', 674, 362]]}
+  });
+  s.say('ふみ', '私が言う', {talk: true, focus: 'partner'});
+  s.say('志津', 'だめ。代わりにお願い。あの日、あの子の誕生日だったでしょう。毎年、手紙ちょうだい。あの子から', {talk: true, focus: 'wide'});
+  s.say('志津', 'それで、これ', {talk: true, focus: 'wide'});
+  s.say('', '今の図書室で手紙の束を机に載せる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['F', 1040, 362]]}
+  });
+  s.say('', '志津に封筒を開いてもらう。', {talk: false, focus: 'wide'});
+  s.say('', '受験、初恋、最後は「来年、七時にいつもの自販機ね」。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['panel', 480, 166]]}
+  });
+  s.say('', 'そこへふみが来る。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['F', 674, 362]]}
+  });
+  s.choice('志津に届いた最後の手紙を読む', [['開いてもらう']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('ふみ', '七時になる前に出頭しちゃいたいんです。ついてきて', {talk: true, focus: 'partner'});
+  s.say('', '返事を決める前にしのの机へ行ける。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 22.03 根岸 ふみ　しのの机
+Scenario.define({
+  person: 22,
+  chapter: 3,
+  title: 'しのの机',
+  loc: 'しのの机',
+  map: 'r0',
+  actors: 'H,198,398 school,480,354,104 guy,668,362,104 o4,386,411,82 o21,574,384,81',
+  cue: ['開封する', '娘が書いた詩と届いた手紙を同じ年で比べる'],
+  game: 'letters',
+  stage: '22.3',
+  history: {removed: [8, 23], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', 'しのの机には薄い詩集が十二冊。', {talk: false, focus: 'wide'});
+  s.say('', 'どの表紙にも日付と「志津ちゃんへ」。', {talk: false, focus: 'wide'});
+  s.say('しの', '毎年、二冊ずつ作ったの。こっちは私の。もう一冊は、お母さんが届けてくれて……', {talk: true, focus: 'wide'});
+  s.choice('一冊目', [['見返しを開く', null, null]]);
+  s.say('', 'とどいたって。お花のところがすきだって。', {talk: false, focus: 'wide'});
+  s.say('しの', 'お母さんが感想を聞いて帰ってくると、ここに書いてたの', {talk: true, focus: 'wide'});
+  s.choice('同じ年の詩', [['花の出てくるページを探す', null, null]]);
+  s.say('悠介', '花なんて、どのページにも……', {talk: true, focus: 'lead'});
+  s.say('', '兼人が納戸から未開封の十二通を持ってくる。', {talk: false, focus: 'wide'});
+  s.say('', 'しのに封筒を返す。', {talk: false, focus: 'wide'});
+  s.say('', '机の左に詩集の控え、中央に未開封の封筒、右に志津が受け取った手紙。', {talk: false, focus: 'wide'});
+  s.say('', '照合中は時計が進まない。', {talk: false, focus: 'wide'});
+  s.task('letters');
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '志津が笑って読み上げた誕生日の献立と同じ年に、しのが書いた一篇を開く。', {talk: false, focus: 'wide'});
+  s.say('', '階段を降りたら お母さんが両手を おなかの前でかくしてた', {talk: false, focus: 'wide'});
+  s.say('悠介', 'しのさん、あのとき、そこにいたの？', {talk: true, focus: 'lead'});
+  s.say('しの', '全部見てたよ。最初の誕生日、お母さんの前で読んだの。志津ちゃんが帰ってこないのは私のせいです、', {talk: true, focus: 'wide'});
+  s.say('しの', 'ごめんねって。それから毎年、二冊ずつ', {talk: true, focus: 'wide'});
+  s.say('悠介', '封を切らなくても、何が書いてあるか知ってたんですね', {talk: true, focus: 'lead'});
+  s.say('', '未開封の一通と、同じ年の明るい便りをふみの前に並べる。', {talk: false, focus: 'wide'});
+  s.say('ふみ', '私が書きました。しのの字、よく似てたでしょ', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 22.04 根岸 ふみ　手紙の前
+Scenario.define({
+  person: 22,
+  chapter: 4,
+  title: '手紙の前',
+  loc: '手紙の前',
+  map: 'flat.s',
+  actors: 'H,292,369 F-,574,384 o21,480,354,83',
+  stage: '22.4',
+  history: {removed: [1, 3, 5], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('ふみ', 'しのが十二年も自分のせいだと思ってるって知ったら、あの人、話しちゃうでしょう', {talk: true, focus: 'partner'});
+  s.say('悠介', '最初に、自分が言うって申し出たんですよね', {talk: true, focus: 'lead'});
+  s.say('ふみ', '……だって、あの人なら絶対止めてくれるじゃないですか', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 22.05 根岸 ふみ　図書室・七時前
+Scenario.define({
+  person: 22,
+  chapter: 5,
+  title: '図書室・七時前',
+  loc: '図書室　七時前',
+  map: 'm43.s',
+  actors: 'H,198,398 F,386,411 school,574,384,104',
+  route: [
+    '七時まであと五分',
+    ['返却印を押す', 8],
+    ['出頭に付き添う', 6]
+  ],
+  stage: '22.5',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('志津', '私がいるって聞いて、無理して来るようなら、呼ばないでね', {talk: true, focus: 'wide'});
+  s.choice('しの', [['七時の待ち合わせを本人に伝える', null, null]]);
+  s.choice('七時まであと五分', [['返却印を押す', 8], ['出頭に付き添う', 6]]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 22.06 根岸 ふみ　自販機・１９時
+Scenario.define({
+  person: 22,
+  chapter: 6,
+  title: '自販機・１９時',
+  loc: '自販機　１９時',
+  map: 'shop.n',
+  actors: 'H,292,369 school,574,384,104 o4,480,354,78',
+  cue: ['待つ', 'しのが詩集を持って来た。志津がいない'],
+  stage: '22.6',
+  history: {removed: [8], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '同行すると、ふみが宿の連絡先を確かめるために電話すると言う。', {talk: false, focus: 'wide'});
+  s.move(450, {
+    place: '電話の向こう・志津',
+    focus: 'o4',
+    zoom: 1.7,
+    sound: 'bell'
+  });
+  s.say('ふみの声', 'しのは会いたくないそうです', {place: '電話の向こう・志津'});
+  s.move(420, {focus: 'wide'});
+  s.say('', '志津が携帯の電源を切る。自販機の下に宿の鍵を置いて角を曲がった。', {talk: false, focus: 'wide'});
+  s.choice('七時　自販機の下の鍵', [['防犯映像で志津の行き先を調べる', null, null]]);
+  s.say('', '七時前。志津が角を曲がったところで映像が途切れている。', {talk: false, focus: 'wide'});
+  s.choice('しのが詩集を持って来た。志津がいない', [['待つ']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 22.07 根岸 ふみ　防犯映像・巻き戻し
+Scenario.define({
+  person: 22,
+  chapter: 7,
+  title: '防犯映像・巻き戻し',
+  loc: '防犯映像　巻き戻し',
+  map: 'm55.n',
+  actors: 'H,292,369 panel,574,154~１８時台　志津は立ち去った/１９時　しのが到着',
+  cue: ['再生', '志津が帰るまでの映像を確かめる'],
+  route: -1,
+  stage: '22.7',
+  history: {removed: [3], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '後で防犯映像を見ても志津が七時前に立ち去る姿しか映っていない。', {talk: false, focus: 'wide'});
+  s.say('', '次の詩集に宛先はない。', {talk: false, focus: 'wide'});
+  s.choice('志津が帰るまでの映像を確かめる', [['再生']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 22.08 根岸 ふみ　返却台・１８時５５分
+Scenario.define({
+  person: 22,
+  chapter: 8,
+  title: '返却台・１８時５５分',
+  loc: '返却台　１８時５５分',
+  map: 'm43.s',
+  actors: 'H,292,369 W,574,384 o4!,480,354,99',
+  cue: ['手渡す', '返却印を押した本の貸出欄を志津に見せる'],
+  stage: '22.8',
+  history: {removed: [3, 5], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '悠介が返却印を押した詩集を志津の手に戻し、貸出欄の最後の一行を指す。', {talk: false, focus: 'wide'});
+  s.say('', '十二年前の「志津」。', {talk: false, focus: 'wide'});
+  s.say('ふみ', 'それ、もう返ってきたでしょう', {talk: true, focus: 'partner'});
+  s.choice('返却印を押した本の貸出欄を志津に見せる', [['手渡す']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'bell',
+    move: [['H', 460, 397]],
+    flash: false
+  });
+  s.say('', '十八時五十五分、自販機の陰から志津が図書室の窓の中にいるしのに呼びかける。', {talk: false, focus: 'wide'});
+  s.say('', '私が貸したほうの、十二年。あの子が何してたか、聞かせて', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 22.09 根岸 ふみ　図書室前・１９時
+Scenario.define({
+  person: 22,
+  chapter: 9,
+  title: '図書室前・１９時',
+  loc: '図書室前　１９時',
+  map: 'shop.n',
+  actors: 'H,198,398 W-,386,411 school,574,384,104 o4,480,354,86',
+  cue: ['見届ける', 'しのが自分の手で十二冊を渡す'],
+  stage: '22.9',
+  history: {removed: [7], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '七時。', {talk: false, focus: 'wide'});
+  s.say('', 'しのが十二冊を抱えて出てくる。', {talk: false, focus: 'wide'});
+  s.say('', '今度は自分の手で渡す。', {talk: false, focus: 'wide'});
+  s.say('', '二人で最初の頁を読む。', {talk: false, focus: 'wide'});
+  s.say('', '志津は手紙の束をふみに投げ返す。', {talk: false, focus: 'wide'});
+  s.say('', 'ふみが一通目を拾いかけると、やっぱり全部取り上げる。', {talk: false, focus: 'wide'});
+  s.choice('しのが自分の手で十二冊を渡す', [['見届ける']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('志津', '十二回も、代わってよかったって思えたんだよ', {talk: true, focus: 'wide'});
+  s.say('', 'ふみは一人で出頭する。', {talk: false, focus: 'wide'});
+  s.say('', '後日、しのと志津で手紙を読み直す。', {talk: false, focus: 'wide'});
+  s.say('', '初恋の所でしのが止める。', {talk: false, focus: 'wide'});
+  s.say('', 'それは、ほんと', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 22.10 根岸 ふみ　二人で過ごす
+Scenario.define({
+  person: 22,
+  chapter: 10,
+  title: '二人で過ごす',
+  loc: 'ふたりの朗読',
+  map: 'm43',
+  actors: 'H,386,411 F-,480,354 o4,574,384,72',
+  date: [
+    '目を見てその一節を読む',
+    '「いけないわ。詩人の名前より、あなたの声を覚えてしまう」',
+    '二人で図書室に白紙のノートを置き、最初のページには日付だけを書く。'
+  ],
+  stage: '22.10',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('ふみ', '好きな詩を一行ずつ読んでみない？', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['目を見てその一節を読む', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「いけないわ。詩人の名前より、あなたの声を覚えてしまう」', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '二人で図書室に白紙のノートを置き、最初のページには日付だけを書く。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

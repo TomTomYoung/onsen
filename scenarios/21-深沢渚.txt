@@ -1,0 +1,542 @@
+// @heroine
+{
+  "person": 21,
+  "book": {
+    "title": "夜明けまでに、あなたを狩る",
+    "entry": {
+      "departure": 810
+    },
+    "request": {
+      "target": "vend",
+      "quest": "幻の当たり券",
+      "ask": "自販機の下に当たり券が滑り込んじゃった。下から覗いて、まだあるか見てくれる？",
+      "thanks": "ちゃんと拾えたの？　これでラムネがもう一本。乾杯しよ！",
+      "date": "「おんなじ味なのに、あなたのほうがおいしそう」渚は二本の瓶を見比べた。",
+      "answer": "飲みかけでもよければ交換しよう",
+      "end": "「いいの？　私、本気にするよ」渚は瓶をそっと持ち替えた。"
+    },
+    "home": {
+      "craft": 9,
+      "object": "ラムネ瓶の写真集",
+      "work": "写真を台紙に貼る",
+      "result": "緑の瓶越しに見た噴水の写真が加わった。",
+      "dish": "あさりの炊き込みご飯",
+      "wake": 725,
+      "morning": 1000,
+      "noon": 1145,
+      "afternoon": 1450,
+      "evening": 1800,
+      "sleep": 2345,
+      "am": "desk",
+      "pm": 14,
+      "amText": "写真帳づくり",
+      "pmText": "夏の雲を撮る",
+      "workLine": "ラムネ瓶に団地を閉じ込めたいの。光の角度が合うとね、逆さになった五号棟が写るんだ。"
+    },
+    "find": "自販機の下に銀色の券。枝でたぐり寄せた。"
+  },
+  "settings": {
+    "messages": {
+      "mountain": {
+        "residents": {
+          "20": "滝の写真を撮ったら、しぶきの向こうに穴が写ったの。あそこ、入れるんじゃない？"
+        }
+      },
+      "trials": {
+        "banquet": {
+          "msg": "席と同じ紋の土産を置くと、その客は呼び戻されない。",
+          "msg2": "魚　",
+          "msg3": "真珠",
+          "msg4": "空席",
+          "msg5": "拳　",
+          "msg6": "ベルト",
+          "msg7": "譜面台　",
+          "msg8": "楽譜",
+          "text": "真珠を置く",
+          "text2": "ベルトを置く",
+          "text3": "楽譜を置く",
+          "act": "時計塔へ"
+        },
+        "crypt": {
+          "msg": "銀の槍で棺を縫い留めれば、浩の回復を減らせる。",
+          "msg2": "番兵が棺から起き上がった。",
+          "msg3": "番兵を倒した。蓋が開いている。",
+          "msg4": "客席は静まり返った。浩が待っている。",
+          "msg5": "手土産のない席から招待客が立ち上がった。",
+          "msg6": "鐘　",
+          "msg7": "封じた棺 ",
+          "msg8": "回復　残り ",
+          "msg9": " 回",
+          "act": "棺 ",
+          "act2": " を開ける",
+          "act3": "玉座を開ける",
+          "act4": "銀の槍で封じる",
+          "act5": "玉座の間へ"
+        }
+      }
+    }
+  }
+}
+
+// @scene 21.01 深沢 渚　観察窓・整備槽
+Scenario.define({
+  person: 21,
+  chapter: 1,
+  title: '観察窓・整備槽',
+  loc: '観察窓　整備槽',
+  map: 'm51',
+  actors: 'B,104,353,120 P,292,369,120 mer,668,362,172 ret,503,286,45',
+  cue: ['!海伯爵/水で全快/排水弁を開く', '排水弁'],
+  game: 'trial',
+  trial: 'sea',
+  stage: '21.1',
+  history: {removed: [5], dropped: [11]}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {move: [['mer', 1080, 304]]}
+  });
+  s.say('', '渚の娘の自由研究用に、浄水設備で飼っている魚を撮りに来た。', {talk: false, focus: 'wide'});
+  s.say('', '二人で観察窓を調べる。', {talk: false, focus: 'wide'});
+  s.say('', '深海魚の顔をした燕尾服の男が水の中で一礼する。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['mer', 819, 304]]}
+  });
+  s.say('男', 'お嬢様のお誕生会に遅れてしまう。ここを開けてくれたまえ', {talk: true, focus: 'wide'});
+  s.say('渚', '開けてあげて。私が仕留めるから', {talk: true, focus: 'partner'});
+  s.say('', '係員を見学通路から出し、隣の整備槽に通じる水門を開く。', {talk: false, focus: 'wide'});
+  s.say('', '魚男が飛び出して追ってくる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['mer', 645, 393]]}
+  });
+  s.say('', '渚が日傘を閉じる。', {talk: false, focus: 'wide'});
+  s.say('', '装備 銀の仕込み槍', {talk: false, focus: 'wide'});
+  s.battle({
+    id: '21.1.sea',
+    foes: [['mer', '海伯爵']],
+    objective: '排水弁',
+    flags: {pearl: true}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '床に真珠の小箱が残った。', {talk: false, focus: 'wide'});
+  s.say('', '拾うと蓋の裏に蝙蝠の紋。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 21.02 深沢 渚　ひなた湯前・１３時４２分
+Scenario.define({
+  person: 21,
+  chapter: 2,
+  title: 'ひなた湯前・１３時４２分',
+  loc: 'ひなた湯前　１３時４２分',
+  map: 'spa.n',
+  actors: 'H,329,422 F-,554,409 bat,654,196,106',
+  cue: ['電話する', '昼なのに夜になった。凪の無事を確かめる'],
+  route: ['先に向かうのは？', ['商店街', 3], ['４号棟の屋上', 4]],
+  stage: '21.2',
+  history: {removed: [3, 11, 15], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '時計は13:42。', {talk: false, focus: 'wide'});
+  s.say('', '空は夜で、団地の真上に逆さの城が浮かぶ。', {talk: false, focus: 'wide'});
+  s.say('渚', '……あの城、どうしてこっちへ', {talk: true, focus: 'partner'});
+  s.choice('４号棟２０１号室', [['扉越しに凪の声を確かめる', null, null]]);
+  s.say('凪', 'ちゃんと鍵、掛けたよ。お父さん、ケーキ取ってくるって', {talk: true, focus: 'wide'});
+  s.say('渚', 'まだ。お母さんが戻るまで開けちゃだめよ', {talk: true, focus: 'partner'});
+  s.say('階上の声', '屋上だ、誰か来てくれ！', {talk: true, focus: 'wide'});
+  s.move(490, {sound: 'bell'});
+  s.say('商店街の声', '精肉店の前で狼男が暴れてる！', {talk: true, focus: 'wide'});
+  s.choice('昼なのに夜になった。凪の無事を確かめる', [['電話する']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '地図に商店街と４号棟屋上。', {talk: false, focus: 'wide'});
+  s.say('渚', 'この箱、あの城の紋が入ってる。まさか、凪に……', {
+    talk: true,
+    focus: 'partner',
+    direction: {bubble: ['F', 'fear']}
+  });
+  s.choice('先に向かうのは？', [['商店街', 3], ['４号棟の屋上', 4]]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 21.03 深沢 渚　商店街・精肉店前
+Scenario.define({
+  person: 21,
+  chapter: 3,
+  title: '商店街・精肉店前',
+  loc: '商店街　精肉店前',
+  map: 'm0.n',
+  actors: 'B,104,353,120 P,292,369,120 wolf,668,362,185 wolf,856,366,78 o14*,480,354,72',
+  cue: ['!狼の拳闘王/追加の一撃/ゴングを外す', 'ゴング'],
+  route: {score: 5, default: 4},
+  stage: '21.3',
+  history: {
+    removed: [],
+    dropped: [6, 8, 9, 11, 12]
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '金のベルトを巻いた狼男が、シャッターを殴り続ける。', {talk: false, focus: 'wide'});
+  s.say('', '生肉十キロ、極上のを頼む！ 育ち盛りの娘さんへの土産だ！', {talk: false, focus: 'wide'});
+  s.say('店主', 'うちはもう閉めたって！', {talk: true, focus: 'wide'});
+  s.say('', '狼男が路面に四本の杭を打ち、商店街をリングに変える。', {talk: false, focus: 'wide'});
+  s.say('', '攻撃を受けるたびセコンドの小狼がゴングを鳴らし、追加の一撃が来る。', {talk: false, focus: 'wide'});
+  s.battle({
+    id: '21.3',
+    foes: [
+      ['wolf', '狼の拳闘王', 36, 7, '追加の一撃'],
+      ['wolf', '小狼', 36, 7, '追加の一撃']
+    ],
+    excluded: [],
+    objective: 'ゴング'
+  });
+  s.move(590, {
+    focus: 'wide',
+    foe: 'wolf',
+    music: 'town',
+    takeDown: true,
+    move: [['o14', null]]
+  });
+  s.say('', '「肉が駄目ならこいつを」。', {talk: false, focus: 'wide'});
+  s.say('', '店主がシャッターを開ける。', {talk: false, focus: 'wide'});
+  s.record('belt');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 21.04 深沢 渚　４号棟・物干し場
+Scenario.define({
+  person: 21,
+  chapter: 4,
+  title: '４号棟・物干し場',
+  loc: '４号棟　物干し場',
+  map: 'm66.n',
+  actors: 'B,104,353,120 P,292,369,120 skel,668,362,159 orb*,552,333,50 o12,762,397,81',
+  cue: ['!骸骨楽団/繰り返し演奏/たたかう', '心臓'],
+  game: 'trial',
+  trial: 'orchestra',
+  route: {belt: 5, default: 3},
+  stage: '21.4',
+  history: {removed: [], dropped: [7]}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '空の楽団服が三着、金管楽器を吹いている。', {talk: false, focus: 'wide'});
+  s.say('', '足元の骨が寄り集まるたび骸骨の指揮者が復活する。', {talk: false, focus: 'wide'});
+  s.say('', '階下へ下りる扉には骨のかんぬき。', {talk: false, focus: 'wide'});
+  s.say('', '逃げ遅れた住人が給水塔の陰にいる。', {talk: false, focus: 'wide'});
+  s.say('指揮者', 'お嬢様に一曲！ 朝まで何度でも！', {talk: true, focus: 'wide'});
+  s.battle({
+    id: '21.4.orchestra',
+    foes: [['skel', '骸骨楽団']],
+    flags: {score: true}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', 'かんぬきが落ち、住人が階段から帰る。', {talk: false, focus: 'wide'});
+  s.say('', '楽譜の包みを調べる。', {talk: false, focus: 'wide'});
+  s.say('', '封蝋の横に真珠の小箱を並べる。', {talk: false, focus: 'wide'});
+  s.record('score');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 21.05 深沢 渚　２０１号室・寝室の外
+Scenario.define({
+  person: 21,
+  chapter: 5,
+  title: '２０１号室・寝室の外',
+  loc: '２０１号室　寝室の外',
+  map: 'm38.n',
+  actors: 'H,292,369 F-,668,362 o25,480,354,66',
+  stage: '21.5',
+  history: {removed: [14], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('凪の電話', 'お母さん、はやく。……おなか、すいた', {talk: true, focus: 'wide'});
+  s.choice('銀の結界　傷なし', [['合鍵を使う', null, null]]);
+  s.say('', '渚が合鍵を使って玄関を開ける。', {talk: false, focus: 'wide'});
+  s.say('', '父の靴がある。', {talk: false, focus: 'wide'});
+  s.say('', '卓上に真珠の箱と同じ紋の招待状。', {talk: false, focus: 'wide'});
+  s.say('', '「今宵、我が娘、凪の最初の晩餐を祝う」。', {talk: false, focus: 'wide'});
+  s.say('', '皿の上に、手をつけていないケーキ。', {talk: false, focus: 'wide'});
+  s.say('', '居間で凪に話す。', {talk: false, focus: 'wide'});
+  s.say('', '顔絵に牙。', {talk: false, focus: 'wide'});
+  s.say('凪', 'お母さん、さっきから、首のところ、すごくいいにおいする', {talk: true, focus: 'wide'});
+  s.say('', '渚が一歩近づくと凪が寝室へ飛び込み、母と悠介を居間に残して自分で寝室の扉を閉める。', {talk: false, focus: 'wide'});
+  s.say('凪', '鍵、そっちからも掛けて。私、さっき自分で開けちゃった', {talk: true, focus: 'wide'});
+  s.say('', '施錠すると食卓の下にたまった黒い霧が集まり、浩が食卓の脇に現れる。', {talk: false, focus: 'wide'});
+  s.say('渚', '……あなた、あの子に何を飲ませたの', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 21.06 深沢 渚　居間・ケーキの前
+Scenario.define({
+  person: 21,
+  chapter: 6,
+  title: '居間・ケーキの前',
+  loc: '居間　ケーキの前',
+  map: 'A3.n',
+  actors: 'H,198,398 F,292,369 guy,668,362,104 camera,628,346',
+  stage: '21.6',
+  history: {removed: [8, 13], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('浩', '去年の冬、お前が着替えを取りに帰った、あの十分だよ', {talk: true, focus: 'vamp'});
+  s.say('', '去年の冬 病室', {talk: false, focus: 'wide'});
+  s.say('', '渚が退室し、戸が閉まる。', {talk: false, focus: 'wide'});
+  s.say('医師の声', '朝までもつかどうか……', {talk: true, focus: 'wide'});
+  s.say('', '浩が凪のベッドの横に座る。', {talk: false, focus: 'wide'});
+  s.say('浩', '僕の血を飲ませた', {talk: true, focus: 'vamp'});
+  s.say('', '今の食卓に戻る。', {talk: false, focus: 'wide'});
+  s.say('渚', '人間のまま育てるって、約束したよね', {talk: true, focus: 'partner'});
+  s.say('浩', '守ってたら、今日のケーキ、誰が食べるんだ', {talk: true, focus: 'vamp'});
+  s.say('浩', '去年の冬、朝までもたないって言われた晩だ', {talk: true, focus: 'vamp'});
+  s.say('浩', '夜明けには僕と同じになる。もう二度と、あの病室には戻らなくていい', {talk: true, focus: 'vamp'});
+  s.say('渚', '夜明けか、最初の一口。どっちかが来る前に血を分けた親を討つ。それだけが、あんたの血を抜く方法だよ', {talk: true, focus: 'partner'});
+  s.say('凪', 'お父さん、どうやって我慢したの？', {talk: true, focus: 'wide'});
+  s.say('浩', '僕がやめられたのは、大人になってからだ', {talk: true, focus: 'vamp'});
+  s.say('凪', '最初は？', {talk: true, focus: 'wide'});
+  s.move(1010, {music: 'quiet'});
+  s.say('', '蝙蝠になり、窓から城へ戻る。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 21.07 深沢 渚　ドラキュラ城・大広間
+Scenario.define({
+  person: 21,
+  chapter: 7,
+  title: 'ドラキュラ城・大広間',
+  loc: 'ドラキュラ城　大広間',
+  map: 'm50',
+  actors: 'F,198,398 H,386,411 o4,480,354,79 panel,574,154~夜明けまで　鐘三つ',
+  cue: ['調べる', '受付簿と招待客の贈り物を照合する'],
+  puzzle: [
+    '受付簿を開いた',
+    '招待客の名前と重ねる',
+    '部屋番号だけを見る',
+    '部屋番号は毎晩変わっている。客の名前はどうだろう。'
+  ],
+  stage: '21.7',
+  history: {removed: [3, 15], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '渚が寝室の外に銀の結界を張る。', {talk: false, focus: 'wide'});
+  s.say('', '招待状を取り、手をつけていないケーキを冷蔵庫にしまう。', {talk: false, focus: 'wide'});
+  s.say('渚', 'お母さんが帰るまで、ここで待ってて', {talk: true, focus: 'partner'});
+  s.say('', '屋上で凪から着信。', {talk: false, focus: 'wide'});
+  s.say('凪', 'つないだままにしてて', {talk: true, focus: 'wide'});
+  s.say('門番', '招待状を', {talk: true, focus: 'wide'});
+  s.choice('逆さの城', [['食卓から持ち出した招待状を見せる', null, null]]);
+  s.say('', '受付簿に三人の名。', {talk: false, focus: 'wide'});
+  s.say('', '「贈り物の届かぬ者は、城主の呼び出しに応じること」。', {talk: false, focus: 'wide'});
+  s.say('', '祝宴の席を三つ調べる。', {talk: false, focus: 'wide'});
+  s.say('', '魚の皿に真珠、拳の紋にベルト、譜面台に楽譜。', {talk: false, focus: 'wide'});
+  s.say('', '土産を置いた席の主は城主戦に現れない。', {talk: false, focus: 'wide'});
+  s.say('', '全部置かずに先へ進んでもよい。', {talk: false, focus: 'wide'});
+  s.label('ask');
+  s.choice('受付簿を開いた', [
+    ['部屋番号だけを見る', 'no'],
+    ['招待客の名前と重ねる', 'yes']
+  ], {solution: 1});
+  s.label('no');
+  s.move(400, {focus: 'wide', sound: 'wood'});
+  s.say('', '部屋番号は毎晩変わっている。客の名前はどうだろう。', {talk: false, focus: 'wide'});
+  s.jump('ask');
+  s.label('yes');
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.say('', '城の時計に「夜明けまで、鐘三つ」。', {talk: false, focus: 'wide'});
+  s.say('', '歩数やメニューでは進まない。', {talk: false, focus: 'wide'});
+  s.task('trial', {
+    trial: 'banquet',
+    id: '21.7.banquet',
+    battleTrial: false
+  });
+  s.battle({
+    id: '21.7.tower',
+    foes: [['knight', '時計塔の番人']],
+    flags: {chimes: 1}
+  });
+  s.say('', '一つ目の鐘が鳴った。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 21.08 深沢 渚　時計塔
+Scenario.define({
+  person: 21,
+  chapter: 8,
+  title: '時計塔',
+  loc: '時計塔',
+  map: 'm50.v',
+  actors: 'H,198,398 F,292,369 vbox,480,354 vbox,668,362 vbox,856,366 pin,668,204',
+  cue: ['開ける', '棺から城主の霧を追い出す'],
+  game: 'trial',
+  trial: 'crypt',
+  stage: '21.8',
+  history: {removed: [4], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '螺旋階段の途中に棺が三つ。', {talk: false, focus: 'wide'});
+  s.task('trial', {
+    trial: 'crypt',
+    id: '21.8.crypt',
+    battleTrial: true,
+    encounterSpec: {"foes":[["ninja","番兵"]],"guests":[["mer","海伯爵"],["wolf","拳闘王"],["skel","指揮者"]]}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('渚', '凪、危ないからちょっとこっちの音を切るよ', {talk: true, focus: 'partner'});
+  s.say('', '凪の声だけは届くまま、悠介に携帯を渡す。', {talk: false, focus: 'wide'});
+  s.say('浩', '渚。あの晩、お前が病室に残ってたら、どうした？', {talk: true, focus: 'vamp'});
+  s.say('渚', '……同じこと、したと思うよ', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 21.09 深沢 渚　玉座の間
+Scenario.define({
+  person: 21,
+  chapter: 9,
+  title: '玉座の間',
+  loc: '玉座の間',
+  map: 'm50.red',
+  actors: 'B,104,353,120 P,292,369,120 chain,479,160,559,355 ret,520,268,48 vamp,668,362,187',
+  cue: ['!城主・浩/最後の鐘/たたかう', '玉座の鎖'],
+  game: 'trial',
+  trial: 'mist',
+  stage: '21.9',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '浩が玉座の横の鎖に手を伸ばす。', {talk: false, focus: 'wide'});
+  s.battle({
+    id: '21.9.mist',
+    foes: [['vamp', '城主・浩']],
+    objective: '玉座の鎖',
+    flags: {chainCut: true, chimes: 2},
+    reserve: {flag: 'sealed', bits: [1, 2, 4], hp: 8}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '鎖が落ち、最後の鐘が止まる。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 21.10 深沢 渚　電話がつながったまま、渚の番が
+Scenario.define({
+  person: 21,
+  chapter: 10,
+  title: '電話がつながったまま、渚の番が',
+  loc: '玉座の間',
+  map: 'm50',
+  actors: 'F,386,411 vamp,668,362,170 H,198,398',
+  cue: ['浩を討つ', 'つながったままの電話。渚が一歩前へ出た。'],
+  stage: '21.10',
+  history: {removed: [1, 4], dropped: []},
+  staging: {lanes: {H: -101}}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.choice('つながったままの電話。渚が一歩前へ出た。', [['浩を討つ']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['H', 558, 379]],
+    flash: false
+  });
+  s.say('浩', '凪が歩けるようになったら、三人で海に行くんだったな。', {talk: true, focus: 'vamp'});
+  s.say('', '玉座に灰とカメラのケースが残った。', {talk: false, focus: 'wide'});
+  s.say('', '悠介がマイクを戻して、渚に電話を返す。', {talk: false, focus: 'wide'});
+  s.say('凪', 'お母さん。もう、いいにおい、しないよ。', {talk: true, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 21.11 深沢 渚　後日・海辺
+Scenario.define({
+  person: 21,
+  chapter: 11,
+  title: '後日・海辺',
+  loc: '後日　海辺',
+  map: 'm74',
+  actors: 'H,104,353 K,292,369,74 camera,349,321 F-,574,304 pic,574,256,167',
+  cue: ['撮る', '父のカメラで、今度は母を撮る'],
+  stage: '21.11',
+  history: {removed: [5, 18], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '玉座の奥に朝日が差し、城の階段が４号棟の屋上につながる。', {talk: false, focus: 'wide'});
+  s.say('', '階段を下りると空から城が消える。', {talk: false, focus: 'wide'});
+  s.say('', '201号室に戻り、結界を外して寝室を解錠。', {talk: false, focus: 'wide'});
+  s.say('凪', 'お父さん、帰ってこないの？', {talk: true, focus: 'wide'});
+  s.say('渚', 'うん。私が殺した', {talk: true, focus: 'partner'});
+  s.say('', '凪は包丁を置く。', {talk: false, focus: 'wide'});
+  s.say('', '皿は三枚のまま。', {talk: false, focus: 'wide'});
+  s.say('', '後日。', {talk: false, focus: 'wide'});
+  s.say('', '診察を続け、短い外出ができるようになった凪を海へ連れていく。', {talk: false, focus: 'wide'});
+  s.choice('凪にカメラを渡す。最後の一枚は誰が撮った？', [['再生', null, null]]);
+  s.say('', '最後の一枚は、誕生日の朝に写った父の顔。', {talk: false, focus: 'wide'});
+  s.say('', '防水ケースを試すため、台所の流しにカメラを沈めて上からのぞいている。', {talk: false, focus: 'wide'});
+  s.say('凪', 'お母さん、ここ座って', {talk: true, focus: 'wide'});
+  s.say('', '渚を撮る。', {talk: false, focus: 'wide'});
+  s.say('', '再生すると、左へ送れば父、右へ送れば母。', {talk: false, focus: 'wide'});
+  s.say('', '凪は二枚の間を行ったり来たりする。', {talk: false, focus: 'wide'});
+  s.choice('父のカメラで、今度は母を撮る', [['撮る']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: true
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 21.12 深沢 渚　二人で過ごす
+Scenario.define({
+  person: 21,
+  chapter: 12,
+  title: '二人で過ごす',
+  loc: '海の帰り道',
+  map: 'm74.s',
+  actors: 'H,386,411 F-,480,354',
+  date: [
+    '飲みかけでもよければ交換しよう',
+    '「いいの？ 私、本気にするよ」渚は瓶をそっと持ち替えた。',
+    '渚と凪の自由研究に使う貝殻を並べ、三人で写真を撮る。'
+  ],
+  stage: '21.12',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('渚', 'おんなじ味なのに、あなたのほうがおいしそう', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['飲みかけでもよければ交換しよう', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「いいの？ 私、本気にするよ」渚は瓶をそっと持ち替えた。', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '渚と凪の自由研究に使う貝殻を並べ、三人で写真を撮る。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

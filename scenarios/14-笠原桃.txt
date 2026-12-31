@@ -1,0 +1,327 @@
+// @heroine
+{
+  "person": 14,
+  "book": {
+    "title": "うちの姉を一箱ください",
+    "entry": {
+      "departure": 630
+    },
+    "request": {
+      "target": "bench",
+      "quest": "お菓子の空き缶",
+      "ask": "噴水の左上のベンチに、丸いクッキー缶なかった？　裁縫道具が一式入ってるの。",
+      "thanks": "よかった、蓋も開いてない。お礼に今度は本物のクッキーを焼くね。",
+      "date": "「割れたやつは私の。きれいなのはあなたに」桃の皿には小さな欠片しか残っていない。",
+      "answer": "一番きれいな一枚を半分に割る",
+      "end": "「ああ、そういうところに弱いのに」桃は頬を染めて、半分を大事に包んだ。"
+    },
+    "home": {
+      "craft": 7,
+      "object": "丸いクッキー缶",
+      "work": "生地を抜く",
+      "result": "星形のクッキーと焼き損じの端が別々の皿に載った。",
+      "dish": "かぼちゃのグラタン",
+      "wake": 605,
+      "morning": 800,
+      "noon": 1055,
+      "afternoon": 1320,
+      "evening": 1600,
+      "sleep": 2215,
+      "am": 5,
+      "pm": "hall",
+      "amText": "おやつを配る",
+      "pmText": "焼き菓子の交換",
+      "workLine": "丸く抜いたあとに残ったところ、雲に見えない？　こっちを焼いてほしいって言われるのよ。"
+    },
+    "find": "背もたれの裏に丸い缶を見つけた。中で糸巻きが転がっている。"
+  },
+  "settings": {
+    "messages": {
+      "games": {
+        "orders": {
+          "jobs": "仕込み",
+          "jobs2": "飴",
+          "jobs3": "包装",
+          "people": "菓子職人",
+          "people2": "老人",
+          "people3": "斉",
+          "ask": "注文票 ",
+          "ask2": "を頼む相手は？",
+          "ask3": "未",
+          "opt": "その人の担当は",
+          "opt2": "だ。",
+          "opt3": "を頼み直す。"
+        }
+      }
+    }
+  }
+}
+
+// @scene 14.01 笠原 桃　菓子市
+Scenario.define({
+  person: 14,
+  chapter: 1,
+  title: '菓子市',
+  loc: '菓子市',
+  map: 'A0',
+  actors: 'H,292,369 F-,668,362 W,480,354,45 W,574,384,40 W,386,411,44 pin,480,204',
+  cue: ['拾う', '財布を引きずる人形菓子を追う'],
+  stage: '14.1',
+  history: {removed: [6, 9], dropped: []},
+  staging: {lanes: {W: -41}}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '菓子市の台から財布がずり落ちる。', {talk: false, focus: 'wide'});
+  s.say('', '人形菓子が何体もかかって引きずり、予約客の後を追う。', {talk: false, focus: 'wide'});
+  s.choice('財布を引きずる人形菓子', [['一体拾う', null, null]]);
+  s.say('姉の声', '桃をおぶって帰った日ね', {talk: true, focus: 'wide'});
+  s.say('', '姉の店まで追う。', {talk: false, focus: 'wide'});
+  s.say('桃', 'お姉ちゃん！', {talk: true, focus: 'partner'});
+  s.say('姉', 'どちらさま？', {
+    talk: true,
+    focus: 'wide',
+    direction: {bubble: ['F', 'surprise']}
+  });
+  s.choice('財布を引きずる人形菓子を追う', [['拾う']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'bell',
+    move: [['W', 748, 254], ['W_2', 590, 331]],
+    flash: false
+  });
+  s.say('姉', '妹の顔なら、今売ったところ', {talk: true, focus: 'wide'});
+  s.say('', '工房の型を裏返すと、祖母の字で「抜いたら周りもすぐ焼くこと」。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 14.02 笠原 桃　工房・受取台
+Scenario.define({
+  person: 14,
+  chapter: 2,
+  title: '工房・受取台',
+  loc: '工房　受取台',
+  map: 'm41',
+  actors: 'H,292,369 F-,668,362 W,480,354,56 o13,386,411,75',
+  cue: ['食べる', '人形と切れ端の片方だけを試す'],
+  puzzle: [
+    '型の内と外で何が違う？',
+    '切れ端を試す',
+    '人形をもう一つ食べる',
+    'その人形からも姉の声がした。まだ型の周りが残っている。'
+  ],
+  stage: '14.2',
+  history: {removed: [5, 9, 11], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '受取台を調べる。', {talk: false, focus: 'wide'});
+  s.say('', '桃が今朝の味見の記憶を抜く。', {talk: false, focus: 'wide'});
+  s.say('', '人形と、そこだけが同じ形に抜けた切れ端。', {talk: false, focus: 'wide'});
+  s.say('', '人形だけを悠介が食べる。', {talk: false, focus: 'wide'});
+  s.say('悠介', '桃さんの指についた砂糖、僕がなめた覚えがある', {talk: true, focus: 'lead'});
+  s.say('', '今度は桃がもう一組抜く。', {talk: false, focus: 'wide'});
+  s.say('', '周りも焼き、人形を穴に戻して一緒に食べる。', {talk: false, focus: 'wide'});
+  s.say('桃', 'うん、こっちは私が覚えてる', {talk: true, focus: 'partner'});
+  s.label('ask');
+  s.choice('型の内と外で何が違う？', [
+    ['人形をもう一つ食べる', 'no'],
+    ['切れ端を試す', 'yes']
+  ], {solution: 1});
+  s.label('no');
+  s.move(400, {focus: 'wide', sound: 'wood'});
+  s.say('', 'その人形からも姉の声がした。まだ型の周りが残っている。', {talk: false, focus: 'wide'});
+  s.jump('ask');
+  s.label('yes');
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '控えの「仕込み」「祖母の見舞い」は売却済み。', {talk: false, focus: 'wide'});
+  s.say('', '最後の一箱の番号を控えと合わせ、受取人の行へ送る。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 14.03 笠原 桃　店頭・控え
+Scenario.define({
+  person: 14,
+  chapter: 3,
+  title: '店頭・控え',
+  loc: '店頭　控え',
+  map: 'm40',
+  actors: 'H,292,369 F-,668,362 o21!,480,354,92 panel,480,154~受取人　笠原桃/後払い　七年分',
+  cue: ['確認', '最後の一箱と控えの番号を照合する'],
+  stage: '14.3',
+  history: {removed: [5], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '控えと箱の番号が揃うと、受取人「桃」、代金「後払い 七年分」が並ぶ。', {talk: false, focus: 'wide'});
+  s.choice('受取人「桃」　代金「後払い　七年分」', [['預かる', null, 'box']]);
+  s.say('', '持ち物に「最後の一箱」が入ると、中から若い桃の声。', {talk: false, focus: 'wide'});
+  s.say('', 'ばあちゃん、今日だけ。明日から私がやるから', {talk: false, focus: 'wide'});
+  s.choice('最後の一箱と控えの番号を照合する', [['確認']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.say('', '店先では雑誌の記者が取材の支度をしている。', {talk: false, focus: 'wide'});
+  s.say('', '見出しは『祖母の最期を看取った孫娘が味を継ぐ』。', {talk: false, focus: 'wide'});
+  s.say('記者', 'おばあ様を最期まで看取ったお孫さんですね', {talk: true, focus: 'wide'});
+  s.say('', '桃は答えず、悠介を店の奥へ連れていく。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が持ち物から箱を見せると、また「明日から私がやるから」と声がする。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 14.04 笠原 桃　店の奥
+Scenario.define({
+  person: 14,
+  chapter: 4,
+  title: '店の奥',
+  loc: '店の奥',
+  map: 'm40',
+  actors: 'H,292,369 F,480,354 ins,668,362,104 camera,726,334 o9,386,411,59',
+  route: [
+    '最後の一箱',
+    ['箱を持って姉の工房へ', 6],
+    ['桃に渡して取材席へ', 5]
+  ],
+  stage: '14.4',
+  history: {removed: [1], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('桃', '姉ちゃんが店やって、私がばあちゃん看るって言ったの。……七年、よそで修業してた', {talk: true, focus: 'partner'});
+  s.say('桃', '姉ちゃんが売るって言ったんだよ。あの日のこと。私だって、ばあちゃんに会いたかったよ', {talk: true, focus: 'partner'});
+  s.say('', '姉の店の予約表には、桃が取材を受けるたびに払う額まで書き込んである。', {talk: false, focus: 'wide'});
+  s.say('', '表から記者の声。', {talk: false, focus: 'wide'});
+  s.say('', '「最後の一箱 受取人・桃／いま持っている人・悠介」。', {talk: false, focus: 'wide'});
+  s.say('', '桃はまだ箱を受け取っていない。', {talk: false, focus: 'wide'});
+  s.choice('最後の一箱', [['箱を持って姉の工房へ', 6], ['桃に渡して取材席へ', 5]]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 14.05 笠原 桃　翌朝・妹の店
+Scenario.define({
+  person: 14,
+  chapter: 5,
+  title: '翌朝・妹の店',
+  loc: '翌朝　妹の店',
+  map: 'm0',
+  actors: 'F,198,398 H,292,369 W-,574,384 guy,668,362,104 gran,762,397,104 o21!,480,354,61',
+  cue: ['話す', '整理券を取った姉が列に並んでいる'],
+  route: -1,
+  stage: '14.5',
+  history: {removed: [6], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '悠介の持ち物から箱が消える。', {talk: false, focus: 'wide'});
+  s.say('', '桃が人形を食べる。', {talk: false, focus: 'wide'});
+  s.say('', '取材席に移ると、桃は祖母の手を握った感触まで語れる。', {talk: false, focus: 'wide'});
+  s.say('', '翌朝、妹の店にできた列をたどる。', {talk: false, focus: 'wide'});
+  s.say('', '整理券を取った姉が「おばあちゃんが最後に何て言ったか、聞きたくて」と話す。', {talk: false, focus: 'wide'});
+  s.choice('整理券を取った姉が列に並んでいる', [['話す']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '桃が店の戸を開け、姉の横を通り過ぎる。', {talk: false, focus: 'wide'});
+  s.say('', '翌日も列の中に姉がいる。', {talk: false, focus: 'wide'});
+  s.say('', '声を掛けても妹の顔は分からない。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 14.06 笠原 桃　姉の厨房
+Scenario.define({
+  person: 14,
+  chapter: 6,
+  title: '姉の厨房',
+  loc: '姉の厨房',
+  map: 'm41',
+  actors: 'H,198,398 F,386,411 chef,668,362,104 W-,574,384 o13,480,354,65',
+  game: 'orders',
+  stage: '14.6',
+  history: {removed: [11], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '最後の一箱を持ったまま工房へ戻る途中、人形菓子たちが財布から金を出し、予約客に渡しては、', {talk: false, focus: 'wide'});
+  s.say('', 'まだ食べていない菓子を受け取っている。', {talk: false, focus: 'wide'});
+  s.say('', '姉に箱を差し出すと「いらない」。', {talk: false, focus: 'wide'});
+  s.say('', '桃も「私の箱、返して」。', {talk: false, focus: 'wide'});
+  s.say('', '無理に切れ端に合わせようとすると二人に手を押さえられる。', {talk: false, focus: 'wide'});
+  s.say('人形', 'あたしたち、明日も店を開けたいの。あの人、明日の仕込みのしかたまで売ったから', {talk: true, focus: 'wide'});
+  s.say('', '財布を引きずっていたのは、買い戻すためだった。', {talk: false, focus: 'wide'});
+  s.say('', '取り戻せたのは妹の顔と祖母の最期。', {talk: false, focus: 'wide'});
+  s.say('', '仕込みを買った菓子職人はもう食べていた。', {talk: false, focus: 'wide'});
+  s.choice('妹の顔と祖母の最期', [['二皿を姉の前に置く', null, null]]);
+  s.say('桃', '食べた人、今日だけ、うちの店に立ってくれませんか', {talk: true, focus: 'partner'});
+  s.say('', '老人は飴の前、斉は包装台へ。菓子職人が仕込みに入った。', {talk: false, focus: 'wide'});
+  s.task('orders');
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '姉が厨房を離れられるようになる。', {talk: false, focus: 'wide'});
+  s.choice('店の入口', [['記者を通す', null, null]]);
+  s.say('桃', '祖母のところに七年通ったのは、姉です。私は、よそのお店にいました', {talk: true, focus: 'partner'});
+  s.say('姉', '……今しゃべってるの、誰？', {talk: true, focus: 'wide'});
+  s.choice('一皿目', [['妹の顔を返す', null, null]]);
+  s.say('姉', '……あんた、よく来れたね', {talk: true, focus: 'wide'});
+  s.say('桃', '七年分、私の店の売り上げから払う', {talk: true, focus: 'partner'});
+  s.say('姉', 'こっちは、私が決めていいんだね', {talk: true, focus: 'wide'});
+  s.choice('二皿目', [['手を引く', null, null]]);
+  s.say('', '姉が最後の一個を切れ端と合わせて食べた。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 14.07 笠原 桃　姉の厨房・姉
+Scenario.define({
+  person: 14,
+  chapter: 7,
+  title: '姉の厨房・姉',
+  loc: '姉の厨房',
+  map: 'm41',
+  actors: 'F,386,411 W-,480,354 H,668,362',
+  stage: '14.7',
+  history: {removed: [1, 4], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('桃', 'ばあちゃん、最後、なんて言った？', {talk: true, focus: 'partner'});
+  s.say('姉', '桃は、もう店、持てたかって', {talk: true, focus: 'wide'});
+  s.say('桃', '……最悪', {talk: true, focus: 'partner'});
+  s.say('姉', 'ね。だから売りたかったの', {talk: true, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 14.08 笠原 桃　二人で過ごす
+Scenario.define({
+  person: 14,
+  chapter: 8,
+  title: '二人で過ごす',
+  loc: '閉店後',
+  map: 'm40',
+  actors: 'H,292,369 F-,574,384 o13,480,354,67',
+  date: [
+    '一番きれいな一枚を半分に割る',
+    '「ああ、そういうところに弱いのに」桃は頬を染めて、半分を大事に包んだ。',
+    '半分ずつ試すための、小さい試食箱を二人で考える。'
+  ],
+  stage: '14.8',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('桃', '割れたやつは私の。きれいなのはあなたに', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['一番きれいな一枚を半分に割る', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「ああ、そういうところに弱いのに」桃は頬を染めて、半分を大事に包んだ。', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '半分ずつ試すための、小さい試食箱を二人で考える。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

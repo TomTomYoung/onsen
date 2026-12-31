@@ -5,19 +5,56 @@ let GameStory;
 const storyReady=(async()=>{
   const template=document.getElementById('storyModules');
   const panel=document.getElementById('storyLoad'),message=panel.querySelector('p');
-  const file=panel.querySelector('input');
-  const path=template.dataset.source;
+  const inputs=panel.querySelectorAll('input');
+  const root=new URL('.',new URL(template.dataset.source,document.baseURI));
+  const web=location.protocol==='https:'||location.protocol==='http:';
+  async function fetchText(name){
+    try{
+      const response=await fetch(new URL(name,root),{cache:'no-store'});
+      if(!response.ok)throw Error('HTTP '+response.status);
+      return await response.text();
+    }catch(e){throw Error(name+' を読み込めませんでした。 '+e.message)}
+  }
+  // Only use user-selected files in this tab. On the web a single edited
+  // chapter can be tested against the other chapters already on the server.
+  async function load(selected=[]){
+    if(selected.length===1){
+      const text=await selected[0].text();
+      if(text.replace(/^\uFEFF/,'').startsWith('// @project'))return text;
+    }
+    const chosen=new Map();
+    for(const file of selected){
+      if(file.webkitRelativePath?.split('/').length>2)continue;
+      const name=file.name.normalize();
+      if(chosen.has(name))throw Error('同名のファイルがあります。 '+name);
+      chosen.set(name,file);
+    }
+    const read=async name=>{
+      if(chosen.has(name))return chosen.get(name).text();
+      if(window.ON_SCENARIO?.[name])return window.ON_SCENARIO[name];
+      if(web)return fetchText(name);
+      throw Error(name+' がありません。scenarios フォルダーを選んでください。');
+    };
+    const common=await read('common.json');
+    const {files}=ScenarioBook.manifest(common);
+    const names=['common.json',...files];
+    for(const name of chosen.keys()){
+      if(!names.includes(name))throw Error('一覧にない台本です。 '+name);
+    }
+    const entries=await Promise.all(files.map(async name=>[name,await read(name)]));
+    return {'common.json':common,...Object.fromEntries(entries)};
+  }
   async function choose(reason){
     message.textContent=reason;
     panel.showModal();
     try{
       while(true){
         const selected=await new Promise(resolve=>{
-          file.onchange=()=>{if(file.files.length)resolve(file.files[0])};
+          for(const file of inputs)file.onchange=()=>{if(file.files.length)resolve([...file.files])};
         });
-        file.value='';
+        for(const file of inputs)file.value='';
         try{
-          const text=await selected.text();
+          const text=await load(selected);
           return {text,project:ScenarioBook.read(text)};
         }catch(e){message.textContent=e.message}
       }
@@ -28,12 +65,12 @@ const storyReady=(async()=>{
   const params=new URLSearchParams(location.search);
   const local=location.protocol==='file:'||params.get('scenario')==='local';
   try{
-    if(local&&window!==parent&&params.has('eventPlay')){
-      // Nested local EventPlay pages have an opaque origin. Only their
-      // launching window has the selected file and can answer this request.
+    if(window!==parent&&params.has('eventPlay')){
+      // Event previews share the exact input already validated by the parent.
+      // file: URLs have opaque origins, so also check the sender window.
       text=await new Promise((resolve,reject)=>{
         const receive=e=>{
-          if(e.source!==parent||e.data?.type!=='local-scenario')return;
+          if(e.source!==parent||(web&&e.origin!==location.origin)||e.data?.type!=='local-scenario')return;
           removeEventListener('message',receive);
           clearTimeout(timeout);
           resolve(e.data.text);
@@ -46,18 +83,16 @@ const storyReady=(async()=>{
         parent.postMessage({type:'request-local-scenario'},'*');
       });
     }else if(window.ON_SCENARIO&&params.get('scenario')!=='local')text=window.ON_SCENARIO;
-    else if(local)throw Error('scenarios フォルダーの Onsen-Scenarios.txt または編集した全編の台本を選んでください。');
-    else{
-      const response=await fetch(path,{cache:'no-store'});
-      if(!response.ok)throw Error(path+' を読み込めませんでした。 '+response.status);
-      text=await response.text();
-    }
+    else if(local)throw Error(web||window.ON_SCENARIO?
+      '差し替える台本を選んでください。選択していない編は元の台本を使います。':
+      'scenarios フォルダー、または common.json と全30人の台本をまとめて選んでください。');
+    else text=await load();
     GameStory=ScenarioBook.read(text);
   }catch(e){
     const selected=await choose(e.message);
     GameStory=selected.project;text=selected.text;
-    window.ON_SCENARIO=text;
   }
+  window.ON_SCENARIO=text;
   panel.remove();
   const modules=[...template.content.querySelectorAll('script')];
   template.remove();

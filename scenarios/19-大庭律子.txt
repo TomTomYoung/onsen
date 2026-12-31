@@ -1,0 +1,695 @@
+// @heroine
+{
+  "person": 19,
+  "book": {
+    "title": "終演後は、家まで送って",
+    "entry": {
+      "departure": 390,
+      "skipRequest": true,
+      "tomorrow": true,
+      "board": true,
+      "boardLabel": "砂場で栞の募集を見る"
+    },
+    "request": {
+      "target": "slide",
+      "quest": "砂場の足跡",
+      "ask": "すべり台の下に妙な足跡があるとか。爪の数を数えてきて。団地新聞の一面がかかってるの。",
+      "thanks": "四本か。宇宙怪獣の線は薄いね。記事の見出し、考え直しだわ。",
+      "date": "「記者として最後の質問。私のこと、どう思ってる？」律子は返事を待たずに録音を切った。",
+      "answer": "明日も一緒にいたい人です",
+      "end": "「それ、私もよ」今度は肩を並べて、明日の取材先を決めた。"
+    },
+    "home": {
+      "craft": 9,
+      "object": "団地新聞の印画紙",
+      "work": "写真の選別",
+      "result": "砂に残る足跡の写真に番号が振ってある。",
+      "dish": "鶏の炊き込みご飯",
+      "wake": 550,
+      "morning": 755,
+      "noon": 1040,
+      "afternoon": 1325,
+      "evening": 1720,
+      "sleep": 2220,
+      "am": 6,
+      "pm": 0,
+      "amText": "通勤風景を取材",
+      "pmText": "広場で聞き込み",
+      "workLine": "この写真の端っこ、虫眼鏡で見て。取材中の私を撮ってる人がいるのよ。誰だろうねえ。"
+    },
+    "find": "砂の上に丸い足跡。爪の跡は四つだ。"
+  },
+  "settings": {
+    "messages": {
+      "events": {
+        "episodeOption": {
+          "text7": "砂場の掲示板"
+        }
+      },
+      "town": {
+        "flyer": "玄関に「写真を撮ってくれる人、募集」のビラが貼ってある。",
+        "poster": "砂場の掲示板　／　写真を撮ってくれる人、募集",
+        "slide": "すべり台のそばで栞のビラを調べよう。"
+      },
+      "appointments": {
+        "open": {
+          "message3": "まず、ひなた湯を出て澪と合流しよう。",
+          "dialog2": "砂場の掲示板",
+          "dialog3": "すべり台のそばに栞の募集のビラがある。",
+          "dialog4": "掲示板へ向かう",
+          "dialog5": "明日の朝６時半、ここで。ライブのビラ用です。　栞",
+          "dialog6": "写真を撮ってくれる人、募集"
+        }
+      },
+      "trials": {
+        "photo": {
+          "msg": "悪魔が分裂した。取り出し口に新しい写真がある。",
+          "msg2": "背景が黒い一枠と同じ位置にいるのが本物。",
+          "msg3": "本体を倒した。写真の男が外に転がり出た。",
+          "msg4": "証明写真機",
+          "msg5": "穴　開放",
+          "msg6": "写真　",
+          "msg7": " 枚目",
+          "move": "四枚組を調べる",
+          "text": "左上",
+          "text2": "右上",
+          "text3": "左下",
+          "text4": "右下",
+          "act": "分身だった！",
+          "act2": "栞が封印する"
+        },
+        "conductor": {
+          "msg": "車掌がボタンの前に立ちふさがる。",
+          "msg2": "扉は開いたまま。通路の先には元の座席が見える。",
+          "msg3": "出口が一つ、外につながった。",
+          "msg4": "全員が外へ出た。座席は空だ。",
+          "msg5": "乗客　",
+          "msg6": " 人",
+          "msg7": "停車　点灯",
+          "msg8": "停車　消灯",
+          "move": "停車ボタンを押す",
+          "hint": "降車を促す",
+          "hint2": "反対の扉から同じ人が戻ってくる。",
+          "act": "降車を待つ",
+          "hint3": "封印する",
+          "hint4": "栞「まだお客さんがいる！」"
+        },
+        "ticket": {
+          "msg": "初日の最前列。用務員が座った直後の写真だ。",
+          "msg2": "栞「初めて来た日、お客さん何人いた？」",
+          "msg3": "客",
+          "msg4": "用務員",
+          "msg5": "半券",
+          "msg6": "初日の客席",
+          "act": "三人",
+          "text": "一人",
+          "text2": "二人",
+          "next": "栞「違うよ。半券、まだ持ってる？」",
+          "act2": "半券を閉じる",
+          "act3": "最前列を思い出す"
+        },
+        "curtain": {
+          "msg": "スピーカーから声が響いている。",
+          "msg2": "音響卓",
+          "act": "左",
+          "act2": "右",
+          "act3": "の",
+          "act4": "音声を切る",
+          "act5": "封印",
+          "act6": "マイクを構える"
+        }
+      }
+    },
+    "records": {
+      "metRitsuko": {
+        "set": {
+          "metRitsuko": true
+        },
+        "remember": {
+          "person": 19,
+          "key": "met"
+        }
+      }
+    }
+  }
+}
+
+// @scene 19.01 大庭 律子　砂場・宣材写真
+Scenario.define({
+  person: 19,
+  chapter: 1,
+  title: '砂場・宣材写真',
+  loc: '砂場　宣材写真',
+  map: 'park',
+  actors: 'H,198,398 camera,327,335 star,480,254,104 pic,480,252,154',
+  cue: ['撮る', '栞の宣材写真'],
+  stage: '19.1',
+  history: {removed: [24], dropped: []},
+  staging: {groups: [['star', 'pic']]}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', 'カメラと三脚の前に栞がいる。', {talk: false, focus: 'wide'});
+  s.say('栞', 'すみません。そこ、押してくれません？ 走ってくと絶対、顔がおかしくなる', {talk: true, focus: 'wide'});
+  s.choice('栞の立ち位置を決める', [
+    ['掲示板', 'poster'],
+    ['ベンチ', 'bench'],
+    ['すべり台', 'slide']
+  ]);
+  s.label('poster');
+  s.move(680, {
+    focus: 'wide',
+    move: [['star', 683, 326], ['pic', 683, 293]]
+  });
+  s.choice('栞がこちらを向いた。', [['撮る']]);
+  s.move(340, {
+    focus: 'wide',
+    flash: true,
+    sound: 'snap'
+  });
+  s.say('栞', 'あ、私のライブのビラ、一緒に入ってる。', {talk: true, focus: 'wide'});
+  s.jump('print');
+  s.label('bench');
+  s.move(680, {
+    focus: 'wide',
+    move: [['star', 395, 326], ['pic', 395, 293]]
+  });
+  s.choice('栞がこちらを向いた。', [['撮る']]);
+  s.move(340, {
+    focus: 'wide',
+    flash: true,
+    sound: 'snap'
+  });
+  s.say('栞', '写真にこれ、添えてくれる？ 私のライブのビラ。', {talk: true, focus: 'wide'});
+  s.jump('print');
+  s.label('slide');
+  s.move(680, {
+    focus: 'wide',
+    move: [['star', 251, 326], ['pic', 251, 293]]
+  });
+  s.choice('栞がこちらを向いた。', [['撮る']]);
+  s.move(340, {
+    focus: 'wide',
+    flash: true,
+    sound: 'snap'
+  });
+  s.say('栞', '写真にこれ、添えてくれる？ 私のライブのビラ。', {talk: true, focus: 'wide'});
+  s.jump('print');
+  s.label('print');
+  s.say('', 'お礼に一人ご招待。最前列でもいいよ。全員、最前列だから', {talk: false, focus: 'wide'});
+  s.say('悠介', 'じゃあ、行ってみます', {talk: true, focus: 'lead'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 19.02 大庭 律子　地下ライブハウス
+Scenario.define({
+  person: 19,
+  chapter: 2,
+  title: '地下ライブハウス',
+  loc: '地下ライブハウス',
+  map: 'm49',
+  actors: 'B,104,353,120 idol-,292,369,124 guy,480,354,104 W,574,384 demon,762,397,179',
+  cue: ['!大口の悪魔/のみこむ/椅子を引く', '客の椅子'],
+  stage: '19.2',
+  history: {
+    removed: [],
+    dropped: [12, 14, 15, 17, 18]
+  }
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {
+      move: [
+        ['demon', 762, -60],
+        ['B', null],
+        ['P', -86, 405, 'P', 111]
+      ]
+    }
+  });
+  s.say('', '物販机に朝の写真を使った手刷りのビラ。', {talk: false, focus: 'wide'});
+  s.say('', '客席に二人。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が空いた最前列に入ると三人になる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['P', 123, 400]]}
+  });
+  s.say('栞', 'ほんとに来た！', {talk: true, focus: 'wide'});
+  s.say('', '短い歌唱のあと、客席中央に黒い穴が開く。', {talk: false, focus: 'wide'});
+  s.say('', '天井から大口の悪魔が降り、人ごと椅子を飲み込もうとする。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['demon', 762, 397]]}
+  });
+  s.say('栞', 'ごめん、今日来てくれた人、ちょっと後ろに下がって！', {talk: true, focus: 'wide'});
+  s.say('', 'マイクを掲げる。', {talk: false, focus: 'wide'});
+  s.say('', '栞が悪魔の前で踏みとどまる。', {talk: false, focus: 'wide'});
+  s.task('seatsLive');
+  s.say('', '二人が出口へ走った。', {
+    talk: false,
+    focus: 'wide',
+    direction: {
+      move: [['W', 587, 659], ['guy', 474, 659]]
+    }
+  });
+  s.battle({
+    id: '19.2',
+    foes: [['demon', '大口の悪魔', 60, 7, 'のみこむ']],
+    excluded: []
+  });
+  s.move(590, {
+    focus: 'wide',
+    foe: 'demon',
+    music: 'town',
+    takeDown: true
+  });
+  s.say('', '栞が膝をつき、変身が解ける。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 19.03 大庭 律子　商店街・帰り道
+Scenario.define({
+  person: 19,
+  chapter: 3,
+  title: '商店街・帰り道',
+  loc: '商店街　帰り道',
+  map: 'm0.n',
+  actors: 'H,480,354 panel,480,154~同行　栞を背負っている path,546,394,774,332',
+  cue: ['→　団地へ', '４号棟１０１号室まで歩いて帰る'],
+  stage: '19.3',
+  history: {
+    removed: [4, 12, 15, 27, 30],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('栞', '駅まで……じゃない。ごめん。きょう、階段も無理だ', {talk: true, focus: 'wide'});
+  s.say('', '家を聞く。', {talk: false, focus: 'wide'});
+  s.say('', '「ひなた団地、４号棟の一階」。', {talk: false, focus: 'wide'});
+  s.say('悠介', '僕、団地の悠介です。よかったら、背中に', {talk: true, focus: 'lead'});
+  s.choice('栞がベンチから立ち上がれない。', [['おぶって帰る', null, null]]);
+  s.move(560, {
+    move: [['idol', null]],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.move(490, {
+    place: '商店街　栞を背負っている',
+    move: [['J', null]]
+  });
+  s.say('', '商店街から団地へ歩く。', {talk: false, focus: 'wide'});
+  s.say('栞', '魔法を使うと、こうなるの。いつも朝になれば歩けるんだけど', {talk: true, focus: 'wide'});
+  s.say('', '玄関の呼び鈴を押す。', {talk: false, focus: 'wide'});
+  s.choice('４号棟１０１号室まで歩いて帰る', [['団地へ']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('律子', '栞！', {talk: true, focus: 'partner'});
+  s.say('', '娘を室内へ移す。', {talk: false, focus: 'wide'});
+  s.say('栞', 'お母さん、この人、今日のお客さん', {talk: true, focus: 'wide'});
+  s.jump('knownYes', 'known');
+  s.say('律子', '母の大庭律子です', {talk: true, focus: 'partner'});
+  s.jump('knownEnd');
+  s.label('knownYes');
+  s.say('律子', 'うちの娘、お世話になっちゃって', {talk: true, focus: 'partner'});
+  s.label('knownEnd');
+  s.say('律子', '……この子、ひとりで帰ろうとしてました？', {talk: true, focus: 'partner'});
+  s.record('metRitsuko');
+  s.say('悠介', 'いつもは楽屋で朝まで待つって', {talk: true, focus: 'lead'});
+  s.say('', '律子が娘を見る。', {talk: false, focus: 'wide'});
+  s.say('律子', 'いつも？', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 19.04 大庭 律子　４号棟１０１号室
+Scenario.define({
+  person: 19,
+  chapter: 4,
+  title: '４号棟１０１号室',
+  loc: '４号棟１０１号室',
+  map: 'm38.n',
+  actors: 'H,292,369 star,480,354,104 F-,668,362',
+  stage: '19.4',
+  history: {removed: [1], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('律子', '栞！', {
+    talk: true,
+    focus: 'partner',
+    direction: {bubble: ['F', 'surprise']}
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 19.05 大庭 律子　新聞販売店の前
+Scenario.define({
+  person: 19,
+  chapter: 5,
+  title: '新聞販売店の前',
+  loc: '新聞販売店の前',
+  map: 'bld',
+  actors: 'H,198,398 star,386,411,104 mic,482,352 F-,668,362 panel,480,154~行き先　商店街/証明写真機',
+  cue: ['のぞく', 'マイクの柄の小窓を調べる'],
+  stage: '19.5',
+  history: {removed: [3, 12], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '起きてきた栞は歩ける。', {talk: false, focus: 'wide'});
+  s.say('栞', '昨日、ライブに悪魔が出た。私がやっつけた', {talk: true, focus: 'wide'});
+  s.say('律子', 'それで立てなくなったのね', {talk: true, focus: 'partner'});
+  s.say('栞', '……信じるの、早くない？', {talk: true, focus: 'wide'});
+  s.say('', '新しい穴が開くと行き先が一つ出て、現場の音が届く。', {talk: false, focus: 'wide'});
+  s.say('', '今は「商店街・写真機」。', {talk: false, focus: 'wide'});
+  s.say('栞', '放っておいたら、昨日のお客さんみたいな人が出る。私、行くよ', {talk: true, focus: 'wide'});
+  s.move(510, {focus: 'mic', zoom: 1.36});
+  s.choice('マイクの柄の小窓を調べる', [['のぞく']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('律子', '毎回その体で帰ってくるつもり？', {talk: true, focus: 'partner'});
+  s.say('栞', 'だから、お願いしようと思って', {talk: true, focus: 'wide'});
+  s.say('', '栞が悠介に向き直る。', {talk: false, focus: 'wide'});
+  s.say('', '「次も一緒に来てくれませんか。帰りまで」。', {talk: false, focus: 'wide'});
+  s.say('律子', '私が車で迎えに行く。それと、探しておきたいものがあるから、先に行ってて', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 19.06 大庭 律子　商店街・証明写真機
+Scenario.define({
+  person: 19,
+  chapter: 6,
+  title: '商店街・証明写真機',
+  loc: '商店街　証明写真機',
+  map: 'm14',
+  actors: 'H,104,353 idol-,198,398,114 gh,574,304,92 gh,762,304,92 gh,574,404,92 gh,762,404,92',
+  cue: ['ねらう', '四枚組の黒い一枠と同じ位置を選ぶ'],
+  game: 'trial',
+  trial: 'photo',
+  stage: '19.6',
+  history: {removed: [11], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', 'カーテンを開けても中は空。', {talk: false, focus: 'wide'});
+  s.say('', '取り出し口から同じ男の写真が出続ける。', {talk: false, focus: 'wide'});
+  s.say('写真の男', 'まだ中にいるよ！', {talk: true, focus: 'wide'});
+  s.say('栞', 'それ、捨てないでください！', {talk: true, focus: 'wide'});
+  s.say('', '四枠のうち背景の黒い一枠と同じ位置にいる敵が本物。', {talk: false, focus: 'wide'});
+  s.task('trial', {
+    trial: 'photo',
+    id: '19.6.photo',
+    battleTrial: true,
+    encounterSpec: {"foes":[["gh","写真の悪魔"]]}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '栞が座り込むと律子の車が着く。', {talk: false, focus: 'wide'});
+  s.move(550, {sound: 'engine'});
+  s.choice('律子の車', [['栞に水を渡す', null, null]]);
+  s.say('律子', 'はい。ひと息で飲むと、のど痛いよ', {talk: true, focus: 'partner'});
+  s.say('栞', '……なんで私、終わったあと喉が渇くの知ってるの？', {talk: true, focus: 'wide'});
+  s.say('律子', '歌ったら渇くでしょう', {talk: true, focus: 'partner'});
+  s.say('', '今日はまだ歌っていない。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 19.07 大庭 律子　回送バス
+Scenario.define({
+  person: 19,
+  chapter: 7,
+  title: '回送バス',
+  loc: '回送バス',
+  map: 'm73.s',
+  actors: 'H,292,369 idol-,480,354,108 guy,668,362,104 orb,403,285,27 pin,386,204',
+  cue: ['ボタンを押す', '最後の客が外へ出るまで封印を待つ'],
+  game: 'trial',
+  trial: 'conductor',
+  stage: '19.7',
+  history: {removed: [12], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '扉が開いたのに誰も外に出てこない。', {talk: false, focus: 'wide'});
+  s.say('', '乗り込むと、客が一人降りるたびに反対のドアから元の席へ戻ってくる。', {talk: false, focus: 'wide'});
+  s.say('車掌姿の悪魔', 'お降りの方はお知らせください', {talk: true, focus: 'wide'});
+  s.task('trial', {
+    trial: 'conductor',
+    id: '19.7.conductor',
+    battleTrial: true,
+    encounterSpec: {"foes":[["guy","車掌姿の悪魔"]]}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '穴を閉じた途端、マイクに「地下ライブハウス」と表示された。', {talk: false, focus: 'wide'});
+  s.choice('栞は座席から立てない。', [['悠介が通知を見る']]);
+  s.say('', 'マイクから店長の声。', {talk: false, focus: 'wide'});
+  s.say('', '栞ちゃん、まだお客さんが中にいる！', {talk: false, focus: 'wide'});
+  s.say('栞', '一晩待ってたら間に合わない。ごめん、また背中、借りていい？', {talk: true, focus: 'wide'});
+  s.say('', '悠介が律子に電話。', {talk: false, focus: 'wide'});
+  s.say('律子', '今、車で向かってる。私が着くまで、二人とも入口で待ってて', {talk: true, focus: 'partner'});
+  s.say('', 'バス停の向かいがライブハウス。', {talk: false, focus: 'wide'});
+  s.say('', '栞を背負って入口へ渡る。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 19.08 大庭 律子　声真似の悪魔
+Scenario.define({
+  person: 19,
+  chapter: 8,
+  title: '声真似の悪魔',
+  loc: '地下ライブハウス',
+  map: 'm49.d',
+  actors: 'B,104,353,120 idol-,292,369,118 speaker*,574,384,130 demon,762,397,157',
+  cue: ['!声真似の悪魔/店長の声/たたかう', 'スピーカー'],
+  game: 'trial',
+  trial: 'soundcheck',
+  stage: '19.8',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '入口で本物の店長が掃除をしている。', {talk: false, focus: 'wide'});
+  s.say('', '「今日は休みだよ」。', {talk: false, focus: 'wide'});
+  s.say('', 'それでも舞台の奥から同じ声。', {talk: false, focus: 'wide'});
+  s.say('', '栞ちゃん、まだお客さんが中にいる！', {talk: false, focus: 'wide'});
+  s.say('', '黒い穴が広がり、店長と二人を入口ごと客席へ吸い込む。', {talk: false, focus: 'wide'});
+  s.say('', '栞を椅子に下ろし、店長を非常口から逃がす。', {talk: false, focus: 'wide'});
+  s.say('', '幕の奥に悪魔が立つ。', {talk: false, focus: 'wide'});
+  s.say('', '栞が最後の力で変身。', {talk: false, focus: 'wide'});
+  s.task('trial', {
+    trial: 'soundcheck',
+    id: '19.8.soundcheck',
+    battleTrial: true,
+    encounterSpec: {"foes":[["demon","声真似の悪魔"]]}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '栞がマイクを構えた瞬間に変身が解ける。', {talk: false, focus: 'wide'});
+  s.say('悪魔', '次の朝まで待つわけないだろう？', {talk: true, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 19.09 大庭 律子　舞台の裏
+Scenario.define({
+  person: 19,
+  chapter: 9,
+  title: '舞台の裏',
+  loc: '舞台の裏',
+  map: 'm49.d',
+  actors: 'H,292,369 hole,646,287,137 mic!,482,363,67',
+  cue: ['拾う', '栞のマイクで行き先を確かめる'],
+  stage: '19.9',
+  history: {removed: [2], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '栞が黒い穴に引き込まれた。床にマイクが一本残っている。', {talk: false, focus: 'wide'});
+  s.choice('栞のマイクで行き先を確かめる', [['拾う']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '行き先 舞台の裏', {talk: false, focus: 'wide'});
+  s.say('', '幕をめくっても、そこには壁しかない。階段を駆け下りる足音がした。', {talk: false, focus: 'wide'});
+  s.say('', '楽屋の扉が頭上を通った。', {talk: false, focus: 'wide'});
+  s.choice('裏返った客席', [['壁の時計を確かめる', null, null]]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 19.10 大庭 律子　舞台袖
+Scenario.define({
+  person: 19,
+  chapter: 10,
+  title: '舞台袖',
+  loc: '舞台袖',
+  map: 'm46',
+  actors: 'H,292,369 F-,668,362 mic,607,327 glow,574,254,83',
+  stage: '19.10',
+  history: {removed: [1, 7, 12, 14], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('悠介', '栞さんが、そこの穴に……', {talk: true, focus: 'lead'});
+  s.say('', '拾ったマイクを渡す。', {talk: false, focus: 'wide'});
+  s.say('', '栞の話を聞いてから、ずっと探してた。今朝ようやく出てきたの', {talk: false, focus: 'wide'});
+  s.say('', '栞と同じ白い光。', {talk: false, focus: 'wide'});
+  s.say('道具', 'おかえり、リッちゃん！', {talk: true, focus: 'wide'});
+  s.say('律子', '……ただいま。娘を迎えに行くよ', {talk: true, focus: 'partner'});
+  s.say('律子', '若い頃、私もこれで悪魔を追い回してた', {talk: true, focus: 'partner'});
+  s.say('', '母が幕に穴を開ける。', {talk: false, focus: 'wide'});
+  s.say('', '「私も、使い切ったら歩けなくなる。帰り、二人よ」。', {talk: false, focus: 'wide'});
+  s.say('悠介', '一人ずつでも、連れて帰ります', {talk: true, focus: 'lead'});
+  s.say('律子', '先に栞をお願いね', {talk: true, focus: 'partner'});
+  s.say('', '二人で穴へ入る。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 19.11 大庭 律子　異空間・客席
+Scenario.define({
+  person: 19,
+  chapter: 11,
+  title: '異空間・客席',
+  loc: '異空間　客席',
+  map: 'm49.v',
+  actors: 'F,104,353 H,292,369 speaker,386,254,87 speaker!,480,254,87 speaker,574,254,87',
+  cue: ['答える', '初めて来た日の客は何人だった？'],
+  game: 'trial',
+  trial: 'ticket',
+  stage: '19.11',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '客席が舞台を取り囲んでいる。', {talk: false, focus: 'wide'});
+  s.say('', '三つのスピーカーが全部、栞の声で「こっち！」。', {talk: false, focus: 'wide'});
+  s.say('', '残る一台を調べると栞「……お客さん、あなたが初めて来た日、お客さん何人いた？」', {talk: false, focus: 'wide'});
+  s.choice('栞「最初の日、何人いた？」', [['三人', 'right'], ['最前列を思い出す', 'row']]);
+  s.label('row');
+  s.choice('半券　初日の最前列', [['三席を数える', null, null]]);
+  s.choice('栞に答える', [['三人', null, null]]);
+  s.label('right');
+  s.task('trial', {
+    trial: 'ticket',
+    id: '19.11.ticket',
+    battleTrial: false
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('栞', 'よかった、本物だ。', {talk: true, focus: 'wide'});
+  s.choice('半券と同じ写真を貼った席へ。', [['背もたれを倒す', null, null]]);
+  s.say('', '背もたれを倒すと階段が開いた。', {talk: false, focus: 'wide'});
+  s.choice('階段の下に栞がいる。', [['檻の錠を壊す', null, null]]);
+  s.choice('階段の下', [['檻の錠を壊して栞を出す', null, null]]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 19.12 大庭 律子　奈落・出口
+Scenario.define({
+  person: 19,
+  chapter: 12,
+  title: '奈落・出口',
+  loc: '奈落　出口',
+  map: 'm49.red',
+  actors: 'B,104,353,120 P,292,369,120 speaker,480,354,83 speaker,762,397,83 demon*,668,362,181',
+  cue: ['!幕の悪魔/出口を塞ぐ/封印', '幕の悪魔'],
+  game: 'trial',
+  trial: 'curtain',
+  stage: '19.12',
+  history: {removed: [], dropped: [3]}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', 'スピーカーが二台、栞の声で助けを呼んでいる。', {talk: false, focus: 'wide'});
+  s.task('trial', {
+    trial: 'curtain',
+    id: '19.12.curtain',
+    battleTrial: true,
+    encounterSpec: {"foes":[["demon","幕の悪魔"]]}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '二台の声が途切れた。律子が幕を封じ、三人は元の舞台へ転がり出た。', {talk: false, focus: 'wide'});
+  s.say('', '律子はその場に膝をついた。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 19.13 大庭 律子　楽屋口・午前５時
+Scenario.define({
+  person: 19,
+  chapter: 13,
+  title: '楽屋口・午前５時',
+  loc: '楽屋口　午前５時',
+  map: 'm47',
+  actors: 'H,198,398 star-,386,411,104 F-,574,384',
+  cue: ['おぶう', '今度は栞が母を背負って帰る'],
+  stage: '19.13',
+  history: {removed: [6, 10, 14], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '舞台袖で二人に話す。', {talk: false, focus: 'wide'});
+  s.say('', '壁の時計は午前五時。', {talk: false, focus: 'wide'});
+  s.say('', '異空間で一晩が過ぎている。', {talk: false, focus: 'wide'});
+  s.say('', '先に魔力が戻った栞が立ち上がる。', {talk: false, focus: 'wide'});
+  s.say('栞', '私が歩けなかったら、二人もどうやって連れて帰るつもりだったの？', {talk: true, focus: 'wide'});
+  s.say('悠介', '一人ずつって言ったら、お母さんが、先に栞をって', {talk: true, focus: 'lead'});
+  s.say('栞', 'じゃあ、二人目は私が', {talk: true, focus: 'wide'});
+  s.say('', '三人で朝の団地を歩く。', {talk: false, focus: 'wide'});
+  s.choice('今度は栞が母を背負って帰る', [['おぶう']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '同行 栞が律子を背負っている', {talk: false, focus: 'wide'});
+  s.say('律子', '昔はね、朝までひとりで待ってた。私も', {talk: true, focus: 'partner'});
+  s.say('栞', '……じゃあ、お母さんも、こうやって帰るの初めてなんだ', {talk: true, focus: 'wide'});
+  s.say('', '客が一人増えている。', {talk: false, focus: 'wide'});
+  s.say('', '律子が最前列で、ちゃんとチケットを買って待っている。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 19.14 大庭 律子　二人で過ごす
+Scenario.define({
+  person: 19,
+  chapter: 14,
+  title: '二人で過ごす',
+  loc: '取材のあと',
+  map: 'm42',
+  actors: 'H,292,369 F-,574,384 o15,480,354,68',
+  date: [
+    '明日も一緒にいたい人です',
+    '「それ、私もよ」今度は肩を並べて、明日の取材先を決めた。',
+    '栞に掲載料を払った分だけ写真を選び、三人で小さな写真展を開く。'
+  ],
+  stage: '19.14',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('律子', '記者として最後の質問。私のこと、どう思ってる？', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['明日も一緒にいたい人です', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「それ、私もよ」今度は肩を並べて、明日の取材先を決めた。', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '栞に掲載料を払った分だけ写真を選び、三人で小さな写真展を開く。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

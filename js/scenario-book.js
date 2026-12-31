@@ -9,25 +9,77 @@ const ScenarioBook=(()=>{
     for(let i=0;i<parts.length;i+=2)pages.push({name:parts[i],text:parts[i+1].trim()});
     return {header:header.trim(),pages};
   }
-  function read(text){
-    const {header,pages}=split(text);
-    if(!header.startsWith('// @project\n'))throw Error('本編には // @project から始まる全編の台本が必要です。');
-    const settings=JSON.parse(header.slice(header.indexOf('\n')), (key,value)=>{
+  function json(text){
+    return JSON.parse(text.replace(/^\uFEFF/,''),(key,value)=>{
       if(['__proto__','prototype','constructor'].includes(key))throw Error('無効な設定名です。');
       if(typeof value==='string'&&/<[!/?a-z]/i.test(value))throw Error('設定に HTML タグは使えません。');
       return value;
     });
+  }
+  const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+  function manifest(text){
+    try{
+      if(!text)throw Error('共通ファイルがありません。');
+      const data=json(text);
+      if(data?.format!==1||!object(data.settings)||!Array.isArray(data.files)||data.files.length!==30)
+        throw Error('台本の版・共通設定・人物一覧を確認してください。');
+      data.files.forEach((name,i)=>{
+        const prefix=String(i+1).padStart(2,'0')+'-';
+        if(typeof name!=='string'||!name.startsWith(prefix)||!/^\d\d-[\p{L}\p{M}\d_-]+\.txt$/u.test(name))
+          throw Error('ファイル名を確認してください。 '+prefix);
+      });
+      return data;
+    }catch(e){throw Error('common.json　'+e.message)}
+  }
+  // A setting has one author. Sections may be shared, values cannot be overridden.
+  function add(target,source,path='settings'){
+    if(!object(source))throw Error(path+' はオブジェクトで指定してください。');
+    for(const [key,value] of Object.entries(source)){
+      if(!Object.hasOwn(target,key))target[key]=value;
+      else if(object(target[key])&&object(value))add(target[key],value,path+'.'+key);
+      else throw Error('設定が重複しています。 '+path+'.'+key);
+    }
+  }
+  function unpack(input){
+    // A single manuscript is still accepted for earlier exports and pasted bundles.
+    if(typeof input==='string'){
+      const {header,pages}=split(input);
+      if(!header.startsWith('// @project\n'))throw Error('共通ファイルと各編の台本を選んでください。');
+      return {settings:json(header.slice(header.indexOf('\n'))),pages};
+    }
+    const meta=manifest(input['common.json']);
+    const settings={format:meta.format,books:[]},pages=[];
+    add(settings,meta.settings);
+    for(const [i,name] of meta.files.entries()){
+      try{
+        if(!input[name])throw Error('台本がありません。');
+        const part=split(input[name]);
+        if(!part.header.startsWith('// @heroine\n'))throw Error('先頭に // @heroine が必要です。');
+        const {person,book,settings:local={}}=json(part.header.slice(part.header.indexOf('\n')));
+        if(person!==i+1||!book?.title||!book.entry||!book.request||!book.home)
+          throw Error('人物番号と人物設定を確認してください。');
+        if(!part.pages.length)throw Error('場面がありません。');
+        settings.books.push(book);
+        add(settings,local);
+        for(const page of part.pages)pages.push({...page,person,file:name});
+      }catch(e){throw Error(name+'　'+e.message)}
+    }
+    return {settings,pages};
+  }
+  function read(input){
+    const {settings,pages}=unpack(input);
     if(settings?.format!==1||!Array.isArray(settings.books)||settings.books.length!==30||
        settings.books.some(b=>!b?.entry||!b.title||!b.request||!b.home))
       throw Error('台本の版と人物一覧を確認してください。');
     if(!settings.previews?.maps||!settings.field?.combats||!settings.layouts||!settings.staging||
        !settings.records||!settings.holds||!settings.field.meetings||!settings.field.clues||
        !settings.messages?.mountain?.secrets||!settings.messages.town||!settings.messages.room)
-      throw Error('// @project の共通設定が不足しています。');
+      throw Error('台本に必要な設定が不足しています。共通ファイルと各編の設定を確認してください。');
     const chapters=settings.books.map(()=>[]),stages=new Map(),nodes=new Map(),lines=new Map();
     for(const page of pages){
       try{
         const {scene,spec}=ScenarioDraft.parse(page.text);
+        if(page.person&&spec.person!==page.person)throw Error('別の人物の場面が含まれています。');
         const list=chapters[spec.person-1];
         if(!Number.isInteger(spec.person)||!list||!Number.isInteger(spec.chapter)||spec.chapter<1||
            spec.chapter>pages.length||list[spec.chapter-1]||stages.has(scene.stage))
@@ -49,7 +101,7 @@ const ScenarioBook=(()=>{
         }
       }catch(e){
         const line=page.text.slice(0,e.at||0).split('\n').length;
-        throw Error(page.name+'　'+line+' 行　'+e.message);
+        throw Error((page.file?page.file+'　':'')+page.name+'　'+line+' 行　'+e.message);
       }
     }
     for(const [i,list] of chapters.entries()){
@@ -85,5 +137,5 @@ const ScenarioBook=(()=>{
     const staging=id=>stages.get(id)?.staging;
     return {settings,book,scenes,staging,nodes,line,lines};
   }
-  return {read,split};
+  return {read,split,manifest,unpack};
 })();

@@ -1,0 +1,595 @@
+// @heroine
+{
+  "person": 28,
+  "book": {
+    "title": "母ちゃん、あと一勝",
+    "entry": {
+      "departure": 540
+    },
+    "request": {
+      "target": "tanuki",
+      "quest": "いたずら相撲",
+      "ask": "遊び場でタヌキが人に相撲を挑んでるよ。ひとつ勝って、おとなしくさせておくれ。",
+      "thanks": "土俵を出たらお辞儀までしたの？　礼儀はしっかりしてるじゃない。",
+      "date": "「私も勝負しようか。先に照れたほうが負け」澄子の瞳にあなたが映った。",
+      "answer": "好きな人には勝てません",
+      "end": "「あら、私の負けよ」澄子は耳まで真っ赤だった。"
+    },
+    "home": {
+      "craft": 10,
+      "object": "稽古用の鉄アレイ",
+      "work": "足腰を鍛える",
+      "result": "器具に乾いた手拭いが掛けられている。",
+      "dish": "鶏団子のちゃんこ鍋",
+      "wake": 530,
+      "morning": 745,
+      "noon": 1055,
+      "afternoon": 1340,
+      "evening": 1630,
+      "sleep": 2120,
+      "am": "hall",
+      "pm": "hall",
+      "amText": "朝の体操指導",
+      "pmText": "相撲の稽古",
+      "workLine": "両足を肩幅に開いて、腰をすとん。そうそう。ほら、私が押してもびくともしないだろう？"
+    }
+  },
+  "settings": {
+    "messages": {
+      "games": {
+        "slope": {
+          "ask": "運搬台の縁が手に届く！",
+          "ask2": "車輪が溝にはまった。左右の列が開いた！",
+          "ask3": "定刻まで",
+          "ask4": "中央の通路",
+          "opt": "飛び乗る",
+          "opt2": "中央を走る",
+          "opt3": "飛び乗らずに待つ",
+          "ask5": "台が傾いて車輪が溝を抜けた。坂の下は空いた。誰に声を掛ける？",
+          "ask6": "運搬台　乗車",
+          "ask7": "澄子　999勝",
+          "opt4": "三つ子を呼ぶ",
+          "opt5": "役員に止めてもらう"
+        },
+        "sumo": {
+          "ask": "重吉が軍配を返した。",
+          "ask2": "畳と俵の継ぎ目",
+          "ask3": "俵の外",
+          "ask4": "取り直し　",
+          "opt": "澄子を呼ぶ",
+          "opt2": "見届ける",
+          "opt3": "継ぎ目へ",
+          "opt4": "息子を呼ぶ",
+          "ask5": "誰に声を掛ける？",
+          "text": "花屋",
+          "text2": "消防団員",
+          "text3": "バレエ教師",
+          "opt5": "が手を緩めた。澄子「手ぇ抜くんじゃないよ」　取り直し！"
+        }
+      }
+    }
+  }
+}
+
+// @scene 28.01 八木 澄子　運搬台の控室・９時
+Scenario.define({
+  person: 28,
+  chapter: 1,
+  title: '運搬台の控室・９時',
+  loc: '運搬台の控室　９時',
+  map: 'm3',
+  actors: 'H,104,353 wres,292,369,128 wres,480,354,128 wres,668,362,128 o17,292,369,67 o21,480,354,66 o23,668,362,67',
+  cue: ['襖を開け放つ', '三人の顔と手元の品を見比べる'],
+  stage: '28.1',
+  history: {removed: [14], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '午前九時。', {talk: false, focus: 'wide'});
+  s.say('', '地下ポンプ室の隣に、土俵を載せた旧運搬台がある。', {talk: false, focus: 'wide'});
+  s.say('', '筋肉自治会の役員が二列に並び、悠介を迎える。', {talk: false, focus: 'wide'});
+  s.say('', '明日引退する澄子が、最後に一度だけ素人と取るという。', {talk: false, focus: 'wide'});
+  s.say('', '星取表の勝ち星は九百九十九。', {talk: false, focus: 'wide'});
+  s.say('', '控室の襖を開けると、大男に花束の注文票を見せられる。', {talk: false, focus: 'wide'});
+  s.say('', '「祝・母ちゃん通算千勝」。', {talk: false, focus: 'wide'});
+  s.say('男', 'あと一つなんですよ。……母に負けてやってください', {talk: true, focus: 'wide'});
+  s.say('', '隣の部屋へ回る。', {talk: false, focus: 'wide'});
+  s.say('', 'さっきと同じ顔の男が「母ちゃんを本気で倒してください」。', {talk: false, focus: 'wide'});
+  s.say('', 'さらに隣で、また同じ顔が「もう上げたくないんです、母を土俵に」。', {talk: false, focus: 'wide'});
+  s.say('', '廊下へ戻り、襖を開け放つ。', {talk: false, focus: 'wide'});
+  s.say('', '同じ顔の三人がそれぞれ花束の注文票、消防団の半纏、バレエシューズの横に立っている。', {talk: false, focus: 'wide'});
+  s.choice('三人の顔と手元の品を見比べる', [['襖を開け放つ']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('消防団員', '俺たちだって、子供のとき三人で一回勝ってるんです。勝てますよ', {talk: true, focus: 'wide'});
+  s.say('花屋', 'あれは母ちゃんが負けてくれたんだよ', {talk: true, focus: 'wide'});
+  s.say('バレエ教師', '二人とも、母さんがどこ見てたか知ってる？ あの人、よそ見しながら後ろに倒れるんだよ。今、', {talk: true, focus: 'wide'});
+  s.say('バレエ教師', 'あんな落ち方したら……。用務員さん、昔のあれ、見てください', {talk: true, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 28.02 八木 澄子　旧運搬台・９時
+Scenario.define({
+  person: 28,
+  chapter: 2,
+  title: '旧運搬台・９時',
+  loc: '旧運搬台　９時',
+  map: 'm76',
+  actors: 'parade,480,354 F,480,254 H+,480,404 path,478,340,479,276',
+  cue: ['↑　前へ', '役員二十人が開けた通路を進む'],
+  stage: '28.2',
+  history: {removed: [4], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '二十人の背中で通路がふさがっている。', {talk: false, focus: 'wide'});
+  s.say('', '澄子が右手を上げると、二列の役員が一歩ずつ左右へ下がる。', {talk: false, focus: 'wide'});
+  s.say('', '空いた真ん中を抜け、三つ子と稽古場の録画を見に行く。', {talk: false, focus: 'wide'});
+  s.choice('役員二十人が開けた通路を進む', [['前へ']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 28.03 八木 澄子　稽古場の映像・９時２分
+Scenario.define({
+  person: 28,
+  chapter: 3,
+  title: '稽古場の映像・９時２分',
+  loc: '稽古場の映像　９時２分',
+  map: 'm69.past',
+  actors: 'J,292,304,74 J,386,304,74 J,480,304,74 F-,574,304',
+  cue: ['少し戻す', '俵の外に出た足と乳母車の車輪を見る'],
+  stage: '28.3',
+  history: {removed: [10], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '九時二分。', {talk: false, focus: 'wide'});
+  s.say('', '映像は幼い三人が母を俵の外へ押し出したところで止まっている。', {talk: false, focus: 'wide'});
+  s.say('花屋', '引退式の余興にこれ流してさ、『三人の子供にも勝てなかったお母さん』で笑いを取ろうって言うんですよ', {talk: true, focus: 'wide'});
+  s.say('消防団員', 'だったら母ちゃんが何回勝ったかも言ってみろって。……俺らも知らなかったんですけど', {talk: true, focus: 'wide'});
+  s.say('', '先週、父の重吉から昔の星取表を出してもらった。', {talk: false, focus: 'wide'});
+  s.say('', '三人で手分けし、一晩かけて四十年分の取組を一つの表に写した。', {talk: false, focus: 'wide'});
+  s.say('', '数えてみると九百九十九勝。', {talk: false, focus: 'wide'});
+  s.say('', '花屋が先に千勝祝いの花束を注文してしまった。', {talk: false, focus: 'wide'});
+  s.say('バレエ教師', 'ここ、足が出るちょっと前まで戻してください', {talk: true, focus: 'wide'});
+  s.choice('俵の外に出た足と乳母車の車輪を見る', [['少し戻す']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.choice('澄子が振り返った。今は俵までしか映っていない。', [['画面を引く']]);
+  s.move(560, {
+    move: [['stroller', 736, 343], ['ret', null]],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.choice('俵の外の畳まで映った。', [['再生する']]);
+  s.move(560, {
+    move: [
+      ['stroller', 644, 342],
+      ['F', 601, 329, 'F-']
+    ],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.say('', '畳の継ぎ目を乳母車が横切る。', {talk: false, focus: 'wide'});
+  s.choice('澄子が一歩、俵を出た。', [['ここで止める']]);
+  s.move(590, {
+    focus: 'stroller',
+    zoom: 1.7,
+    move: [['ret', 624, 330, 'ret', 42]]
+  });
+  s.say('', '拡大した一枚の静止画に、車輪と、その前に差し出した足。', {talk: false, focus: 'wide'});
+  s.say('', '三つ子の歓声だけが続く。', {talk: false, focus: 'wide'});
+  s.say('消防団員', '……俺、あの日のこと、母ちゃんに何べんも自慢したわ', {talk: true, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 28.04 八木 澄子　稽古場・星取表
+Scenario.define({
+  person: 28,
+  chapter: 4,
+  title: '稽古場・星取表',
+  loc: '稽古場　星取表',
+  map: 'm69',
+  actors: 'H,292,369 F-,668,362 o21,480,354,85 panel,480,154~９時５分　八木澄子　○/相手　　　　　未記入',
+  cue: ['調べる', 'まだ始まっていない一番に白星がついている'],
+  stage: '28.4',
+  history: {removed: [9], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '三人の作った星取表を調べる。', {talk: false, focus: 'wide'});
+  s.say('', '最後に一行、今朝九時五分の勝ち星がもう書いてある。', {talk: false, focus: 'wide'});
+  s.say('', '相手の名がない。', {talk: false, focus: 'wide'});
+  s.say('花屋', '俺たちが書いたの、上の行までですよ', {talk: true, focus: 'wide'});
+  s.say('', '時計を見る。', {talk: false, focus: 'wide'});
+  s.say('', '九時二分。', {talk: false, focus: 'wide'});
+  s.say('', 'あと三分ある。', {talk: false, focus: 'wide'});
+  s.say('', '外から運搬台の車輪の音がする。', {talk: false, focus: 'wide'});
+  s.choice('まだ始まっていない一番に白星がついている', [['調べる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 28.05 八木 澄子　坂道・定刻前
+Scenario.define({
+  person: 28,
+  chapter: 5,
+  title: '坂道・定刻前',
+  loc: '坂道　定刻前',
+  map: 'm76',
+  actors: 'parade,480,354 F,480,204 H+,480,454 path,478,410,481,274',
+  cue: ['飛び乗る', '車輪が溝にはまった今、中央を走り抜ける'],
+  game: 'slope',
+  stage: '28.5',
+  history: {removed: [3], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '立会人の重吉が会則を開く。', {talk: false, focus: 'wide'});
+  s.say('', '「定刻に片方しか土俵にいなければ、その者の勝ち」。', {talk: false, focus: 'wide'});
+  s.say('澄子', 'そんな決まり書いたの、あんた？', {talk: true, focus: 'partner'});
+  s.say('重吉', '去年のあんたが、何時間も相手を待たされてる子を見て書いたんだよ', {talk: true, focus: 'oldm'});
+  s.say('', '澄子が一人で土俵に上がると、役員が土俵の四辺につく。', {talk: false, focus: 'wide'});
+  s.say('澄子', '下ろしな！', {
+    talk: true,
+    focus: 'partner',
+    direction: {bubble: ['F', 'anger']}
+  });
+  s.say('', '三つ子「下ろせ！」', {talk: false, focus: 'wide'});
+  s.say('', '役員たちが一斉に一歩離れ、車輪が地面に着く音。', {talk: false, focus: 'wide'});
+  s.say('', '片方の車輪が溝にはまり、反対側が浮いた。澄子が浮いた側へ寄ると台が止まり、足を引くとまた動く。', {talk: false, focus: 'wide'});
+  s.say('', '坂の下に買い物帰りの二人。', {talk: false, focus: 'wide'});
+  s.say('澄子', '先に下、空けな！', {talk: true, focus: 'partner'});
+  s.say('', '右手が上がる。朝と同じ二列が左右に開いた。', {talk: false, focus: 'wide'});
+  s.task('slope', {dest: {"retry": 6, "high": 8, "low": 7}});
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 28.06 八木 澄子　自宅・９時５分
+Scenario.define({
+  person: 28,
+  chapter: 6,
+  title: '自宅・９時５分',
+  loc: '自宅　９時５分',
+  map: 'flat',
+  actors: 'H,292,369 F-,668,362 o21,480,354,84',
+  route: 12,
+  stage: '28.6',
+  history: {removed: [6], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '９時５分。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が台の外にいるまま軍配が上がる。', {talk: false, focus: 'wide'});
+  s.say('', '澄子は軍配ごと家へ帰ってしまう。', {talk: false, focus: 'wide'});
+  s.say('', '行司に頼まれて自宅へ取りに行く。', {talk: false, focus: 'wide'});
+  s.choice('澄子の家　軍配の脇', [['星取表の最終行を見る', null, null]]);
+  s.say('澄子', '誰に勝ったんだい、あたしは', {talk: true, focus: 'partner'});
+  s.choice('重吉の定規', [['線を一本引く', null, null]]);
+  s.choice('定規が少しずれた', [['もう一本引く', null, null]]);
+  s.say('', '九百九十九勝に戻る。', {talk: false, focus: 'wide'});
+  s.say('', '息子たちが待っている。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 28.07 八木 澄子　坂の途中
+Scenario.define({
+  person: 28,
+  chapter: 7,
+  title: '坂の途中',
+  loc: '坂の途中',
+  map: 'm76',
+  actors: 'H,292,369 F-,668,362 oldm,480,354,104 wres,198,398,112 wres,762,397,113',
+  route: 12,
+  stage: '28.7',
+  history: {removed: [4, 6], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '坂の途中で役員に台を止めてもらう。', {talk: false, focus: 'wide'});
+  s.say('', '急に止まり、澄子が一歩、俵の外へ出る。', {talk: false, focus: 'wide'});
+  s.say('', '行司の重吉は軍配を下ろしたまま。', {talk: false, focus: 'wide'});
+  s.say('重吉', '台が動いた分は勝ち星に数えん', {talk: true, focus: 'oldm'});
+  s.say('澄子', 'じゃ、私ごと担いで逃げた分は？', {talk: true, focus: 'partner'});
+  s.choice('重吉の手元', [['会則をめくる', null, null]]);
+  s.say('', '悠介にも星はつかない。', {talk: false, focus: 'wide'});
+  s.say('', '役員を下がらせて台を固定する。', {talk: false, focus: 'wide'});
+  s.say('', '澄子は九百九十九勝。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 28.08 八木 澄子　平地
+Scenario.define({
+  person: 28,
+  chapter: 8,
+  title: '平地',
+  loc: '平地',
+  map: 'm76',
+  actors: 'F,480,204 H,292,354 wres,104,354,120 wres,668,304,120 wres,762,304,120 path,499,329,676,387',
+  cue: ['向きを変える', '三つ子が空けた道の車止めに当てる'],
+  stage: '28.8',
+  history: {removed: [4], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '先に三つ子を呼ぶ。', {talk: false, focus: 'wide'});
+  s.say('', '進路が空き、台は平地まで転がる。', {talk: false, focus: 'wide'});
+  s.say('', '向きを変えて車止めに当てると、土俵が止まる。', {talk: false, focus: 'wide'});
+  s.choice('三つ子が空けた道の車止めに当てる', [['向きを変える']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 28.09 八木 澄子　平地・仕切り線
+Scenario.define({
+  person: 28,
+  chapter: 9,
+  title: '平地・仕切り線',
+  loc: '平地　仕切り線',
+  map: 'm76',
+  actors: 'H,386,204 F-,574,204 oldm,480,154,104',
+  route: [
+    '立ち合い',
+    ['一手待つ', 10],
+    ['すぐ押す', 11, 'star']
+  ],
+  stage: '28.9',
+  history: {removed: [2], dropped: []}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {move: [['oldm', 674, 195, 'oldm', 81]]}
+  });
+  s.say('', '重吉が中央へ戻る。二人が仕切り線を挟んで腰を落とした。', {talk: false, focus: 'wide'});
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['F', 522, 210]],
+    flash: false
+  });
+  s.choice('立ち合い', [['一手待つ', 10], ['すぐ押す', 11, 'star']]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 28.10 八木 澄子　平地・待った場合
+Scenario.define({
+  person: 28,
+  chapter: 10,
+  title: '平地・待った場合',
+  loc: '平地　待った場合',
+  map: 'm76',
+  actors: 'H,441,219 F-,522,215 oldm,480,146,81',
+  cue: ['脇を差す', '澄子が一歩出た。今なら投げられる'],
+  route: 12,
+  stage: '28.10',
+  history: {removed: [2], dropped: []},
+  staging: {lanes: {F: 108}}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {move: [['oldm', 674, 195, 'oldm', 81]]}
+  });
+  s.say('', '押さずに待つ。', {talk: false, focus: 'wide'});
+  s.choice('澄子が一歩出た。今なら投げられる', [['脇を差す']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['F', 262, 267], ['H', 400, 228]],
+    flash: false
+  });
+  s.say('', '二人の位置が入れ替わり、俵の外へ出た澄子を見て重吉が悠介に軍配を上げる。', {talk: false, focus: 'wide'});
+  s.say('', '澄子は九百九十九勝。', {talk: false, focus: 'wide'});
+  s.say('', '三人が稽古場に並ぶ。', {talk: false, focus: 'wide'});
+  s.say('', '「今の、俺たちにもやってよ」。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 28.11 八木 澄子　平地・先に押した場合
+Scenario.define({
+  person: 28,
+  chapter: 11,
+  title: '平地・先に押した場合',
+  loc: '平地　先に押した場合',
+  map: 'm76',
+  actors: 'H,699,281 F-,551,233 oldm,480,144,77 panel,480,104~八木澄子　千勝目',
+  cue: ['記入する', '星取表に用務員の名を入れる'],
+  stage: '28.11',
+  history: {removed: [3], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '先に押す。', {talk: false, focus: 'wide'});
+  s.say('', '澄子が一歩引き、空いた側へ踏み込んだ悠介が俵を割る。', {talk: false, focus: 'wide'});
+  s.choice('星取表に用務員の名を入れる', [['記入する']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['H', 713, 291]],
+    flash: false
+  });
+  s.say('', '重吉が澄子に軍配を上げる。', {talk: false, focus: 'wide'});
+  s.say('', '花屋、消防団員、バレエ教師が客席から声を掛ける。', {talk: false, focus: 'wide'});
+  s.say('', '三人ともいるのを確かめ、澄子が万歳する。', {talk: false, focus: 'wide'});
+  s.say('', '星取表に悠介の名と千勝目を記入。', {talk: false, focus: 'wide'});
+  s.say('', 'これで引退。', {talk: false, focus: 'wide'});
+  s.say('', '続く親子相撲は稽古として行い、星は足さない。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 28.12 八木 澄子　稽古場・親子戦
+Scenario.define({
+  person: 28,
+  chapter: 12,
+  title: '稽古場・親子戦',
+  loc: '稽古場　親子戦',
+  map: 'm69',
+  actors: 'H,762,397 wres-,292,304,106 wres-,386,354,113 wres-,480,404,119 F-,574,384 pin,668,254',
+  cue: ['移動する', '俵の外から見守るか、誰かに声を掛ける'],
+  game: 'sumo',
+  stage: '28.12',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '継ぎ目から「澄子に声を掛ける」ことができる。', {talk: false, focus: 'wide'});
+  s.say('', '稽古場。', {talk: false, focus: 'wide'});
+  s.say('', '昔の録画を引いたときと同じ位置に俵と畳の継ぎ目。', {talk: false, focus: 'wide'});
+  s.say('', '三人の並びも同じ。', {talk: false, focus: 'wide'});
+  s.say('', '重吉が軍配を返す。', {talk: false, focus: 'wide'});
+  s.say('', '押し込まれた澄子が、また後ろを向く。', {talk: false, focus: 'wide'});
+  s.say('', '継ぎ目の先は今は空いている。', {talk: false, focus: 'wide'});
+  s.task('sumo', {dest: {"mother": 14, "ring": 13}});
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 28.13 八木 澄子　畳・見守った場合
+Scenario.define({
+  person: 28,
+  chapter: 13,
+  title: '畳・見守った場合',
+  loc: '畳　見守った場合',
+  map: 'm69',
+  actors: 'H,104,353 wres-,292,369,119 wres-,386,411,119 wres-,480,354,119 oldm,574,254,104 F-,762,397',
+  cue: ['見届ける', '俵を割った母のところへ三人が駆け寄る'],
+  route: 15,
+  stage: '28.13',
+  history: {removed: [4], dropped: []},
+  staging: {lanes: {wres_3: -123}}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {move: [['oldm', 421, 210]]}
+  });
+  s.say('', '声を掛けずに見届ける。', {talk: false, focus: 'wide'});
+  s.say('', '澄子が振り返っている間に三人がそろって前へ出る。', {talk: false, focus: 'wide'});
+  s.say('', '重吉が息子側に軍配を上げてから、三人が母の所へ駆け寄る。', {
+    talk: false,
+    focus: 'wide',
+    direction: {
+      move: [
+        ['wres_3', 858, 360],
+        ['wres_2', 649, 397],
+        ['wres', 752, 259]
+      ]
+    }
+  });
+  s.choice('俵を割った母のところへ三人が駆け寄る', [['見届ける']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '三つ子が大声で喜ぶ。', {talk: false, focus: 'wide'});
+  s.say('', '畳の上で澄子も声を上げて笑う。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 28.14 八木 澄子　俵の外・車輪のあった場所
+Scenario.define({
+  person: 28,
+  chapter: 14,
+  title: '俵の外・車輪のあった場所',
+  loc: '俵の外　車輪のあった場所',
+  map: 'm69',
+  actors: 'wres-,292,369,116 wres-,386,411,116 wres-,480,354,116 F-,574,384 H-,762,397',
+  stage: '28.14',
+  history: {removed: [1, 3], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('悠介', '澄子さん。後ろ、僕が見てます', {talk: true, focus: 'lead'});
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['H', 575, 300]],
+    flash: false
+  });
+  s.say('', '澄子が正面を向く。', {talk: false, focus: 'wide'});
+  s.say('', '三人が踏み込む。', {talk: false, focus: 'wide'});
+  s.say('', '息子たちが一人、二人、三人と俵の外へ転がった。重吉が軍配を上げる。', {talk: false, focus: 'wide'});
+  s.say('', '三人合わせて一勝！', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 28.15 八木 澄子　翌朝・自治会
+Scenario.define({
+  person: 28,
+  chapter: 15,
+  title: '翌朝・自治会',
+  loc: '翌朝　自治会',
+  map: 'hall',
+  actors: 'parade,480,354 H+,480,354 seat,475,436',
+  stage: '28.15',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '自治会の部屋で三人が看板を直している。', {talk: false, focus: 'wide'});
+  s.say('', '役員が後任を頼むと、三人とも悠介の方を向く。', {talk: false, focus: 'wide'});
+  s.say('', '三人に話を聞く。', {talk: false, focus: 'wide'});
+  s.say('', '望んだ勝敗は違ったが、全員の話を聞いて最後の親子相撲まで付き合ったのは悠介だった。', {talk: false, focus: 'wide'});
+  s.say('', '中央の空いた椅子を調べる。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が座ったところで役員二列が一斉に頭を下げる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {pose: {parade: 'bow'}}
+  });
+  s.say('', '満場一致で、筋肉自治会の新会長に決まりました', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 28.16 八木 澄子　二人で過ごす
+Scenario.define({
+  person: 28,
+  chapter: 16,
+  title: '二人で過ごす',
+  loc: '仕切り直し',
+  map: 'm69',
+  actors: 'H,386,411 F-,480,354',
+  date: [
+    '好きな人には勝てません',
+    '「あら、私の負けよ」澄子は耳まで真っ赤だった。',
+    '二人が行司と呼び出しに分かれて翌朝の子供大会を仕切る。'
+  ],
+  stage: '28.16',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('澄子', '私も勝負しようか。先に照れたほうが負け', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['好きな人には勝てません', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「あら、私の負けよ」澄子は耳まで真っ赤だった。', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '二人が行司と呼び出しに分かれて翌朝の子供大会を仕切る。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

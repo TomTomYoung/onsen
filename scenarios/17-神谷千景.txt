@@ -1,0 +1,787 @@
+// @heroine
+{
+  "person": 17,
+  "book": {
+    "title": "今夜九時、妻を頂戴する",
+    "entry": {
+      "departure": 1020,
+      "fusion": true,
+      "requiresPartner": true,
+      "ability": "透明化・変装"
+    },
+    "request": {
+      "target": "tanuki",
+      "quest": "化け比べ",
+      "ask": "手品の舞台用の尻尾を、遊び場のタヌキに盗られたわ。あの子、二本もいらないでしょう？",
+      "thanks": "こっちが偽物。縫い目があるでしょ？　これで週末の出し物は安泰ね。",
+      "date": "「指輪を消す手品、見る？」千景は左手を見つめたまま、なかなか始めない。",
+      "answer": "指輪はそのままで。君が好きだ",
+      "end": "「手品師より私を驚かせてどうするの」千景はあなたの手の中に小さな薔薇を出した。"
+    },
+    "home": {
+      "craft": 11,
+      "object": "手品の仕掛け箱",
+      "work": "手品の練習",
+      "result": "空のはずの箱に、一本の造花が隠れている。",
+      "dish": "蓮根のはさみ揚げ",
+      "wake": 710,
+      "morning": 955,
+      "noon": 1140,
+      "afternoon": 1510,
+      "evening": 1750,
+      "sleep": 2315,
+      "am": "hall",
+      "pm": 11,
+      "amText": "出し物の相談",
+      "pmText": "手品のお披露目",
+      "workLine": "その箱、開いてみる？　空っぽだったでしょう。じゃあ、あなたのポケットを確かめてみて。"
+    }
+  },
+  "settings": {
+    "messages": {
+      "games": {
+        "stage": {
+          "ask": "みんな、舞台の上にいれば元に戻れるから！",
+          "ask2": "七人がそろった。箱の外へ合図を送る。",
+          "ask3": "左牢",
+          "ask4": "右牢",
+          "ask5": "空",
+          "ask6": "開",
+          "ask7": "閉",
+          "ask8": "舞台　",
+          "ask9": "六人が舞台に上がった。小糸が階段の下で待っている。",
+          "opt": "小糸に声を掛ける",
+          "opt2": "小糸「先生も来るよね？」　千景「すぐ後ろにいるよ」",
+          "opt3": "拍手を二回",
+          "opt4": "返事がない。小糸がたたいたのは何回だった？",
+          "opt5": "拍手を三回",
+          "opt6": "左",
+          "opt7": "右",
+          "opt8": "の三人を誘導",
+          "opt9": "の牢を開ける"
+        }
+      },
+      "trials": {
+        "count": {
+          "msg": "三人とも同じ顔、同じ青い石だ。",
+          "msg2": "船の照明の下で、どの伯爵を捕まえる？",
+          "msg3": "競売船",
+          "msg4": "照明　点灯",
+          "msg5": "照明　消灯",
+          "move": "照明をつける",
+          "text": "左",
+          "text2": "中央",
+          "text3": "右",
+          "act": "の伯爵",
+          "act2": "像が消え、体がすり抜けた。足元に影がない。"
+        }
+      }
+    },
+    "records": {
+      "lastDog": {
+        "set": {
+          "hounds": 0,
+          "lastDog": true
+        }
+      }
+    }
+  }
+}
+
+// @scene 17.01 神谷 千景　市民会館・稽古場
+Scenario.define({
+  person: 17,
+  chapter: 1,
+  title: '市民会館・稽古場',
+  loc: '市民会館　稽古場',
+  map: 'm46',
+  actors: 'chest,480,154 F,292,369 H-,668,362 gem,574,384,43',
+  cue: ['受け取る', '青い箱の裏で千景の替え玉になる'],
+  stage: '17.1',
+  history: {removed: [3, 11, 14], dropped: []},
+  staging: {enter: {ins: [1032, 335]}}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '町内会の福引に使う道具を返しに来た。', {talk: false, focus: 'wide'});
+  s.say('', '舞台に赤と青の二つの箱。', {talk: false, focus: 'wide'});
+  s.say('千景', '舞台に上がるお客さんの役、ちょっとお願いできます？', {talk: true, focus: 'partner'});
+  s.say('', '赤い箱に入った千景を追って、悠介が裏へ回る。', {talk: false, focus: 'wide'});
+  s.say('', '二つの箱の背中が衝立の陰でつながっている。', {talk: false, focus: 'wide'});
+  s.say('', '青い箱の裏で、千景が差し出す白い手袋を受け取る。', {talk: false, focus: 'wide'});
+  s.say('', '持ち物欄で青いガラスの飾りを表裏一枚ずつ見る。', {talk: false, focus: 'wide'});
+  s.say('', '裏に「神谷一座」の刻印。', {talk: false, focus: 'wide'});
+  s.say('', '千景の手がまだ赤にあるように見えたところで、本人が客席側の青い箱から出てくる。', {talk: false, focus: 'wide'});
+  s.choice('青い箱の裏で千景の替え玉になる', [['受け取る']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('千景', 'はい、おしまい。これ、預かってて', {talk: true, focus: 'partner'});
+  s.choice('赤い箱の合図が来た。', [['手袋を出す', null, null]]);
+  s.say('', '白い手袋を持ち物に加える。', {talk: false, focus: 'wide'});
+  s.say('千景', 'うちの一座は、どんな手品でお借りしても、お客様には必ず同じものをお返しするの。今日は私が貸すほうね', {talk: true, focus: 'partner'});
+  s.say('', '楽屋口が開き、牛込警部が封筒を掲げて走り込む。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['ins', 830, 383, 'ins', 108]]}
+  });
+  s.say('', '奥さん！ 今夜こそ、あんたの亭主を頂くぞ！', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 17.02 神谷 千景　稽古場・客席
+Scenario.define({
+  person: 17,
+  chapter: 2,
+  title: '稽古場・客席',
+  loc: '稽古場　客席',
+  map: 'stage',
+  actors: 'H,292,369 F-,668,362 o21!,480,354,85 panel,480,154~黒金伯爵殿/今夜九時、私の妻を頂戴する',
+  cue: ['招待状を見る', '去年の公演で消えた小糸を捜しに行く'],
+  stage: '17.2',
+  history: {removed: [4, 6, 9, 11], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '封筒を調べる。', {talk: false, focus: 'wide'});
+  s.say('', '「黒金伯爵殿。今夜九時、あなたの城から、私の妻を頂戴する。怪盗シルク」。', {talk: false, focus: 'wide'});
+  s.say('牛込', 'さて奥さん。あんたがここにいれば、奴は何も盗めん', {talk: true, focus: 'wide'});
+  s.say('千景', '私、今夜そこのお城で営業なんですけど', {talk: true, focus: 'partner'});
+  s.choice('去年の公演で消えた小糸を捜しに行く', [['招待状を見る']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.say('悠介', 'ご主人、あの怪盗なんですか', {
+    talk: true,
+    focus: 'lead',
+    direction: {bubble: ['H', 'surprise']}
+  });
+  s.say('千景', 'ええ。結婚してから知ったんです。披露宴でこの人が令状を読んだもんだから', {talk: true, focus: 'partner'});
+  s.say('牛込', '乾杯までは待ったぞ', {talk: true, focus: 'wide'});
+  s.say('', '警部が自分の車で城まで送ると言い、玄関へ出る。', {talk: false, focus: 'wide'});
+  s.say('', '去年同じ城に呼ばれた一番弟子の小糸は公演を最後に失踪。', {talk: false, focus: 'wide'});
+  s.say('', '私が近づいたら、この子はきっと合図を返す。手伝ってくれます？', {talk: false, focus: 'wide'});
+  s.say('', '『助手を引き受ける』で出発。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 17.03 神谷 千景　黒金城・車寄せ
+Scenario.define({
+  person: 17,
+  chapter: 3,
+  title: '黒金城・車寄せ',
+  loc: '黒金城　車寄せ',
+  map: 'm45.s',
+  actors: 'F-,762,397 H,198,398 thief-,386,411 ins,574,384,104 chain,417,307,543,307',
+  stage: '17.3',
+  history: {removed: [11], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '警部の車で跳ね橋を渡る。', {talk: false, focus: 'wide'});
+  s.say('', '湖の船着き場に赤い救命艇を積んだ競売船が見える。', {talk: false, focus: 'wide'});
+  s.say('', '正面には今夜の出し物「神谷千景の大脱出」と、九時の余興「黄金劇場の新作発表」。', {talk: false, focus: 'wide'});
+  s.say('', '名札に「神谷一座」とある荷物を、城の老使用人が下ろしに来る。', {talk: false, focus: 'wide'});
+  s.say('', '千景、青い箱、また建てつけが悪いぞ', {talk: false, focus: 'wide'});
+  s.say('牛込', 'おい健。お前、今まで女房を迎えに来て、名前呼ばずに済んだためしがないな', {talk: true, focus: 'wide'});
+  s.say('', '老人が箱に手を掛けた時、手錠の音。', {talk: false, focus: 'wide'});
+  s.say('', '老人の歩行絵が白い礼服の男に替わる。', {talk: false, focus: 'wide'});
+  s.say('健', '久しぶりだね、警部', {talk: true, focus: 'wide'});
+  s.say('', '片方の手錠は健、もう片方は牛込自身の腕。', {talk: false, focus: 'wide'});
+  s.say('千景', '早かったわねえ', {talk: true, focus: 'partner'});
+  s.say('健', 'まあね', {talk: true, focus: 'wide'});
+  s.say('牛込', '署に帰るぞ', {talk: true, focus: 'wide'});
+  s.say('', '使用人が駆けつける。', {talk: false, focus: 'wide'});
+  s.say('', '「伯爵が跳ね橋を上げました。今夜のお披露目が終わるまで、船でしか出られません」。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 17.04 神谷 千景　大広間・展示台
+Scenario.define({
+  person: 17,
+  chapter: 4,
+  title: '大広間・展示台',
+  loc: '大広間　展示台',
+  map: 'm45',
+  actors: 'F,198,398 H,386,411 ministage,607,305 star,607,279,41 gem,668,362,49',
+  cue: ['拍手する', '三度目。金の舞台を見よう。'],
+  stage: '17.4',
+  history: {removed: [8, 13, 21], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '二人で赤と青の箱を舞台に運ぶ。', {talk: false, focus: 'wide'});
+  s.say('', '客席の正面に、両手で抱えられるほどの金の劇場。', {talk: false, focus: 'wide'});
+  s.say('', '台座の前には鉄の番犬が二頭。', {talk: false, focus: 'wide'});
+  s.say('', '伯爵が親指ほどの踊り子に「もう一度」と命じる。', {talk: false, focus: 'wide'});
+  s.say('', '何回でも同じ踊りをする。', {talk: false, focus: 'wide'});
+  s.say('伯爵', 'この城で私が気に入った芸は、飽きるまで何度でも楽しめるのです', {talk: true, focus: 'wide'});
+  s.say('', '執事に呼ばれて去る。', {talk: false, focus: 'wide'});
+  s.say('千景', 'うちの一座は、客席から三度たたいたら『芝居をやめて出ておいで』なの。危ないときに使うのよ', {talk: true, focus: 'partner'});
+  s.say('', '調べると「拍手する」。', {talk: false, focus: 'wide'});
+  s.choice('一度目。小糸が踊り続けている。', [['拍手する', null, null]]);
+  s.choice('二度目。まだ同じ踊りだ。', [['拍手する', null, null]]);
+  s.choice('三度目。金の舞台を見よう。', [['拍手する']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '先生！ 下にまだ六人いる！', {talk: false, focus: 'wide'});
+  s.say('', '模型の幕が下りる。', {talk: false, focus: 'wide'});
+  s.say('', '展示台の手前、大広間の床に黒金家の紋。', {talk: false, focus: 'wide'});
+  s.say('', '台座を調べると、拡大窓に青い宝石と「開演」「終演」の二つの位置。', {talk: false, focus: 'wide'});
+  s.say('', '宝石は「開演」にはまっている。', {talk: false, focus: 'wide'});
+  s.say('千景', 'あの子、ひとりじゃなかったのね。どうにかして全員連れ出さなきゃ', {talk: true, focus: 'partner'});
+  s.say('', '警備室の健と牛込に知らせに行く。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 17.05 神谷 千景　警備室・舞台袖
+Scenario.define({
+  person: 17,
+  chapter: 5,
+  title: '警備室・舞台袖',
+  loc: '警備室　舞台袖',
+  map: 'm55',
+  actors: 'F,104,353 H,292,369 ins,762,397,104 thief-,574,384 o4,386,411,72',
+  route: [
+    '千景に合図を送った。',
+    ['正面の大階段', 6],
+    ['二階の貴賓席', 7, 'balcony']
+  ],
+  stage: '17.5',
+  history: {removed: [6, 16], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('牛込', 'わしを城に入れるために、あんな予告を出したな？', {talk: true, focus: 'wide'});
+  s.say('健', '招待状じゃ来てくれないだろ', {talk: true, focus: 'wide'});
+  s.say('', '健が警部の手帳に台座を描く。', {talk: false, focus: 'wide'});
+  s.say('', '牛込の手錠の鍵が腰で鳴る。', {talk: false, focus: 'wide'});
+  s.say('健', 'この青い石、時価三百億。俺がここ三か月、寝ても覚めても考えてた女だ', {talk: true, focus: 'wide'});
+  s.say('千景', 'おととい私の誕生日に、誰かが同じこと言ってたわね', {talk: true, focus: 'partner'});
+  s.say('健', '……警部、次のページ貸して', {talk: true, focus: 'wide'});
+  s.say('', '千景が七人の話をする。', {talk: false, focus: 'wide'});
+  s.say('', '「開演。紋の上の人を縮めて劇場へ。終演。金の舞台に立つ者を元の大きさで劇場の前に返す」。', {talk: false, focus: 'wide'});
+  s.say('', '舞台下の六人には届かない。', {talk: false, focus: 'wide'});
+  s.say('牛込', 'ならばわしが踏み込む', {talk: true, focus: 'wide'});
+  s.say('千景', '今踏み込んだら伯爵は石を持って逃げる。次の演目は私よ。私も中に入れる', {talk: true, focus: 'partner'});
+  s.say('千景', '私が中で七人を舞台に上げる。外に向かって三回たたくから、健さんはそしたら石を動かして', {talk: true, focus: 'partner'});
+  s.say('健', '困ったな。俺がもう一人いりゃ、番犬を二頭とも引きつけといてもらうんだが', {talk: true, focus: 'wide'});
+  s.say('悠介', '……姿だけなら', {talk: true, focus: 'lead'});
+  s.choice('健と同じ姿になる。', [['変装']]);
+  s.move(560, {
+    move: [['H', 308, 385, 'thief-']],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.say('', '健がもう一人。', {talk: false, focus: 'wide'});
+  s.say('', '牛込が空いた手で腰の手錠を探す。', {talk: false, focus: 'wide'});
+  s.say('', '牛込が悠介に予告状を渡した。', {talk: false, focus: 'wide'});
+  s.say('牛込', 'これを見せろ。連中、飛びついてくるぞ。……わしなら飛びつく', {talk: true, focus: 'wide'});
+  s.choice('千景に合図を送った。', [
+    ['正面の大階段', 6],
+    ['二階の貴賓席', 7, 'balcony']
+  ]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 17.06 神谷 千景　大階段・正面
+Scenario.define({
+  person: 17,
+  chapter: 6,
+  title: '大階段・正面',
+  loc: '大階段　正面',
+  map: 'm45',
+  actors: 'thief-,292,369 o21,292,369,58 dog,668,362,115 dog,762,304,105 path,594,337,374,339',
+  cue: ['予告状を掲げる', '番犬を二頭とも正面へ引きつける'],
+  game: 'trial',
+  trial: 'dogs',
+  route: 8,
+  stage: '17.6',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '二頭の鉄の番犬が展示台を守っている。', {talk: false, focus: 'wide'});
+  s.choice('客席が階段を見上げている。', [['予告状を掲げる']]);
+  s.say('', '客席から「怪盗シルクだ！」と声が上がる。', {talk: false, focus: 'wide'});
+  s.say('伯爵', '犬を放せ！', {talk: true, focus: 'wide'});
+  s.battle({
+    id: '17.6.dogs',
+    foes: [['dog', '鉄の番犬Ａ'], ['dog', '鉄の番犬Ｂ']],
+    objective: null,
+    flags: {hounds: 0}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.choice('番犬が二頭とも倒れた。', [['透明化']], {
+    direction: {pose: {dog: 'fall', dog_2: 'fall'}}
+  });
+  s.move(560, {
+    move: [['thief', 522, 340, 'H?']],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.say('伯爵', '宝石を狙って来たか。なら先に、奥方を頂こう', {talk: true, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 17.07 神谷 千景　二階・貴賓席
+Scenario.define({
+  person: 17,
+  chapter: 7,
+  title: '二階・貴賓席',
+  loc: '二階　貴賓席',
+  map: 'm45.n',
+  actors: 'thief,292,369 dog,574,384,116 door,718,293,105',
+  cue: ['透明化', '階段の扉が閉じたら舞台袖へ戻る'],
+  game: 'trial',
+  trial: 'corridor',
+  stage: '17.7',
+  history: {removed: [], dropped: []},
+  staging: {lanes: {thief: -109}}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.choice('二階から階段が見える。', [['白い手袋を小窓から出す']]);
+  s.say('', '廊下に一頭だけ飛び込んだ。階段の扉が閉まった。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['dog', 440, 407]]}
+  });
+  s.battle({
+    id: '17.7.corridor',
+    foes: [['dog', '鉄の番犬']],
+    flags: {hounds: 1}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.choice('展示台にはあと一頭。健に任せて戻ろう。', [['透明化']]);
+  s.move(560, {
+    move: [['thief', 605, 328, 'H?']],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.say('伯爵', '宝石を狙って来たか。なら先に、奥方を頂こう', {talk: true, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 17.08 神谷 千景　特設舞台・開演
+Scenario.define({
+  person: 17,
+  chapter: 8,
+  title: '特設舞台・開演',
+  loc: '特設舞台　開演',
+  map: 'm46',
+  actors: 'chest,480,154 H-,762,397 gov,198,398,104 pin,574,204 panel,480,104~青い箱の中は空だ',
+  cue: ['確かめる', '千景の姿がどちらの箱にもない'],
+  stage: '17.8',
+  history: {removed: [2, 14], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '舞台袖に着くと開演。', {talk: false, focus: 'wide'});
+  s.say('千景', 'これより、こちらの赤い箱から、あちらの青い箱へ移ってご覧に入れます', {talk: true, focus: 'partner'});
+  s.say('', '伯爵が赤い箱を指さす。', {talk: false, focus: 'wide'});
+  s.say('', 'せっかくだ。もう少し前へ。そう、紋の上に', {talk: false, focus: 'wide'});
+  s.say('', '稽古で使った赤い箱を押し、床の紋に重ねる。', {talk: false, focus: 'wide'});
+  s.say('客席', 'まだ赤だぞ！', {talk: true, focus: 'wide'});
+  s.say('', '衝立の裏で悠介が動ける。', {talk: false, focus: 'wide'});
+  s.choice('衝立の裏で合図を待つ。', [['手袋を出す', null, null]]);
+  s.say('', '誰もいない。', {talk: false, focus: 'wide'});
+  s.say('伯爵', 'さて皆さん。次はこちらの小さな舞台をご覧ください', {talk: true, focus: 'wide'});
+  s.say('', '金の舞台の上に千景が立っている。', {talk: false, focus: 'wide'});
+  s.say('', '外には手袋をしまった悠介と二つの空箱が残る。', {talk: false, focus: 'wide'});
+  s.choice('千景の姿がどちらの箱にもない', [['確かめる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 17.09 神谷 千景　黄金劇場・奈落
+Scenario.define({
+  person: 17,
+  chapter: 9,
+  title: '黄金劇場・奈落',
+  loc: '黄金劇場　奈落',
+  map: 'm64',
+  actors: 'F,198,398 star-,386,411,104 robot,668,362,153 chain,411,305,615,304',
+  cue: ['縄抜け', 'ぜんまい看守の拘束を外す'],
+  stage: '17.9',
+  history: {removed: [4, 9, 12], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '千景の隣に小糸。', {talk: false, focus: 'wide'});
+  s.say('', '壁際には二人の背丈ほどある硬貨。', {talk: false, focus: 'wide'});
+  s.say('小糸', '先生、来てくれたんですか！', {talk: true, focus: 'wide'});
+  s.say('千景', '小糸、そこの鎖、外せる？', {talk: true, focus: 'partner'});
+  s.say('小糸', '私のは。あの人たちのは鍵がないと', {talk: true, focus: 'wide'});
+  s.say('', '鉄の檻に三人ずつ。', {talk: false, focus: 'wide'});
+  s.say('', '小糸が「縄抜け」で拘束を解き、千景が看守の注意を引き受ける。', {talk: false, focus: 'wide'});
+  s.choice('ぜんまい看守の拘束を外す', [['縄抜け']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('千景', 'みんな、舞台の上にいれば元に戻れるから！', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 17.10 神谷 千景　黄金劇場・楽屋
+Scenario.define({
+  person: 17,
+  chapter: 10,
+  title: '黄金劇場・楽屋',
+  loc: '黄金劇場　楽屋',
+  map: 'm46',
+  actors: 'F,292,369 star-,386,411,104 guy,480,304,104 school,574,304,104 acto,668,304,104 W,480,354 suit,574,384,104 gran,668,362,104',
+  cue: ['三度たたく', '外の助手に知らせる'],
+  game: 'stage',
+  stage: '17.10',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {
+      move: [
+        ['guy', 433, 243],
+        ['school', 547, 243],
+        ['acto', 661, 243],
+        ['F', 174, 390],
+        ['star', 292, 400],
+        ['W', 409, 391],
+        ['suit', 525, 390],
+        ['gran', 654, 395]
+      ]
+    }
+  });
+  s.choice('奈落　階段の下', [['左右の牢を調べる', null, null]]);
+  s.task('stage');
+  s.move(340, {
+    focus: 'wide',
+    sound: 'wood',
+    caption: '拍手　1'
+  });
+  s.move(340, {
+    focus: 'wide',
+    sound: 'wood',
+    caption: '拍手　2'
+  });
+  s.move(340, {
+    focus: 'wide',
+    sound: 'wood',
+    caption: '拍手　3'
+  });
+  s.say('', '箱の外から、三つの拍手が返ってきた。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 17.11 神谷 千景　展示台・２０時５８分
+Scenario.define({
+  person: 17,
+  chapter: 11,
+  title: '展示台・２０時５８分',
+  loc: '展示台　２０時５８分',
+  map: 'm45',
+  actors: 'H,104,353 thief-,386,411 ins,668,362,104 chain,418,320,650,320 ministage,539,361,132',
+  cue: ['劇場を運ぶ', '手錠をかけたまま展示台から運び出す'],
+  stage: '17.11',
+  history: {removed: [21], dropped: []},
+  staging: {enter: {dog: [534, 296]}}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '三度の拍手を聞いた悠介が、警備室の二人に「全員、上がりました」。', {talk: false, focus: 'wide'});
+  s.say('牛込', '念を押すぞ。動かすだけだ。石を盗んだら現行犯だぞ', {talk: true, focus: 'wide'});
+  s.say('健', '警部、足、合わせて。右、左、右、左', {talk: true, focus: 'wide'});
+  s.jump('balconyYes', 'balcony');
+  s.jump('balconyEnd');
+  s.label('balconyYes');
+  s.choice('鉄の番犬が一頭、展示台の前に残っている。', [['健がおとりになる']]);
+  s.move(560, {
+    move: [['dog', 445, 348, 'dog-', 111]],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.choice('健の手袋に飛びついた！', [['牛込が取り押さえる']]);
+  s.move(560, {
+    move: [['dog', 530, 401, 'dog^']],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.record('lastDog');
+  s.label('balconyEnd');
+  s.say('', '九時の鐘が鳴る。', {talk: false, focus: 'wide'});
+  s.say('', '伯爵が青い石を引き抜き、胸にしまう。', {talk: false, focus: 'wide'});
+  s.say('', 'これで出してやれるのは私だけだ！', {talk: false, focus: 'wide'});
+  s.say('健', '困ったね。約束の時間だ。では予告どおり、うちの家内を頂戴します', {talk: true, focus: 'wide'});
+  s.choice('対象　宝石 → 黄金劇場', [['劇場を持ち上げる', null, null]]);
+  s.say('健', '警部、そっち持って', {talk: true, focus: 'wide'});
+  s.say('牛込', '押収だ！', {talk: true, focus: 'wide'});
+  s.say('', '伯爵は競売船へ走る。', {talk: false, focus: 'wide'});
+  s.choice('手錠をかけたまま展示台から運び出す', [['劇場を運ぶ']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 17.12 神谷 千景　競売船・展示甲板
+Scenario.define({
+  person: 17,
+  chapter: 12,
+  title: '競売船・展示甲板',
+  loc: '競売船　展示甲板',
+  map: 'm48.n',
+  actors: 'H,198,398 shade,-220,381 gov,386,411,104 gov,574,384,104 gov,762,397,104',
+  cue: ['見破る', '照明をつけて本物の伯爵を選ぶ'],
+  game: 'trial',
+  trial: 'count',
+  stage: '17.12',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '大広間の出口から船着き場へ走る。', {talk: false, focus: 'wide'});
+  s.say('', '出航の汽笛。', {talk: false, focus: 'wide'});
+  s.say('', '甲板には同じ顔の伯爵が三人。', {talk: false, focus: 'wide'});
+  s.say('', 'どの男の胸元にも、取り出した青い石が光る。', {talk: false, focus: 'wide'});
+  s.task('trial', {
+    trial: 'count',
+    id: '17.12.count',
+    battleTrial: false
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '伯爵が後ずさる。護衛の鉄獅子が飛び出した。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 17.13 神谷 千景　競売船・鉄獅子
+Scenario.define({
+  person: 17,
+  chapter: 13,
+  title: '競売船・鉄獅子',
+  loc: '競売船　鉄獅子',
+  map: 'm48',
+  actors: 'B,104,353,120 thief-,292,369 ins,386,411,104 chain,329,336,360,336 wolf,668,362,176 gem,641,251,40',
+  cue: ['!鉄獅子/口をかばう/鉄球を転がす', '左前脚'],
+  game: 'trial',
+  trial: 'lion',
+  stage: '17.13',
+  history: {removed: [], dropped: [3]}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '伯爵が鉄獅子に青い石をくわえさせた。獅子は前脚で口をかばっている。', {talk: false, focus: 'wide'});
+  s.battle({
+    id: '17.13.lion',
+    foes: [['wolf', '鉄獅子']],
+    objective: '鉄球',
+    flags: {stone: true}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '健が青い石を握り締める。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 17.14 神谷 千景　競売船・終演
+Scenario.define({
+  person: 17,
+  chapter: 14,
+  title: '競売船・終演',
+  loc: '競売船　終演',
+  map: 'm48',
+  actors: 'thief-,292,369 H,574,384 ministage,485,346,147 gem,539,327,52',
+  cue: ['終演にはめ込む', '青い石を取り戻した。舞台から三度の拍手が聞こえる。'],
+  stage: '17.14',
+  history: {removed: [10, 15], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '「外してくれ、早く！」。', {talk: false, focus: 'wide'});
+  s.say('健', 'いいのかい、警部', {talk: true, focus: 'wide'});
+  s.say('牛込', 'そっちの八人と、こっちの一人。同時にやるには、手が二本ずつ要るんだよ！', {talk: true, focus: 'wide'});
+  s.say('', '悠介が鍵を受け取る。', {talk: false, focus: 'wide'});
+  s.choice('牛込と健の手錠に鍵を差し込んだ。', [['二人を離す']]);
+  s.say('', '牛込が手錠を持って伯爵を追う。健が劇場を支えた。', {talk: false, focus: 'wide'});
+  s.say('健', 'なあ助手さん。この石、終演に入れたあと、もう一回抜けると思う？', {talk: true, focus: 'wide'});
+  s.say('', '中から三度、せっかちな拍手が返る。', {talk: false, focus: 'wide'});
+  s.say('', '「はいはい、ただいま」。', {talk: false, focus: 'wide'});
+  s.choice('青い石を取り戻した。舞台から三度の拍手が聞こえる。', [['終演にはめ込む']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['gem', 469, 286]],
+    flash: false
+  });
+  s.say('', '甲板の椅子に六人、小糸、最後に千景が戻る。', {talk: false, focus: 'wide'});
+  s.say('小糸', '……先生。明日の稽古、休んでいいですか', {talk: true, focus: 'wide'});
+  s.say('千景', '明日だけ？', {talk: true, focus: 'partner'});
+  s.say('小糸', '一年分！', {talk: true, focus: 'wide'});
+  s.say('', '船尾では伯爵の両手にさっきの手錠が掛かっている。', {talk: false, focus: 'wide'});
+  s.say('', '警察艇が追いつく。', {talk: false, focus: 'wide'});
+  s.say('', '健が劇場の台座に手を置く。', {talk: false, focus: 'wide'});
+  s.say('', '「名助手さん、お疲れさま」。', {talk: false, focus: 'wide'});
+  s.choice('助手の白い手袋をはめた。', [['握手する']]);
+  s.move(560, {
+    move: [['H', 378, 365]],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.say('健', '待った。ここの飾り、取れかけてる', {talk: true, focus: 'wide'});
+  s.say('', '短い留め金の音。', {talk: false, focus: 'wide'});
+  s.say('健', 'よし、これでいい', {talk: true, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 17.15 神谷 千景　競売船・左舷
+Scenario.define({
+  person: 17,
+  chapter: 15,
+  title: '競売船・左舷',
+  loc: '競売船　左舷',
+  map: 'm48.n',
+  actors: 'H,392,398 cop,480,354,104 ins,668,362,104 thief,856,366 path,426,304,265,316',
+  cue: ['白い手袋を振る', '左舷の救命艇から警官の目を引こう。'],
+  stage: '17.15',
+  history: {removed: [5, 16], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '牛込が応援の警官に伯爵を預け、健の襟をつかむ。', {talk: false, focus: 'wide'});
+  s.say('', '「さあ、今度こそ署までご同行願おう」。', {talk: false, focus: 'wide'});
+  s.say('健', '千景。差し入れはカツ丼がいいなあ', {talk: true, focus: 'wide'});
+  s.say('小糸', '先生、今日の分、これでおしまい？', {talk: true, focus: 'wide'});
+  s.say('千景', 'まさか。最後にもう一つ、あるわよ', {talk: true, focus: 'partner'});
+  s.say('', '右舷に青い警察艇。', {talk: false, focus: 'wide'});
+  s.say('', '左舷に赤い救命艇。', {talk: false, focus: 'wide'});
+  s.say('千景', '稽古、覚えてます？ 赤いほう、お願いします', {talk: true, focus: 'partner'});
+  s.say('', '千景が右舷に移動する。', {talk: false, focus: 'wide'});
+  s.say('', '牛込が健を右舷の警察艇へ乗せ、甲板から部下を呼ぶ。', {talk: false, focus: 'wide'});
+  s.say('', '操縦してきた警官が伯爵の護送を手伝いに上がる。', {talk: false, focus: 'wide'});
+  s.say('', '牛込は中央の甲板から右を向いている。', {talk: false, focus: 'wide'});
+  s.choice('右舷の警察艇には健。左舷の赤い救命艇は空だ。', [['シルクに変装']]);
+  s.move(560, {
+    move: [['H', 198, 398, 'thief-']],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.choice('左舷の救命艇から警官の目を引こう。', [['白い手袋を振る']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.move(560, {
+    move: [['cop', 313, 357]],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.say('', '警部！ シルクが左舷から逃げます！', {talk: false, focus: 'wide'});
+  s.say('牛込', 'そいつは替え玉だ！ わしが本物を乗せたんだぞ！', {talk: true, focus: 'wide'});
+  s.move(560, {
+    move: [
+      ['H', 198, 398, 'H'],
+      ['thief', 1030, 361]
+    ],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.choice('七人の拍手', [['変装を解く', null, null]]);
+  s.say('', '牛込が胸を張って一礼する。その背後で青い警察艇が離れた。', {talk: false, focus: 'wide'});
+  s.say('牛込', '……おい。誰が出せって言った？', {talk: true, focus: 'wide'});
+  s.say('', '操縦席に千景。', {talk: false, focus: 'wide'});
+  s.say('健', '悪いな警部、今度は俺が盗まれちまった！', {talk: true, focus: 'wide'});
+  s.say('牛込', 'わしの船ごと持ってく奴があるかあああ！', {talk: true, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 17.16 神谷 千景　３号棟・和室
+Scenario.define({
+  person: 17,
+  chapter: 16,
+  title: '３号棟・和室',
+  loc: '３号棟　和室',
+  map: 'm3',
+  actors: 'H,292,369 F-,668,362 gem,480,354,67 o21,386,411,81',
+  cue: ['調べる', '手袋の飾りの裏に刻印がない'],
+  stage: '17.16',
+  history: {removed: [3, 11, 14], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', 'ひなた湯前で牛込が待っている。', {talk: false, focus: 'wide'});
+  s.say('', '船は夜明けに返してあった。燃料も満タンでな。ところであの三百億の石、裏に何て彫ってあったと思う？', {talk: false, focus: 'wide'});
+  s.say('悠介', '……神谷一座？', {talk: true, focus: 'lead'});
+  s.say('牛込', 'なんで知っとる！', {talk: true, focus: 'wide'});
+  s.say('', 'そこへ番台から「さっきの浴衣の人、裏から出たよ！」。', {talk: false, focus: 'wide'});
+  s.say('', '持ち物の「白い手袋」を調べる。', {talk: false, focus: 'wide'});
+  s.say('', '青い飾りの裏に刻印がない。', {talk: false, focus: 'wide'});
+  s.say('', '３号棟で千景に返すと、千景「だめよ、ちゃんとお貸ししたものを返してくれなきゃ」。', {talk: false, focus: 'wide'});
+  s.say('悠介', '……ご主人が取り替えたんですよね？', {talk: true, focus: 'lead'});
+  s.say('千景', 'ええ。よくあんな大勢の前でやるわよねえ', {talk: true, focus: 'partner'});
+  s.say('', '顔絵は笑っている。', {talk: false, focus: 'wide'});
+  s.choice('手袋の飾りの裏に刻印がない', [['調べる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.say('', '千景が青い石を外す。', {talk: false, focus: 'wide'});
+  s.say('', '「これ、主人から」。', {talk: false, focus: 'wide'});
+  s.say('', '封筒には次の予告状。', {talk: false, focus: 'wide'});
+  s.say('', '「来週の土曜日、午後七時から二時間、あなたを頂戴する」。', {talk: false, focus: 'wide'});
+  s.say('', '裏は千景の字。', {talk: false, focus: 'wide'});
+  s.say('', 'うちですき焼き。お箸、三人分でいい？', {talk: false, focus: 'wide'});
+  s.say('', '「三人分」なら夫婦と助手で乾杯。', {talk: false, focus: 'wide'});
+  s.say('', '「四人分」なら鍋の向こうで健と牛込が並んでいる。', {talk: false, focus: 'wide'});
+  s.say('', '二人の手首はまた手錠でつながっている。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 17.17 神谷 千景　二人で過ごす
+Scenario.define({
+  person: 17,
+  chapter: 17,
+  title: '二人で過ごす',
+  loc: '稽古のあと',
+  map: 'm46',
+  actors: 'H,386,411 F-,480,354 ring,574,384,51',
+  date: [
+    '指輪はそのままで。……千景さんが好きです',
+    '「手品師より私を驚かせてどうするの」千景はあなたの手の中に小さな薔薇を出した。',
+    '悠介が客役になり、千景の新しい芸で毎回同じところに驚く。'
+  ],
+  stage: '17.17',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('千景', '指輪を消す手品、見る？', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['指輪はそのままで。……千景さんが好きです', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「手品師より私を驚かせてどうするの」千景はあなたの手の中に小さな薔薇を出した。', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '悠介が客役になり、千景の新しい芸で毎回同じところに驚く。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

@@ -10,7 +10,7 @@ const origin='http://localhost:8173';
     const p=await browser.newPage(),errors=[];
     p.on('pageerror',e=>errors.push(e.message));
     await p.route('**/*',route=>{
-      const u=new URL(route.request().url()),file=path.resolve(root,'.'+u.pathname);
+      const u=new URL(route.request().url()),file=path.resolve(root,'.'+decodeURIComponent(u.pathname));
       if(u.origin!==origin||!file.startsWith(root+path.sep)||!fs.existsSync(file))return route.abort();
       return route.fulfill({path:file});
     });

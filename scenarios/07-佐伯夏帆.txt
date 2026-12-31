@@ -1,0 +1,350 @@
+// @heroine
+{
+  "person": 7,
+  "book": {
+    "title": "十一時一分が来ない",
+    "entry": {
+      "departure": 660
+    },
+    "request": {
+      "target": "alien",
+      "quest": "消えた水音",
+      "ask": "噴水の音を録音してラジオに送るの。あの円盤、ずっと電子音を鳴らしてて。ちょっと止めてきてくれない？",
+      "thanks": "きれいに録れた！　最後、あなたのくしゃみまで入っちゃったけど。",
+      "date": "「放送用は編集したよ。私のテープには、あなたの声を残しておきたいんだ」",
+      "answer": "今ここで好きって録ろうか",
+      "end": "赤い録音ランプが灯る。「先に私が言ってもいい？」"
+    },
+    "home": {
+      "craft": 2,
+      "object": "取材用のカセット",
+      "work": "録音を編集",
+      "result": "ラベルに「ひなたの音・第二集」と書かれている。",
+      "dish": "チーズオムレツ",
+      "wake": 625,
+      "morning": 815,
+      "noon": 1105,
+      "afternoon": 1440,
+      "evening": 1715,
+      "sleep": 2310,
+      "am": 2,
+      "pm": "hall",
+      "amText": "鳥の声を録音",
+      "pmText": "放送の打合せ",
+      "workLine": "この音、何だと思う？　氷を入れた麦茶。マイクをコップに寄せると、まるで流氷よ。"
+    }
+  },
+  "settings": {
+    "messages": {
+      "trials": {
+        "breaker": {
+          "msg": "夏帆が自分の輪を外した。切ってから輪を掛ける。",
+          "msg2": "黒い電源線が暗くなった。夏帆の輪は手元にある。",
+          "msg3": "本線なし・予備切れ。赤いマイク線が抜け、夏帆が階段の下に戻った。",
+          "msg4": "本線　",
+          "msg5": "切",
+          "msg6": "入",
+          "msg7": "予備　",
+          "msg8": "残りわずか",
+          "msg9": "記憶保持　",
+          "msg10": "遮断器",
+          "msg11": "手元",
+          "move": "遮断器を切る",
+          "act": "夏帆の輪を掛ける",
+          "next": "「入」が記録された。時報で同じ一分に戻った。",
+          "act2": "時報を待つ",
+          "next2": "遮断器が上がった。時報の前に輪を掛けよう。",
+          "act3": "本線を確認"
+        },
+        "draw": {
+          "text4": "放送車　遮断器",
+          "text5": "本線なし・予備切れ",
+          "text6": "本線なし",
+          "text7": "給電中"
+        }
+      }
+    }
+  }
+}
+
+// @scene 07.01 佐伯 夏帆　地下・見学通路
+Scenario.define({
+  person: 7,
+  chapter: 1,
+  title: '地下・見学通路',
+  loc: '地下　見学通路',
+  map: 'm19',
+  actors: 'tech,757,347,109 H,336,373 F-,517,375 tag,507,186~１１：００',
+  cue: ['手を出す', '時空警察の手錠を二人で分ける'],
+  stage: '7.1',
+  history: {
+    removed: [2, 4, 6, 14, 22],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '夏帆に話しかける。', {talk: false, focus: 'wide'});
+  s.say('夏帆', '佐伯恭平を見ませんでしたか', {talk: true, focus: 'partner'});
+  s.say('悠介', 'ご主人ですか', {talk: true, focus: 'lead'});
+  s.say('夏帆', 'はい。逮捕しに来ました', {talk: true, focus: 'partner'});
+  s.say('', '恭平が子供を肩車している。', {talk: false, focus: 'wide'});
+  s.say('', '余白に「渉とパパ」。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が中継車の行き先を調べようとすると、館内放送が割り込む。', {talk: false, focus: 'wide'});
+  s.say('恭平の声', '十一時一分に、この団地は十一時に戻る。身代金の振込先は前と同じだ', {talk: true, focus: 'wide'});
+  s.say('', '作業員が「またこのマイク、切れてるよ」と言って赤いケーブルを抜く。', {talk: false, focus: 'wide'});
+  s.say('夏帆', 'あの人を止めたい。地下の配線を一緒に調べて。これを着ければ、次の一分にも覚えていられるから', {talk: true, focus: 'partner'});
+  s.choice('時空警察の手錠を二人で分ける', [['手を出す']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '悠介と夏帆の輪に「記憶を保持」。', {talk: false, focus: 'wide'});
+  s.say('', '時報。', {talk: false, focus: 'wide'});
+  s.say('', '最初と同じ位置の時計と配線盤に戻る。', {talk: false, focus: 'wide'});
+  s.say('', '11:01の末尾の１が０に替わる。', {talk: false, focus: 'wide'});
+  s.say('', '抜けたケーブルが元に戻り、作業員も同じ言葉で同じ線を抜く。', {talk: false, focus: 'wide'});
+  s.say('悠介', '……それ、さっきも', {talk: true, focus: 'lead'});
+  s.say('作業員', '今来たところだけど？', {
+    talk: true,
+    focus: 'wide',
+    direction: {bubble: ['tech', 'question']}
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 07.02 佐伯 夏帆　噴水の裏・中継車
+Scenario.define({
+  person: 7,
+  chapter: 2,
+  title: '噴水の裏・中継車',
+  loc: '噴水の裏　中継車',
+  map: 'plaza',
+  actors: 'van,672,340,177 H,213,386 F,365,389 guy,491,377,109',
+  stage: '7.2',
+  history: {removed: [1, 15, 19], dropped: []},
+  staging: {enter: {guy: [683, 351]}}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {move: [['guy', null]]}
+  });
+  s.say('夏帆', '輪を掛けたものだけ、さっきの続きから動けます。人は元の場所に戻っても覚えてる。機械は動かしたまま', {talk: true, focus: 'partner'});
+  s.say('', '作業員に中継車の場所を尋ねる。', {talk: false, focus: 'wide'});
+  s.say('作業員', '噴水の裏。今朝は地下から線を引いてったよ', {talk: true, focus: 'wide'});
+  s.say('', '東階段を上がる。', {talk: false, focus: 'wide'});
+  s.say('', '中継車の側扉を開く。', {talk: false, focus: 'wide'});
+  s.say('', '運転席に恭平本人。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['guy', 703, 290, 'guy', 109]]}
+  });
+  s.say('夏帆', '佐伯恭平、時間封鎖の現行犯で逮捕します', {talk: true, focus: 'partner'});
+  s.say('', '夏帆が恭平を車から降ろして後ろ手に縛る。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['guy', 507, 383]]}
+  });
+  s.say('恭平', '悪いけど、逮捕はさっきもされたよ。俺の時計、そっちのと同じでね', {talk: true, focus: 'wide'});
+  s.choice('ハンドルの下', [['給電元を確認する', null, null]]);
+  s.say('', '地下から給電中。', {talk: false, focus: 'wide'});
+  s.move(680, {sound: 'bell'});
+  s.say('', '恭平が運転席に戻った。内側から鍵を落とす音。', {talk: false, focus: 'wide'});
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['guy', 703, 290]],
+    flash: false
+  });
+  s.move(520, {place: '地下　無線', sound: 'snap'});
+  s.say('恭平', '三度目は、ドア開けてやらないよ', {talk: true, focus: 'wide'});
+  s.say('夏帆', 'もう一時間、あの人を追ってる。車から降ろせたのは、これで二回目', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 07.03 佐伯 夏帆　地下・分電盤
+Scenario.define({
+  person: 7,
+  chapter: 3,
+  title: '地下・分電盤',
+  loc: '地下　分電盤',
+  map: 'm19',
+  actors: 'F,268,372 H+,438,376 panel,504,179~放送車　予備電源/次の時報まで',
+  cue: ['時報まで見る', '放送車の予備電源が減っていく。'],
+  stage: '7.3',
+  history: {removed: [10, 12], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '作業員が抜いた赤いマイク線の隣に太い黒の電源線がある。', {talk: false, focus: 'wide'});
+  s.say('', '黒い線をたどると「放送車」の札。', {talk: false, focus: 'wide'});
+  s.say('', '調べると遮断器を切れる。', {talk: false, focus: 'wide'});
+  s.say('恭平', '夏帆、地下からここまで、走って何秒かかる？', {talk: true, focus: 'wide'});
+  s.say('', '予備電源・次の時報まで。時報の直後に本線から再充電。', {talk: false, focus: 'wide'});
+  s.move(510, {focus: 'panel', zoom: 1.36});
+  s.choice('放送車の予備電源が減っていく。', [['時報まで見る']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.say('', '予備が０になり、巻き戻った瞬間に本線が「給電中」、予備が「満充電」に替わる。', {talk: false, focus: 'wide'});
+  s.say('夏帆', '予備が切れるちょうどそのときに、地下のスイッチが入っちゃう', {talk: true, focus: 'partner'});
+  s.say('悠介', 'じゃあ、切ったまま次の一分まで待てれば', {talk: true, focus: 'lead'});
+  s.say('', '輪は二つ。', {talk: false, focus: 'wide'});
+  s.say('', '片方を外した人は次の周にこの相談をしたことも忘れる。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 07.04 佐伯 夏帆　地下・放送車専用の分電盤
+Scenario.define({
+  person: 7,
+  chapter: 4,
+  title: '地下・放送車専用の分電盤',
+  loc: '地下　放送車専用の分電盤',
+  map: 'm19.d',
+  actors: 'H+,371,376 F,194,351',
+  cue: ['確認', '時報のあとも遮断器が切れている'],
+  game: 'trial',
+  trial: 'breaker',
+  stage: '7.4',
+  history: {removed: [3, 8, 10], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '分電盤へ戻ると、無線から恭平の声。', {talk: false, focus: 'wide'});
+  s.say('', '渉から伝言。十二時に迎えに来るのはどっちだってさ', {talk: false, focus: 'wide'});
+  s.say('夏帆', 'わざわざ渉だけ、外に出したね。……最初の町のときも？', {talk: true, focus: 'partner'});
+  s.say('恭平', '最初のときは、お前も渉も温泉にやったよ。二度目の金で、三人で海へ行った。楽しかったろ？', {talk: true, focus: 'wide'});
+  s.say('夏帆', '……あれは、あなたのボーナスで', {talk: true, focus: 'partner'});
+  s.choice('無線機', [['送信を切る', null, null]]);
+  s.say('悠介', '僕の輪、外しますか', {talk: true, focus: 'lead'});
+  s.say('夏帆', '私、今、あの人に言い訳してた。……今の話、覚えてて。次の私に、ちゃんと話してくれますか', {talk: true, focus: 'partner'});
+  s.task('trial', {
+    trial: 'breaker',
+    id: '7.4.breaker',
+    battleTrial: false
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '夏帆は階段の下で手帳を開いた。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 07.05 佐伯 夏帆　中継車・側扉
+Scenario.define({
+  person: 7,
+  chapter: 5,
+  title: '中継車・側扉',
+  loc: '中継車　側扉',
+  map: 'm37',
+  actors: 'P,257,384,127 B,130,342,111 guy,679,376,145 o15*,565,339,83',
+  cue: ['!佐伯恭平/八秒戻す', '携帯送信機'],
+  game: 'trial',
+  trial: 'rewind',
+  stage: '7.5',
+  history: {
+    removed: [1, 10, 12, 14, 21],
+    dropped: [15]
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('夏帆', '佐伯恭平を見ませんでしたか', {talk: true, focus: 'partner'});
+  s.choice('夏帆にどう伝える？', [
+    ['噴水の裏にいます', null, 'fountain'],
+    ['旅行のお金の話からします']
+  ]);
+  s.jump('fountainYes', 'fountain');
+  s.say('', '階段の下で足を止め、夏帆に向き直る。', {talk: false, focus: 'wide'});
+  s.jump('fountainEnd');
+  s.label('fountainYes');
+  s.say('', '二人で噴水の裏へ走りながら、悠介が話す。', {talk: false, focus: 'wide'});
+  s.label('fountainEnd');
+  s.say('悠介', '二度目の身代金で、三人で海に行ったって。ご主人が無線でそう言いました', {talk: true, focus: 'lead'});
+  s.say('夏帆', '私、それを聞いて、どうしたんですか', {talk: true, focus: 'partner'});
+  s.say('悠介', '僕に、もう一度話してくれって', {talk: true, focus: 'lead'});
+  s.choice('中継車の前に着いた。', [['側扉を調べる']]);
+  s.say('', '停電で電気錠が外れている。', {talk: false, focus: 'wide'});
+  s.battle({
+    id: '7.5.rewind',
+    foes: [['guy', '佐伯恭平']],
+    objective: '携帯送信機',
+    flags: {rewinds: 1}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('夏帆', '今までにも、私、あなたのこと捕まえた？', {talk: true, focus: 'partner'});
+  s.say('恭平', '二回', {talk: true, focus: 'wide'});
+  s.say('夏帆', 'じゃ、三度目ね', {talk: true, focus: 'partner'});
+  s.say('', '夏帆が恭平を拘束して応援を呼ぶ。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が自分の輪を返す。', {talk: false, focus: 'wide'});
+  s.say('', '地下の輪は装置の押収後に夏帆が回収する。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 07.06 佐伯 夏帆　噴水広場・１２時６分
+Scenario.define({
+  person: 7,
+  chapter: 6,
+  title: '噴水広場・１２時６分',
+  loc: '噴水広場　１２時６分',
+  map: 'plaza',
+  actors: 'F-,586,392 H,402,406 tag,469,160~渉　留守電１件',
+  stage: '7.6',
+  history: {removed: [11], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '階段下に戻って作業員に話す。', {talk: false, focus: 'wide'});
+  s.say('', '「やっと新しいケーブルに替えられたよ。これでしゃべれるな」。', {talk: false, focus: 'wide'});
+  s.choice('噴水広場　11:01', [['夏帆の携帯と並べる', null, null]]);
+  s.choice('団地の外　12:06', [['広場の時計を見る', null, null]]);
+  s.move(770, {place: '噴水広場　12:06', sound: 'bell'});
+  s.choice('留守番電話　12:00', [['ここで聞く', null, null]]);
+  s.say('', '携帯に十二時ちょうどの留守電が一件。', {talk: false, focus: 'wide'});
+  s.say('', '洗面器をたたく音。', {talk: false, focus: 'wide'});
+  s.say('', 'パパ、ママ、ぼくね、もうじいちゃんちでおひるたべたから。いそがなくてもいいよ', {talk: false, focus: 'wide'});
+  s.choice('渉の声が途切れた。', [['録音を保存する', null, 'voiceSaved']]);
+  s.say('夏帆', '……この子の十二時は、一回しかなかったね', {talk: true, focus: 'partner'});
+  s.say('', '祖父宅へ電話を掛け直す。', {talk: false, focus: 'wide'});
+  s.say('夏帆', '今から私が迎えに行く。お父さんのことも、着いたらちゃんと話すね', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 07.07 佐伯 夏帆　二人で過ごす
+Scenario.define({
+  person: 7,
+  chapter: 7,
+  title: '二人で過ごす',
+  loc: '放送室',
+  map: 't1',
+  actors: 'H,310,371 F-,586,386 o6,472,352,75 orb,495,292',
+  date: [
+    '今ここで好きって録ろうか',
+    '赤い録音ランプが灯る。「先に私が言ってもいい？」',
+    '団地の音の地図を親子と作る。あなたのくしゃみは本人の希望で猫の欄へ。'
+  ],
+  stage: '7.7',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('夏帆', '放送用は編集したよ。私のテープには、あなたの声を残しておきたいんだ', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['今ここで好きって録ろうか', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '赤い録音ランプが灯る。「先に私が言ってもいい？」', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '団地の音の地図を親子と作る。あなたのくしゃみは本人の希望で猫の欄へ。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

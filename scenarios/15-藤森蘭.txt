@@ -1,0 +1,541 @@
+// @heroine
+{
+  "person": 15,
+  "book": {
+    "title": "本日限りの現役復帰",
+    "entry": {
+      "departure": 780,
+      "fusion": true,
+      "requiresPartner": true,
+      "ability": "透明化・変装"
+    },
+    "request": {
+      "target": "bike",
+      "quest": "青いベル",
+      "ask": "駐輪場で青いベルを取り落としたの。赤い自転車の足元、探してきてくれない？",
+      "thanks": "鳴る、鳴る！　これね、自転車を買ってくれた祖父の形見なの。",
+      "date": "「一回鳴らしたら、こんにちは。二回で、また明日。三回はね……」蘭が黙ってベルを差し出す。",
+      "answer": "三回鳴らす",
+      "end": "「私も同じ気持ち」澄んだ音が、もう三度響いた。"
+    },
+    "home": {
+      "craft": 6,
+      "object": "真鍮のベル",
+      "work": "ベルを磨く",
+      "result": "ベルに窓辺の景色がくっきり映る。",
+      "dish": "豚汁と麦飯",
+      "wake": 635,
+      "morning": 940,
+      "noon": 1135,
+      "afternoon": 1405,
+      "evening": 1640,
+      "sleep": 2225,
+      "am": "hall",
+      "pm": 6,
+      "amText": "修理の相談会",
+      "pmText": "自転車の試乗",
+      "workLine": "ベルの中に、小さな小石が入ってたの。それを取ったら、昔の音が戻ったわ。"
+    },
+    "find": "車輪のそばに青いベルが落ちていた。いい音がする。"
+  },
+  "settings": {
+    "messages": {
+      "games": {
+        "broadcast": {
+          "turns": "放送室",
+          "turns2": "声明を読む",
+          "turns3": "回答期限を読む",
+          "turns4": "蘭　装甲兵が無線を取った",
+          "turns5": "体当たり",
+          "turns6": "持ち上げる",
+          "turns7": "釈放要求を読む",
+          "turns8": "中継を切る",
+          "turns9": "蘭　無線の応答が途絶えた。奥に二十人",
+          "turns10": "パネルに接近",
+          "turns11": "階段へ戻る",
+          "turns12": "蘭　閉じた展示パネル",
+          "turns13": "蘭　非常階段に救護員がいる",
+          "turns14": "二十人を誘導",
+          "turns15": "蘭「もう少しだけ、延ばして！」　悠介「……要求は、次の通りであります」",
+          "turns16": "同じ行を読み直す",
+          "turns17": "蘭　車いすが通れない",
+          "turns18": "展示台を動かす",
+          "turns19": "パネルを戻す",
+          "turns20": "蘭　通路がつながった",
+          "turns21": "残り二十人を誘導",
+          "text": "放送室　悠介",
+          "text2": "十二階・蘭",
+          "ask": "悠介　放送中",
+          "ask2": "蘭　十二階",
+          "ask3": "保護　",
+          "ask4": "原稿　残り ",
+          "ask5": "枚",
+          "ask6": "電池　■■■",
+          "ask7": "電池　■",
+          "miss": "避難が止まった。"
+        }
+      },
+      "trials": {
+        "minister": {
+          "msg": "悠介からの連絡「最上階のメイク室に大臣がいます」",
+          "msg2": "蘭",
+          "msg3": "保護 40 / 43",
+          "move": "控室へ向かう",
+          "hint": "階段を下りる",
+          "hint2": "メイク室は最上階だ。",
+          "msg4": "メイク室の前に見張りがいる。",
+          "msg5": "鍵がかかっている。中に大臣がいるはずだ。",
+          "msg6": "最上階・メイク室",
+          "act": "戸越しに呼ぶ"
+        },
+        "studio": {
+          "orders": "放送室の防音扉を開ける。",
+          "orders2": "非常用電源を使う",
+          "orders3": "扉を引く",
+          "orders4": "モーターが止まっている。非常用電源は一度だけ使える。",
+          "orders5": "蘭「用務員さん、まだいます？」　悠介「……います」",
+          "orders6": "スーツを脱ぐ",
+          "orders7": "スーツで進む",
+          "orders8": "倒れた椅子が引っかかって通れない。",
+          "orders9": "蘭を操作して、捕まっている悠介のところへ。",
+          "orders10": "椅子の脇を通る",
+          "orders11": "正面へ出る",
+          "orders12": "隊長が正面を塞いでいる。",
+          "orders13": "悠介の手首が縛られている。",
+          "orders14": "拘束を外す",
+          "orders15": "電源を探す",
+          "orders16": "先に用務員さんを助けよう。",
+          "orders17": "隊長が二台目の機体を動かした。悠介で映像卓を調べる。",
+          "orders18": "背面カメラ",
+          "orders19": "正面カメラ",
+          "orders20": "盾で機体が見えない。もう一台の映像を見よう。",
+          "orders21": "蘭「同じ型だ。あれ、こっちに借りよう」",
+          "orders22": "透明化して背面へ",
+          "orders23": "正面から攻撃",
+          "orders24": "打撃は盾で止まった。赤い電源は背中だ。",
+          "orders25": "悠介は隊長の背後に回った。",
+          "orders26": "予備電源を外す",
+          "orders27": "盾を引く",
+          "orders28": "盾は内側から固定されている。",
+          "orders29": "予備電源を手に入れた。透明化が解けた。",
+          "orders30": "蘭の機体へ運ぶ",
+          "orders31": "映像卓へ戻る",
+          "orders32": "取り付けるのは蘭の機体だ。",
+          "msg": "蘭",
+          "msg2": "保護 41 / 43",
+          "msg3": "非常用電源 ",
+          "text": "背面カメラ　／　赤い予備電源"
+        },
+        "captain": {
+          "msg": "蘭の機体は停止中。取り外した予備電源を持っている。",
+          "msg2": "予備電源 × 1",
+          "msg3": "盾　健在",
+          "act": "取り付ける",
+          "hint": "起動を試す",
+          "hint2": "電力がない。赤いソケットが空だ。",
+          "msg4": "蘭「動いた！　盾は私に任せて！」",
+          "msg5": "蘭",
+          "msg6": "起動完了",
+          "act2": "蘭に合図する",
+          "msg7": "隊長の機体が止まった。突入班が到着する。",
+          "msg8": "保護 43 / 43",
+          "act3": "二人で脱出"
+        }
+      }
+    },
+    "records": {
+      "ministerSafe": {
+        "set": {
+          "saved": 41
+        }
+      }
+    }
+  }
+}
+
+// @scene 15.01 藤森 蘭　合同ビル・１２階
+Scenario.define({
+  person: 15,
+  chapter: 1,
+  title: '合同ビル・１２階',
+  loc: '合同ビル　１２階',
+  map: 'm27',
+  actors: 'F,198,398 H,386,411 nurse,574,384,104 o21,480,354,73 panel,480,154~出展者　２名/入場受付',
+  cue: ['受け取る', '展示用の車いすを実演台へ運ぶ'],
+  stage: '15.1',
+  history: {removed: [9, 13], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '澪から預かった出展票を旧水路の係員に見せて隣のビルへ通る。', {talk: false, focus: 'wide'});
+  s.say('', '蘭が展示用の車いすを押し、悠介はひなた湯が出す入浴用の椅子を台車で運ぶ。', {talk: false, focus: 'wide'});
+  s.say('', '合同展示の札は「ひなた湯・藤森輪業」。', {talk: false, focus: 'wide'});
+  s.say('', '搬入用エレベーターで十二階へ。受付が出展者二人の札を渡す。', {talk: false, focus: 'wide'});
+  s.choice('受付の表示に人数が出ている。', [['入場者数を確認', null, null]]);
+  s.say('', '来場者・出展者・係員 43名', {talk: false, focus: 'wide'});
+  s.say('', '隣の展示台に古い人型の機械。', {talk: false, focus: 'wide'});
+  s.say('', '「災害救助用 動作展示あり」。', {talk: false, focus: 'wide'});
+  s.say('蘭', 'まだ使ってたんだ、これ', {talk: true, focus: 'partner'});
+  s.say('', '隣には「２号機」の札。', {talk: false, focus: 'wide'});
+  s.say('', '台座は空だ。', {talk: false, focus: 'wide'});
+  s.choice('展示用の車いすを実演台へ運ぶ', [['受け取る']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '実演台に椅子を置く。', {talk: false, focus: 'wide'});
+  s.say('', '蘭と二人で空の台車を返しに裏へ回る。', {talk: false, focus: 'wide'});
+  s.say('', '大臣のあいさつが始まったところで館内放送。', {talk: false, focus: 'wide'});
+  s.say('', '「このビルは我々が占拠した」。', {talk: false, focus: 'wide'});
+  s.say('', '武装した男が大臣を連れ去る。', {talk: false, focus: 'wide'});
+  s.say('', '残る人は中央の会場に集められる。', {talk: false, focus: 'wide'});
+  s.say('', '搬入口が閉まり、蘭と悠介は裏に取り残される。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 15.02 藤森 蘭　搬入口の裏
+Scenario.define({
+  person: 15,
+  chapter: 2,
+  title: '搬入口の裏',
+  loc: '搬入口の裏',
+  map: 'm1',
+  actors: 'F-,386,411 H,198,398 robot,668,362,154',
+  stage: '15.2',
+  history: {removed: [2], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '仕事用携帯が震える。', {talk: false, focus: 'wide'});
+  s.say('蘭', 'お電話ありがとうございます。藤森輪業です', {talk: true, focus: 'partner'});
+  s.say('電話の声', '……蘭。すまん、一日だけ戻ってくれ', {talk: true, focus: 'wide'});
+  s.say('蘭', '何人？', {talk: true, focus: 'partner'});
+  s.say('電話の声', '今、数えた。君を入れて四十三人、人質になってる', {talk: true, focus: 'wide'});
+  s.say('蘭', '榊さん、大臣は？', {talk: true, focus: 'partner'});
+  s.say('榊', '大臣を最上階に連れてった。入口は押さえられた。そっちにある君の機体、動かせるか', {talk: true, focus: 'wide'});
+  s.say('', '蘭「展示用に中身、抜いてないでしょうね」「午後二時から実演の予定だった。', {talk: false, focus: 'wide'});
+  s.say('', 'もう一台は犯人に持っていかれた」。', {talk: false, focus: 'wide'});
+  s.say('', '引き受けた蘭が通話を切る。', {talk: false, focus: 'wide'});
+  s.say('蘭', '私、結婚する前は政府の仕事で、あれ着てたんです。隣の控室に隠れてて。助けが来たら一緒に出て', {talk: true, focus: 'partner'});
+  s.say('', '悠介が控室の扉を開けると、見張りが一人、こちらへ来る。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 15.03 藤森 蘭　展示場・実演台
+Scenario.define({
+  person: 15,
+  chapter: 3,
+  title: '展示場・実演台',
+  loc: '展示場　実演台',
+  map: 'm54',
+  actors: 'H?,480,354 F,198,398 swat,574,384,111 robot,762,397,157 pin,668,204',
+  cue: ['透明化', '見張りの後ろを抜けて蘭を通す'],
+  stage: '15.3',
+  history: {
+    removed: [3, 6, 10, 23, 25],
+    dropped: []
+  },
+  staging: {lanes: {swat: -181}}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '見張りが控室をのぞいて「誰もいない」と通り過ぎる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {move: [['swat', 1040, 402]]}
+  });
+  s.say('', '展示台の仕切りを開け、裏で待つ蘭に声を掛ける。', {talk: false, focus: 'wide'});
+  s.choice('見張りの後ろを抜けて蘭を通す', [['透明化']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['H', 647, 293, 'H?'], ['F', 520, 341]],
+    flash: false
+  });
+  s.say('蘭', '用務員さん、どこ？', {
+    talk: true,
+    focus: 'partner',
+    direction: {bubble: ['F', 'sweat']}
+  });
+  s.say('', '実演台の裏で透明化を解く。', {talk: false, focus: 'wide'});
+  s.say('蘭', '……あんたも、どっかの所属？', {talk: true, focus: 'partner'});
+  s.say('悠介', 'ひなた湯です', {talk: true, focus: 'lead'});
+  s.say('', '蘭が機体に乗り込む。', {talk: false, focus: 'wide'});
+  s.say('', '展示台の機体が消え、蘭が装甲姿に替わる。', {talk: false, focus: 'wide'});
+  s.say('', '電池は展示用の短時間分。', {talk: false, focus: 'wide'});
+  s.say('', '機体の背中に赤い予備電源が一つ。', {talk: false, focus: 'wide'});
+  s.choice('蘭が控室のモニターを指した。', [['監視卓を調べる', null, null]]);
+  s.say('', '「十二階 人質四十人」。', {talk: false, focus: 'wide'});
+  s.say('', '最上階の映像には別に大臣一人。', {talk: false, focus: 'wide'});
+  s.choice('控室のモニター', [['十二階の会場に切り替える', null, null]]);
+  s.move(420, {sound: 'snap'});
+  s.say('見張りの無線', '放送中は監視卓の画面も中継に切り替わる。会場の監視はお前たちに任せる', {talk: true, focus: 'wide'});
+  s.say('犯人', '一人でも会場を出したら、この男を撃つ', {talk: true, focus: 'wide'});
+  s.say('蘭', 'こっちを助けた瞬間に、上で一人死ぬね', {talk: true, focus: 'partner'});
+  s.say('悠介', '姿だけなら、大臣の代わりができます。僕が行ってみます', {talk: true, focus: 'lead'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 15.04 藤森 蘭　最上階の控室
+Scenario.define({
+  person: 15,
+  chapter: 4,
+  title: '最上階の控室',
+  loc: '最上階の控室',
+  map: 'm47',
+  actors: 'H,292,369 gov,668,362,114 mirror,476,338 gov,480,354,105',
+  cue: ['変装する', '大臣の代わりに放送室へ入る'],
+  stage: '15.4',
+  history: {removed: [12], dropped: []},
+  staging: {lanes: {H: -174}}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '蘭は十二階で待機。', {talk: false, focus: 'wide'});
+  s.say('', '踊り場で「透明化」。', {talk: false, focus: 'wide'});
+  s.say('', '見張りの背後から放送の控室へ入る。', {talk: false, focus: 'wide'});
+  s.say('犯人', '原稿を読んでおけ。三分で呼びに来る', {talk: true, focus: 'wide'});
+  s.say('', '部屋に大臣と声明文の封筒を残し、廊下へ出る。', {talk: false, focus: 'wide'});
+  s.say('', '中で姿を戻す。', {talk: false, focus: 'wide'});
+  s.say('', '「驚かせてすみません。僕が代わりに出ます」。', {talk: false, focus: 'wide'});
+  s.say('', '驚く大臣の目の前で「変装」を使う。', {talk: false, focus: 'wide'});
+  s.say('', '同じ姿が二人並ぶ。', {talk: false, focus: 'wide'});
+  s.say('', '声まで同じなのを大臣が確かめる。', {talk: false, focus: 'wide'});
+  s.say('', '大臣「君、私が何を言うか分かるのかね」「いいえ。原稿、ありますか」。', {talk: false, focus: 'wide'});
+  s.choice('大臣の代わりに放送室へ入る', [['変装する']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [['H', 555, 371, 'gov', 112]],
+    flash: false
+  });
+  s.say('', '大臣を控室の奥にあるメイク室へ移す。', {talk: false, focus: 'wide'});
+  s.say('', '扉を調べて内側から鍵を掛けてもらう。', {talk: false, focus: 'wide'});
+  s.say('', '悠介から蘭に連絡。', {talk: false, focus: 'wide'});
+  s.say('', '「大臣はメイク室。今から映るほうは、僕です」。', {talk: false, focus: 'wide'});
+  s.say('', '原稿を持って出て、犯人に放送室へ連れられる。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 15.05 藤森 蘭　放送室・声明
+Scenario.define({
+  person: 15,
+  chapter: 5,
+  title: '放送室・声明',
+  loc: '放送室　声明',
+  map: 'm55',
+  actors: 'gov,386,411,111 swat,668,362 o21,480,354,74',
+  cue: ['読み直す', '同じ行をもう一度読み、蘭の時間を稼ぐ'],
+  game: 'broadcast',
+  stage: '15.5',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '中継開始。', {talk: false, focus: 'wide'});
+  s.say('', '悠介の手元には「声明」「服役中の首領の釈放要求」「回答期限」の三枚。', {talk: false, focus: 'wide'});
+  s.say('', 'モニターの中で蘭が合図した。', {talk: false, focus: 'wide'});
+  s.task('broadcast');
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('無線', '階段下で保護、四十', {talk: true, focus: 'wide'});
+  s.choice('三枚目の原稿', [['顔の高さまで上げる', null, null]]);
+  s.say('', '中継が切れ、モニターに無人の会場が戻った。', {talk: false, focus: 'wide'});
+  s.say('隊長', '下が空だ。約束どおり、こいつを撃て', {talk: true, focus: 'wide'});
+  s.choice('紙の陰で変装を解いた', [['原稿を下ろす', null, null]]);
+  s.say('隊長', '待て！ 大臣はどこだ！', {talk: true, focus: 'wide'});
+  s.say('', '部下が悠介の両手を縛った。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 15.06 藤森 蘭　救護員の前
+Scenario.define({
+  person: 15,
+  chapter: 6,
+  title: '救護員の前',
+  loc: '救護員の前',
+  map: 'm27',
+  actors: 'F,218,396 gov,1050,391,106 nurse,849,398,101',
+  cue: ['放送室へ戻る', '保護 41 / 43　非常用電源は、あと一回。'],
+  stage: '15.6',
+  history: {removed: [3, 20], dropped: []}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    direction: {move: [['nurse', 1040, 405]]}
+  });
+  s.say('', '犯人が本物の大臣を捜しに散る。', {talk: false, focus: 'wide'});
+  s.task('trial', {
+    trial: 'minister',
+    music: 'battle',
+    id: '15.6.minister',
+    battleTrial: true,
+    encounterSpec: {foes: [['swat','見張り']], solo: 14}
+  });
+  s.say('蘭', 'ひなた湯の用務員さんから頼まれました', {talk: true, focus: 'partner'});
+  s.say('', '大臣が鍵を開ける。', {
+    talk: false,
+    focus: 'wide',
+    direction: {
+      move: [['guard', null], ['gov', 609, 361]]
+    }
+  });
+  s.say('大臣', 'ひなた湯の、あの若い彼は？', {talk: true, focus: 'wide'});
+  s.say('蘭', '迎えに行くところです', {talk: true, focus: 'partner'});
+  s.choice('メイク室の扉が開いた。', [['大臣を階段へ送る']], {
+    direction: {move: [['nurse', 860, 405]]}
+  });
+  s.move(560, {
+    move: [['gov', 722, 390]],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.record('ministerSafe');
+  s.say('', '救護員から「保護四十一名」。', {talk: false, focus: 'wide'});
+  s.say('榊', '大臣を確保した。君も降りろ。残りはうちの突入班が引き継ぐ', {talk: true, focus: 'wide'});
+  s.say('', '大臣を送り出したところで通常電源が切れる。', {
+    talk: false,
+    focus: 'wide',
+    direction: {
+      move: [
+        ['nurse', 1030, 398],
+        ['gov', 1040, 384]
+      ]
+    }
+  });
+  s.say('', '非常用電源・残り一回', {talk: false, focus: 'wide'});
+  s.say('', '踊り場の受付表示 保護 41 / 43', {talk: false, focus: 'wide'});
+  s.say('蘭', '榊さん、最初に数えた四十三人、私を入れてだよね', {talk: true, focus: 'partner'});
+  s.say('榊', 'そうだ', {talk: true, focus: 'wide'});
+  s.say('蘭', '私が今そっち行ったら、ひとり上に残るよ', {talk: true, focus: 'partner'});
+  s.choice('蘭　非常階段の扉', [['放送室へ戻る', null, null]]);
+  s.choice('保護 41 / 43　非常用電源は、あと一回。', [['放送室へ戻る']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'wood',
+    flash: false
+  });
+  s.say('', '補助モーターが止まり、歩行速度が下がる。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 15.07 藤森 蘭　中継スタジオ
+Scenario.define({
+  person: 15,
+  chapter: 7,
+  title: '中継スタジオ',
+  loc: '中継スタジオ',
+  map: 'm55',
+  actors: 'F,161,354 H-,770,396 robot,1060,384,155 tv,-160,374,90,59',
+  cue: ['予備電源を外す', '透明化して隊長の機体の背面へ回る'],
+  game: 'trial',
+  trial: 'studio',
+  stage: '15.7',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '放送室の扉越しに隊長の声。', {talk: false, focus: 'wide'});
+  s.say('', 'こいつを連れて出る。機体を回せ', {talk: false, focus: 'wide'});
+  s.task('trial', {
+    trial: 'studio',
+    id: '15.7.studio',
+    battleTrial: false
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 15.08 藤森 蘭　放送室・再起動
+Scenario.define({
+  person: 15,
+  chapter: 8,
+  title: '放送室・再起動',
+  loc: '放送室　再起動',
+  map: 'm55.red',
+  actors: 'P,292,369,120 robot-,104,353,138 swat*,668,362,143',
+  cue: ['!占拠犯の隊長/盾で突進', '隊長'],
+  game: 'trial',
+  trial: 'captain',
+  stage: '15.8',
+  history: {removed: [], dropped: [2]}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.task('trial', {
+    trial: 'captain',
+    id: '15.8.captain',
+    battleTrial: true,
+    encounterSpec: {"foes":[["swat","占拠犯の隊長"]]}
+  });
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '蘭と悠介が非常階段を下りる。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 15.09 藤森 蘭　３号棟・修理工房
+Scenario.define({
+  person: 15,
+  chapter: 9,
+  title: '３号棟・修理工房',
+  loc: '３号棟　修理工房',
+  map: 't2',
+  actors: 'H,198,398 F,386,411 guy,574,384,104 o14,668,362,53',
+  stage: '15.9',
+  history: {removed: [5, 8, 11], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '悠介が受付前を通ると救護員「四十二！」。', {talk: false, focus: 'wide'});
+  s.say('', 'スーツを榊に返した蘭が続く。', {talk: false, focus: 'wide'});
+  s.say('', '「四十三、全員確認」。', {talk: false, focus: 'wide'});
+  s.say('榊', '明日からも……', {talk: true, focus: 'wide'});
+  s.say('蘭', '明日は店、うちの人が休みなんです。私が開けないと', {talk: true, focus: 'partner'});
+  s.say('', '「テレビで見たよ。あのえらい人、緊張してたねえ。原稿、同じところ二回読んでた」。', {talk: false, focus: 'wide'});
+  s.say('悠介', '……そうでしたか', {talk: true, focus: 'lead'});
+  s.say('篤', 'あのロボットみたいな人に、お礼は言えたのかい？', {talk: true, focus: 'wide'});
+  s.say('蘭', 'これから。ちょっとお茶のおかわり、お願い', {talk: true, focus: 'partner'});
+  s.say('', '篤が台所に消える。', {talk: false, focus: 'wide'});
+  s.say('蘭', 'あそこにいたのが私一人なら、大臣を取るか、四十人を取るか、どっちかだった。……', {talk: true, focus: 'partner'});
+  s.say('蘭', 'ありがとうございました、用務員さん', {talk: true, focus: 'partner'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 15.10 藤森 蘭　二人で過ごす
+Scenario.define({
+  person: 15,
+  chapter: 10,
+  title: '二人で過ごす',
+  loc: '仕事帰り',
+  map: 't2',
+  actors: 'H,386,411 F-,480,354 o14,574,384,49',
+  date: [
+    '三回鳴らす',
+    '「私も同じ気持ち」澄んだ音が、もう三度響いた。',
+    'ベルを二度鳴らし、明日の伴走を約束する。'
+  ],
+  stage: '15.10',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('蘭', '一回鳴らしたら、こんにちは。二回で、また明日。三回はね……', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['三回鳴らす', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「私も同じ気持ち」澄んだ音が、もう三度響いた。', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', 'ベルを二度鳴らし、明日の伴走を約束する。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

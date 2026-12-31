@@ -1,0 +1,310 @@
+// @heroine
+{
+  "person": 12,
+  "book": {
+    "title": "うちの母を演じている方へ",
+    "entry": {
+      "departure": 990
+    },
+    "request": {
+      "target": "bath",
+      "quest": "暖簾のほつれ",
+      "ask": "ひなた湯の赤い暖簾、風でほつれてない？　入口で糸の色を確かめてきて。私、縫いに行くから。",
+      "thanks": "朱色の糸ならちょうど持ってるよ。番台のおばちゃん、喜ぶなあ。",
+      "date": "紅子があなたの袖口を繕う。「これで帰せるんだけど……もう一か所くらい、ない？」",
+      "answer": "次は口実なしで会いたい",
+      "end": "「そう言ってくれるのを待ってた」紅子は針箱を閉じた。"
+    },
+    "home": {
+      "craft": 0,
+      "object": "朱色の糸巻き",
+      "work": "暖簾をかがる",
+      "result": "白い湯気の模様が朱色の布に浮かんでいる。",
+      "dish": "鶏そぼろご飯",
+      "wake": 645,
+      "morning": 825,
+      "noon": 1045,
+      "afternoon": 1350,
+      "evening": 1645,
+      "sleep": 2240,
+      "am": "desk",
+      "pm": 8,
+      "amText": "古着のお直し",
+      "pmText": "暖簾の採寸",
+      "workLine": "暖簾は裏からも人が見るでしょう。だから、玉結びは布の間に隠すの。"
+    },
+    "find": "暖簾の端から、朱色の糸が一本ほつれている。"
+  },
+  "settings": {
+    "layouts": {
+      "12-38": {
+        "n": 12,
+        "i": 38,
+        "head": "ひなた湯　待合",
+        "map": "new7",
+        "actors": "H,141,422,109 F-,815,426,110 D,302,415,108 W-,618,411,107",
+        "cue": "write"
+      },
+      "12-39": {
+        "n": 12,
+        "i": 39,
+        "head": "ひなた湯　待合",
+        "map": "new7",
+        "actors": "H,141,422,109 F-,815,426,110 D,311,415,108 W-,618,411,107",
+        "cue": "paper"
+      }
+    }
+  }
+}
+
+// @scene 12.01 真壁 紅子　ひなた湯・待合
+Scenario.define({
+  person: 12,
+  chapter: 1,
+  title: 'ひなた湯・待合',
+  loc: 'ひなた湯　待合',
+  map: 'lobby',
+  actors: 'F+,480,354 H,292,369 school,668,362,104 p1!,386,411,100 cloth,380,343',
+  cue: ['衣装箱を見る', '蓋から紅子と同じ柄の袖がのぞいている'],
+  stage: '12.1',
+  history: {removed: [3], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '待合の長椅子に千代、暖簾の前に紅子。', {talk: false, focus: 'wide'});
+  s.say('千代・手話', 'お母さんの役、いつまでですか', {talk: true, focus: 'wide'});
+  s.say('紅子', 'この子、私に……', {talk: true, focus: 'partner'});
+  s.say('', '通訳が途切れる。', {talk: false, focus: 'wide'});
+  s.say('', '千代が紙に「お母さんはまだ中にいる」と書く。', {talk: false, focus: 'wide'});
+  s.say('', '紅子は暖簾の前にいるのに、同じ柄の袖が蓋の隙間から出ている。', {talk: false, focus: 'wide'});
+  s.say('', '悠介が手を振ると、箱の腕も振り返す。', {talk: false, focus: 'wide'});
+  s.move(510, {focus: 'cloth', zoom: 1.36});
+  s.choice('蓋から紅子と同じ柄の袖がのぞいている', [['衣装箱を見る']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.say('', '紅子が蓋を押さえに来る。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 12.02 真壁 紅子　待合・小窓
+Scenario.define({
+  person: 12,
+  chapter: 2,
+  title: '待合・小窓',
+  loc: '待合　小窓',
+  map: 'lobby',
+  actors: 'H,386,411 F-,574,384 D,198,398 school,762,397,104 o21,480,354,66',
+  route: [
+    '衣装箱が集荷を待っている',
+    ['小窓に戻る', 4],
+    ['送り状を渡す', 3]
+  ],
+  stage: '12.2',
+  history: {removed: [1], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('純', '代役に着せるんです。一度やった芝居なら、そっくりやりますよ', {talk: true, focus: 'D'});
+  s.say('', '枠内に「再演」の札。', {talk: false, focus: 'wide'});
+  s.say('', '幼い千代と母が礼をし、母だけが右の袖に引っ込む。', {talk: false, focus: 'wide'});
+  s.say('', '今、私の名前、出た', {talk: false, focus: 'wide'});
+  s.choice('衣装箱が集荷を待っている', [['小窓に戻る', 4], ['送り状を渡す', 3]]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 12.03 真壁 紅子　管理室・次の帰省
+Scenario.define({
+  person: 12,
+  chapter: 3,
+  title: '管理室・次の帰省',
+  loc: '管理室　次の帰省',
+  map: 'desk',
+  actors: 'H+,480,354 card,480,154,338~今度はパパのいない日に帰ります',
+  cue: ['葉書を読む', '次の帰省日に衣装箱が戻る'],
+  stage: '12.3',
+  history: {removed: [6], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '巡業へ送ると窓も空になる。', {talk: false, focus: 'wide'});
+  s.say('', '千代は布を外し、鞄に入れて帰る。', {talk: false, focus: 'wide'});
+  s.say('', '管理室で葉書を読む。', {talk: false, focus: 'wide'});
+  s.say('', '「今度はパパのいない日に帰ります」。', {talk: false, focus: 'wide'});
+  s.say('', '次の帰省日に、返送された箱の横で千代に声を掛ける。', {talk: false, focus: 'wide'});
+  s.choice('次の帰省日に衣装箱が戻る', [['葉書を読む']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.say('', '千代が布を掛け直し、今度は自分で小窓を開ける。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 12.04 真壁 紅子　楽屋・再演
+Scenario.define({
+  person: 12,
+  chapter: 4,
+  title: '楽屋・再演',
+  loc: '楽屋　再演',
+  map: 'm47.past',
+  actors: 'W,668,362 lil,574,384,74 pic,599,264,156',
+  route: [
+    '純の椅子は紅子を向いている',
+    ['父の椅子を千代の方に向ける', 6],
+    ['紅子の訳を聞く', 5]
+  ],
+  stage: '12.4',
+  history: {removed: [], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '舞台中央にはもう人がいない。', {talk: false, focus: 'wide'});
+  s.say('', '窓の右端だけに袖が見えている。', {talk: false, focus: 'wide'});
+  s.choice('舞台袖が隠れている。', [['窓を右へずらす', null, null]]);
+  s.move(560, {
+    move: [
+      ['pic', 666, 264],
+      ['W_2', 771, 355, 'W-', 100]
+    ],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.choice('母と通訳の二人が枠に入った。', [['ここで止める', null, null]]);
+  s.say('亡母・手話', '毎晩、楽屋で泣いてるの。千代を降ろして', {talk: true, focus: 'wide'});
+  s.choice('千代がうなずいた。', [['窓を閉じる', null, null]], {direction: {pose: {W_2: 'nod'}}});
+  s.move(560, {
+    move: [['pic', null], ['W_2', null]],
+    focus: 'wide',
+    sound: 'wood'
+  });
+  s.say('純', '本人が辞めたいと言うまでは、って。あの時、紅子がそう訳してくれたんだ', {talk: true, focus: 'D'});
+  s.choice('純の椅子は紅子を向いている', [['父の椅子を千代の方に向ける', 6], ['紅子の訳を聞く', 5]]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 12.05 真壁 紅子　待合・小窓・紅子
+Scenario.define({
+  person: 12,
+  chapter: 5,
+  title: '待合・小窓・紅子',
+  loc: 'ひなた湯　待合',
+  map: 'new7',
+  actors: 'H,141,422,109 F-,815,426,110 D,302,415,108 W-,618,411,107',
+  route: -1,
+  layout: '12-38',
+  opening: {decor: ''},
+  stage: 'layout.12.5',
+  history: {removed: [1], dropped: []}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    decor: ''
+  });
+  s.say('紅子', '……娘をよろしく、と', {talk: true, focus: 'partner'});
+  s.move(740, {
+    move: [['W', 992, 415]],
+    lanes: {W: -124},
+    order: ['W']
+  });
+  s.choice('小窓', [['布をめくる']]);
+  s.say('', '縫い目があって開かない。', {talk: false, focus: 'wide'});
+  s.say('', '翌週、純が手話教室に持っていく絵には、あの時の母の手が描かれている。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 12.06 真壁 紅子　待合・机
+Scenario.define({
+  person: 12,
+  chapter: 6,
+  title: '待合・机',
+  loc: 'ひなた湯　待合',
+  map: 'new7',
+  actors: 'H,141,422,109 F-,815,426,110 D,302,415,108 W-,618,411,107',
+  layout: '12-38',
+  stage: 'layout.12.6',
+  history: {removed: [6, 8], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.choice('鉛筆の音', [['千代が書き終えるまで待つ']]);
+  s.move(490, {sound: 'wood'});
+  s.choice('紙が一度裏返った', [['待つ']]);
+  s.move(640, {layout: '12-39', cut: false});
+  s.choice('千代の筆談', [['純が読み終わるまで待つ']]);
+  s.say('純', '紅子、どうして', {talk: true, focus: 'D'});
+  s.say('紅子', '千代ちゃんが舞台を降りたら、私も契約が終わるはずだったの。次の公演だけ、って。次の公演も、その次も', {talk: true, focus: 'partner'});
+  s.move(490, {sound: 'wood', decor: ''});
+  s.say('千代・手話', 'お母さんの役、いつまでですか', {talk: true, focus: 'wide'});
+  s.say('千代', '仕事がなくなっても、ここに来た？', {talk: true, focus: 'school'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 12.07 真壁 紅子　待合・出口
+Scenario.define({
+  person: 12,
+  chapter: 7,
+  title: '待合・出口',
+  loc: 'ひなた湯　待合',
+  map: 'new7',
+  actors: 'H,141,422,109 F-,815,426,110 D,311,415,108 W-,618,411,107',
+  layout: '12-39',
+  opening: {decor: ''},
+  stage: 'layout.12.7',
+  history: {removed: [2, 6, 10], dropped: []}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'quiet',
+    decor: ''
+  });
+  s.choice('再演', [['小窓を舞台袖まで戻す']]);
+  s.say('紅子', 'そこ。そこで一度、止めて', {talk: true, focus: 'partner'});
+  s.say('紅子', '『もうこの子を舞台に出さないで。楽屋で毎晩泣いてるの』。……ここまで。あの人が言ったのは、', {talk: true, focus: 'partner'});
+  s.say('紅子', 'ここまでよ', {talk: true, focus: 'partner'});
+  s.say('純', '僕、次の公演の申し込み、あの晩に出したよ', {talk: true, focus: 'D'});
+  s.choice('最初の休演の日付の封筒', [['開けずに置く']]);
+  s.say('千代・手話', 'お母さん', {talk: true, focus: 'wide'});
+  s.say('紅子', '今、この子が……', {talk: true, focus: 'partner'});
+  s.move(740, {move: [['W', 540, 401]]});
+  s.say('千代', '今のは、お母さんに言ったの', {talk: true, focus: 'school'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 12.08 真壁 紅子　二人で過ごす
+Scenario.define({
+  person: 12,
+  chapter: 8,
+  title: '二人で過ごす',
+  loc: '袖口のほつれ',
+  map: 't0',
+  actors: 'H,386,411 F-,480,354 o11,574,384,71',
+  date: [
+    '次は口実なしで会いたい',
+    '「そう言ってくれるのを待ってた」紅子は針箱を閉じた。',
+    '悠介用の腕章を縫い、裏に二人しか知らない小窓を一つ付ける。'
+  ],
+  stage: '12.8',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('紅子', 'これで帰せるんだけど……もう一か所くらい、ない？', {
+    talk: true,
+    focus: 'partner',
+    direction: {bubble: ['F', 'blush']}
+  });
+  s.choice('どう答える？', [
+    ['次は口実なしで会いたい', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「そう言ってくれるのを待ってた」紅子は針箱を閉じた。', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '悠介用の腕章を縫い、裏に二人しか知らない小窓を一つ付ける。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});

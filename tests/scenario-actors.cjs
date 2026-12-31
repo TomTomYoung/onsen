@@ -17,7 +17,7 @@ const path=require('node:path'),fs=require('node:fs');
     else{
       const root=path.resolve(__dirname,'..'),origin='http://localhost:8173';
       await page.route('**/*',route=>{
-        const u=new URL(route.request().url()),file=path.resolve(root,'.'+u.pathname);
+        const u=new URL(route.request().url()),file=path.resolve(root,'.'+decodeURIComponent(u.pathname));
         if(u.origin!==origin||!file.startsWith(root+path.sep)||!fs.existsSync(file))return route.abort();
         return route.fulfill({path:file});
       });

@@ -55,13 +55,14 @@
 <script src="js/scenario-motion.js?v=ac4414a66c40"></script>
 <script src="js/scenario.js?v=42b85c6b1b3a"></script>
 <script src="js/scenario-draft.js?v=2e811633bea4"></script>
-<script src="js/scenario-book.js?v=69aaed701070"></script>
+<script src="js/scenario-book.js?v=cdafa86b80c9"></script>
 <dialog id="storyLoad" style="max-width:min(34em,94vw);padding:1.5em;background:#122033;color:#fff;border:1px solid #718298;border-radius:12px;line-height:1.7">
   <strong>湯けむり団地　台本の読み込み</strong>
   <p style="margin:1em 0"></p>
-  <label>全編の台本を開く　<input type="file" accept=".txt,.onsen,text/plain"></label>
+  <label style="display:block;margin-bottom:1em">台本を選択　<input type="file" multiple accept=".json,.txt,.onsen,text/plain,application/json"></label>
+  <label>フォルダーを選択　<input type="file" webkitdirectory multiple></label>
 </dialog>
-<template id="storyModules" data-source="scenarios/Onsen-Scenarios.txt">
+<template id="storyModules" data-source="scenarios/common.json">
 <script src="js/data.js?v=9fe17f04a882"></script>
 <script src="js/landline.js?v=5a442e67232c"></script>
 <script src="js/ridges.js?v=cf4c2cf0aa5e"></script>
@@ -127,13 +128,13 @@
 <script src="js/proof-ui.js?v=75972fbf6215"></script>
 <script src="js/scenario-preview.js?v=9f8043189501"></script>
 <script src="js/scenario-inspector.js?v=3a086c9634f9"></script>
-<script src="js/scenario-editor.js?v=15d183f364a8"></script>
+<script src="js/scenario-editor.js?v=036ea4a22aec"></script>
 <script src="js/akane.js?v=16535a50a0a4"></script>
 <script src="js/field-bank.js?v=023c4dbdd1fe"></script>
 <script src="js/field-audio.js?v=d06fbc5a8bec"></script>
 <script src="js/field-sound.js?v=94d3f2e62a4e"></script>
 <script src="js/start.js?v=3bd1fedc326b"></script>
 </template>
-<script src="js/scenario-load.js?v=a0d9add11b6e"></script>
+<script src="js/scenario-load.js?v=907fa909a097"></script>
 </body>
 </html>

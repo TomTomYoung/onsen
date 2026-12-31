@@ -1,0 +1,461 @@
+// @heroine
+{
+  "person": 16,
+  "book": {
+    "title": "真っ暗な部屋の扇風機",
+    "entry": {
+      "departure": 1080,
+      "errands": [
+        "窓口で良太に会う",
+        "残り二戸を回る"
+      ]
+    },
+    "request": {
+      "target": "alien",
+      "quest": "円盤と停電",
+      "ask": "円盤が噴水に来るたび、うちのヒューズが飛ぶんです。あの宇宙人を追い返せませんか。",
+      "thanks": "冷蔵庫が動き出したわ。溶けかけたアイス、食べるのを手伝ってくださいな。",
+      "date": "「停電した夜、いちばん先に、あなたの部屋の灯りを探したの」",
+      "answer": "今度は僕から会いに行く",
+      "end": "「明るいうちに、ね」静香はそっとあなたの指に触れた。"
+    },
+    "home": {
+      "craft": 6,
+      "object": "配線図とテスター",
+      "work": "家電の点検",
+      "result": "古い卓上扇風機が静かに回り始めた。",
+      "dish": "鯵の南蛮漬け",
+      "wake": 555,
+      "morning": 820,
+      "noon": 1050,
+      "afternoon": 1435,
+      "evening": 1615,
+      "sleep": 2130,
+      "am": "desk",
+      "pm": "hall",
+      "amText": "扇風機の修理",
+      "pmText": "電球を交換",
+      "workLine": "この扇風機ね、首を振るたびにお辞儀するの。直したら少し寂しくなりそう。"
+    }
+  },
+  "settings": {
+    "messages": {
+      "events": {
+        "episodeOption": {
+          "text5": "静香の後日談",
+          "dialog10": "３号棟　別の日"
+        }
+      },
+      "games": {
+        "visits": {
+          "ask": "室内の明かりを確かめてもらう",
+          "ask2": "連絡札が足りない。次はどちらの玄関へ？",
+          "ask3": "　点灯",
+          "ask4": "　未確認",
+          "opt": "の呼び鈴"
+        },
+        "invitation": {
+          "ask": "朔が玄関で待っている。台所からだしの匂いがする。",
+          "opt": "お邪魔します",
+          "opt2": "また今度"
+        }
+      },
+      "trials": {
+        "escort": {
+          "msg": "三人が廊下にそろった。",
+          "msg2": "朔が遅れている。赤い灯りが襖の前で光った。",
+          "msg3": "廊下 ",
+          "move": "朔を待つ",
+          "move2": "静香を待つ",
+          "hint": "リモコンを押す",
+          "hint2": "まだ中に人がいる",
+          "act": "三人で確認する"
+        }
+      }
+    },
+    "layouts": {
+      "16-17": {
+        "n": 16,
+        "i": 17,
+        "head": "18時　３号棟・共用倉庫",
+        "map": "new1.d",
+        "actors": "H,237,410,113 tech-,410,412,111 F-,621,408,113",
+        "cue": "missed"
+      },
+      "16-22": {
+        "n": 16,
+        "i": 22,
+        "head": "別の日　３号棟・窓口",
+        "map": "desk",
+        "actors": "H,327,365,115 tech,597,358,118",
+        "cue": "list"
+      },
+      "16-26": {
+        "n": 16,
+        "i": 26,
+        "head": "別の日　３号棟・二軒目",
+        "map": "new3",
+        "actors": "H+,585,369,113 W,322,394,109",
+        "cue": "door"
+      },
+      "16-30": {
+        "n": 16,
+        "i": 30,
+        "head": "20時過ぎ　２０２号室",
+        "map": "new2",
+        "actors": "F+,486,326,117 H,329,429,109",
+        "cue": "saku"
+      },
+      "16-33": {
+        "n": 16,
+        "i": 33,
+        "head": "２０２号室　座布団の丘",
+        "map": "new0",
+        "actors": "H+,484,342,96 F+,470,435,97",
+        "cue": "flash"
+      }
+    }
+  }
+}
+
+// @scene 16.01 桐島 静香　一軒だけ返事がない
+Scenario.define({
+  person: 16,
+  chapter: 1,
+  title: '一軒だけ返事がない',
+  loc: '出発前　静香の家',
+  map: 'flat',
+  actors: 'H,180,387 F,389,352 J,623,363',
+  route: 4,
+  stage: '16.1',
+  history: {removed: [1, 9, 15], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('静香', 'こないだ噴水のそばで拾ったの。どこのエアコンのかしらね', {talk: true, focus: 'partner'});
+  s.choice('６畳用のリモコン', [['朔に渡す']]);
+  s.say('静香', '出てる間に電池、替えといて', {talk: true, focus: 'partner'});
+  s.say('朔', '晩飯は？', {talk: true, focus: 'wide'});
+  s.say('静香', '帰ってからでいいよ', {talk: true, focus: 'partner'});
+  s.cut({
+    ms: 640,
+    layout: '16-17',
+    cut: true,
+    decor: ''
+  });
+  s.choice('巡回表　三号棟全戸停電', [['見学盤と照合する']]);
+  s.say('悠介', '赤いの、共用倉庫だけですね', {talk: true, focus: 'lead'});
+  s.choice('回っている扇風機', [['止めて裏を見る']]);
+  s.say('悠介', 'これ、乾電池だ', {talk: true, focus: 'lead'});
+  s.choice('巡回表', [['全戸の印を倉庫一つに直す']]);
+  s.say('良太', 'じゃ、全戸異常なしで', {talk: true, focus: 'wide'});
+  s.say('静香', '倉庫はね。あと一軒、返事がない', {talk: true, focus: 'partner'});
+  s.move(490, {sound: 'bell', decor: 'missed'});
+  s.choice('朔　不在', [['もう一度かける']]);
+  s.move(490, {sound: 'bell'});
+  s.choice('応答なし', [['２０２号室へ']]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 16.02 桐島 静香　３号棟・窓口
+Scenario.define({
+  person: 16,
+  chapter: 2,
+  title: '３号棟・窓口',
+  loc: '別の日　３号棟・窓口',
+  map: 'desk',
+  actors: 'H,327,365,115 tech,597,358,118',
+  route: 0,
+  layout: '16-22',
+  opening: {decor: ''},
+  errand: true,
+  stage: 'layout.16.2',
+  history: {removed: [3], dropped: []},
+  onFinish: {errand: 'errand1'}
+}, s => {
+  s.cut({
+    cut: true,
+    ms: 710,
+    music: 'town',
+    decor: ''
+  });
+  s.choice('郁の依頼　連絡札十枚、希望十二戸', [['窓口に残る']]);
+  s.say('住人', 'うちは？', {talk: true, focus: 'wide'});
+  s.say('悠介', '停電は共用倉庫だけです。部屋の明かり、確かめてもらえますか', {talk: true, focus: 'lead'});
+  s.move(490, {sound: 'bell', decor: 'list'});
+  s.choice('十二戸　点灯確認', [['良太に巡回表を渡す']]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 16.03 桐島 静香　３号棟・残り二戸
+Scenario.define({
+  person: 16,
+  chapter: 3,
+  title: '３号棟・残り二戸',
+  loc: '別の日　３号棟・二軒目',
+  map: 'new3',
+  actors: 'H+,585,369,113 W,322,394,109',
+  layout: '16-26',
+  route: 0,
+  errand: true,
+  stage: 'layout.16.3',
+  history: {removed: [], dropped: []},
+  onFinish: {errand: 'errand2'}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.choice('郁の依頼　連絡札十枚、希望十二戸', [['札を十戸に渡す']]);
+  s.task('visits');
+  s.say('郁', '二軒とも明かり、ついたね。これ、返却の当番表', {talk: true, focus: 'wide'});
+  s.choice('貸出記録', [['良太に預ける']]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 16.04 桐島 静香　２０時過ぎ・２０２号室
+Scenario.define({
+  person: 16,
+  chapter: 4,
+  title: '２０時過ぎ・２０２号室',
+  loc: '20時過ぎ　２０２号室',
+  map: 'new2',
+  actors: 'F+,486,326,117 H,329,429,109',
+  layout: '16-30',
+  stage: 'layout.16.4',
+  history: {removed: [3, 12], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.move(490, {sound: 'bell'});
+  s.say('朔', 'お母さん、迎えに来て', {talk: true, focus: 'wide'});
+  s.say('静香', 'どこ？', {talk: true, focus: 'partner'});
+  s.say('朔', '俺の部屋', {talk: true, focus: 'wide'});
+  s.say('静香', '用務員さんに手、借りていい？', {talk: true, focus: 'partner'});
+  s.say('朔', '……いいよ。お父さんには、今は言わないで', {talk: true, focus: 'wide'});
+  s.choice('襖', [['開ける']]);
+  s.move(490, {sound: 'snap', flash: true});
+  s.cut({
+    ms: 640,
+    layout: '16-33',
+    cut: true,
+    decor: ''
+  });
+  s.choice('入口', [['赤い作業灯を置く']]);
+  s.say('悠介', '朔くん、机のところで懐中電灯、二度ずつ点けてくれる？', {talk: true, focus: 'lead'});
+  s.move(490, {sound: 'snap', decor: 'flash'});
+  s.choice('座布団の丘', [
+    ['二度ずつ光る方へ', 'desk'],
+    ['点きっぱなしの方へ', 'charge']
+  ]);
+  s.label('charge');
+  s.choice('充電器', [['回復して分かれ道へ戻る']]);
+  s.move(490, {sound: 'snap'});
+  s.label('desk');
+  s.choice('白い光が二度', [['机へ向かう']]);
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 16.05 桐島 静香　漫画の山
+Scenario.define({
+  person: 16,
+  chapter: 5,
+  title: '漫画の山',
+  loc: '漫画の山',
+  map: 'm61.n',
+  actors: 'B,104,353,120 P,292,369,120 q9*,668,362,175 o4,480,354,113',
+  cue: ['!綿ぼこりの大蛇/息を吸う', '大蛇'],
+  stage: '16.5',
+  history: {removed: [], dropped: [2, 4, 5, 7, 8]}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '漫画の山の向こうで、綿ぼこりが一斉に逆立った。', {talk: false, focus: 'wide'});
+  s.battle({
+    id: '16.5',
+    foes: [['q9', '綿ぼこりの大蛇', 60, 7, '息を吸う']],
+    excluded: []
+  });
+  s.move(590, {
+    focus: 'wide',
+    foe: 'q9',
+    music: 'town',
+    takeDown: true
+  });
+  s.say('', '机の下。皿を抱えた朔が懐中電灯を二度振った。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 16.06 桐島 静香　机の下
+Scenario.define({
+  person: 16,
+  chapter: 6,
+  title: '机の下',
+  loc: '机の下',
+  map: 'm61.n',
+  actors: 'H,198,398 F,386,411 guy,668,362,104 o15,480,354,68 panel,480,154~６畳用/室内に人がいる間は縮小できません',
+  cue: ['調べる', 'リモコンの裏側を読む'],
+  stage: '16.6',
+  history: {
+    removed: [6, 8, 13, 15, 18],
+    dropped: []
+  }
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('朔', '電池替えて、ここ押したら、机がずうっと向こうに行っちゃって。追っかけたら、今度は襖が見えないんだ', {talk: true, focus: 'wide'});
+  s.say('', '朔がリモコンを渡す。', {talk: false, focus: 'wide'});
+  s.choice('リモコンの「６畳用」の下に小さなボタンがある。', [['？を拡大して押す', null, null]]);
+  s.say('', '船室拡張中。表示が「室内３名」に替わった。', {talk: false, focus: 'wide'});
+  s.say('', '外側の輪郭は動かず、中の寝台と寝台の間だけがぐんぐん開く。', {talk: false, focus: 'wide'});
+  s.say('悠介', '噴水の東から飛んでいったの、こんな形でした', {talk: true, focus: 'lead'});
+  s.say('静香', 'あそこに落ちてたのよ、これ。……エアコンにしちゃ温度のボタンがないと思った', {talk: true, focus: 'partner'});
+  s.say('朔', '裏、読んでみてよ', {talk: true, focus: 'wide'});
+  s.say('静香', '『室内に人がいる間は縮小できません』。……それで迎えに来てって', {talk: true, focus: 'partner'});
+  s.say('朔', 'うん。そっち、出口に何か置いてきた？', {talk: true, focus: 'wide'});
+  s.say('悠介', '赤い灯りを。三人で戻れます', {talk: true, focus: 'lead'});
+  s.choice('リモコンの裏側を読む', [['調べる']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.say('静香', 'なんでお皿まで持って歩いたのよ', {
+    talk: true,
+    focus: 'partner',
+    direction: {bubble: ['F', 'exasperation']}
+  });
+  s.say('朔', '晩飯、食べてないだろ。今日、停電で呼ばれてたから', {talk: true, focus: 'wide'});
+  s.say('', 'ふきんの下には、だし巻き卵が一本。', {talk: false, focus: 'wide'});
+  s.say('', '静香は一口食べ、朔の隣に座る。', {talk: false, focus: 'wide'});
+  s.say('', '懐中電灯と廊下の赤い灯の間に、皿を置いたまま二人で話す。', {talk: false, focus: 'wide'});
+  s.say('', '仕事を辞めたとき、私、叔母ちゃんに電話したでしょ。', {talk: false, focus: 'wide'});
+  s.say('', 'まさかその晩のうちに四人も来るなんて思わなくて……', {talk: false, focus: 'wide'});
+  s.say('朔', '一人なら、よかったと思う？', {talk: true, focus: 'wide'});
+  s.say('', '静香は膝の上でふきんを畳む。', {talk: false, focus: 'wide'});
+  s.say('', 'ううん。一人にだって、勝手にしゃべってごめんね', {talk: false, focus: 'wide'});
+  s.say('朔', '……今日、俺が迎えに来てって言ったこと、明日みんなに話す？', {talk: true, focus: 'wide'});
+  s.say('静香', '話さない。あんたが卵を焼いたことも？', {talk: true, focus: 'partner'});
+  s.say('朔', '卵はいいよ', {talk: true, focus: 'wide'});
+  s.say('', '朔が懐中電灯を消す。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 16.07 桐島 静香　帰り道・畳の縁
+Scenario.define({
+  person: 16,
+  chapter: 7,
+  title: '帰り道・畳の縁',
+  loc: '帰り道　畳の縁',
+  map: 'm61.d',
+  actors: 'guy-,104,353,72 F,292,369,68 H,386,411,72 orb,764,218 pin,762,154',
+  cue: ['→　赤い光へ', '朔が離れたら立ち止まって待つ'],
+  stage: '16.7',
+  history: {removed: [5], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'town'});
+  s.say('', '帰りは白い光が動かない。', {talk: false, focus: 'wide'});
+  s.say('', '襖の向こうで赤い作業灯が点き続けている。', {talk: false, focus: 'wide'});
+  s.say('', '赤い方へ歩く。', {talk: false, focus: 'wide'});
+  s.say('', '朔と距離が開いたら止まって待つ。', {talk: false, focus: 'wide'});
+  s.choice('朔が離れたら立ち止まって待つ', [['赤い光へ']]);
+  s.move(790, {
+    focus: 'wide',
+    sound: 'wood',
+    move: [
+      ['H', 626, 357],
+      ['F', 539, 345],
+      ['guy', 453, 365]
+    ],
+    flash: false
+  });
+  s.task('trial', {
+    trial: 'escort',
+    id: '16.7.escort',
+    battleTrial: false
+  });
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 16.08 桐島 静香　２０２号室の外
+Scenario.define({
+  person: 16,
+  chapter: 8,
+  title: '２０２号室の外',
+  loc: '２０２号室の外',
+  map: 'm38.n',
+  actors: 'guy,292,369,104 H,480,354 F-,668,362 o15,574,384,68',
+  cue: ['押す', '三人そろって廊下に出た'],
+  stage: '16.8',
+  history: {removed: [2], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '廊下で三人の足音がそろう。', {talk: false, focus: 'wide'});
+  s.choice('三人そろって廊下に出た', [['押す']]);
+  s.move(460, {
+    focus: 'wide',
+    sound: 'snap',
+    flash: false
+  });
+  s.say('', '襖の向こうは六畳。さっきまで山の向こうにあった机が、すぐそこにある。', {talk: false, focus: 'wide'});
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 16.09 桐島 静香　翌日・２０２号室
+Scenario.define({
+  person: 16,
+  chapter: 9,
+  title: '翌日・２０２号室',
+  loc: '翌日　２０２号室',
+  map: 'f4',
+  actors: 'F,386,411 W-,574,384 H,198,398',
+  game: 'invitation',
+  stage: '16.9',
+  history: {removed: [3], dropped: []}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('', '翌日、２０２号室の前で住人が静香を呼び止める。', {talk: false, focus: 'wide'});
+  s.say('', '朔君、最近どう？', {talk: false, focus: 'wide'});
+  s.say('静香', 'だし巻き焼くの、上手なのよ', {talk: true, focus: 'partner'});
+  s.say('', '住人が帰ったら、玄関の奥から朔「用務員さんも食べてく？ 卵ならまだあるよ」', {talk: false, focus: 'wide'});
+  s.task('invitation');
+  s.move(460, {
+    focus: 'wide',
+    sound: 'bell',
+    flash: false
+  });
+  s.jump('dinnerYes', 'dinner');
+  s.say('', '玄関で朔と別れた。', {talk: false, focus: 'wide'});
+  s.jump('dinnerEnd');
+  s.label('dinnerYes');
+  s.say('', '皿の両側にいつもの箸が二膳。', {talk: false, focus: 'wide'});
+  s.say('', '朔がもう一膳持ってくる。', {talk: false, focus: 'wide'});
+  s.label('dinnerEnd');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
+
+// @scene 16.10 桐島 静香　二人で過ごす
+Scenario.define({
+  person: 16,
+  chapter: 10,
+  title: '二人で過ごす',
+  loc: '停電の夜',
+  map: 'm38.n',
+  actors: 'H,292,369 F-,574,384',
+  date: [
+    '今度は僕から会いに行く',
+    '「明るいうちに、ね」静香はそっとあなたの指に触れた。',
+    '二人で昼間の見回りを始める。扇風機は窓口に寄付する。'
+  ],
+  stage: '16.10',
+  history: {removed: [1, 9], dropped: []},
+  onFinish: {relationship: true}
+}, s => {
+  s.cut({cut: true, ms: 710, music: 'quiet'});
+  s.say('静香', '停電した夜、いちばん先に、あなたの部屋の灯りを探したの', {talk: true, focus: 'partner'});
+  s.choice('どう答える？', [
+    ['今度は僕から会いに行く', 'love', 'love'],
+    ['友人として過ごす', 'friends', 'friends']
+  ]);
+  s.label('love');
+  s.move(660, {focus: 'wide', sound: 'bell'});
+  s.say('', '「明るいうちに、ね」静香はそっとあなたの指に触れた。', {talk: false, focus: 'wide'});
+  s.jump('end');
+  s.label('friends');
+  s.say('', '二人で昼間の見回りを始める。扇風機は窓口に寄付する。', {talk: false, focus: 'wide'});
+  s.label('end');
+  s.move(540, {focus: 'wide', out: true, caption: '　'});
+});
