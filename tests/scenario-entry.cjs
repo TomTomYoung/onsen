@@ -56,20 +56,22 @@ const open=require('./open-game.cjs');
       await page.keyboard.press('ArrowRight');
       await page.keyboard.press('ArrowRight');
       const source=await page.evaluate(()=>JSON.stringify(localStorage));
-      for(const button of ['editor','inspect']){
-        await page.click('.ak-catalogue [data-cmd="'+button+'"]');
-        await ready();
-        if(button==='inspect')await page.waitForSelector('#api-input');
-        assert.equal(await page.inputValue('#se-person'),'3');
-        assert.equal(await page.locator('dialog#scenarioEditor[open]').count(),1);
-        assert.equal(await page.locator('#scenarioApi').count(),Number(button==='inspect'));
-        await page.click('#se-close');
-        await page.waitForSelector('#scenarioEditor',{state:'detached'});
-        assert.ok(await page.isVisible('.ak-people [data-pick="2"].sel'));
-        assert.equal(await page.evaluate(()=>JSON.stringify(localStorage)),source);
-      }
+      assert.equal(await page.locator('.ak-catalogue [data-cmd=inspect]').count(),0);
+      await page.click('.ak-catalogue [data-cmd=editor]');
+      await ready();
+      assert.equal(await page.inputValue('#se-person'),'3');
+      assert.equal(await page.locator('dialog#scenarioEditor[open]').count(),1);
+      assert.equal(await page.locator('#scenarioApi').count(),0);
+      await page.click('#se-api');
+      await page.waitForSelector('#api-input');
+      assert.equal(await page.inputValue('#se-person'),'3');
+      assert.equal(await page.locator('#api-list button').count(),33);
+      await page.click('#se-close');
+      await page.waitForSelector('#scenarioEditor',{state:'detached'});
+      assert.ok(await page.isVisible('.ak-people [data-pick="2"].sel'));
+      assert.equal(await page.evaluate(()=>JSON.stringify(localStorage)),source);
       assert.deepEqual(requests,[]);
-      console.log('Both in-game tools return to the selected person with the save intact');
+      console.log('Catalogue → editor → API returns to the selected person with the save intact');
     }
     assert.deepEqual(errors,[]);
   }finally{await browser.close()}
