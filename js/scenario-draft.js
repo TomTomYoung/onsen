@@ -34,7 +34,7 @@ const ScenarioDraft=(()=>{
     ['empty route','移動先と出発点が同じです。'],['too little time','移動時間を長くしてください。'],
     ['first command','最初の命令に s.cut が必要です。'],['invalid duration','時間は正のミリ秒で指定します。']
   ];
-  function parse(input,fallback){
+  function parse(input,fallback,settings){
     let t='',start=0,loc=0;
     const constants=new Map(Object.entries({adult:144,child:109,wide:[480,228,1],hall:[480,246,1]}));
     const fail=(message,at=start)=>{throw Object.assign(new Error(message),{at})};
@@ -139,7 +139,7 @@ const ScenarioDraft=(()=>{
           if(!Object.hasOwn(api,c.op))fail('s.'+c.op+' という命令はありません。',loc);
           api[c.op](...c.args);
         }
-      });
+      },settings);
       return {scene,calls,spec};
     }catch(e){
       if(e.at!=null)throw e;
@@ -147,10 +147,11 @@ const ScenarioDraft=(()=>{
       fail((hint?hint[1]+' ':'')+msg,msg.includes('first command')?calls[0].from:loc);
     }
   }
-  function compile(input,fallback,ch=0,settings){
-      const {scene,calls,spec}=parse(input,fallback);
+  function compile(input,fallback,ch=0,settings=typeof GameStory==='undefined'?undefined:GameStory.settings){
+      const {scene,calls,spec}=parse(input,fallback,settings);
       if(!scene.scripted){
-        calls.forEach((c,i)=>c.pos=i);
+        const source=Scenario.calls(scene);
+        calls.forEach((c,i)=>c.pos=source[i].pos);
         return {scene,calls,rows:ScenarioPreview.reel(scene,calls,spec,settings),person:spec.person};
       }
       const steps=Scenario.calls(scene),beats=new Map();

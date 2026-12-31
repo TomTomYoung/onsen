@@ -2,7 +2,11 @@
 // Same 960px stage as the field. Everything new here is rasterized locally on a 2px grid.
 const MioArt = (() => {
   // The proof viewer samples the actual transforms on a detached canvas.
-  let sample,idleMs;
+  let sample,idleMs,hidden;
+  function without(ids,render){
+    const prior=hidden;hidden=ids;
+    try{return render()}finally{hidden=prior}
+  }
   // Keep reusable character chips neutral. Only the final stage draw
   // receives the playthrough clock, including nested map and scene views.
   function withIdle(ms,draw){
@@ -12,9 +16,10 @@ const MioArt = (() => {
   }
   function observe(render, record) {
     const old = sample, context = c, state = seed;
-    sample = (id,x,y) => {
-      const pt=c.getTransform().transformPoint({x,y});
-      record(String(id),Math.round(pt.x),Math.round(pt.y));
+    sample = (id,x,y,z,dir) => {
+      const matrix=c.getTransform(),pt=matrix.transformPoint({x,y});
+      const height=z&&Math.round(26*z*Math.hypot(matrix.a,matrix.b));
+      record(String(id),Math.round(pt.x),Math.round(pt.y),height,dir);
     };
     try { render(); } finally { sample=old; c=context; seed=state; }
   }
@@ -72,7 +77,8 @@ const MioArt = (() => {
     return canvases[key];
   }
   function person(n, x, y, d = 0, z = 2, frame = 0, actor = n) {
-    sample?.(n,x,y);
+    if(hidden?.has(n))return;
+    sample?.(n,x,y,z,d);
     const row=typeof n==='number'?n+1:{girl:86,boy:85,dad:84,parent:83}[n];
     if(!frame&&Number.isFinite(idleMs)&&IdleSprites.draw(c,art,row,ScenarioMotion.idleAt(actor,idleMs),
         x,y,26*z,d===3,false,d===2))return;
@@ -443,5 +449,5 @@ const MioArt = (() => {
       c = old;
     }
   }
-  return { draw, mount, follow, paint, observe, withIdle };
+  return { draw, mount, follow, paint, observe, withIdle, without };
 })();

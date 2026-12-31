@@ -60,7 +60,7 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
     assert.equal(await value('method'),'s.run');
     assert.match(await value('summary'),/戦闘員2人.*同時に走ります/);
     assert.match(await value('code'),/alongside/);
-    assert.equal(await p.locator('#si-op option').count(),27);
+    assert.equal(await p.locator('#si-op option').count(),34);
     const stats=await p.evaluate(()=>{
       const sel=document.getElementById('si-cue');
       const total=sel.options.length,ops=new Set();
@@ -80,7 +80,7 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
       }
       return {total,source:all.length,ops:ops.size};
     });
-    assert.deepEqual(stats,{total:264,source:242,ops:26});
+    assert.deepEqual(stats,{total:302,source:242,ops:33});
     assert.equal(await p.locator('#si-person option').count(),31);
     await p.selectOption('#si-action','contact');
     await p.selectOption('#si-person','30');
@@ -95,7 +95,7 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
       await b.click();
       assert.equal(await b.getAttribute('aria-pressed'),'true');
       assert.ok((await value('summary')).includes(await b.textContent()));
-      assert.equal(await p.locator('#si-cue option').count(),12);
+      assert.equal(await p.locator('#si-cue option').count(),13);
     }
     await p.click('#si-moods [data-mood="surprise"]');
     assert.equal(await value('method'),'s.emote');
@@ -127,7 +127,7 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
     assert.equal(await value('method'),'s.pause');
     await p.click('#si-poses [data-kind="runOut"]');
     assert.match(await value('code'),/runOut/);
-    await filter('shot');assert.equal(await p.locator('#si-cue option').count(),24);
+    await filter('shot');assert.equal(await p.locator('#si-cue option').count(),25);
     await p.click('#si-all');assert.match(await value('code'),/悲鳴/);
     await close();
     await p.click('.ak-people [data-pick="1"]');
@@ -155,6 +155,6 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
     await p.click('#next');
     assert.match(await p.textContent('#count'),/02 \/ 16/);
     assert.deepEqual(errors,[]);
-    console.log('26 APIs, 242 chapter calls, 22 example calls and 440 cast samples, motion, battle, save isolation, mobile and return OK');
+    console.log('33 APIs, 242 chapter calls, 60 example calls and 440 cast samples, motion, battle, save isolation, mobile and return OK');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

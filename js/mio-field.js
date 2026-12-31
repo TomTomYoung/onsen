@@ -946,7 +946,12 @@ const MioField = (() => {
       .filter((o) => canUse(q, o))
       .sort((a, b) => Number(b.main) - Number(a.main) || far(a, q) - far(b, q))[0];
   }
-  function nextLine(q) {
+  function nextLine(q,played=false) {
+    const range=q.talk[0]?.[3];
+    if(!played&&range?.end){
+      Akane.mioPerformance(range,()=>{nextLine(q,true);save()});
+      return;
+    }
     const line = q.talk.shift();
     if (q.after === 'springIntro') moveShot(line[2], q.talk[0]?.[2]);
     if (!q.talk.length) {
