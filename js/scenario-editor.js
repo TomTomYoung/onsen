@@ -19,10 +19,23 @@ const ScenarioEditor=(()=>{
       <section class="se-left" aria-label="動作プレビュー">
         <div class="se-tabs">
           <button id="se-live" aria-pressed="true">台本の再生</button>
+          <button id="se-trial" aria-pressed="false" title="選択中の命令から本編と同じ操作で進める">本編操作</button>
           <button id="se-api" aria-pressed="false">API 動作確認</button>
           <span id="se-mode"></span>
         </div>
         <div id="se-examples" hidden></div>
+        <div id="se-player" hidden>
+          <div class="se-jump">
+            <button id="se-here">選択行から</button>
+            <button id="se-head">場面の先頭から</button>
+            <select id="se-fights" aria-label="戦闘を選んで開始"></select>
+          </div>
+          <div id="se-frame"></div>
+          <div class="se-readout"><b id="se-state"></b><span id="se-place"></span></div>
+          <div id="se-help"></div>
+          <p id="se-dirty" hidden>台本を編集中です。「選択行から」または「場面の先頭から」で変更を反映します。</p>
+          <p class="se-note">試遊用のデータで進みます。本編のセーブには影響しません。</p>
+        </div>
         <div class="se-preview" id="se-preview">
         <div class="se-nav">
           <select id="se-filter" aria-label="API 命令で絞り込み"></select>
@@ -116,6 +129,7 @@ const ScenarioEditor=(()=>{
     const buffer=document.createElement('canvas');
     buffer.width=960;buffer.height=456;
     const pen=buffer.getContext('2d');
+    let stopGame,gameText,gameAt;
     let compiled,original,lines=[],painted=[],tops=[],from=0,to=0,first=0,last=0,current=-1;
     let running=false,raf=0,stamp=0,idle=0,time=0,span=0,delay=0,composing=false,failed=false;
     let resetTimer=0,toast=0,measuredWidth=0,pasteFrom,replacement,revision=0;
@@ -215,7 +229,7 @@ const ScenarioEditor=(()=>{
         start:box.selectionStart,end:box.selectionEnd});
     }
     function play(on){
-      cancelAnimationFrame(raf);raf=0;stamp=0;running=on&&!failed&&!detachApi;
+      cancelAnimationFrame(raf);raf=0;stamp=0;running=on&&!failed&&!detachApi&&!stopGame;
       $('play').textContent=running?'Ⅱ 停止':'▶ 再生';
       if(running)raf=requestAnimationFrame(tick);
     }
@@ -267,14 +281,14 @@ const ScenarioEditor=(()=>{
         $('prev').disabled=i===visible[0];$('next').disabled=i===visible.at(-1);
         $('method').textContent='s.'+step.op;
         $('method').title=label(step.op);
-        $('mode').textContent=label(step.op);
+        if(!stopGame)$('mode').textContent=label(step.op);
         mark(row.from,row.end);
         if(document.activeElement!==box&&first!==last){
           const y=tops[lineAt(row.from)];
           if(y<box.scrollTop||y>box.scrollTop+box.clientHeight-48)mark(row.from,row.end,true);
         }
         $('speaker').textContent=step.who||beat.frame.place||compiled.pages[row.page].title;
-        $('line').textContent=step.visit?'フィールド移動を省略':step.encounter?'通常戦闘の開始位置のみ表示':
+        $('line').textContent=step.visit?'フィールド移動を省略':step.encounter||step.duelKey?'「本編操作」でこの戦闘を開始できます。':
           step.options?[step.body,...step.options.map(o=>o[0])].join('　／　'):
           step.body||step.shot?.title||row.title||ScenarioInspector.labels[step.op]||step.op;
         dlg.querySelector('.se-positions').hidden=beat.person===1;
@@ -379,6 +393,7 @@ const ScenarioEditor=(()=>{
         if(token!==revision||!dlg.open)return;
         const op=$('filter').value;
         compiled=result;failed=false;lastPage=-1;
+        if(stopGame)fights();
         dlg.classList.remove('se-invalid');$('error').hidden=true;
         if(result.person>0)$('scene').replaceChildren(...result.pages.map((part,i)=>new Option(pad(i+1)+'　'+part.title,i)));
         const methods=[...new Set(result.calls.map(c=>c.op))];
@@ -428,6 +443,7 @@ const ScenarioEditor=(()=>{
       drafts.delete(docKey);live(false);load(scene,0,lastPage);
     };
     $('scene').onchange=e=>{
+      const testing=!!stopGame;
       live(false);
       const i=Number(e.target.value);
       if(person<=0&&!scene.owner){remember();load(list()[i]);return}
@@ -437,6 +453,7 @@ const ScenarioEditor=(()=>{
         return;
       }
       $('scope').value='line';seek(compiled.pages[i].first);
+      if(testing)launch();
     };
     $('person').onchange=e=>selectPerson(Number(e.target.value));
     async function read(files){
@@ -586,17 +603,77 @@ const ScenarioEditor=(()=>{
       box.value=text;box.setSelectionRange(0,0);box.scrollTop=0;
       pasteFrom=0;edit();
     }
+    function fights(){
+      const items=[];
+      for(const [i,row] of compiled.rows.entries()){
+        const page=compiled.pages[row.page],s=page.result.scene.steps[i-page.first];
+        if(!s.encounter&&!s.duelKey&&!s.battleTrial)continue;
+        const foes=s.encounter?.foes||s.encounterSpec?.foes;
+        const who=foes?.map(f=>f[1]).join('・')||s.caption||s.id||s.duelKey;
+        items.push(new Option(pad(row.page+1)+'　'+page.title+' ／ '+who,i));
+      }
+      $('fights').replaceChildren(new Option(items.length?'戦闘へ移動（'+items.length+'）':'この台本に戦闘なし',''),...items);
+      $('fights').disabled=!items.length;
+    }
+    function trialReport(doc,{kind,ch,pos}){
+      const part=doc.pages[ch],row=part&&doc.rows[part.first+pos];
+      const label=({battle:'通常戦闘',choice:'選択肢',task:'課題',line:'会話',action:'演技',done:'終了'})[kind];
+      $('state').textContent=label;
+      $('mode').textContent='本編操作中';
+      $('place').textContent=pad(ch+1)+'　'+part.title;
+      $('help').textContent=kind==='battle'?
+        '矢印で移動　A S D F でコマンド　W E で対象切替　G でスロット切替　Space で編集　／　結果画面は A で続行':
+        'クリックまたは A で決定　矢印で選択　S で戻る　／　操作を再開するにはゲーム画面をクリック';
+      if(kind==='done'||!row||gameText!==box.value)return;
+      gameAt=part.first+pos;
+      if(document.activeElement===box)return;
+      if(doc.person>0)$('scene').value=String(ch);
+      current=gameAt;
+      const y=tops[lineAt(row.from)];
+      mark(row.from,row.end,y<box.scrollTop||y>box.scrollTop+box.clientHeight-65);
+      $('place').textContent+='　／　'+(lineAt(row.from)+1)+' 行';
+    }
+    async function launch(where){
+      if(delay)await update();
+      if(!compiled||failed||!dlg.open)return;
+      const doc=compiled;
+      const at=where==='head'?doc.pages[doc.rows[current].page].first:
+        Number.isInteger(where)?where:current;
+      if(!doc.rows[at])return;
+      let session;
+      try{session=ScenarioTrial.prepare(doc,box.value,at)}
+      catch(e){say('本編で読み込めません。'+e.message,true);return}
+      live(false);play(false);gameText=box.value;gameAt=at;
+      $('preview').hidden=true;$('player').hidden=false;$('dirty').hidden=true;
+      $('trial').setAttribute('aria-pressed','true');$('live').setAttribute('aria-pressed','false');
+      $('state').textContent='読み込み中…';$('place').textContent=doc.pages[doc.rows[at].page].title;
+      $('help').textContent='本編を起動しています。';$('mode').textContent='準備中';
+      fights();
+      stopGame=ScenarioTrial.mount($('frame'),session,data=>trialReport(doc,data),()=>live(),msg=>{
+        $('state').textContent='実行エラー';$('help').textContent=msg;
+      });
+    }
+    $('trial').onclick=()=>{if(stopGame)$('game')?.focus();else launch()};
+    $('here').onclick=()=>{if(!delay)atCursor(true);launch()};
+    $('head').onclick=()=>launch('head');
+    $('fights').onchange=e=>{if(e.target.value!=='')launch(Number(e.target.value))};
     function live(resume=true){
-      if(!detachApi)return;
-      detachApi();detachApi=null;
+      if(!detachApi&&!stopGame)return;
+      const at=gameText===box.value?gameAt:current;
+      const wasGame=!!stopGame;
+      stopGame?.();stopGame=null;gameText=null;
+      $('player').hidden=true;$('trial').setAttribute('aria-pressed','false');
+      detachApi?.();detachApi=null;
       $('examples').hidden=true;$('preview').hidden=false;
       $('mode').textContent=label(compiled?.rows[current]?.step.op)||'';
       $('live').setAttribute('aria-pressed','true');
       $('api').setAttribute('aria-pressed','false');
       if(!dlg.contains(document.activeElement))$('live').focus({preventScroll:true});
-      if(resume&&compiled&&!failed)play(!reduced);
+      if(wasGame&&resume&&compiled&&!failed)seek(at);
+      else if(resume&&compiled&&!failed)play(!reduced);
     }
     function examples(ch,cue,operation){
+      if(stopGame)live(false);
       if(detachApi)return;
       play(false);
       $('preview').hidden=true;$('examples').hidden=false;
@@ -618,12 +695,13 @@ const ScenarioEditor=(()=>{
             return ok;
           }
         },
-        edit:(sample,id)=>{
+        edit:async(sample,id,run)=>{
           const k=Scenario.definition(sample).person||0;
           if(!k)trials.set(key(sample),sample);
           if(person!==0&&!k)returnTo={person,scene};
-          if(k&&k===scene.owner)selectPerson(person,scene,id,Scenario.definition(sample).chapter-1);
-          else selectPerson(k,sample,id);
+          if(k&&k===scene.owner)await selectPerson(person,scene,id,Scenario.definition(sample).chapter-1);
+          else await selectPerson(k,sample,id);
+          if(run)launch();
         }
       });
     }
@@ -644,12 +722,14 @@ const ScenarioEditor=(()=>{
     box.oncompositionstart=()=>{composing=true;clearTimeout(delay);delay=0;play(false)};
     box.oncompositionend=()=>{composing=false;edit()};
     function edit(){
-      live(false);revision++;cancelReset();play(false);highlight();
+      if(stopGame)$('dirty').hidden=gameText===box.value;
+      else live(false);
+      revision++;cancelReset();play(false);highlight();
       if(composing)return;
       clearTimeout(delay);delay=setTimeout(()=>update(),220);
     }
     box.oninput=edit;
-    box.onclick=()=>{live();atCursor(true)};
+    box.onclick=()=>{if(!stopGame)live();atCursor(true)};
     box.onkeyup=e=>{if(['ArrowUp','ArrowDown','ArrowRight','ArrowLeft','Home','End','PageUp','PageDown'].includes(e.key))atCursor()};
     box.onselect=()=>{if(document.activeElement===box)$('copy').textContent=box.selectionEnd>box.selectionStart?'選択をコピー':'命令をコピー'};
     dlg.onkeydown=e=>{
@@ -666,13 +746,15 @@ const ScenarioEditor=(()=>{
         }
       }
       if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){
-        e.preventDefault();live(false);if(!delay)atCursor(true);$('restart').click();
+        e.preventDefault();
+        if(stopGame){if(!delay)atCursor(true);launch();return}
+        live(false);if(!delay)atCursor(true);$('restart').click();
       }
     };
     dlg.onkeyup=e=>e.stopPropagation();
     const resize=new ResizeObserver(measure);
     dlg.onclose=()=>{
-      detachApi?.();resize.disconnect();remember();play(false);clearTimeout(delay);clearTimeout(toast);clearTimeout(resetTimer);
+      stopGame?.();detachApi?.();resize.disconnect();remember();play(false);clearTimeout(delay);clearTimeout(toast);clearTimeout(resetTimer);
       dlg.remove();onClose?.();
     };
     $('close').onclick=()=>dlg.close();

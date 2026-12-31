@@ -85,6 +85,20 @@ const Akane = (() => {
     if(!isMio()&&request)fights.unshift(request);
     modes=EventPlay.current?['場面一覧']:[isMio()?'場面のみ':'場面一覧',fights.length?'戦闘込み':null,words.choose.text];
   }
+  // Use the normal story cursor and battle callbacks in the editor's isolated
+  // game. Seeking reconstructs only the stage. It never grants rewards or
+  // invents choices for skipped commands.
+  async function trial({person,ch,pos,sample}){
+    choose(person);
+    if(sample)chapters=[ScenarioDraft.parse(sample,undefined,GameStory.settings).scene];
+    if(!chapters[ch]?.steps[pos])throw Error('試遊する命令が見つかりません。');
+    enter(false);
+    viewMode=1;
+    await start({...fresh(ch),pos},true);
+  }
+  function report(kind){
+    if(EventPlay.trial)parent.postMessage({type:'trial-step',ch:run.ch,pos:run.pos,kind},'*');
+  }
   function pageControls(count,limit){
     return count>limit?'<button data-cmd="up" aria-label="前のページ">▲</button> <button data-cmd="down" aria-label="次のページ">▼</button> ':'';
   }
@@ -168,7 +182,7 @@ const Akane = (() => {
     delete S.mio.performance;
     close();done();save();
   }
-  async function start(state){
+  async function start(state,seek=false){
     clear();
     mode='loading';
     const key=token;
@@ -202,7 +216,16 @@ const Akane = (() => {
     try{
       if(!isMio())await (book?EpisodeArt.load(book):AkaneArt.load());
       if(chapters[ch]?.common||isMio()&&chapters[ch]?.steps.some(s=>s.encounter))await AkaneArt.load();
+      if(seek&&!chapters[ch].scripted){
+        const scene=chapters[ch];
+        for(const raw of scene.steps.slice(0,run.pos)){
+          if(raw.visit||raw.encounter||raw.label||raw.to||raw.record||raw.duelKey||raw.restart)continue;
+          const cue=raw.task?EpisodeGames.view(raw,{ch,flags:{},pos:0}):raw;
+          run.frame=ScenarioPlayer.compose(scene,k,ch,run.frame,cue,true).frame;
+        }
+      }
     }catch(err){
+      if(EventPlay.trial)throw err;
       if(key===token) root.innerHTML='<div class="ak-loading">画像を読み込めませんでした。 <button data-cmd="retry">再試行</button> <button data-cmd="back">戻る</button></div>';
       return;
     }
@@ -210,7 +233,7 @@ const Akane = (() => {
     root.innerHTML=`<canvas width="960" height="456"></canvas>
       <div class="ak-head"><span></span><div>
       ${watching?(proofReturn?'':'<button data-cmd="chain"></button>')+'<button data-cmd="start">最初へ</button>':''}
-      ${proofReturn?'':chapters[run.ch].scripted?inspectButton:
+      ${proofReturn||EventPlay.trial?'':chapters[run.ch].scripted?inspectButton:
         watching&&!viewMode&&!proofOriginal?'<button data-cmd="edit" title="この場面の台本を編集（I）">台本を編集</button>':''}
       <button data-cmd="rate"></button><button data-cmd="auto"></button><button data-cmd="pause"></button>
       <button data-cmd="back">${proofReturn?words.start.text:watching?'場面一覧':'中断'}</button></div></div>
@@ -224,6 +247,7 @@ const Akane = (() => {
   }
   let caller;
   function launchBattle(encounter){
+    report("battle");
     const k=book?.k||2, {id,foes,objective,summary}=encounter;
     const excluded=[...(encounter.excluded||[])];
     const spectators=(encounter.spectators||[]).map(({sprite,...person})=>{
@@ -284,6 +308,7 @@ const Akane = (() => {
     root.hidden=false;
     mode='story';
     if(result==='suspend'){
+      if(EventPlay.trial)return EventPlay.send('back');
       if(proofReturn)return proofReturn();
       if(watching)return list(returnIndex);
       checkpoint();close();return;
@@ -345,6 +370,13 @@ const Akane = (() => {
     const ending=chapters[run.ch].onFinish||{};
     const follow=field.follow.find(([flag])=>run.flags[flag]);
     const next=nextChapter(),more=!proofReturn&&next>=0 && next<chapters.length;
+    if(EventPlay.trial){
+      if(more)return start({...fresh(next,run.flags),idleMs:run.idleMs});
+      report('done');
+      mode='done';
+      $('.ak-foot').innerHTML='<b>台本の終わり</b><div class="ak-actions"><button data-cmd="start" data-pick="0">この場面をもう一度</button><button data-cmd="back" data-pick="1">台本に戻る</button></div>';
+      select(0);return;
+    }
     if(watching){
       if(continuous&&more&&(!book||isMio()||next!==chapters.length-1))return start({...fresh(next,run.flags),idleMs:run.idleMs});
       mode='done';
@@ -413,19 +445,20 @@ const Akane = (() => {
     run.pos=pos;
   }
   function interactive(p){
+    report('battle');
     mode='interactive';
     cancelAnimationFrame(raf);
     EventPlay.launch(p,action=>{
       EventPlay.close();
       root.focus({preventScroll:true});
-      if(action!=='won'||viewMode!==1)return list(returnIndex);
+      if(action!=='won'||viewMode!==1)return EventPlay.trial?EventPlay.send('back'):list(returnIndex);
       mode='story';
       const key=token;
       run.pos++;
       play();
       // A continuous reel may already have started the next chapter's loop.
       if(key===token&&mode==='story')raf=requestAnimationFrame(tick);
-    });
+    },run.frame.scene);
   }
   function play(){
     interlude=null;
@@ -441,7 +474,7 @@ const Akane = (() => {
       if(step.visit){
         if(chapters[run.ch].scripted)ScenarioPlayer.advance(chapters[run.ch],run,step);
         else run.pos++;
-        if(!watching){
+        if(!watching&&!EventPlay.trial){
           if(!book&&S.stage[1]<3)return fieldBreak(step.visit,run);
           if(mioReturn)return returnToMio();
           if(book){checkpoint();close();refresh();directions();return}
@@ -468,7 +501,9 @@ const Akane = (() => {
     if(step.task)step=EpisodeGames.view(step,run);
     if(step.task==='witnesses'&&step.who)delete step.options;
     if(step.encounter)return launchBattle(step.encounter);
-    if(step.duel)return interactive(EventPlay.battles.find(p=>p.key===step.duel));
+    const duel=step.duel||(EventPlay.trial&&step.duelKey);
+    if(duel)return interactive(EventPlay.battles.find(p=>p.key===duel));
+    report(step.task?'task':step.options?'choice':step.ms?'action':'line');
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     ({step,prev,frame}=scene.scripted?ScenarioPlayer.prepare(scene,run,reduced):
       ScenarioPlayer.compose(scene,book?.k||2,run.ch,run.frame,step,reduced));
@@ -487,7 +522,7 @@ const Akane = (() => {
       foot.classList.add('ak-between');
       foot.innerHTML=!book&&run.ch<2?'':'<small>'+sceneName()+'　　'+pad(run.ch+1)+' / '+chapters.length+'</small><div>'+(step.caption||frame.place)+'</div>';
     }else if(step.options){
-      if(proofOriginal){
+      if(proofOriginal||EventPlay.trial){
         foot.innerHTML='<b></b><div class="ak-actions"></div>';
         foot.querySelector('b').textContent=step.body;
         step.options.forEach(([name],i)=>{
@@ -610,6 +645,7 @@ const Akane = (() => {
     if(mode==='story')advance(i);
   }
   function back(){
+    if(EventPlay.trial)return EventPlay.send('back');
     if(proofReturn)return proofReturn();
     if(!watching&&mode==='story'&&(step.task||mioReturn))checkpoint();
     if(!watching||mode==='catalogue')return close();
@@ -861,6 +897,6 @@ const Akane = (() => {
   }
   const soundScene=()=>open() && mode==='story' && isMio() && !paused && !step?.ms &&
     run?.frame?.music!=='quiet' ? step?.q : null;
-  return {open,mioPerformance,plaza,waypoint,phoneDue,arrive,underground,theatre,catalogue,episodeOption,direct,soundScene,attachBattle,finishBattle,resumeBattle,watching:()=>openingProof||((open()||mode==='combat')&&watching),
+  return {open,trial,mioPerformance,plaza,waypoint,phoneDue,arrive,underground,theatre,catalogue,episodeOption,direct,soundScene,attachBattle,finishBattle,resumeBattle,watching:()=>openingProof||((open()||mode==='combat')&&watching),
     option:()=>[S.akane?.pending?waypoint().name:S.akane?.done?'イベント確認':S.akane?.run?'茜の話を再開':S.akane?.reserved?'予約した回に出発':'もう一つの話',story]};
 })();

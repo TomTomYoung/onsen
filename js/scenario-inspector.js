@@ -497,9 +497,10 @@ const ScenarioInspector=(()=>{
     let all=[],list=[],index=0,raf=0,progress=0,stageMs=0;
     const row=()=>list[index];
     const stamp=()=>row().photo?.progress??1;
+    const interactive=step=>!!(step?.encounter||step?.options||step?.task);
     function stop(){
       cancelAnimationFrame(raf);raf=0;
-      $('play').textContent='再生';
+      $('play').textContent=interactive(row()?.step)?'本編操作':'再生';
     }
     const reel=ensemble(),meters=[];
     let position=0,running=false,last=null,loopId=0;
@@ -681,6 +682,7 @@ const ScenarioInspector=(()=>{
     function play(){
       if(raf)return stop();
       const r=row(),ms=r.beat?.step.motion.duration;
+      if(interactive(r.step))return edit(r.scene,r.step.cue,true);
       if(!ms)return;
       if(progress>=1)progress=0;
       const span=ms/Number($('rate').value);
@@ -735,11 +737,13 @@ const ScenarioInspector=(()=>{
         button.setAttribute('aria-pressed',String(step.emotion?.kind===button.dataset.mood));
       $('phase').hidden=!step.emotion&&!step.gesture&&!step.reaction?.clip&&!step.action?.steps&&op!=='strike';
       for(const b of $('picks').children)b.setAttribute('aria-pressed',String(b.dataset.cue===step.cue&&Number(b.dataset.chapter)===r.ch));
-      $('time').disabled=$('play').disabled=!ms;
+      $('time').disabled=!ms;
+      $('play').disabled=!ms&&!interactive(step);
+      $('play').textContent=interactive(step)?'本編操作':'再生';
       $('duration').textContent=ms?'':step.encounter?'通常戦闘':step.visit?'フィールド移動':step.options?'決定待ち':'台詞送り';
       $('after').textContent=step.visit?'到着先':r.photo?'指定時点':step.encounter?'開戦時':step.options?'決定後':'実行後';
       $('before').textContent=r.photo?(ms?'開始時':'直前の場面'):'実行前';
-      if(animate&&ms&&!r.photo&&!reduced){scrub(0);play()}
+      if(animate&&ms&&!r.photo&&!reduced&&!interactive(step)){scrub(0);play()}
       else scrub(stamp());
     }
     function filter(op,keep){

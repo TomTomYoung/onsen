@@ -26,6 +26,8 @@ const Music = (() => {
     return tracks[key];
   }
   function sync() {
+    // The standalone editor contains no external soundtrack files.
+    if(window.ON_EMBEDDED_POINT&&!window.ON_MUSIC)return;
     clearInterval(fadeTimer);
     if (!unlocked || document.hidden || !level) {
       for (const a of Object.values(tracks)) { a.pause(); a.volume = 0; }
@@ -70,6 +72,7 @@ const Music = (() => {
     if (!unlocked || blocked) { unlocked = true; sync(); }
   }
   function toggle() {
+    if(window.ON_EMBEDDED_POINT&&!window.ON_MUSIC)return;
     unlocked = true;
     if (!blocked) level = (level + 1) % levels.length;
     blocked = false;

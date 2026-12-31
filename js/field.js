@@ -224,7 +224,9 @@ function worldScene() {
   return {
     create() {
       field = this;
-      for (const [id, im] of Object.entries(art)) this.textures.addImage(id, im);
+      // The trial uses the normal combat loop and DOM stage. It never
+      // displays the overworld, so don't duplicate its textures in Phaser.
+      if(!EventPlay.trial)for (const [id, im] of Object.entries(art)) this.textures.addImage(id, im);
       this.cameras.main.roundPixels = true;
       this.input.on('pointerdown', tapMap);
       this.cursor = this.add.graphics().setDepth(1).setVisible(false);
@@ -241,6 +243,7 @@ function worldScene() {
       if (Akane.direct) Akane.theatre(Akane.direct);
     },
     populate() {
+      if(EventPlay.trial)return;
       trail = [];
       lastNear = null;
       this.layer?.destroy(true);
@@ -450,6 +453,7 @@ function worldScene() {
       }
       if (StatusMenu.open()) return;
       if (fight) return Battle.tick(dt);
+      if (EventPlay.trial) return;
       if (MioField.active()) return MioField.tick(time, dt);
       if (Mio.active() || Mio.wake()) return;
       this.tick(time, dt);

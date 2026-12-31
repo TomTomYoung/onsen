@@ -104,3 +104,6 @@ body:has(#akane:not([hidden])) #tips {display:none}
 #akane .ak-list header>div [data-cmd="inspect"] {min-height:0;background:none;border:0;text-decoration:underline;text-underline-offset:4px;box-shadow:none}
 #akane .ak-list header>div [data-cmd="inspect"]:hover {color:#ffdf96}
 #akane .ak-head [data-cmd="inspect"] {color:#8ff1da;border-color:#4c938d;min-width:124px}
+/* The editor provides its own navigation outside the game viewport. */
+.script-trial #controls{display:none}
+.script-trial .ak-play>div{display:none}
