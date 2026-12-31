@@ -10,11 +10,27 @@ for(const [ch,pos,cue,next] of [[0,19,'focusMen','practical'],[0,21,'pullBack','
   const scene=story[ch];
   const saved={ch,pos,version:7,flags:{paid:true},idleMs:902};
   for(const data of [saved,{...saved,cursor:{stage:scene.stage,cue}}]){
-    const run=player.resume(scene,player.upgradeAkane(scene,data));
+    const old=player.upgradeAkane(scene,data);
+    assert.equal(old.version,8);
+    const run=player.resume(scene,story.resumeV9(story.resumeV8(old)));
     assert.equal(scene.steps[run.pos].cue,next);
-    assert.equal(run.version,8);
+    assert.equal(run.version,10);
     assert.equal(run.idleMs,902);
     assert.ok(run.flags.paid);
+  }
+}
+// Both named and positional saves from before the paired exit must skip
+// completed action, and land on the same line when the pair is gone.
+for(const [pos,cue,next] of [[29,'threat','threat'],[30,'flee','flee'],[31,'runOff','gone'],
+  [32,'follow','gone'],[33,'gone','gone'],[34,'puzzled','puzzled'],[38,'safe','safe']]){
+  const scene=story[0],saved={version:9,ch:0,pos,idleMs:1600,flags:{prior:true}};
+  for(const data of [saved,{...saved,cursor:{stage:scene.stage,cue}}]){
+    const run=player.resume(scene,story.resumeV9(data));
+    const {step,frame}=player.prepare(scene,run);
+    assert.equal(step.cue,next);
+    assert.equal(run.idleMs,1600);
+    assert.ok(run.flags.prior);
+    if(pos>30)assert.ok(!frame.cast.grunt&&!frame.cast.other);
   }
 }
 // Later chapters use numeric positions and keep the cast from the checkpoint.
@@ -38,6 +54,8 @@ assert.throws(()=>test(s=>s.pause('begin',200)),/duplicate cue/);
 assert.throws(()=>test(s=>s.stage('merge',400,{},{group:{kid:'hero'}})),/individual position/);
 assert.throws(()=>test(s=>s.walk('grow','hero',{to:[390,300,125]})),/actor height changed/);
 assert.throws(()=>test(s=>s.run('grow','hero',{to:[390,300,125]})),/actor height changed/);
+assert.throws(()=>test(s=>s.run('leave','hero',{to:[600,300],alongside:{kid:[750,300,100]}})),/actor height changed/);
+assert.throws(()=>test(s=>s.run('leave','hero',{to:[600,300],alongside:{hero:[750,300]}})),/invalid travel partner/);
 const hitTogether=alongside=>test(s=>s.act('hit','hero','recoil',[375,300],360,{alongside}));
 assert.throws(()=>hitTogether({hero:[355,300]}),/invalid recoil partner/);
 assert.throws(()=>hitTogether({mom:[520,300]}),/offstage actor/);
@@ -185,7 +203,7 @@ for(const reduced of [false,true]){
     const before=JSON.stringify(scene),reel=player.rehearse(scene,ch,reduced);
     assert.equal(JSON.stringify(scene),before);
     assert.equal(reel.shots.length,ch===0?16:8);
-    assert.equal(reel.beats.length,ch===0?80:127);
+    assert.equal(reel.beats.length,ch===0?78:127);
     assert.equal(reel.run.pos,scene.steps.length);
     for(const beat of reel.beats){
       const {step,frame}=beat;
@@ -211,7 +229,10 @@ for(const reduced of [false,true]){
     assert.ok(!step.fighters?.includes('mugi'),key);
   }
   const pair=['grunt','other'];
+  assert.deepEqual(cues.slice(cues.indexOf('threat'),cues.indexOf('puzzled')+1),['threat','flee','gone','puzzled']);
   for(const id of pair){
+    assert.ok(first.flee.frame.cast[id].x>960+72);
+    assert.ok(!first.gone.frame.cast[id]&&!first.puzzled.frame.cast[id]);
     const hit=first.recoil.frame.cast[id];
     assert.equal(hit.k,'recoil');
     for(const beat of [first.retreat,first.threat]){
@@ -222,6 +243,16 @@ for(const reduced of [false,true]){
     }
   }
   if(!reduced){
+    const escape=first.flee.step.motion;
+    assert.equal(escape.beats.length,1);
+    assert.deepEqual(Array.from(escape.beats[0].keys),pair);
+    for(const p of [.01,.1,first.flee.step.shot.progress,.3,.6,.9,.99]){
+      const [a,b]=pair.map(id=>motion.sample(escape.tracks[id],p).gait);
+      assert.ok(a.running&&b.running&&a.sign===1&&b.sign===1);
+      assert.equal(a.drawing.tick,b.drawing.tick);
+      assert.ok(Math.abs(b.drawing.x-a.drawing.x-165)<1e-6);
+      assert.equal(a.drawing.y-b.drawing.y,46);
+    }
     const {tracks,beats}=first.recoil.step.motion;
     assert.equal(beats.length,1);
     assert.deepEqual(Array.from(beats[0].keys),pair);
@@ -252,4 +283,4 @@ for(const reduced of [false,true]){
   assert.equal(items('returnCandy').cotton.owner,'candy');
   assert.equal(items('promise').paper.owner,'hero');
 }
-console.log('Scenario API, stable saves, item ownership, all 207 visual cues and reduced motion OK');
+console.log('Scenario API, stable saves, item ownership, all 205 visual cues and reduced motion OK');

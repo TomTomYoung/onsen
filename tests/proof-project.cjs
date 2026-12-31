@@ -102,7 +102,7 @@ async function tests(browser){
     return stats;
   });
   console.log(counts);
-  assert.deepEqual(counts,{people:30,scenes:465,steps:7290,nodes:1179,lines:4550,choices:575,tasks:53});
+  assert.deepEqual(counts,{people:30,scenes:465,steps:7288,nodes:1179,lines:4550,choices:575,tasks:53});
   const project=JSON.parse(await page.evaluate(()=>JSON.stringify(window.proofTest)));
   if(process.env.PLOTNOTE){
     const dir=path.resolve(process.env.PLOTNOTE);

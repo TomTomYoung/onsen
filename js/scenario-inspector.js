@@ -215,14 +215,18 @@ const ScenarioInspector=(()=>{
     const obj=items[item]||item;
     const route=()=>{
       const {id,bend}=step.action;
-      const label=(step.actions||[step.action]).map(a=>name(a.id)).join('、');
-      const goal=to.cast[id],start=from.cast[id];
       const verb={walk:'歩きます',run:'走ります',stepBack:'一歩下がります'}[op];
+      if(step.actions){
+        const names=step.actions.map(a=>name(a.id));
+        const label=new Set(names).size===1?names[0]+names.length+'人':names.join('、');
+        return label+'がそれぞれの到着位置まで同時に'+verb+'。';
+      }
+      const goal=to.cast[id],start=from.cast[id];
       const way=typeof row.args[2].to==='string'?row.args[2].to+' ':'';
       change('足元の位置',xy(start),way+xy(goal));
       change('立ち姿',start.k+' ／ '+direction[ScenarioMotion.facing(start)],goal.k+' ／ '+direction[ScenarioMotion.facing(goal)]);
       const path=bend?'途中で'+Math.abs(bend)+' px '+(bend>0?'手前':'奥')+'を通ります。':'';
-      return label+'が'+xy(goal)+'まで'+verb+'。'+path+'停止してから次の命令に進みます。';
+      return name(id)+'が'+xy(goal)+'まで'+verb+'。'+path+'停止してから次の命令に進みます。';
     };
     const intro={
       cut:()=>step.place+'で人物と小物を配置し直します。',
@@ -317,7 +321,7 @@ const ScenarioInspector=(()=>{
     const old=from?.cast||{};
     for(const id of new Set([...Object.keys(to.cast),...Object.keys(old)])){
       const a=old[id],b=to.cast[id];
-      if(step.action?.steps&&step.action.id===id)continue;
+      if(step.action?.steps&&!step.actions&&step.action.id===id)continue;
       if(pose(a)!==pose(b))change(name(id),pose(a),pose(b));
     }
     if(step.sound)change('効果音','—',step.sound);
@@ -825,7 +829,7 @@ const ScenarioInspector=(()=>{
         $('moods').append(button);
       }
       const current=all.find(r=>r.ch===ch&&r.step.cue===cue&&(!r.step.emotion||r.op==='emote'));
-      for(const [chapter,key,title] of [[0,'embrace','母娘の再会'],[0,'checkArms','麦のうなずき'],[0,'bow','茜のお辞儀'],[0,'disbelief','悠介の驚き'],[0,'follow','戦闘員の退場'],[3,'walkOn','歩く'],[0,'walkWest','広場の悠介'],[1,'help','麦の歩き'],[1,'clearDoor','茜の後退'],[0,'stop','悠介の走り'],[0,'reach','母親の走り'],
+      for(const [chapter,key,title] of [[0,'embrace','母娘の再会'],[0,'checkArms','麦のうなずき'],[0,'bow','茜のお辞儀'],[0,'disbelief','悠介の驚き'],[0,'flee','戦闘員の退場'],[3,'walkOn','歩く'],[0,'walkWest','広場の悠介'],[1,'help','麦の歩き'],[1,'clearDoor','茜の後退'],[0,'stop','悠介の走り'],[0,'reach','母親の走り'],
         [0,'escapeLeft','麦の逃げ道'],[0,'blockWay','男が道をふさぐ'],[0,'stepAside','一歩下がる'],[0,'runToMother','麦の走り'],[0,'walkHome','三人で帰る'],[1,'runAway','男の逃走']]){
         const b=document.createElement('button');
         b.textContent=title;b.dataset.cue=key;b.dataset.chapter=chapter;

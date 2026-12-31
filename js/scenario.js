@@ -154,10 +154,10 @@ const Scenario = (()=>{
       const route=ScenarioMotion.compile(op,id,rigs[id],cast[id],typeof to==='string'?marks[to]:to,options,fail);
       const positions={[id]:route.pos},actions=[route.action];
       if(alongside!==undefined){
-        if(op!=='walk'||!alongside||typeof alongside!=='object'||Array.isArray(alongside))fail('invalid walking partners');
+        if(!['walk','run'].includes(op)||!alongside||typeof alongside!=='object'||Array.isArray(alongside))fail('invalid travel partners');
         for(const [other,dest] of Object.entries(alongside)){
           present(other);
-          if(cast[other][7]||id===other||opts.remove?.includes(other))fail('invalid walking partner '+other);
+          if(cast[other][7]||id===other||opts.remove?.includes(other))fail('invalid travel partner '+other);
           const companion=ScenarioMotion.compile(op,other,rigs[other],cast[other],dest,{ms:route.duration},fail);
           positions[other]=companion.pos;
           actions.push(companion.action);
