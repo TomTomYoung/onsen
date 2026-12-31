@@ -82,7 +82,7 @@ const BattleArt = (() => {
     c.restore();
   }
   // Eight independent shoulders. Four back arms fan out before the front pair on each side.
-  function octopus(c,x,y,ms,wind=0) {
+  function octopus(c,x,y,ms,wind=0,rest,left) {
     shadow(c,x,y,112);
     for(const side of [-1,1]){
       for(let j=0;j<4;j++){
@@ -97,14 +97,17 @@ const BattleArt = (() => {
         c.restore();
       }
     }
-    draw(c,'king',x,y-14+Math.round(2*Math.sin(ms/340)),90,true);
+    if(!rest||!IdleSprites.draw(c,art,130,rest,x,y-14,110,left,true,false,false))
+      draw(c,'king',x,y-14+Math.round(2*Math.sin(ms/340)),90,true);
   }
-  function foe(c,key,x,y,ms,attack=0,wind=0){
-    if(key==='boss') return octopus(c,x,y,ms,wind);
+  function foe(c,key,x,y,ms,attack=0,wind=0,rest=null,left=true){
+    if(key==='boss') return octopus(c,x,y,ms,wind,rest,left);
     const w={alien:105,punk:86,tanuki:95,drone:94,invader:96}[key];
     const floating=key==='drone'||key==='alien';
     const dy=floating?14+Math.sin(ms/247)*4:Math.sin(ms/367)*1.5;
     shadow(c,x,y-1,w*.36);
+    if(rest&&IdleSprites.draw(c,art,IdleSprites.enemyRows[key],rest,x,floating?y-dy:y,
+      key==='punk'?96:w,left,true,false,false))return;
     if (key === 'tanuki') {
       // Keep the paws planted and pivot the tip of the striped tail.
       c.save();

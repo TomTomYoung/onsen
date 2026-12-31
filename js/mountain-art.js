@@ -186,9 +186,13 @@ const MountainArt = (() => {
   function object(c,q,n,t,person){
     if(Math.abs(n.x-q.x)>1050||Math.abs(n.y-q.y)>700)return;
     const x=(n.x+(sites[n.index]?.[0]||0))/2,y=(n.y+(sites[n.index]?.[1]||0))/2;
-    if(n.kind==='robot')foe(c,n.species,x,y,t,fieldWidth[n.species]/(2*width[n.species]),0,0,n.x<q.x);
+    if(n.kind==='robot'){
+      const id=n.id??'ridge'+n.index;
+      if(!IdleSprites.draw(c,art,104+n.species,ScenarioMotion.idleAt(id,t),x,y,fieldWidth[n.species]/2,n.x>=q.x))
+        foe(c,n.species,x,y,ScenarioMotion.costumeTime(id,t),fieldWidth[n.species]/(2*width[n.species]),0,0,n.x<q.x);
+    }
     if(n.kind==='chest')FieldArt.prop(c,1,x,y,23,19);
-    if(n.kind==='visitor')person(n.who,x,y,q.x>n.x?1:3,1.52);
+    if(n.kind==='visitor')person(n.who,x,y,q.x>n.x?1:3,1.52,0,n.id);
     if(n.kind==='link' && n.link!==5)tool(c,11,x,y,25);
     if(n.kind==='ledger')FieldArt.prop(c,1,x,y,36,30);
     if((n.kind==='hidden'||n.kind==='find')&&!n.found){

@@ -235,7 +235,7 @@ const ScenarioInspector=(()=>{
       act:()=>name(row.args[1])+'が'+({brace:'身構えます。',lunge:'踏み込んで攻撃します。',recoil:'反動で後ろに下がります。'})[step.action.op],
       pose:()=>name(row.args[1])+'の足元を固定して絵を替えます。',
       face:()=>name(row.args[1])+'を'+direction[row.args[2]]+'に向けます。足元は動きません。',
-      pause:()=>step.ms+' ミリ秒、立ち位置とカメラを保ちます。待機中の人物は、それぞれの呼吸の周期で動き続けます。',
+      pause:()=>step.ms+' ミリ秒、立ち位置とカメラを保ちます。待機中の人物は、それぞれの周期で動き続けます。',
       stage:()=>step.fx?.[0]==='flash'?'閃光に合わせて人物の絵と配置を切り替えます。':'一つの命令で指定した絵と配置を更新します。',
       exit:()=>name(row.args[1])+'の配置を解除します。画面の外へ歩く動作は直前の walk か run で指定します。',
       camera:()=>'人物の位置を保ち、カメラの中心と倍率を切り替えます。',
@@ -256,7 +256,7 @@ const ScenarioInspector=(()=>{
       const {slot,id,kind,hold,from}=step.gesture;
       const target=ScenarioMotion.gestures[kind].label;
       const detail={
-        idle:'呼吸とまばたきの一巡を再生します。',crouch:'両足をつけて腰を落とし、両手を膝に置きます。',
+        idle:'待機スプライトを一巡させます。',crouch:'両足をつけて腰を落とし、両手を膝に置きます。',
         inspectGround:'腰を落とし、足元を見て、地面に指先をつけます。',
         takeOut:(slot===0?'腰袋からスマホ':'手元に小物')+'を取り出します。所持品は変わりません。',
         angry:'拳を握り、前に身を乗り出して怒ります。',
@@ -340,6 +340,13 @@ const ScenarioInspector=(()=>{
       </div>
       <div id="si-loading" role="status">場面を準備しています…</div>
       <section id="si-group" hidden>
+        <div class="si-controls">
+          <select id="si-costume" aria-label="六人の会話または個別の待機を選ぶ" style="flex:1">
+            <option value="">六人の会話・演技</option>
+          </select>
+          <button id="si-back-cast" aria-label="前の人物">‹</button>
+          <button id="si-next-cast" aria-label="次の人物">›</button>
+        </div>
         <canvas id="si-ensemble" width="960" height="456" aria-label="広場の落とし物　六人の待機と演技"></canvas>
         <div id="si-caption"><b id="si-speaker"></b><span id="si-words"></span></div>
         <div class="si-controls">
@@ -349,7 +356,7 @@ const ScenarioInspector=(()=>{
           <button id="si-skip">次へ</button>
         </div>
         <div id="si-cycles"></div>
-        <p>バーの長さは呼吸に合わせて変わります。秒数は一呼吸の長さです。「次へ」で台詞を送っても呼吸は続きます。</p>
+        <p id="si-meter-note">バーは待機アニメの進み具合、秒数は一周の長さです。「次へ」で台詞を送っても待機は続きます。</p>
       </section>
       <div id="si-body" hidden>
         <div class="si-filter">
@@ -425,23 +432,45 @@ const ScenarioInspector=(()=>{
       const item=document.createElement('div'),label=document.createElement('span');
       const meter=document.createElement('i'),period=document.createElement('small');
       label.textContent=name;
-      period.textContent=(ScenarioMotion.idleProfile(id).breath/1000).toFixed(2)+'秒';
+      period.textContent=(ScenarioMotion.idleProfile(id).period/1000).toFixed(2)+'秒';
       item.append(label,meter,period);
       $('cycles').append(item);meters.push({id,meter,item});
     }
+    const picker=$('costume');
+    const roster=['悠介',...AttackData.slice(0,30).map(a=>a.actor),'麦',...extras,
+      ...'野良犬 凶暴カラス ニホンザル スズメバチの群れ イノシシ 不良中学生 不法投棄業者 巨大サワガニ ヤマビル 毒マムシ オオサンショウウオ ツキノワグマ 密漁団 円盤の偵察機 温泉ザル 大ムカデ 硫黄スライム 暴走した猿 円盤の警備機 円盤の修理機 円盤の重警備機 山の大将 滝壺の主 半グレ'.split(' '),
+      ...'巨人 操られた巨人 大王 史郎 宇宙人 チンピラ 手ぬぐいタヌキ 円盤 偵察機 巨人・負傷 巨人・小型 巨人・仲間 スライム スライム・膨張'.split(' ')];
+    roster.forEach((name,i)=>picker.add(new Option(String(i+1).padStart(3,'0')+'　'+name,String(i))));
+    function choose(delta){
+      const n=picker.options.length;
+      picker.selectedIndex=(picker.selectedIndex+delta+n)%n;
+      const single=picker.value!=='';
+      for(const key of ['cycles','skip','meter-note'])$(key).hidden=single;
+      paintGroup();
+    }
+    picker.onchange=()=>choose(0);
+    $('back-cast').onclick=()=>choose(-1);
+    $('next-cast').onclick=()=>choose(1);
     function paintGroup(){
       const {beat,time,p}=ensembleAt(reel,position);
       const {step}=beat;
       const canvas=$('ensemble'),ctx=canvas.getContext('2d');
+      $('seek').value=position;
+      $('elapsed').textContent=(position/1000).toFixed(1)+' / '+(reel.duration/1000).toFixed(1)+' 秒';
+      if(picker.value!==''){
+        const i=Number(picker.value),profile=ScenarioMotion.idleProfile('sample'+i);
+        AkaneArt.compareIdle(ctx,i,stageMs);
+        $('speaker').textContent=roster[i];
+        $('words').textContent='通常 '+(profile.period/1000).toFixed(2)+'秒　／　戦闘 '+(profile.fightPeriod/1000).toFixed(2)+'秒';
+        return;
+      }
       ScenarioPlayer.draw(ctx,beat,p,time,0,stageMs);
       const line=ScenarioPlayer.dialogue(step,Commands.heroName());
       $('speaker').textContent=line?.who||'';
       $('words').textContent=line?.body||'';
-      $('seek').value=position;
-      $('elapsed').textContent=(position/1000).toFixed(1)+' / '+(reel.duration/1000).toFixed(1)+' 秒';
       for(const {id,meter,item} of meters){
         const idle=ScenarioMotion.idleAt(id,stageMs);
-        meter.style.transform='scaleX('+(.56+.39*(idle?.breath??0))+')';
+        meter.style.transform='scaleX('+(idle?.phase??0)+')';
         item.classList.toggle('speaking',id===step.actor||id===step.gesture?.id);
       }
     }
@@ -682,6 +711,10 @@ const ScenarioInspector=(()=>{
       e.stopImmediatePropagation();
       if(e.key==='Escape'){e.preventDefault();dlg.close();return}
       if(!$('group').hidden){
+        if(e.target.matches?.('select'))return;
+        if(picker.value!==''&&e.key.startsWith('Arrow')&&!e.target.matches?.('input')){
+          e.preventDefault();choose(['ArrowUp','ArrowLeft'].includes(e.key)?-1:1);return;
+        }
         if(e.key===' '&&!e.repeat&&!e.target.matches?.('input,button')){e.preventDefault();runGroup(!running)}
         if(e.key==='ArrowRight'&&!e.target.matches?.('input')){e.preventDefault();$('skip').click()}
         return;

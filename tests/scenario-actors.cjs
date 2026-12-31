@@ -4,14 +4,25 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
-const path=require('node:path');
+const path=require('node:path'),fs=require('node:fs');
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
   try{
     const page=await browser.newPage();
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
-    await page.goto(pathToFileURL(path.resolve(process.argv[2]||'scenario.html')).href);
+    // file:// images taint the canvas in Chrome. Give the local board and
+    // its sheets a single origin when testing without a portable HTML file.
+    if(process.argv[2])await page.goto(pathToFileURL(path.resolve(process.argv[2])).href);
+    else{
+      const root=path.resolve(__dirname,'..'),origin='http://localhost:8173';
+      await page.route('**/*',route=>{
+        const u=new URL(route.request().url()),file=path.resolve(root,'.'+u.pathname);
+        if(u.origin!==origin||!file.startsWith(root+path.sep)||!fs.existsSync(file))return route.abort();
+        return route.fulfill({path:file});
+      });
+      await page.goto(origin+'/scenario.html');
+    }
     const result=await page.evaluate(async()=>{
       const reels=await ScenarioBoard.ready,saved=JSON.stringify(localStorage);
       const canvas=document.createElement('canvas');
@@ -29,7 +40,11 @@ const path=require('node:path');
           calls.push(['pose',Math.floor(args[0]/800),4*args[1]/208+(args[0]/200)%4,m.e,m.f]);
         }
         if(img.width===3200&&img.height===3920)calls.push(['attack',...args]);
-        if([2880,912,1568,1728].includes(img.width)){
+        if(img.width===1440&&img.height===1440){
+          const m=ctx.getTransform();
+          calls.push(['rest',args[1]/144,args[0]/144,m.e,m.f]);
+        }
+        if([2880,912,1568,1728,1440].includes(img.width)){
           const m=ctx.getTransform();
           cels.push({sheet:img,width:img.width,col:args[0]/args[2],row:args[1]/args[3],x:m.e,y:m.f});
         }
@@ -115,7 +130,7 @@ const path=require('node:path');
       }
       // Full-body gestures must draw the intended actor and freeze/release
       // at the correct frame, regardless of playback direction.
-      const renderPose=(beat,p,time=0)=>{
+      const renderPose=(beat,p,time)=>{
         calls.length=0;ScenarioPlayer.draw(ctx,beat,p,time);
         return calls.find(([tag])=>tag==='pose');
       };
@@ -141,13 +156,17 @@ const path=require('node:path');
         }
       }
       const call=reels[0].beats.find(b=>b.step.cue==='call');
-      verify(renderPose(call,1,3000)[2]===11,'phone disappeared');
+      verify(renderPose(call,1)[2]===11,'phone disappeared');
+      render(call,1,3000);
+      verify(calls.some(([kind,row,col])=>kind==='rest'&&row===9&&col>=5),'phone idle missing');
       const scream=reels[0].beats.find(b=>b.step.cue==='scream');
       const idleCels=new Set();
       for(let clock=0;clock<6200;clock+=40){
-        idleCels.add(renderPose(scream,1,clock)[2]);
+        render(scream,1,clock);
+        const rest=calls.find(([kind])=>kind==='rest');
+        verify(rest&&rest[1]===0,'hero idle missing');idleCels.add(rest[2]);
       }
-      verify([24,25,26,27].every(c=>idleCels.has(c)),'missing idle animation');
+      verify([0,1,2,3,4].every(c=>idleCels.has(c)),'missing idle animation');
       const cel=(beat,p,w,time)=>{
         render(beat,p,time);
         const result=cels.find(a=>a.width===w);
@@ -201,14 +220,12 @@ const path=require('node:path');
         const [,enter,wait,exit,off]=ScenarioPlayer.rehearse(ScenarioInspector.entrance(i)).beats;
         const used=new Set();
         const profile=ScenarioMotion.idleProfile('actor');
-        const blink=(1-profile.eyes)*profile.blink+95;
-        const inhale=((1.25-profile.chest)%1)*profile.breath;
-        for(const time of [blink,inhale,inhale+profile.breath/2,blink+520,inhale+profile.breath]){
-          const a=cel(wait,.5,912,time);
-          checkRow(costumes,i,24,a);
+        for(let frame=0;frame<16;frame++){
+          const a=cel(wait,.5,1440,frame*profile.period/16);
+          verify(a.row===(32+i)%10,'incorrect idle row '+i);
           verify(a.x===488&&a.y===367,'idle drift '+i);used.add(a.col);
         }
-        verify(used.has(4)&&used.has(5),'static wait '+i);
+        verify([0,1,2,3,4].every(k=>used.has(k)),'static wait '+i);
         for(const beat of [enter,exit]){
           const sprint=i===48&&beat===exit,frames=new Set();
           for(let j=1;j<32;j++){

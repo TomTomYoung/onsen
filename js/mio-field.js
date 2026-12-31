@@ -1385,7 +1385,7 @@ const MioField = (() => {
       painted = tag;
     }
     targets = objects();
-    const frame = timer - lastStep < 115 ? Math.floor(q.walked / (art.walkCast ? 22 : 14)) % 4 : 0;
+    const frame = timer - lastStep < 115 ? (Math.floor(q.walked / (art.walkCast ? 22 : 14)) % 4 || 4) : 0;
     const members = Party.story(q);
     if (S.mio.joined && members.length<3 && (q.kind==='hike'||(q.kind==='main' && q.map!=='hut' && q.after!=='plaza')))members.push(-2);
     const positions = Mountain.has(q.map) ? hikingParty(q,tail,members.length,pass) : formation(q, q.dir, tail, members.length, pass, 50);

@@ -276,14 +276,14 @@ const RpgPaint = (() => {
           if(n.id==='double')continue;
           const hover=()=>2*Math.sin(ScenarioMotion.costumeTime(n.id,t)/235);
           if(Mountain.has(q.map)){
-            MountainArt.object(c,q,n,n.kind==='robot'?ScenarioMotion.costumeTime(n.id,t):t,person);
+            MountainArt.object(c,q,n,t,person);
             continue;
           }
           switch (n.kind) {
             case 'npc':
               if(n.id==='chain' && s==='lure' && q.talk.length){
                 const p=SpringStage.toStake(age);
-                person(0,p.x,p.y,p.dir,1.6,p.frame);
+                person(0,p.x,p.y,p.dir,1.6,p.frame||(age<1740?4:0));
                 break;
               }
               person(
@@ -313,10 +313,8 @@ const RpgPaint = (() => {
               if (s!=='rescued') {
                 line(x,y-9,x+25,y-6,7,'#118e9e');
                 line(x,y-11,x+25,y-8,3,'#6afdec');
-                c.save();
-                ScenarioMotion.breathe(c,ScenarioMotion.idleAt(n.id,t),y);
-                BattleArt.draw(c,'puddle',x,y,52);
-                c.restore();
+                if(!IdleSprites.draw(c,art,140,ScenarioMotion.idleAt(n.id,t),x,y,52,true))
+                  BattleArt.draw(c,'puddle',x,y,52);
               }
               break;
             case 'bucket':
@@ -347,7 +345,8 @@ const RpgPaint = (() => {
               break;
             case 'robot':
               o(x, y, 20, 4, '#24172d70');
-              BattleArt.draw(c,'drone',x,y-6+hover(),54);
+              if(!IdleSprites.draw(c,art,136,ScenarioMotion.idleAt(n.id,t),x,y-6+hover(),54,n.x>q.x,false,false,false))
+                BattleArt.draw(c,'drone',x,y-6+hover(),54);
               break;
             case 'well':
               FieldArt.prop(c,0,x,y+6,55,49);
@@ -377,7 +376,8 @@ const RpgPaint = (() => {
               fist(x, y - 6, 0.56,'savedHand');
               break;
             case 'alien':
-              BattleArt.draw(c,'invader',x,y-3+hover(),74);
+              if(!IdleSprites.draw(c,art,132,ScenarioMotion.idleAt(n.id,t),x,y-3+hover(),74,n.x>q.x,false,false,false))
+                BattleArt.draw(c,'invader',x,y-3+hover(),74);
               break;
             case 'target':
             case 'camera':
@@ -399,7 +399,7 @@ const RpgPaint = (() => {
           c.beginPath();
           c.rect(340, 431 + Math.max(0, dt - 800) * .107, 100, 80);
           c.clip();
-          person(0, x, y, dt < 510 ? 3 : 2, 1.55, Math.floor(dt / 95) % 4);
+          person(0, x, y, dt < 510 ? 3 : 2, 1.55, Math.floor(dt / 95) % 4 || 4);
           c.restore();
         }
         if (!q.duel) {
