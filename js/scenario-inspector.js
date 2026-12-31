@@ -335,15 +335,17 @@ const ScenarioInspector=(()=>{
     dlg.innerHTML=`
       <div class="si-bar">
         <strong id="si-title">シナリオAPI</strong><span class="si-safe">確認用 · セーブなし</span>
-        <button id="si-switch" disabled>全員の待機</button>
+        <button id="si-switch" disabled>全員の待機・移動</button>
         <button id="si-close" aria-label="確認を閉じて戻る">戻る　×</button>
       </div>
       <div id="si-loading" role="status">場面を準備しています…</div>
       <section id="si-group" hidden>
-        <div class="si-controls">
-          <select id="si-costume" aria-label="六人の会話または個別の待機を選ぶ" style="flex:1">
+        <div class="si-controls si-roster">
+          <select id="si-costume" aria-label="六人の会話または確認する人物を選ぶ" style="flex:1">
             <option value="">六人の会話・演技</option>
           </select>
+          <button id="si-gait" aria-pressed="false">歩行・走行</button>
+          <button id="si-rear" aria-pressed="false" hidden>後ろ向き</button>
           <button id="si-back-cast" aria-label="前の人物">‹</button>
           <button id="si-next-cast" aria-label="次の人物">›</button>
         </div>
@@ -441,10 +443,25 @@ const ScenarioInspector=(()=>{
       ...'野良犬 凶暴カラス ニホンザル スズメバチの群れ イノシシ 不良中学生 不法投棄業者 巨大サワガニ ヤマビル 毒マムシ オオサンショウウオ ツキノワグマ 密漁団 円盤の偵察機 温泉ザル 大ムカデ 硫黄スライム 暴走した猿 円盤の警備機 円盤の修理機 円盤の重警備機 山の大将 滝壺の主 半グレ'.split(' '),
       ...'巨人 操られた巨人 大王 史郎 宇宙人 チンピラ 手ぬぐいタヌキ 円盤 偵察機 巨人・負傷 巨人・小型 巨人・仲間 スライム スライム・膨張'.split(' ')];
     roster.forEach((name,i)=>picker.add(new Option(String(i+1).padStart(3,'0')+'　'+name,String(i))));
+    let compare=false,rear=false;
+    $('gait').onclick=()=>{
+      compare=!compare;
+      if(compare&&!picker.value)picker.value='0';
+      choose(0);
+    };
+    $('rear').onclick=()=>{rear=!rear;choose(0)};
     function choose(delta){
       const n=picker.options.length;
       picker.selectedIndex=(picker.selectedIndex+delta+n)%n;
       const single=picker.value!=='';
+      if(!single)compare=false;
+      if(!compare||Number(picker.value)>30)rear=false;
+      $('gait').textContent=compare?'通常・戦闘待機':'歩行・走行';
+      $('gait').setAttribute('aria-pressed',String(compare));
+      $('rear').hidden=!compare||Number(picker.value)>30;
+      $('rear').textContent=rear?'正面向き':'後ろ向き';
+      $('rear').setAttribute('aria-pressed',String(rear));
+      $('seek').max=(compare?8000:reel.duration)-1;
       for(const key of ['cycles','skip','meter-note'])$(key).hidden=single;
       paintGroup();
     }
@@ -459,6 +476,14 @@ const ScenarioInspector=(()=>{
       $('elapsed').textContent=(position/1000).toFixed(1)+' / '+(reel.duration/1000).toFixed(1)+' 秒';
       if(picker.value!==''){
         const i=Number(picker.value),profile=ScenarioMotion.idleProfile('sample'+i);
+        if(compare){
+          $('seek').value=stageMs%8000;
+          $('elapsed').textContent=((stageMs%8000)/1000).toFixed(1)+' / 8.0 秒';
+          $('speaker').textContent=roster[i];
+          $('words').textContent='左で待機から歩行、走行へ切り替わります。右の二つは各8コマの連続再生です。';
+          AkaneArt.compareGait(ctx,i,stageMs,rear);
+          return;
+        }
         AkaneArt.compareIdle(ctx,i,stageMs);
         $('speaker').textContent=roster[i];
         $('words').textContent='通常 '+(profile.period/1000).toFixed(2)+'秒　／　戦闘 '+(profile.fightPeriod/1000).toFixed(2)+'秒';
@@ -493,8 +518,8 @@ const ScenarioInspector=(()=>{
       stop();
       $('body').hidden=show;
       $('group').hidden=!show;
-      $('switch').textContent=show?'命令一覧':'全員の待機';
-      $('title').textContent=show?'全員の待機':'シナリオAPI';
+      $('switch').textContent=show?'命令一覧':'全員の待機・移動';
+      $('title').textContent=show?'全員の待機・移動':'シナリオAPI';
       dlg.scrollTop=0;
       if(show)paintGroup();
       runGroup(show&&!reduced);
@@ -548,11 +573,12 @@ const ScenarioInspector=(()=>{
         const g=at.gait;
         let detail='';
         const cel=ScenarioGait.exposure(g);
-        if(cel?.row<3){
-          detail=cel.col===8?'直立':'原画 '+(cel.col+1)+' / 8　'+['接地','荷重','通過','振り出し'][cel.col%4];
-        }else if(g?.running&&(['child','akane','hero','grunt'].includes(g.rig)&&action.axis==='side'||g.rig==='worker'&&action.axis==='down')){
-          detail='走行原画 '+(g.drawing.tick%8+1)+' / 8　'+(g.drawing.tick%4===3?'空中':'接地');
-        }else if(g)detail='原画 '+(Math.round(g.n*2)%4+1)+' / 4';
+        if(g?.rig==='family')detail=cel.col===8?'直立':'連結原画 '+(cel.col/2+1)+' / 4';
+        else if(cel){
+          if(cel.col===8)detail='直立';
+          else if(g.running)detail='走行原画 '+(cel.col+1)+' / 8　'+(cel.col%4===3?'空中':'接地');
+          else detail='原画 '+(cel.col+1)+' / 8　'+['接地','荷重','通過','振り出し'][cel.col%4];
+        }
         const foot=g?.drawing||at;
         const phase=g?Math.min(action.steps,1+Math.floor(g.n))+' / '+action.steps+' 歩　'+detail:at.p===0?'開始前':'停止';
         $('phase').textContent=phase+'　足元 ('+Math.round(foot.x)+', '+Math.round(foot.y)+')';
@@ -816,6 +842,9 @@ const ScenarioInspector=(()=>{
       $('loading').hidden=true;$('body').hidden=false;
       $('switch').disabled=false;
       if(!current&&window.ON_INSPECT==='idle')switchGroup(true);
+      if(!current&&window.ON_INSPECT==='gait'){
+        picker.value='0';compare=true;choose(0);switchGroup(true);
+      }
     }).catch(err=>{
       $('loading').textContent='命令を読み込めませんでした。'+err.message;
       console.error(err);

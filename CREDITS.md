@@ -26,3 +26,5 @@
 [TomTomYoung/AIMusic](https://github.com/TomTomYoung/AIMusic/tree/89ecd07680553c9b22cfd98939edd882df1bec33/assets) の録音素材41点を使用しました。元データ上の表示はCC0が38点、米国国立公園局のパブリックドメインが3点です。[録音者・公開元・ライセンス表示・変換前のWAVのハッシュ](audio/field/sources.json) と [編集原稿](audio/field/scenes.json) を同梱しています。音の使い方と変換条件は [フィールド音響](docs/field-sound.md) に記載しています。
 
 通常・戦闘待機と背面、手を取る場面や電話などの専用姿勢（idleCast0〜15.webp）は、本作の既存キャラクターをもとに全身の連続原画を画像生成し、足位置をそろえて収録しました。
+
+歩行と走行（gaitCast0〜21.webp）は本作の待機原画を参照して、142種類の姿と主人公・住民の背面31組の全身ポーズを画像生成し、足元をそろえて収録しました。

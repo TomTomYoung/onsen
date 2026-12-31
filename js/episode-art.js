@@ -223,11 +223,22 @@ function setPiece(s,d,shot,stride,acting){
  if(!s)return;let [t,...extra]=s.split('~');let [m,sx,sy,sh,sz]=t.split(','),x=+sx,y=+sy,h=+sh||98,z=+sz||0;
  if(m==='tag'||m==='panel'||m==='note'||m==='card'){let str=extra.join(' ').replace(/_/g,' ');if(m==='tag')label(str,x,y,'#ffdf92',Math.min(20,+sh||17));else if(m==='card')box(x,y,h,+sz||52,str);else notice(x,y,str,m==='note');return}
  let key=m.replace(/[-*!^?+]/g,'');key=spriteId(key,d.k);
- if(d.k===5&&key==='dad'&&shot&&shot.stage!=='kaori.16')return drawKenji(x,y,h,m.includes('-'),shot.stage==='kaori.14',acting?.idle);
+ if(!stride&&d.k===5&&key==='dad'&&shot&&shot.stage!=='kaori.16')return drawKenji(x,y,h,m.includes('-'),shot.stage==='kaori.14',acting?.idle);
  const combat=acting?.battle||/^b\d+$/.test(key);
  const costume=ScenarioMotion.supportingSlot(key);
  const role=ScenarioMotion.poseSlot(key);
  const upright=!m.includes('^');
+ if(stride&&upright){
+   const row=IdleSprites.resolve(key);
+   g.save();if(m.includes('?'))g.globalAlpha*=.45;
+   const done=ScenarioGait.transit(g,assets,row,stride,row<31?.93:.96);
+   g.restore();
+   if(done){
+     if(m.includes('!'))pin(x,y-h-14);
+     if(m.includes('*'))ret(x,y-h*.50,Math.max(22,h*.48));
+     return;
+   }
+ }
  if(acting?.idle&&!stride&&upright&&!acting.clip){
    const row=IdleSprites.resolve(key),right=/^(?:[bw]\d+|dad|mother|boy|mugi|guest|matron)$/.test(key);
    const left=right?m.includes('-'):!m.includes('-');

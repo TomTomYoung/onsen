@@ -315,7 +315,7 @@ const BattleView = (() => {
         if(!wet)local(berth.x,berth.y,1.5,()=>disk(0,-6));
         const p=SpringStage.toStake(now);
         const mx=(2*p.x-f.cam.x)*f.cam.sx,my=(2*p.y-f.cam.y)*f.cam.sy;
-        if(now<1740 && wet) person(0,mx,my,p.dir,2.2,p.frame||4);
+        if(now<1740 && wet) person(0,mx,my,p.dir,2.2,p.frame);
         else {
           const pull=f.aim?.smash?Math.max(0,2650-(f.period-f.cast)):500;
           const lean=1-MioScenes.beat(pull,0,330);
@@ -440,9 +440,15 @@ const BattleView = (() => {
             if(t<1&&['shovel','crowbar','jack'].includes(act.weapon))
               y-=Math.round((act.weapon==='jack'?18:33)*Math.sin(Math.PI*t));
           }
+          // During approach and retreat the feet follow the distance along
+          // the existing attack path. Contact and special poses keep priority.
+          const dash=!gallery&&moving&&progress>0&&progress<.98&&Math.hypot(act.dx,act.dy)>8;
+          const step=dash?Math.hypot(act.dx,act.dy)*progress/13:0;
           if(f.ridge){
             const i=u.species;
-            if(!rest||!IdleSprites.draw(c,art,104+i,rest,x,y,MountainArt.width[i]*1.05,faceLeft,true))
+            const height=MountainArt.width[i]*1.05;
+            if(!(dash&&GaitSprites.draw(c,art,104+i,step,x,y,height,faceLeft,true))&&
+               !(rest&&IdleSprites.draw(c,art,104+i,rest,x,y,height,faceLeft,true)))
               MountainArt.foe(c,i,x,y,cycle,1.1,moving?progress:0,a?.enemy===u.slot ? .65 : 0,!faceLeft);
           }else if (f.id === 'giant') {
             if (a?.smash) {
@@ -460,7 +466,8 @@ const BattleView = (() => {
                 fist(endX, endY, 1.6);
               }
             } else {
-              if(!rest||!IdleSprites.draw(c,art,129,rest,x,y,160,faceLeft,true))
+              if(!(dash&&GaitSprites.draw(c,art,129,step,x,y,160,faceLeft,true))&&
+                 !(rest&&IdleSprites.draw(c,art,129,rest,x,y,160,faceLeft,true)))
                 giant(x,y,1.67,'control',now,true);
               if(wet && !moving){
                 ellipse(x,y-5,70,11,'#168a8caa');
@@ -480,12 +487,13 @@ const BattleView = (() => {
             }
             BattleArt.shadow(c,x,y,50);
             const swollen = f.released && (f.aim || moving);
-            if(!rest||!IdleSprites.draw(c,art,swollen?141:140,rest,x,y,swollen?124:110,faceLeft,true,false,false))
+            if(!(dash&&GaitSprites.draw(c,art,swollen?141:140,step,x,y,swollen?124:110,faceLeft,true,false,false))&&
+               !(rest&&IdleSprites.draw(c,art,swollen?141:140,rest,x,y,swollen?124:110,faceLeft,true,false,false)))
               BattleArt.draw(c,swollen?'swollen':'puddle',x,y+Math.round(bob/2),swollen?124:110);
           } else {
             const key = f.story && f.id!=='invader' ? 'drone' : u.key;
             const wind = a?.heavy && a.enemy===u.slot ? clamp((1950-f.period+f.cast)/470,0,1) : 0;
-            BattleArt.foe(c,key,x,y,cycle,moving?progress:0,wind,rest,faceLeft);
+            BattleArt.foe(c,key,x,y,cycle,moving?progress:0,wind,rest,faceLeft,dash?step:null);
           }
           if(gallery)continue;
           const top = f.ridge?MountainArt.width[u.species]+15:u.slot<-1 ? 108 : f.id === 'giant' ? 171 : f.story ? 115 : f.index === 3 ? 151 : 113;
@@ -524,12 +532,15 @@ const BattleView = (() => {
           {weapon,attacking:moving}:null;
         c.save();
         const rest=gallery||moving||!u.hp||now<u.step?null:ScenarioMotion.idleAt('party'+u.slot,now);
-        const row=rest&&(u.role==='giant'?139:u.form?IdleSprites.resolve(u.form,true):u.id+1);
-        if(rest&&IdleSprites.draw(c,art,row,rest,x,y,u.role==='giant'?84:78,left,true)){
+        const stepping=!gallery&&!moving&&u.hp&&now<u.step;
+        const row=(rest||stepping)&&(u.role==='giant'?139:u.form?IdleSprites.resolve(u.form,true):u.id+1);
+        const height=u.role==='giant'?84:78,face=stepping?u.dir===3:left;
+        if((stepping&&GaitSprites.draw(c,art,row,u.gait??2,x,y,height,face,!!u.running,u.dir===2))||
+           (rest&&IdleSprites.draw(c,art,row,rest,x,y,height,left,true))){
           if(weapon&&weapon!=='bare'&&!u.guard&&!u.form){
             c.translate(x,y);
-            if(left)c.scale(-1,1);
-            const col=IdleSprites.frame(rest,true);
+            if(face)c.scale(-1,1);
+            const col=rest?IdleSprites.frame(rest,true):2;
             c.translate(u.role==='giant'?29:20+col,-41+col*2);
             WeaponArt.held(c,weapon,0,false,u.role==='giant'?7:4);
           }

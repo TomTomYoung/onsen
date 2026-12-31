@@ -76,8 +76,9 @@ const MioArt = (() => {
     const row=typeof n==='number'?n+1:{girl:86,boy:85,dad:84,parent:83}[n];
     if(!frame&&Number.isFinite(idleMs)&&IdleSprites.draw(c,art,row,ScenarioMotion.idleAt(actor,idleMs),
         x,y,26*z,d===3,false,d===2))return;
-    // Four denotes the first walk cel while in transit. Zero denotes rest.
-    if(frame===4)frame=0;
+    // 0 rests, 1..8 walk, 9..16 run. All three states share a costume.
+    if(frame&&GaitSprites.draw(c,art,row,frame-1,x,y,26*z,d===3,frame>8,d===2))return;
+    frame=frame%4;
     let id = typeof n === 'number' ? n : { dad: 2, girl: 0, boy: -1, parent: 5 }[n];
     const k = actorDensity();
     const chip = cache('p' + n + d + frame, 22*k, 28*k, () => {
@@ -147,10 +148,11 @@ const MioArt = (() => {
     const width = {fist:29,reach:52,savedHand:36}[mode] * scale;
     BattleArt.draw(c, mode, x, y + Math.round(scale * (mode === 'savedHand' ? 15 : 25)), width);
   }
-  function giant(x, y, z = 1, mode = 'normal', t = 0, acting = false) {
+  function giant(x, y, z = 1, mode = 'normal', t = 0, acting = false, frame=0, dir=3) {
     sample?.('巨人',x,y);
+    if(frame&&GaitSprites.draw(c,art,IdleSprites.enemyRows[mode],frame-1,x,y,96*z,dir===3,frame>8))return;
     if(!acting&&Number.isFinite(idleMs)&&IdleSprites.draw(c,art,IdleSprites.enemyRows[mode],
-      ScenarioMotion.idleAt('giant',idleMs),x,y,96*z,true,mode==='control'))return;
+      ScenarioMotion.idleAt('giant',idleMs),x,y,96*z,dir===3,mode==='control'))return;
     const bob = Math.round(Math.sin(t/320)*1.3*z);
     if (z > .3) BattleArt.shadow(c,x,y-2,39*z);
     BattleArt.draw(c,mode,x,y+bob,98*z);
@@ -371,7 +373,7 @@ const MioArt = (() => {
         text('史郎の外出メモ', 93, 63, 11, '#ffdf91');
         text(v === 'earth' ? '9:20 − 9:40' : '13:00 − 13:30', 93, 83, 12, 'white');
       }
-      const walker=(who,x,y,d,u)=>person(who,x,y,d,2,u>0&&u<1?(Math.floor(t/110)%4||4):0);
+      const walker=(who,x,y,d,u)=>person(who,x,y,d,2,u>0&&u<1?(1+Math.floor(t/90)%8):0);
       if(v==='shift'){
         const come=id==='shift'?move(0,850):1;
         walker('dad',285,254-79*come,come===1?3:2,come);

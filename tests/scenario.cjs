@@ -53,7 +53,8 @@ assert.throws(()=>test(s=>s.receive('take','bag','hero','kid',100,{})),/invalid 
 assert.throws(()=>test(s=>s.offer('offer','bag','hero','kid',100,{})),/unresolved offer/);
 assert.throws(()=>test(s=>{s.give('a','bag','hero','kid',100,{});s.give('b','bag','hero','kid',100,{})}),/wrong owner/);
 assert.throws(()=>test(s=>s.run('bad','hero',{to:'unknown'})),/unknown mark/);
-assert.throws(()=>test(s=>s.walk('bad','kid',{to:[500,220]})),/no up animation/);
+assert.equal(test(s=>s.walk('north','kid',{to:[500,220]})).steps.at(-1).action.axis,'up');
+assert.throws(()=>test(s=>s.walk('bad','kid',{to:[500,220],bend:90})),/reverses direction/);
 assert.throws(()=>test(s=>s.stepBack('bad','hero',{to:'west'})),/exceeds one step/);
 assert.throws(()=>test(s=>s.run('bad','hero',{to:'west',ms:12})),/too little time/);
 assert.throws(()=>test(s=>s.run('bad','hero',{to:'west',speed:2})),/unknown run option/);

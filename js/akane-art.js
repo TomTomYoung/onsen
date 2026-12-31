@@ -330,8 +330,12 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
           ScenarioGait.attack(g,assets.attacks,strike);g.restore();return;
         }
         const gait=at.gait||(!a&&at.stride?.gait);
-        if(gait){ScenarioGait.draw(g,assets,gait);g.restore();return}
         const battle=frame.music==='battle'||step.op==='strike'||step.op==='battle'||!!step.reply;
+        if(gait){ScenarioGait.draw(g,assets,gait,ScenarioMotion.idleAt(id,idleMs),battle);g.restore();return}
+        const row=IdleSprites.resolve(k,true);
+        if(!a&&ScenarioGait.transit(g,assets,row,at.stride,GaitSprites.stageScale(row))){
+          g.restore();return;
+        }
         const line=step.reaction;
         const live=Number.isFinite(idleMs)&&!reduced.matches;
         const gesture=step.gesture?.id===id?step.gesture:null;
@@ -366,6 +370,11 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
             cel=ScenarioMotion.restCel(idle?.index||0);
           }
           ScenarioGait.lead(g,assets,at.unit,actor,cel,idle,battle);
+          g.restore();return;
+        }
+        if(!a&&!at.stride&&!clip&&!at.unit.stance&&!step.reply&&!step.counter&&
+          row<142&&(step.action?.id===id||idle||!directory[k])&&IdleSprites.draw(g,assets,row,idle||{phase:0,fightPhase:0},
+          x,y,Math.abs(h)*GaitSprites.stageScale(row),ScenarioMotion.facing(at.unit)==='left',battle,at.unit.dir==='up')){
           g.restore();return;
         }
         if(!a&&!at.stride&&!(id==='hero'&&step.reply)&&step.op&&
@@ -454,5 +463,36 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
     }
     ctx.restore();
   }
-  return {resources,frame,load,pose,draw,battlePose,compareIdle};
+  // The left panel changes gait while the other two display full cycles.
+  function compareGait(ctx,row,ms,back=false){
+    const t=ms%8000,pose=ScenarioMotion.idleAt('sample'+row,ms)||{phase:0,fightPhase:0};
+    const tick=Math.floor(2+Math.min(24,Math.max(0,t-1300)/100)+Math.max(0,t-3700)/55);
+    const active=t<1300||t>=6340?0:t<3700?1:2;
+    ctx.save();
+    ctx.fillStyle='#17253a';ctx.fillRect(0,0,960,456);
+    ctx.fillStyle='#293f56';ctx.fillRect(0,333,960,123);
+    ctx.textAlign='center';
+    const names=['待機','歩行','走行'];
+    for(let j=0;j<3;j++){
+      const x=160+320*j,selected=j===0;
+      ctx.fillStyle=selected?'#264359':'#1e3047';
+      ctx.fillRect(x-157,0,314,333);
+      ctx.fillStyle=selected?'#9ff4d1':'#c4d4e2';
+      ctx.font='bold 26px Dot,sans-serif';
+      ctx.fillText(['待機 → 歩行 → 走行','歩行','走行'][j],x,57);
+      const mode=j||active,frame=j?Math.floor(ms/(j===1?100:55)):tick;
+      if(!mode)IdleSprites.draw(ctx,assets,row,pose,x,350,234,false,false,back);
+      else GaitSprites.draw(ctx,assets,row,frame,x,350,234,false,mode===2,back);
+      const col=mode?frame%8:IdleSprites.frame(pose),count=mode?8:5;
+      ctx.fillStyle=selected?'#9ff4d1':'#c4d4e2';
+      ctx.font='20px Dot,sans-serif';
+      ctx.fillText(names[mode]+'　'+(col+1)+' / '+count,x,399);
+      for(let k=0;k<count;k++){
+        ctx.fillStyle=k===col?'#9ff4d1':'#49627b';
+        ctx.fillRect(x-count*26/2+k*26,420,20,6);
+      }
+    }
+    ctx.restore();
+  }
+  return {resources,frame,load,pose,draw,battlePose,compareIdle,compareGait};
 })();
