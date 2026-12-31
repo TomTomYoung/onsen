@@ -524,8 +524,8 @@ const ScenarioEditor=(()=>{
     $('person').onchange=async e=>{
       // Keep the current panes in place while the next cast loads.
       const api=detachApi,pane=$('catalogue');
-      const key=pane.querySelector('[data-action][aria-pressed=true]')?.dataset.action;
-      const op=key?{key,id:pane.querySelector('#api-actor').value,kind:pane.querySelector('#api-variant').value}:
+      const choice=pane.querySelector('[data-kind][aria-pressed=true]')?.dataset;
+      const op=choice?{key:choice.effect,id:pane.querySelector('#api-actor').value,kind:choice.kind}:
         pane.querySelector('#si-op')?.value;
       const target=Number(e.target.value);
       await selectPerson(target);

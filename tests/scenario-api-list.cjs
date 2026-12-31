@@ -70,10 +70,13 @@ const {files}=require('../tools/scenario-export.cjs');
     assert.match(await p.inputValue('#api-input'),/520/);
     for(const [op,n] of [['face',4],['emote',12],['act',3],['pose',14]]){
       await p.click(btn(op));
-      const values=await p.locator('#api-variant option').evaluateAll(nodes=>nodes.map(n=>n.value));
+      const values=op==='emote'?
+        await p.locator('#api-list [data-effect=emote]').evaluateAll(nodes=>nodes.map(n=>n.dataset.kind)):
+        await p.locator('#api-variant option').evaluateAll(nodes=>nodes.map(n=>n.value));
       assert.equal(values.length,n);
       for(const v of values){
-        await p.selectOption('#api-variant',v);
+        if(op==='emote')await p.click('#api-list [data-effect=emote][data-kind="'+v+'"]');
+        else await p.selectOption('#api-variant',v);
         assert.equal(await p.textContent('#api-message'),'実行しました',op+' '+v);
         assert.ok((await p.inputValue('#api-input')).includes('"'+v+'"'));
       }

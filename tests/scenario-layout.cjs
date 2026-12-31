@@ -38,7 +38,13 @@ const {chromium}=require('playwright');
       for(const key of ['idle','emotion','emote']){
         await p.click('#api-list [data-action="'+key+'"]');
         await stable(ref,key);
-        assert.ok(await p.isVisible('#api-actor')&&await p.isVisible('#api-variant'));
+        assert.ok(await p.isVisible('#api-actor')&&await p.isHidden('#api-variant'));
+        const last=p.locator('#api-list [data-effect="'+key+'"]:visible').last();
+        await last.click();
+        await stable(ref,'button '+key);
+        assert.equal(await last.getAttribute('aria-pressed'),'true');
+        assert.ok(await p.locator('#api-list [data-kind]:visible').evaluateAll(nodes=>
+          nodes.every(b=>b.scrollWidth<=b.clientWidth+1&&b.scrollHeight<=b.clientHeight+1)),'button label clipped');
       }
       const ops=await p.locator('#si-op option').evaluateAll(list=>list.map(el=>el.value));
       assert.equal(ops.length,33);
