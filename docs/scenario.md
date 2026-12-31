@@ -122,7 +122,7 @@ const square = Scenario.define({
 | `slide(id,to,ms,opts)` | 小物だけを指定位置に移す。受け渡しは所有者を更新する専用命令を使う。 |
 | `strike(id,target,ms)` | 相手に向かって攻撃し、元の位置へ戻る。省略時900ミリ秒。 |
 | `emote(id,kind,ms)` | 合図名なし。直前の `say` または `voice` に一人の反応を付ける。吹き出しは12種類。時間を省略すると種類ごとの標準時間を使う。 |
-| `act(id,kind,pos,ms,opts)` | 構え `brace`、踏み込み `lunge`、反動 `recoil` の短い戦闘動作。 |
+| `act(id,kind,pos,ms,opts)` | 構え `brace`、踏み込み `lunge`、反動 `recoil` の短い戦闘動作。`recoil` では `opts.alongside` に他の人物のIDごとに着地点と姿勢を指定すると、全員が同じタイミングでのけぞる。 |
 |  `face(id,direction,ms)` / `pose(id,sprite,ms,opts)` | 足元を固定する。四方向の絵は `left`・`right`・`up`・`down` に対応。専用の横向きの絵は左右のみ。 |
 | `exit(id,ms)` | 退場を確定する。歩いて去る場合は直前に画面外へ動かす。 |
 | `stage(ms,poses,opts)` | 変身と配置の一括変更。各人物に別々のIDと足元の座標を指定する。 |

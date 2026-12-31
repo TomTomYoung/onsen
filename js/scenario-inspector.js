@@ -231,7 +231,8 @@ const ScenarioInspector=(()=>{
       emote:()=>name(step.emotion.id)+'の吹き出しに「'+moods[step.emotion.kind]+'」を'+step.emotion.ms+' ミリ秒表示します。台詞の送り方は変わりません。',
       strike:()=>name(step.action.id)+'が'+name(step.action.target)+'に踏み込み、攻撃後に元の位置へ戻ります。HPと所持品は変わりません。',
       slide:()=>name(row.args[1])+'だけを指定した位置まで動かします。',
-      act:()=>name(row.args[1])+'が'+({brace:'身構えます。',lunge:'踏み込んで攻撃します。',recoil:'反動で後ろに下がります。'})[step.action.op],
+      act:()=>step.actions?'指定した'+step.actions.length+'人が反動で同時に後ろに下がります。':
+        name(row.args[1])+'が'+({brace:'身構えます。',lunge:'踏み込んで攻撃します。',recoil:'反動で後ろに下がります。'})[step.action.op],
       pose:()=>name(row.args[1])+'の足元を固定して絵を替えます。',
       face:()=>name(row.args[1])+'を'+direction[row.args[2]]+'に向けます。足元は動きません。',
       pause:()=>step.ms+' ミリ秒、立ち位置とカメラを保ちます。待機中の人物は、それぞれの周期で動き続けます。',
