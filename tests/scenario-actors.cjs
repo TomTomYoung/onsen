@@ -56,13 +56,13 @@ const path=require('node:path'),fs=require('node:fs');
       ctx.drawImage=(img,...args)=>{
         const id=urls.get(img.src)||img.src?.split('/').pop().split('.')[0];
         const m=ctx.getTransform(),[sx,sy,w,h]=args;
-        const match=/^cycle(Idle|Gait|Pose|Lead|Hero)(\d+)$/.exec(id);
+        const match=/^cycle(Idle|Gait|Pose|Lead|Act|Hero)(\d+)$/.exec(id);
         if(match){
           const type=match[1],page=Number(match[2]),hd=type==='Hero';
-          const halves=type==='Pose'||type==='Lead'?3:2;
+          const halves=type==='Pose'||type==='Lead'||type==='Act'?3:2;
           const line=sy/h,part=sx/w,col=part%4;
           const row=hd?0:page*8+Math.floor(line/halves);
-          const kind=hd?page*4+line:({Idle:0,Gait:4,Pose:8,Lead:14})[type]+line%halves*2+(part>>2);
+          const kind=hd?page*4+line:({Idle:0,Gait:4,Pose:8,Lead:14,Act:20})[type]+line%halves*2+(part>>2);
           cels.push({type,sheet:img,row,col,kind,x:m.e,y:m.f});
           if(kind<4)calls.push(['rest',row,col,m.e,m.f,Math.sign(m.a),kind]);
           else if(kind<8)calls.push(['gait',col,row,Math.sign(m.a),m.e,m.f,kind]);
@@ -70,7 +70,10 @@ const path=require('node:path'),fs=require('node:fs');
           else if(kind===24)calls.push(['attack',sx,sy]);
         }
         if(img.width===3200&&img.height===3920)calls.push(['attack',...args]);
-        if(id==='idleCast15')calls.push(['rest',sy/144,sx/144,m.e,m.f,Math.sign(m.a)]);
+        if(id==='cycleHeld'){
+          cels.push({type:'Held',row:sy/144,col:sx/144});
+          if(sy===144||sy===432)calls.push(['rest',sy/144,sx/144,m.e,m.f,Math.sign(m.a)]);
+        }
         if(img.width===1728)cels.push({sheet:img,width:img.width,col:sx/w,row:sy/h,x:m.e,y:m.f});
         image(img,...args);
       };
@@ -113,8 +116,8 @@ const path=require('node:path'),fs=require('node:fs');
         const pose=slot?slot-1:31,clip=AttackData[pose],contact=clip.contact/120;
         const before=render(beats.hit,contact-.02);
         const [kind,x,y]=render(beats.hit,contact);
-        const col=Math.floor(contact*4),f=[2,6,14,21][col];
-        verify(kind==='attack'&&(slot===0?x===360*col&&y===0:x===pose%5*640+f%5*128&&y===Math.floor(pose/5)*560+Math.floor(f/5)*112),'wrong contact '+slot);
+        const col=Math.floor(contact*4);
+        verify(kind==='attack'&&(slot===0?x===360*col&&y===0:x===144*col&&y===(slot%8*3+2)*144&&cels.some(a=>a.row===slot&&a.kind===24)),'wrong contact '+slot);
         verify(before[0]==='attack'&&render(beats.hit,1)[0]==='rest','no recovery '+slot);
         const a=beats.hit.frame.cast.a,b=beats.hit.frame.cast.foe;
         const mirror=ScenarioMotion.strike(slot,b,a,contact);
@@ -176,7 +179,7 @@ const path=require('node:path'),fs=require('node:fs');
       const call=reels[0].beats.find(b=>b.step.cue==='call');
       verify(renderPose(call,1)[2]===11,'phone disappeared');
       render(call,1,3000);
-      verify(calls.some(([kind,row,col])=>kind==='rest'&&row===9&&col>=5),'phone idle missing');
+      verify(calls.some(([kind,row,col])=>kind==='rest'&&row===3&&col>=0&&col<4),'phone idle missing');
       const scream=reels[0].beats.find(b=>b.step.cue==='scream');
       const idleCels=new Set();
       for(let clock=0;clock<6200;clock+=40){
@@ -263,7 +266,7 @@ const path=require('node:path'),fs=require('node:fs');
         const count=new Set();
         for(let i=0;i<24;i++){
           render(beat,i/24);
-          const a=cels.find(c=>row===2?c.width===1728&&c.row===row:c.kind===row);
+          const a=cels.find(c=>row===2?c.type==='Held'&&c.row===0:c.kind===row);
           verify(a,'wrong reunion row '+cue);count.add(a.col);
         }
         verify(count.size===n,'reunion cels '+cue);

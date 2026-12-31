@@ -34,4 +34,4 @@
 
 麦・脇役・敵など111種類の背面の通常待機と戦闘待機、主人公・住民31人の背面の戦闘待機（rearIdle0〜15.webp）は既存の姿を参照して生成しました。背面の歩行と走行（rearGait0〜13.webp）はこの背面待機の絵から生成し、足元をそろえました。
 
-4コマ版の動作素材（cycleHero、cycleIdle、cycleGait、cyclePose、cycleLead）は、本作用の採用済み悠介26動作と、上記の画像生成による人物別原画から作成しました。選定・配置と再生成の手順は [動作基準](docs/sprite-cycles.md) にあります。
+4コマ版では採用済みの悠介26動作（cycleHero）をポーズの見本として、住民30人と麦、モブ・敵・別形態110枠に新たに全身原画12,024コマを画像生成しました（cycleIdle、cycleGait、cyclePose、cycleLead、cycleAct）。チンピラの開口差分16コマ（cycleShout）と、茜の礼・悠介の電話16コマ（cycleHeld）も新規に画像生成しました。[動作基準](docs/sprite-cycles.md) と [原画の記録](docs/sprite-sources.json) に収録範囲と変換手順を記載しています。

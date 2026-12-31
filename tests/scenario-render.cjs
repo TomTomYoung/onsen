@@ -35,7 +35,7 @@ const {resolve}=require('node:path');
         if(args.length===8&&image.src){
           const sheet=names.get(image.src)||image.src.split('/').pop().split('.')[0];
           const {e:x,f:y,a}=this.getTransform();
-          if(sheet!=='quietMouth')cells.push({sheet,x,y,a,src:args.slice(0,4).join(',')});
+          cells.push({sheet,x,y,a,src:args.slice(0,4).join(',')});
         }
         return original.call(this,image,...args);
       };
@@ -65,13 +65,9 @@ const {resolve}=require('node:path');
           if(hero){
             const page=kind==='recoil'?6:5,line={brace:2,lunge:3,recoil:1}[kind];
             check(cell.sheet==='cycleHero'+page&&cell.src===[1080,line*320,360,320].join(','),tag+' hero');
-          }else if(kind==='brace'){
-            check(cell.sheet==='cycleIdle'+(k>>3)&&cell.src.startsWith('1008,'+(k%8*288)+','),tag+' guard');
-          }else if(kind==='lunge'){
-            const pose=hero?31:k-1;
-            check(cell.sheet==='partyAttacks'&&cell.src===[pose%5*640+512,Math.floor(pose/5)*560+224,128,112].join(','),tag+' reach');
           }else{
-            check(cell.sheet==='cyclePose'+(k>>3)&&cell.src===[144,(k%8*3+1)*144,144,144].join(','),tag+' reaction');
+            const line=kind==='recoil'?2:1,x=kind==='brace'?432:1008;
+            check(cell.sheet==='cycleAct'+(k>>3)&&cell.src===[x,(k%8*3+line)*144,144,144].join(','),tag+' dedicated cel');
           }
           ends.add(pixels(x-75,206,150,161));
           for(let i=length-1;i>0;i--)el('si-backframe').click();

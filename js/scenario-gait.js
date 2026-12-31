@@ -85,15 +85,6 @@ const ScenarioGait=(()=>{
     g.drawImage(sheet,col*152,slot%24*144,152,144,-76,-141-lift,152,144);
     g.restore();
   }
-  function meeting(g,sheet,row,col,x,y,h){
-    if(row<2)throw Error('Expected a single actor');
-    const scale=h/194;
-    g.save();g.translate(x,y);g.scale(scale,scale);
-    oval(g,0,-2,34,7,'#17112669');
-    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    g.drawImage(sheet,col*288,row*200,288,200,-144,-197,288,200);
-    g.restore();
-  }
   // Slots 0..30 of the game's walkCast sheet share the same row layout.
   function cast(g,sheet,slot,x,y,h,{dir='right',n=0,running=false,transit,idle}={}){
     if(transit)({x,y,h,n}=transit);
@@ -106,9 +97,8 @@ const ScenarioGait=(()=>{
     g.restore();
   }
   function attack(g,sheet,m,weapon,assets){
-    if(assets&&m.slot===0&&!weapon)
-      return SpriteCycles.draw(g,assets,SpriteCycles.cell(0,'strike',m.col),m.x,m.y,96*m.scale,m.sign<0);
-    if(assets&&!weapon&&m.col!=null)m={...m,frame:[2,6,14,21][m.col]};
+    if(assets&&!weapon&&m.col!=null)
+      return SpriteCycles.draw(g,assets,SpriteCycles.cell(m.slot,'strike',m.col),m.x,m.y,96*m.scale,m.sign<0);
     const {x,y,pose,frame,sign,scale}=m;
     g.save();
     g.translate(x,y);g.scale(sign*scale,scale);
@@ -132,8 +122,8 @@ const ScenarioGait=(()=>{
     if(!m?.drawing)return null;
     const {tick,rest}=m.drawing;
     const row=IdleSprites.resolve(m.rig,true);
-    if(!rest&&m.op==='stepBack'&&row===0&&m.axis==='side')
-      return SpriteCycles.cell(0,'stepBack',SpriteCycles.drawing(tick/4,false));
+    if(!rest&&m.op==='stepBack'&&m.axis==='side')
+      return SpriteCycles.cell(row,'stepBack',SpriteCycles.drawing(tick/4,false));
     const index=m.op==='stepBack'?4-tick:tick;
     return rest?{row,col:8}:GaitSprites.source(row,index,m.running,walkDirection(m)==='up');
   }
@@ -152,5 +142,5 @@ const ScenarioGait=(()=>{
     const t=m.op==='stepBack'?4-m.drawing.tick:m.drawing.tick;
     if(!GaitSprites.draw(g,assets,row,t,x,y,h,left,m.running,back))throw Error('Missing gait for '+m.rig);
   }
-  return {draw,transit,cast,attack,emotion,paintWalk,exposure,lead,support,meeting};
+  return {draw,transit,cast,attack,emotion,paintWalk,exposure,lead,support};
 })();
