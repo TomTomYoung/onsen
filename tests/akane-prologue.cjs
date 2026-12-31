@@ -48,7 +48,7 @@ const url=pathToFileURL(require.resolve('../index.html')).href;
     assert.deepEqual(await p.evaluate(()=>EventPlay.mapsFor(1).map(p=>p.key)),
       ['ask1','phone1','door1','story1','date1']);
     const first=await play('戦闘員Ｂが続けて');
-    assert.match(first,/キャーッ！！[\s\S]*離して！！[\s\S]*現実的な対応[\s\S]*戦闘員Ｂが続けて/);
+    assert.match(first,/キャーッ！！[\s\S]*そこ、どいて！！[\s\S]*現実的な対応[\s\S]*戦闘員Ｂが続けて/);
     await p.evaluate(()=>{
       const press=key=>window.dispatchEvent(new KeyboardEvent('keydown',{key}));
       press('Escape');restore();Akane.option()[1]();

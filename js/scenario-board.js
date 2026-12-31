@@ -86,6 +86,7 @@ const ScenarioBoard=(()=>{
     });
     show(0);
     $('inspect').disabled=false;
+    if(location.hash==='#posture')window.ON_INSPECT='posture';
     if(location.hash==='#rear')window.ON_INSPECT='rear';
     if(location.hash==='#gait')window.ON_INSPECT='gait';
     if(location.hash==='#reunion')window.ON_INSPECT='reunion';

@@ -17,6 +17,10 @@ const EpisodeStage=(()=>{
       ['', ['yaku',1040,366],['guy',null]],
       ['倉庫街で追いつく',['yaku',757,365]]
     ],
+    '3.15':[
+      ['', ['F',392,367,'F',110],['H',540,372,'H-',110]],
+      ['堤組。',['F',244,372],['H',665,366]]
+    ],
     '3.18':[['榊が今度は',['suit',1080,370]]],
     '3.21':[
       ['', ['H',367,422]],
@@ -190,7 +194,35 @@ const EpisodeStage=(()=>{
     '29.12':['お母さん、これ、私が撮ったの？','F','confusion'],
     '30.7':['初めて会ったんですよね。','H','question']
   };
+  // Only explicit cues change posture. References to a fall in a memory,
+  // a conversation or a description of scenery do not move anyone.
+  const poses={
+    '3.1':[['女性は八百屋',{F:'bow'}]],
+    '3.12':[['悠介が崩れ落ちる',{P:'fall'}]],
+    '3.15':[['',{H:'sleep',F:'sleep'}],['悠介が起きようと',{H:'wake',F:'wake'}]],
+    '4.7':[['紫乃がうなずく',{F:'nod'}]],
+    '8.5':[['水車小屋の見張りたちが',{kappa:'bow'}]],
+    '12.4':[['千代がうなずいた',{W_2:'nod'}]],
+    '17.6':[['番犬が二頭とも倒れた',{dog:'fall',dog_2:'fall'}]],
+    '24.6':[['使者を庇って富子が倒れる',{gran:'fall'}]],
+    '25.4':[['帰宅した俊が撮影隊に',{guy:'bow'}]],
+    '26.6':[['大膳が倒れ',{gor:'fall'}]],
+    '27.1':[['先に耕が倒れる',{teen:'fall'}],['立ち上がった耕が',{teen:'rise',wres:'fall'}]],
+    '28.15':[['悠介が座ったところで',{parade:'bow'}]],
+    '30.33':[['悠介がうなずく',{H:'nod'}]],
+    '30.34':[['その場で聞いた悠介が',{H:'nod'}]]
+  };
   function direct(id,step){
+    const cue=poses[id]?.find(([line])=>line?step.body?.startsWith(line):step.cut);
+    if(cue){
+      const perform={};
+      let effectMs=0;
+      for(const [actor,kind] of Object.entries(cue[1])){
+        perform[actor]={kind,start:effectMs};
+        effectMs+=ActorPoses.duration[kind];
+      }
+      step={...step,perform,effectMs};
+    }
     const bubble=bubbles[id];
     if(bubble&&step.body?.startsWith(bubble[0])&&step.who&&!step.task&&!step.options){
       const [,actor,kind]=bubble;
@@ -205,6 +237,11 @@ const EpisodeStage=(()=>{
     }
     const hit=marks[id]?.find(([line])=>line?step.body?.startsWith(line):step.cut);
     if(hit)step={...step,move:[...(step.move||[]),...hit.slice(1)],focus:'wide'};
+    if(id==='3.15'){
+      if(step.cut)step={...step,decor:'resting',place:'療養中'};
+      if(step.body==='堤組。')step={...step,decor:'hall',map:'m3',place:'堤組　座敷'};
+      if(step.body?.startsWith('今朝、御本家'))step={...step,decor:'letter',place:'堤組　封書'};
+    }
     if(id==='30.3'){
       if(step.body?.startsWith('悠介に戻す'))step={...step,hideInk:true};
       if(step.body?.startsWith('一拍おいて'))step={...step,hideInk:false,effectMs:790};
@@ -300,7 +337,10 @@ const EpisodeStage=(()=>{
   }
   function plan(id,step,before,after,reduced=false){
     if(step.cue&&step.op)return ScenarioMotion.plan(step,before,after,reduced);
-    const base=step.ms||step.effectMs||step.reaction?.ms||step.emotion?.ms||(step.attack?510:step.move?450:0);
+    const falling=Object.entries(after.cast).some(([id,v])=>v.code?.includes('^')&&
+      before.cast[id]&&!before.cast[id].code?.includes('^'));
+    const base=Math.max(step.ms||step.effectMs||step.reaction?.ms||step.emotion?.ms||(step.attack?510:step.move?450:0),
+      falling&&!step.attack?ActorPoses.duration.fall:0);
     const normal={duration:base};
     if(step.cut||step.map||step.attack||step.fx||step.film||step.timer)return normal;
     // Photographs, displays and board pieces are single image changes.
@@ -336,7 +376,8 @@ const EpisodeStage=(()=>{
         if(t.extra===undefined)return 0;
         return t.distance*1000/(Math.abs(t.b.h||98)*3.55);
       }));
-      const beat={keys,weight:Math.max(pace,clamp(length*1.52+220,280,980))};
+      const recovery=keys.some(x=>changed[x].a.posture&&!changed[x].b.posture&&!changed[x].a.code);
+      const beat={keys,weight:Math.max(pace,clamp(length*1.52+220,280,980))+(recovery?720:0)};
       for(const x of keys)tracks[x]={...changed[x],beat};
       beats.push(beat);
     }
@@ -344,11 +385,13 @@ const EpisodeStage=(()=>{
     const pan=camera?270:0, gap=80;
     const total=beats.reduce((n,b)=>n+b.weight,0);
     const overhead=pan+gap*(beats.length-1)+95;
-    const duration=Math.max(base,total+overhead);
+    // Let exits finish before a stationary bystander bows.
+    const afterMoves=step.perform&&step.move?.length&&!step.cut?step.effectMs:0;
+    const duration=Math.max(base,total+overhead)+afterMoves;
     let t=pan;
     for(const beat of beats){
       beat.start=t;
-      beat.end=t+=(duration-overhead)*beat.weight/total;
+      beat.end=t+=(duration-overhead-afterMoves)*beat.weight/total;
       for(const id of beat.keys){
         const track=tracks[id];
         if(track.distance>1&&(track.extra!==undefined||/^(H|F|P|B|G|L|R|Y|A|S|X)$/.test(track.b.k)||
@@ -357,16 +400,22 @@ const EpisodeStage=(()=>{
       }
       t+=gap;
     }
-    return {duration,tracks,beats,pan};
+    return {duration,tracks,beats,pan,poseStart:afterMoves?duration-afterMoves:0};
   }
   function sample(motion,k,p,old,next,reduced){
     const track=motion?.tracks?.[k];
     if(reduced||motion?.fixed&&!track)return next?{unit:next,x:next.x,y:next.y,p:1,walking:false,alpha:1}:null;
     if(!track&&!next)return null;
     const {a,b,beat,enter,leave}=track||{a:old||next,b:next};
-    const u=beat?clamp((p*motion.duration-beat.start)/(beat.end-beat.start),0,1):p;
+    let u=beat?clamp((p*motion.duration-beat.start)/(beat.end-beat.start),0,1):p;
     if(enter&&u===0||leave&&u===1)return null;
     if(track?.action)return ScenarioMotion.sample(track,u);
+    let postureProgress;
+    if(beat&&a.posture&&!b.posture&&!a.code){
+      const section=Math.min(.8,720/(beat.end-beat.start));
+      postureProgress=clamp(u/section,0,1);
+      u=clamp((u-section)/(1-section),0,1);
+    }
     const f=ease(u);
     let unit=u===0?a:b;
     if(u>0&&u<1&&a.h*b.h>0&&a.h!==b.h&&a.k===b.k)unit={...b,h:a.h+(b.h-a.h)*f};
@@ -375,7 +424,7 @@ const EpisodeStage=(()=>{
     const alpha=enter&&!edge(a)?Math.min(1,4*u):leave&&!edge(b)?Math.min(1,4*(1-u)):1;
     const offset=(track?.lane||0)*4*f*(1-f);
     const stride=walking&&track?.strides?ScenarioMotion.sheetStride(track,f,u):null;
-    return {unit,stride,dx:b.x-a.x,x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f+offset,p:u,walking,alpha};
+    return {unit,stride,postureProgress,dx:b.x-a.x,x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f+offset,p:u,walking,alpha};
   }
   function view(motion,p){
     return motion?.pan?Math.min(1,p*motion.duration/motion.pan):p;

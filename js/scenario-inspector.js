@@ -150,7 +150,7 @@ const ScenarioInspector=(()=>{
   const hand='品物、渡す人、受け取る人、時間、配置、設定';
   const signature={
     emote:'人物、反応、時間',strike:'攻撃する人、相手、時間',
-    cut:'背景、場所、配置、カメラ、合成絵',enter:'人物、位置、時間、設定',walk:'人物、経路と停止姿勢',run:'人物、経路と停止姿勢',stepBack:'人物、退く位置と向き',slide:'小物、位置、時間、設定',act:'人物、動作、姿勢、時間、設定',
+    cut:'背景、場所、配置、カメラ',enter:'人物、位置、時間、設定',walk:'人物、経路と停止姿勢',run:'人物、経路と停止姿勢',stepBack:'人物、退く位置と向き',slide:'小物、位置、時間、設定',act:'人物、動作、姿勢、時間、設定',
     face:'人物、方向、時間',pose:'人物、絵、時間、設定',stage:'時間、配置、設定',exit:'人物、時間',
     pause:'時間',camera:'カメラ、時間',say:'人物、台詞、設定',voice:'人物、台詞、設定',
     offer:hand,receive:hand,give:hand,open:'容器、所有者、時間、配置、設定',
@@ -215,8 +215,8 @@ const ScenarioInspector=(()=>{
     const {item,giver,recipient}=step;
     const obj=items[item]||item;
     const route=()=>{
-      const {id,bend,rig}=step.action;
-      const label=rig==='family'?'手をつないだ三人':name(id);
+      const {id,bend}=step.action;
+      const label=(step.actions||[step.action]).map(a=>name(a.id)).join('、');
       const goal=to.cast[id],start=from.cast[id];
       const verb={walk:'歩きます',run:'走ります',stepBack:'一歩下がります'}[op];
       const way=typeof row.args[2].to==='string'?row.args[2].to+' ':'';
@@ -252,6 +252,11 @@ const ScenarioInspector=(()=>{
       shot:()=>'直前の '+step.cue+' を '+Math.round(photo.progress*100)+'% の時点で想定図にします。ゲームの進行は変わりません。'
     };
     let description=intro[op]();
+    if(step.posture){
+      const {id,kind}=step.posture;
+      description=name(id)+'の動作「'+ActorPoses.labels[kind]+'」を再生します。';
+      change('時間','開始',(step.ms??ActorPoses.duration[kind])+' ms');
+    }
     if(step.gesture){
       const {slot,id,kind,hold,from}=step.gesture;
       const target=ScenarioMotion.gestures[kind].label;
@@ -267,7 +272,7 @@ const ScenarioInspector=(()=>{
       change('姿勢',ScenarioMotion.gestures[from].label,target+(hold?'':' → 待機'));
       change('時間','開始',step.ms+' ms');
     }
-    if(op==='say'&&step.reaction){
+    if(op==='say'&&step.reaction&&!step.posture){
       const kind=step.reaction.kind;
       const action=kind==='startled'?'驚いてのけぞる':ScenarioMotion.gestures[kind].label;
       description+=' 台詞と一緒に「'+action+'」を再生します。';
@@ -318,9 +323,6 @@ const ScenarioInspector=(()=>{
       if(step.action?.steps&&step.action.id===id)continue;
       if(pose(a)!==pose(b))change(name(id),pose(a),pose(b));
     }
-    for(const [id,parent] of Object.entries(world.linked)){
-      if(parent!==prior.linked?.[id])change('合成絵 '+id,'個別指定なし',parent+' の絵に含む');
-    }
     if(step.sound)change('効果音','—',step.sound);
     if(step.music)change('曲',from?.music||'—',to.music);
     if(!rows.length)change('配置','現在の位置','変化なし');
@@ -345,6 +347,7 @@ const ScenarioInspector=(()=>{
             <option value="">六人の会話・演技</option>
           </select>
           <button id="si-gait" aria-pressed="false">歩行・走行</button>
+          <button id="si-posture" aria-pressed="false">倒れる・眠る・お辞儀</button>
           <button id="si-rear" aria-pressed="false" hidden>後ろ向き</button>
           <button id="si-back-cast" aria-label="前の人物">‹</button>
           <button id="si-next-cast" aria-label="次の人物">›</button>
@@ -443,9 +446,14 @@ const ScenarioInspector=(()=>{
       ...'野良犬 凶暴カラス ニホンザル スズメバチの群れ イノシシ 不良中学生 不法投棄業者 巨大サワガニ ヤマビル 毒マムシ オオサンショウウオ ツキノワグマ 密漁団 円盤の偵察機 温泉ザル 大ムカデ 硫黄スライム 暴走した猿 円盤の警備機 円盤の修理機 円盤の重警備機 山の大将 滝壺の主 半グレ'.split(' '),
       ...'巨人 操られた巨人 大王 史郎 宇宙人 チンピラ 手ぬぐいタヌキ 円盤 偵察機 巨人・負傷 巨人・小型 巨人・仲間 スライム スライム・膨張'.split(' ')];
     roster.forEach((name,i)=>picker.add(new Option(String(i+1).padStart(3,'0')+'　'+name,String(i))));
-    let compare=false,rear=false;
+    let compare=false,rear=false,posture=false;
+    $('posture').onclick=()=>{
+      posture=!posture;compare=rear=false;
+      if(posture&&!picker.value)picker.value='0';
+      stageMs=0;choose(0);
+    };
     $('gait').onclick=()=>{
-      compare=!compare;
+      compare=!compare;posture=false;
       if(compare&&!picker.value)picker.value='0';
       choose(0);
     };
@@ -454,13 +462,15 @@ const ScenarioInspector=(()=>{
       const n=picker.options.length;
       picker.selectedIndex=(picker.selectedIndex+delta+n)%n;
       const single=picker.value!=='';
-      if(!single)compare=rear=false;
+      if(!single)compare=rear=posture=false;
+      $('posture').setAttribute('aria-pressed',String(posture));
+      $('posture').textContent=posture?'通常・戦闘待機':'倒れる・眠る・お辞儀';
       $('gait').textContent=compare?'通常・戦闘待機':'歩行・走行';
       $('gait').setAttribute('aria-pressed',String(compare));
-      $('rear').hidden=!single;
+      $('rear').hidden=!single||posture;
       $('rear').textContent=rear?'正面向き':'後ろ向き';
       $('rear').setAttribute('aria-pressed',String(rear));
-      $('seek').max=(compare?8000:reel.duration)-1;
+      $('seek').max=(compare||posture?8000:reel.duration)-1;
       for(const key of ['cycles','skip','meter-note'])$(key).hidden=single;
       paintGroup();
     }
@@ -475,10 +485,15 @@ const ScenarioInspector=(()=>{
       $('elapsed').textContent=(position/1000).toFixed(1)+' / '+(reel.duration/1000).toFixed(1)+' 秒';
       if(picker.value!==''){
         const i=Number(picker.value),profile=ScenarioMotion.idleProfile('sample'+i);
-        if(compare){
+        if(compare||posture){
           $('seek').value=stageMs%8000;
           $('elapsed').textContent=((stageMs%8000)/1000).toFixed(1)+' / 8.0 秒';
           $('speaker').textContent=roster[i];
+          if(posture){
+            $('words').textContent='一時停止してバーを動かすと、倒れ込む途中や起き上がる動作を確認できます。';
+            AkaneArt.comparePoses(ctx,i,stageMs);
+            return;
+          }
           $('words').textContent='左で待機から歩行、走行へ切り替わります。右の二つは各8コマの連続再生です。';
           AkaneArt.compareGait(ctx,i,stageMs,rear);
           return;
@@ -572,8 +587,7 @@ const ScenarioInspector=(()=>{
         const g=at.gait;
         let detail='';
         const cel=ScenarioGait.exposure(g);
-        if(g?.rig==='family')detail=cel.col===8?'直立':'連結原画 '+(cel.col/2+1)+' / 4';
-        else if(cel){
+        if(cel){
           if(cel.col===8)detail='直立';
           else if(g.running)detail='走行原画 '+(cel.col+1)+' / 8　'+(cel.col%4===3?'空中':'接地');
           else detail='原画 '+(cel.col+1)+' / 8　'+['接地','荷重','通過','振り出し'][cel.col%4];
@@ -824,8 +838,8 @@ const ScenarioInspector=(()=>{
         $('moods').append(button);
       }
       const current=all.find(r=>r.ch===ch&&r.step.cue===cue&&(!r.step.emotion||r.op==='emote'));
-      for(const [chapter,key,title] of [[0,'embrace','母娘の再会'],[0,'checkArms','腕を確かめる'],[0,'bow','茜のお辞儀'],[0,'disbelief','悠介の驚き'],[0,'follow','戦闘員の退場'],[3,'walkOn','歩く'],[0,'walkWest','広場の悠介'],[1,'help','麦の歩き'],[1,'clearDoor','茜の後退'],[0,'stop','悠介の走り'],[0,'reach','母親の走り'],
-        [0,'stepAside','一歩下がる'],[0,'runToMother','麦の走り'],[0,'walkHome','三人で帰る'],[1,'runAway','男の逃走']]){
+      for(const [chapter,key,title] of [[0,'embrace','母娘の再会'],[0,'checkArms','麦のうなずき'],[0,'bow','茜のお辞儀'],[0,'disbelief','悠介の驚き'],[0,'follow','戦闘員の退場'],[3,'walkOn','歩く'],[0,'walkWest','広場の悠介'],[1,'help','麦の歩き'],[1,'clearDoor','茜の後退'],[0,'stop','悠介の走り'],[0,'reach','母親の走り'],
+        [0,'escapeLeft','麦の逃げ道'],[0,'blockWay','男が道をふさぐ'],[0,'stepAside','一歩下がる'],[0,'runToMother','麦の走り'],[0,'walkHome','三人で帰る'],[1,'runAway','男の逃走']]){
         const b=document.createElement('button');
         b.textContent=title;b.dataset.cue=key;b.dataset.chapter=chapter;
         b.onclick=()=>filter('',all.find(r=>r.ch===chapter&&r.step.cue===key&&(!r.step.emotion||r.op==='emote')));
@@ -840,6 +854,9 @@ const ScenarioInspector=(()=>{
       }else filter('',current||first);
       $('loading').hidden=true;$('body').hidden=false;
       $('switch').disabled=false;
+      if(!current&&window.ON_INSPECT==='posture'){
+        picker.value='0';posture=true;stageMs=0;choose(0);switchGroup(true);
+      }
       if(!current&&window.ON_INSPECT==='idle')switchGroup(true);
       if(!current&&['gait','rear'].includes(window.ON_INSPECT)){
         rear=window.ON_INSPECT==='rear';

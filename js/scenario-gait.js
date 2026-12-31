@@ -11,7 +11,7 @@ const ScenarioGait=(()=>{
   // storyWalk.webp: 160 x 208 cells, planted sole on line 204.
   // Rows 0..2 are contact, loading, passing, reach, then the other leg.
   // Column 8 is the matching rest drawing. Row 3 contains front and rear
-  // views. Row 4 uses double-width cells so the hands stay joined.
+  // views. Multi-actor scenes always use separate tracks and cells.
   // Horizontal distances from the body axis to the supporting boot in
   // each source cel. Heel contact rolls onto the flat sole, then the toe.
   const soleX=[
@@ -20,11 +20,10 @@ const ScenarioGait=(()=>{
     [29,13,4,-17,26,12,-7,-20]
   ];
   function walkCel(rig,dir,drawing,back=false){
-    const row={hero:0,w0:0,akane:1,w2:1,child:2,family:4}[rig];
+    const row={hero:0,w0:0,akane:1,w2:1,child:2}[rig];
     if(row===undefined)return null;
     const {tick=0,rest=true}=drawing||{};
     const phase=(back?8-tick%8:tick)%8;
-    if(row===4)return {row,col:rest?8:2*Math.floor(phase/2),width:320};
     if(dir==='up'||dir==='down'){
       if(row!==0)return null;
       const col=(dir==='up'?4:0)+(rest?0:[0,2,3,3,0,1,1,2][phase]);
@@ -32,12 +31,12 @@ const ScenarioGait=(()=>{
     }
     return {row,col:rest?8:(phase+6)%8,width:160};
   }
-  function paintWalk(g,sheet,rig,dir,position,drawing,back,idle,group){
+  function paintWalk(g,sheet,rig,dir,position,drawing,back){
     const cel=walkCel(rig,dir,drawing,back);
     if(!cel)return false;
     const {x,y,h}=drawing||position,{row,col,width}=cel;
-    const size=h*(row===2||row===4?1:.93)/200;
-    const flip=dir==='left'&&row!==4?-1:1;
+    const size=h*(row===2?1:.93)/200;
+    const flip=dir==='left'?-1:1;
     let origin=x;
     if(row<3&&col<8&&!back){
       // Gate the correction on short and diagonal approaches. A contact
@@ -48,14 +47,10 @@ const ScenarioGait=(()=>{
     g.save();
     g.translate(origin,y);
     g.scale(flip*size,size);
-    if(row===4){
-      for(const at of [-73,0,64])oval(g,at,-2,30,7,'#17112669');
-    }else oval(g,0,-2,43,8,'#17112669');
+    oval(g,0,-2,43,8,'#17112669');
     g.imageSmoothingEnabled=true;
     g.imageSmoothingQuality='high';
-    // The linked walk already contains five full group drawings.
-    const at=row===4&&group?2*IdleSprites.frame(group.hero):col;
-    g.drawImage(sheet,at*160,row*208,width,208,-width/2,-204,width,208);
+    g.drawImage(sheet,col*160,row*208,width,208,-width/2,-204,width,208);
     g.restore();
     return true;
   }
@@ -115,10 +110,11 @@ const ScenarioGait=(()=>{
     g.drawImage(sheet,col*152,slot%24*144,152,144,-76,-141-lift,152,144);
     g.restore();
   }
-  function meeting(g,sheet,row,col,x,y,h,idle,child){
+  function meeting(g,sheet,row,col,x,y,h){
+    if(row<2)throw Error('Expected a single actor');
     const scale=h/194;
     g.save();g.translate(x,y);g.scale(scale,scale);
-    for(const at of row<2?[-58,50]:[0])oval(g,at,-2,34,7,'#17112669');
+    oval(g,0,-2,34,7,'#17112669');
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     g.drawImage(sheet,col*288,row*200,288,200,-144,-197,288,200);
     g.restore();
@@ -155,7 +151,6 @@ const ScenarioGait=(()=>{
   }
   function exposure(m){
     if(!m?.drawing)return null;
-    if(m.rig==='family')return walkCel(m.rig,walkDirection(m),m.drawing);
     const {tick,rest}=m.drawing;
     const row=IdleSprites.resolve(m.rig,true);
     const index=m.running?tick:6+(m.op==='stepBack'?-tick:tick);
@@ -169,7 +164,6 @@ const ScenarioGait=(()=>{
   }
   function draw(g,assets,m,idle,battle=false){
     const dir=walkDirection(m);
-    if(m.rig==='family')return paintWalk(g,assets.storyWalk,m.rig,dir,m,m.drawing);
     const {row,col}=exposure(m),{x,y,h,rest}=m.drawing;
     const height=h*GaitSprites.stageScale(row);
     const left=dir==='left',back=dir==='up';

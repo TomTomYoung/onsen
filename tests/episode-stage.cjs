@@ -142,13 +142,27 @@ const layouts=new Set([...rehearsal.values()].flat().map(row=>row.frame.layout).
 assert.equal(layouts.size,45);
 const intro=rehearsal.get('2.intro0');
 assert.deepEqual(Object.keys(intro.find(row=>row.step.body==='キャーッ！！').frame.cast),['hero']);
-assert.deepEqual(Object.keys(intro.find(row=>row.step.who==='女の子').frame.cast).sort(),['man','second']);
+assert.deepEqual(Object.keys(intro.find(row=>row.step.who==='女の子').frame.cast).sort(),['man','mugi','second']);
 assert.ok(!intro.find(row=>row.step.body?.includes('現実的な対応')).frame.cast.grunt);
 const rescue=intro.find(row=>row.step.id==='2.rescue');
 assert.equal(rescue.frame.cast.grunt.k,'grunt');
 assert.equal(rescue.frame.cast[rescue.step.partner.foe].k,'rush');
 assert.equal(intro.find(row=>row.step.body==='麦！').frame.cast.akane,undefined);
-assert.equal(intro.find(row=>row.step.body?.includes('行政の力')).frame.cast.akane.k,'embrace');
+const family=intro.find(row=>row.step.body?.includes('行政の力')).frame.cast;
+assert.equal(family.akane.k,'akane');assert.equal(family.mugi.k,'child');
+const cue=key=>intro.find(row=>row.step.cue===key);
+assert.equal(cue('blockWay').frame.cast.man.h,160);
+assert.equal(cue('blockWay').frame.cast.mugi.h,-109);
+assert.deepEqual(Object.keys(cue('walkHome').motion.tracks).sort(),['akane','hero','mugi']);
+assert.equal(rehearsal.get('3.15')[0].frame.cast.F.posture,'sleep');
+assert.equal(rehearsal.get('3.15')[1].frame.cast.F.posture,undefined);
+assert.equal(rehearsal.get('27.1')[0].frame.cast.teen.code,'teen');
+assert.equal(rehearsal.get('27.1').find(r=>r.step.body?.startsWith('先に耕が')).frame.cast.teen.posture,'down');
+for(const rows of rehearsal.values())for(const {step,frame,motion} of rows){
+  for(const [id,{start,kind}] of Object.entries(step.perform||{})){
+    assert.ok(frame.cast[id]&&start<motion.duration,kind+' '+id);
+  }
+}
 const landing=rehearsal.get('2.intro1');
 const duels=landing.filter(r=>r.step.task==='duel');
 assert.equal(duels.length,1);
@@ -190,7 +204,11 @@ const paths=new Set();
 for(const [id,rows] of rehearsal)for(const {motion} of rows){
   for(const track of Object.values(motion.tracks||{})){
     if(!track.strides)continue;
-    const mid=(track.beat.start+track.beat.end)/2/motion.duration;
+    let start=track.beat.start;
+    if(track.a.posture&&!track.b.posture&&!track.a.code){
+      start+=Math.min((track.beat.end-start)*.8,720);
+    }
+    const mid=(start+track.beat.end)/2/motion.duration;
     const key=Object.keys(motion.tracks).find(k=>motion.tracks[k]===track);
     const at=stage.sample(motion,key,mid,track.a,track.b,false);
     assert.ok(Number.isFinite(at.stride.n)&&at.stride.n>0,id);

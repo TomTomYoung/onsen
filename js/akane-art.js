@@ -28,10 +28,7 @@ const old=[[2,2,42,82],[204,2,58,79],[406,2,54,92],[608,2,61,80],[2,129,129,120]
 const crops=[[26,74,296,260],[398,74,297,263],[764,58,277,284],[1123,57,300,275],[27,381,323,310],[381,367,334,340],[728,413,355,261],[1098,383,344,309],[110,795,156,247],[475,749,122,296],[754,797,283,182],[1164,852,189,193]];
 const directory={grunt:['grunt',[0,0,192,192]],fallen:['grunt',[192,192,192,192]],punch:['grunt',[384,0,192,192]],recoil:['grunt',[0,192,192,192]],hero:['P',[66,84,66,84]],akane:['F',[66,84,66,84]],mother:['extra',[66,252,66,84]],mugi:['extra',[66,0,66,84]],dad:['extra',[66,168,66,84]],boy:['extra',[66,84,66,84]],man:['extra',[0,168,66,84]],pro:['battle',[0,0,96,96]],guard:['battle',[672,288,96,96]],...Object.fromEntries(['kid','kRun','tBat','tRun','beetle','down','unused1','unused2','bike','van','tHit','tKnee'].map((n,i)=>[n,['old',old[i]]])),...Object.fromEntries(['crab','yCrab','fish','yFish','saw','boss','bat','oct','girl','vendor','yKick','cower'].map((n,i)=>[n,['D',crops[i]]]))};
 Object.assign(directory,{
-  gripGirl:['intro',[2,2,303,232],0.5],
   shout:['intro',[374,2,183,232],0.5],
-  embrace:['intro',[746,2,230,232],0.5],
-  family:['intro',[1118,2,277,232],0.5],
   dash:['intro',[2,238,189,232],0.5],
   cell:['intro',[374,238,143,232],0.5],
   look:['intro',[746,238,100,232],0.5],
@@ -57,17 +54,13 @@ function round(x,y,w,h,r,fill,stroke,sw=2){g.beginPath();g.roundRect(x,y,w,h,r);
 function path(points,c,width=2,fill=false){g.beginPath();for(let [x,y] of points)g.lineTo(Math.round(x),Math.round(y));if(fill){g.closePath();g.fillStyle=c;g.fill()}else{g.strokeStyle=c;g.lineWidth=width;g.stroke()}}
 function txt(s,x,y,sz=18,col='#fff6db',align='center',stroke=0){g.font=sz+'px Dot, sans-serif';g.textAlign=align;g.textBaseline='middle';if(stroke){g.strokeStyle='#151529';g.lineWidth=stroke;g.strokeText(s,x,y)}g.fillStyle=col;g.fillText(s,x,y)}
 function ell(x,y,w,h,c){g.beginPath();g.ellipse(x,y,w,h,0,0,Math.PI*2);g.fillStyle=c;g.fill()}
-function sprite(key,x,y,h=88,flip=false,drop=true,angle=0,stride=0,idle,child){
+function sprite(key,x,y,h=88,flip=false,drop=true,angle=0,stride=0,idle){
  const [k,r,anchor=.5]=directory[key];
- if(idle&&!angle&&!stride&&IdleSprites.draw(g,assets,IdleSprites.resolve(key,true),idle,x,y,key==='gripGirl'?h*1.29:h,flip,
+ if(idle&&!angle&&!stride&&IdleSprites.draw(g,assets,IdleSprites.resolve(key,true),idle,x,y,h,flip,
    key==='guard'||key==='pro',false,drop))return Math.round(h*r[2]/r[3]);
  const src=['hero','akane','flee'].includes(key)?[stride*r[2],r[1],r[2],r[3]]:r;
  const w=Math.round(h*src[2]/src[3]);
- if(drop){
-   const feet={gripGirl:[-.27,.21],embrace:[-.32,.21],family:[-.34,0,.34]}[key];
-   if(feet)for(const offset of feet)ell(Math.round(x+w*offset),y-2,w*.16,7,'#1711266b');
-   else ell(x,y-2,Math.min(w*.34,h*.31),Math.max(5,w*.053),'#1711266b');
- }
+ if(drop)ell(x,y-2,Math.min(w*.34,h*.31),Math.max(5,w*.053),'#1711266b');
  g.save();g.translate(Math.round(x),Math.round(y));g.rotate(angle);g.scale(flip?-1:1,1);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
  const dest=[Math.round(-w*anchor),k==='grunt'||key==='flee'?-h*15/16:-h,w,h];
  g.drawImage(assets[k],...src,...dest);
@@ -227,7 +220,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
       case 'picture':
         round(x-214,y-124,428,250,3,'#fff2cb','#995735',5);
         sprite('rose',x-114,y+57,150);sprite('yCrab',x+92,y+57,144);
-        sprite('hero',x+37,y+95,92,false,false,-1.57);
+        ActorPoses.draw(g,assets,0,'down',1,null,x,y+95,92,true);
         txt('だいすき！',x,y-89,21,'#d63b74');break;
       default: throw Error('Unknown story prop '+k);
     }
@@ -245,8 +238,12 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
       if(part.startsWith('-')){delete out[part.slice(1)];continue}
       const [tag,...data]=part.split(' '),[id,key]=tag.split(':');
       const prev=out[id];
-      const [x,y,h=prev?.h??88,a=prev?.a??0]=data.map(Number);
-      out[id]={k:key||prev?.k||id,x,y,h,a};
+      const [x,y,h=prev?.h??88]=data.slice(0,3).map(Number);
+      const down=data[3]==='down'||key==='fallen';
+      const k=key==='fallen'?'grunt':key||prev?.k||id;
+      const a=down?0:Number(data[3]??prev?.a??0);
+      out[id]={k,x,y,h,a};
+      if(down)out[id].posture='down';
     }
     return out;
   }
@@ -262,23 +259,13 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
     AttackArt.cell(g,a.pose,pose.frame,x-108,y-185+pose.lift*2,228,200,a.weapon);
     if(p>=a.contact&&p<a.contact+.24)spark(enemy.x-18,enemy.y-84,48*Math.sin((p-a.contact)*Math.PI/.24));
   }
-  // Reunion is a paired drawing. The mother and daughter keep their
-  // individual marks until the hands meet, then share a single exposure.
-  function reunion(frame,prev,step,id,k,p,idle,child){
-    const t=reduced.matches?1:p;
+  function soloAction(frame,prev,step,id,k,p,idle){
+    const t=reduced.matches?1:p,pose=frame.cast[id],old=prev.cast[id];
+    const picture=(row,col)=>ScenarioGait.meeting(g,assets.storyMeet,row,col,pose.x,pose.y,Math.abs(pose.h));
     const col=Math.min(5,Math.floor(t*6));
-    const pose=frame.cast[id],old=prev.cast[id];
-    const picture=(row,c,u=pose)=>ScenarioGait.meeting(g,assets.storyMeet,row,c,u.x,u.y,Math.abs(u.h),old?.k===k&&row!==3?idle:null,child);
-    const linked=IdleSprites.held[k];
-    if(old?.k===k&&idle&&linked!==undefined&&
-      IdleSprites.draw(g,assets,linked,idle,pose.x,pose.y,Math.abs(pose.h)*(k==='bow'?.69:.77)))return true;
-    const rise=step.op==='stage'&&prev.cast.akane?.k==='relieved'&&frame.cast.akane?.k==='akane';
-    if(rise&&t<1&&(id==='mugi'||id==='akane')){
-      if(id==='akane')picture(0,5-col,old);
-    }else if(k==='embrace')picture(0,old?.k==='embrace'?5:col);
-    else if(k==='checkArms')picture(1,old?.k==='checkArms'?3:Math.min(3,Math.floor(t*4)));
-    else if(k==='relieved')picture(1,old?.k==='relieved'||t>.52?5:4);
-    else if(k==='bow')picture(2,old?.k==='bow'?5:col);
+    if(k==='bow'&&old?.k==='bow'&&idle)
+      return IdleSprites.draw(g,assets,IdleSprites.held.bow,idle,pose.x,pose.y,Math.abs(pose.h)*.69);
+    if(k==='bow')picture(2,old?.k==='bow'?5:col);
     else if(old?.k==='bow'&&k==='akane'&&t<1)picture(2,5-col);
     else if(step.reaction?.kind==='startled'&&step.reaction.id===id&&t<1)
       picture(3,[0,1,2,3,4,5,5,5,5,4,2,1][Math.floor(t*12)]);
@@ -314,7 +301,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
       const extra=ScenarioMotion.supportingSlot(k,true);
 
       const flip=walking&&at.dx&&['hero','akane'].includes(k)?at.dx<0:h<0;
-      layers.push({depth:(directory[k]||extra!==undefined||k==='checkArms'||k==='relieved')&&k!=='crest'?y:600,paint(){
+      layers.push({depth:(directory[k]||extra!==undefined)&&k!=='crest'?y:600,paint(){
         g.save();g.globalAlpha=at.alpha;
         const target=step.foe===id;
         const struck=target&&step.reply&&p>=step.reply.contact&&p<1;
@@ -329,10 +316,22 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
         if(strike&&id===step.action.id){
           ScenarioGait.attack(g,assets.attacks,strike);g.restore();return;
         }
+        // Older festival chapters still use string marks. Sample the actor's
+        // own turn in a sequence, so another actor leaving cannot restart a fall.
+        const row=IdleSprites.resolve(k,true);
+        const beforePose=prev.cast[id]?.posture;
+        if(!step.posture&&(obj?.posture||beforePose)){
+          const kind=beforePose===obj?.posture||step.map?obj?.posture:obj?.posture?'fall':'rise';
+          const progress=reduced.matches?1:at.postureProgress??(step.motion?.tracks?.[id]?at.p:p);
+          const facing=at.unit.dir?at.unit.dir==='left':h<0;
+          if(ActorPoses.draw(g,assets,row??IdleSprites.resolve(before.k,true),kind,progress,
+            ScenarioMotion.idleAt(id,idleMs),x,y,Math.abs(h)*GaitSprites.stageScale(row),facing)){
+            g.restore();return;
+          }
+        }
         const gait=at.gait||(!a&&at.stride?.gait);
         const battle=frame.music==='battle'||step.op==='strike'||step.op==='battle'||!!step.reply;
         if(gait){ScenarioGait.draw(g,assets,gait,ScenarioMotion.idleAt(id,idleMs),battle);g.restore();return}
-        const row=IdleSprites.resolve(k,true);
         if(!a&&ScenarioGait.transit(g,assets,row,at.stride,GaitSprites.stageScale(row))){
           g.restore();return;
         }
@@ -346,10 +345,12 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
           (p<1&&target&&(step.reply||step.counter));
         const idle=acting||reduced.matches||['down','fallen','bike','van','crest'].includes(k)?
           null:ScenarioMotion.idleAt(id,idleMs);
-        const child=idle&&frame.world?.linked?.mugi===id?ScenarioMotion.idleAt('mugi',idleMs):null;
-        const group=k==='family'&&child?{mugi:child,hero:ScenarioMotion.idleAt('hero',idleMs),
-          akane:ScenarioMotion.idleAt('akane',idleMs)}:null;
-        if(reunion(frame,prev,step,id,k,p,idle,child)){g.restore();return}
+        const posture=step.posture?.id===id?step.posture.kind:at.unit.posture;
+        if(posture&&ActorPoses.draw(g,assets,row,posture,reduced.matches?1:p,idle,x,y,
+          Math.abs(h)*GaitSprites.stageScale(row),ScenarioMotion.facing(at.unit)==='left')){
+          g.restore();return;
+        }
+        if(soloAction(frame,prev,step,id,k,p,idle)){g.restore();return}
         // Keep the authored direction even on a still board, a cut or a reduced-motion frame.
         if(!a&&!at.stride&&!clip&&!at.unit.stance&&at.unit.dir==='up'&&row<142&&
           IdleSprites.draw(g,assets,row,idle||{phase:0,fightPhase:0},x,y,
@@ -360,7 +361,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
           const nativeRight=['dad','boy','mother','man','fishSeller','flee','tRun','kRun','run','rose','beetle'].includes(k);
           const left=at.unit.dir?at.unit.dir==='left':nativeRight?flip:!flip;
           ScenarioGait.support(g,assets,extra,{x,y,h,left,
-            idle,battle,back:at.unit.dir==='up',transit:at.stride?.transit,running:at.stride?.running});
+            idle:idle||{phase:0,fightPhase:0},battle,back:at.unit.dir==='up',transit:at.stride?.transit,running:at.stride?.running});
           g.restore();return;
         }
         const actor=clip?.slot??ScenarioMotion.poseSlot(k==='mugi'?'child':k==='emi'?'w10':k);
@@ -375,7 +376,8 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
           }else{
             cel=ScenarioMotion.restCel(idle?.index||0);
           }
-          ScenarioGait.lead(g,assets,at.unit,actor,cel,idle,battle);
+          const rest=!clip&&!at.unit.stance&&!idle?{phase:0,fightPhase:0}:idle;
+          ScenarioGait.lead(g,assets,at.unit,actor,cel,rest,battle);
           g.restore();return;
         }
         if(!a&&!at.stride&&!clip&&!at.unit.stance&&!step.reply&&!step.counter&&
@@ -384,7 +386,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
           g.restore();return;
         }
         if(!a&&!at.stride&&!(id==='hero'&&step.reply)&&step.op&&
-          ScenarioGait.paintWalk(g,assets.storyWalk,k,ScenarioMotion.facing(at.unit),{x,y,h:Math.abs(h)},null,false,idle,group)){
+          ScenarioGait.paintWalk(g,assets.storyWalk,k,ScenarioMotion.facing(at.unit),{x,y,h:Math.abs(h)},null,false)){
           g.restore();return;
         }
         if(slot!==null&&!a&&(at.stride||at.unit.dir||k.startsWith('w'))){
@@ -392,7 +394,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
           g.restore();return;
         }
         if(p<1&&id==='hero'&&step.reply)counterattack(step,frame.cast,p);
-        else if(directory[k])sprite(pose,x,y,Math.abs(h),flip,!a&&k!=='kick'&&k!=='yKick'&&k!=='crest',a,at.stride?Math.floor(at.stride.n*2+.5)%4:0,idle,child);
+        else if(directory[k])sprite(pose,x,y,Math.abs(h),flip,!a&&k!=='kick'&&k!=='yKick'&&k!=='crest',a,at.stride?Math.floor(at.stride.n*2+.5)%4:0,idle);
         else prop(k,x,y,h,a,time,idle);
         g.restore();
       }});
@@ -500,5 +502,32 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
     }
     ctx.restore();
   }
-  return {resources,frame,load,pose,draw,battlePose,compareIdle,compareGait};
+  function comparePoses(ctx,row,ms){
+    // Read the same drawings, timings and holds as the chapter renderer.
+    const t=ms%8000;
+    ctx.save();
+    ctx.fillStyle='#17253a';ctx.fillRect(0,0,960,456);
+    ctx.fillStyle='#293f56';ctx.fillRect(0,333,960,123);
+    ctx.textAlign='center';
+    const tracks=[
+      [[700,'fall'],[1480,'down'],[3250,'rise'],[5100,'fall'],[5880,'down'],[6620,'rise']],
+      [[0,'sleep'],[3050,'wake'],[5100,'nod']],
+      [[650,'nod'],[1850,'bow'],[4300,'nod'],[5750,'bow']]
+    ];
+    tracks.forEach((sequence,j)=>{
+      const x=160+320*j;
+      const idle=ScenarioMotion.idleAt('sample'+row+'_'+j,ms)||{phase:0,fightPhase:0};
+      const [start,kind]=sequence.findLast(([at])=>at<=t)||[];
+      const p=kind?Math.min(1,(t-start)/ActorPoses.duration[kind]):1;
+      ctx.fillStyle=j?'#1e3047':'#264359';ctx.fillRect(x-157,0,314,333);
+      ctx.fillStyle=j?'#d6e1ef':'#9ff4d1';ctx.font='bold 26px Dot,sans-serif';
+      ctx.fillText(['倒れる・立ち上がる','眠る・起きる','うなずき・お辞儀'][j],x,57);
+      const posed=kind&&ActorPoses.draw(ctx,assets,row,kind,p,idle,x,350,234,false);
+      if(!posed)IdleSprites.draw(ctx,assets,row,idle,x,350,234);
+      ctx.fillStyle='#e8f3ff';ctx.font='21px Dot,sans-serif';
+      ctx.fillText(posed?ActorPoses.labels[kind]:'待機',x,409);
+    });
+    ctx.restore();
+  }
+  return {resources,frame,load,pose,draw,battlePose,compareIdle,compareGait,comparePoses};
 })();

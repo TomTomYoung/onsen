@@ -210,13 +210,16 @@ const SpringStage = (() => {
     const actor=(id,p)=>{
       local(p.x,p.y,1,()=>{
         if(p.fall){
-          c.translate(-4*p.fall,-11*p.fall);
-          c.rotate(-Math.PI/2*p.fall);
-          c.translate(0,18*p.fall);
+          const rising=key==='pulse';
+          ActorPoses.draw(c,art,id+1,rising?'rise':'fall',rising?1-p.fall:p.fall,
+            null,0,0,26*1.62,true);
+          return;
         }
         if(p.duck){
-          c.translate(0,2*p.duck);
-          c.scale(1,1-.17*p.duck);
+          const slot=ScenarioMotion.poseSlot('w'+(id+1));
+          ScenarioGait.lead(c,art,{x:0,y:0,h:26*1.62/.93,dir:p.dir===3?'left':'right',stance:'crouch'},
+            slot,Math.round(p.duck*3),null);
+          return;
         }
         person(id,0,0,p.dir,1.62,p.frame||0);
       });
