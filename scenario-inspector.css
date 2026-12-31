@@ -123,17 +123,35 @@
 #api-find::placeholder{color:#9fb3c4}
 #scenarioEditor #se-catalogue :is(button,select){height:32px;padding:5px 9px;font-size:13px}
 #api-list{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;
-  align-content:start;grid-auto-rows:max(26px,calc((100% - 48px) / 12));
+  display:flex;flex-direction:column;gap:4px;container-type:size;
   overflow-y:auto;min-height:0;padding:2px;scrollbar-width:thin;overscroll-behavior:contain
 }
-#api-list.empty::before{content:'該当する命令はありません';grid-column:1/-1;padding:15px;color:var(--weak)}
+#api-list.empty::before{content:'該当する命令はありません';padding:15px;color:var(--weak)}
+#api-list>*{
+  --cell:max(25px,calc((100cqh - 54px) / 13));
+  display:grid;flex:none;gap:4px;min-width:0
+}
+#api-list .api-group{grid-template-columns:clamp(108px,18%,145px) minmax(0,1fr)}
+#api-list .api-options{display:grid;gap:4px;min-width:0}
+#api-list .api-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-auto-rows:var(--cell);gap:4px}
+#api-list .api-row:has(span){grid-template-columns:44px}
+#api-list .api-row span{align-self:center;text-align:center;font-size:12px;color:#b4c6d4}
+#api-list .api-row:has([data-effect=emote]){
+  grid-auto-flow:row;grid-template-columns:repeat(6,minmax(0,1fr))
+}
+#api-list .api-commands{
+  grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:var(--cell);
+  padding-top:4px;border-top:1px solid #314555
+}
 #scenarioEditor #se-catalogue #api-list button{
   display:flex;align-items:center;justify-content:space-between;text-align:left;gap:4px;
-  height:100%;padding:0 9px;background:#192a3a;border:1px solid #2c4153;border-radius:5px
+  height:100%;min-width:0;padding:0 7px;background:#192a3a;border:1px solid #2c4153;border-radius:5px
 }
 #scenarioEditor #se-catalogue #api-list [data-action]{
-  justify-content:center;gap:8px;color:#b5f1e6;border-color:#41706d;background:#17333b
+  flex-direction:column;justify-content:center;gap:3px;color:#b5f1e6;border-color:#41706d;background:#17333b
+}
+#scenarioEditor #se-catalogue #api-list [data-kind]{
+  justify-content:center;text-align:center;padding:0 2px;background:#1c3142;border-color:#375264
 }
 #api-list [data-action] span{font-weight:600}
 #api-list [data-action] code{color:inherit}
@@ -160,18 +178,32 @@
 #api-input:focus-visible{outline:1px solid var(--mint)}
 #se-catalogue #api-message{min-width:0;overflow:auto;max-height:34px;overflow-wrap:anywhere;scrollbar-width:thin}
 #se-catalogue #api-message.error{color:#ffab98}
-@container (max-width:590px){
-  #scenarioEditor #se-catalogue #api-list button{padding-inline:5px;font-size:12px}
+@container (max-width:785px){
+  #scenarioEditor #se-catalogue #api-list .api-commands button{padding-inline:5px;font-size:12px;gap:2px}
   #api-list code{font-size:11px}
+}
+@container (max-width:685px){
+  #api-list .api-commands code{font-size:10px}
+  #api-list .api-commands button:is([data-op=stage],[data-op=shot],[data-op=battle],[data-op=visit]) code{display:none}
+}
+@container (max-width:580px){
+  #api-list .api-commands{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container (max-width:608px){
+  #scenarioEditor #se-catalogue #api-list [data-kind]{font-size:12px}
+  #api-list .api-row:has(span){grid-template-columns:38px}
+  #api-list .api-row span{font-size:11px}
+}
+@container (max-width:590px){
   #scenarioEditor #se-catalogue .api-line{gap:5px}
   #scenarioEditor #se-catalogue .api-line select{font-size:12px}
   #api-actor:not([hidden])~#api-usage{display:none}
 }
-@container (max-width:520px){
-  #api-list{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:34px}
-  #api-list button{grid-column:span 3}
-  #scenarioEditor #se-catalogue #api-list [data-action]{grid-column:span 2;align-items:center;gap:0;padding:0}
-  #api-list [data-action] code{display:none}
+@container (max-width:530px){
+  #api-list>*{--cell:34px}
+  #api-list .api-group{grid-template-columns:1fr}
+  #scenarioEditor #se-catalogue #api-list [data-action]{flex-direction:row;height:28px;gap:8px;font-size:12px}
+  #api-list .api-commands{grid-template-columns:repeat(2,minmax(0,1fr))}
   #scenarioEditor #se-catalogue h2{font-size:14px;gap:4px}
   #se-catalogue .api-heading{gap:5px}
   #scenarioEditor #api-find{width:40%;font-size:12px}
@@ -180,12 +212,14 @@
   #se-catalogue #si-op{flex:1}
   #api-variant,#api-actor{flex:none;max-width:36%}
 }
-@container (max-width:330px){
-  #scenarioEditor #se-catalogue #api-list [data-action]{font-size:11px}
+@container (max-width:445px){
+  #api-list .api-row:has([data-effect=idle]){grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #api-list .api-row:has([data-effect=emote]){grid-template-columns:repeat(4,minmax(0,1fr))}
+  #api-list .api-row:has(span){grid-auto-flow:row;grid-template-columns:40px repeat(3,minmax(0,1fr))}
+  #api-list .api-row span{grid-row:span 2}
 }
 @container (max-width:355px){
-  #scenarioEditor #se-catalogue #api-list button{flex-direction:column;align-items:start;justify-content:center;gap:0}
-  #api-list{grid-auto-rows:42px}
+  #api-list .api-commands code{display:none}
   #api-total,#api-usage{display:none}
 }
 @media(max-width:850px){

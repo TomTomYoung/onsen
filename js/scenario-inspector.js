@@ -463,7 +463,7 @@ const ScenarioInspector=(()=>{
       act:[2,combatLabels],
       pose:[2,{...Object.fromEntries(Object.entries(ScenarioMotion.gestures).map(([k,v])=>[k,v.label])),...ActorPoses.labels}]
     };
-    const msg=get('message'),buttons=new Map(),counts=new Map();
+    const msg=get('message'),buttons=new Map(),counts=new Map(),groups=new Map();
     let active,preset,stopTrial,action;
     const trial=document.createElement('div');
     trial.className='api-trial';trial.hidden=true;
@@ -486,60 +486,128 @@ const ScenarioInspector=(()=>{
     const unused=get('unused'),find=get('find');
     for(const {op} of calls||[])counts.set(op,(counts.get(op)||0)+1);
     unused.disabled=!calls;
-    function search(){
+    const commands=document.createElement('div');
+    commands.className='api-commands';
+    let heroAvailable=false;
+    function search(reset=true){
       const q=find.value.trim().toLowerCase(),onlyUnused=unused.getAttribute('aria-pressed')==='true';
       let n=0;
       for(const [key,b] of buttons){
-        const alias=key==='emote'?'感情の吹き出し ふきだし 吹き出し':key==='idle'?'通常 戦闘 背面':'';
-        const names=quick[key]?Object.values(actionKinds(key,'hero')).join(' '):'';
-        b.hidden=!(b.textContent+' '+alias+' '+names).toLowerCase().includes(q)||
-          (onlyUnused&&(!b.dataset.op||counts.has(key)));
+        const alias=key==='emote'?'感情の吹き出し ふきだし 吹き出し':'';
+        const match=(b.textContent+' '+alias).toLowerCase().includes(q);
+        const unavailable=onlyUnused&&(!b.dataset.op||counts.has(key));
+        const group=groups.get(key);
+        if(group){
+          const allowed=actionKinds(key,heroAvailable?'hero':'heroine');
+          for(const btn of group.querySelectorAll('[data-kind]')){
+            const kind=btn.dataset.kind;
+            btn.hidden=unavailable||!allowed[kind]||!(match||btn.textContent.includes(q)||allowed[kind].includes(q)||kind.toLowerCase().includes(q));
+          }
+          for(const row of group.querySelectorAll('.api-row'))row.hidden=!row.querySelector('button:not([hidden])');
+          b.hidden=group.hidden=!group.querySelector('[data-kind]:not([hidden])');
+        }else b.hidden=unavailable||!match;
         if(!b.hidden)n++;
       }
+      commands.hidden=!commands.querySelector('button:not([hidden])');
       get('total').textContent=q||onlyUnused?n+' 件':'全 '+Scenario.commands.length+' 命令';
       items.classList.toggle('empty',!n);
-      items.scrollTop=0;
+      if(reset)items.scrollTop=0;
     }
-    find.oninput=search;
+    find.oninput=()=>search();
     unused.onclick=()=>{
       unused.setAttribute('aria-pressed',String(unused.getAttribute('aria-pressed')!=='true'));
       search();
     };
-    const order='emote cut stage camera enter exit face walk run stepBack act pose strike say voice pause offer receive give open put slide move screen shot field visit choice task battle label jump record'.split(' ');
+    // Keep every action directly accessible. A group button repeats the
+    // selected input. A specific button chooses the corresponding real calls.
+    function playAction(key,kind){
+      if(active===key&&!kind)return run();
+      const id=action?.id||(!actor.hidden&&actor.value);
+      pick(key,true,kind,actorsFor(key).some(role=>role[0]===id)?id:undefined);
+    }
+    function makeGroup(key,header){
+      const group=document.createElement('div');
+      group.className='api-group';
+      group.setAttribute('role','group');group.setAttribute('aria-label',quick[key]);
+      group.append(header);
+      const rows=document.createElement('div');
+      rows.className='api-options';
+      group.append(rows);
+      function addRow(entries,label){
+        const row=document.createElement('div');
+        row.className='api-row';
+        if(label){
+          const caption=document.createElement('span');
+          caption.textContent=label;row.append(caption);
+        }
+        for(const [kind,name] of entries){
+          const btn=document.createElement('button');
+          btn.dataset.effect=key;btn.dataset.kind=kind;
+          btn.textContent=kind==='say.startled'?'驚く':name.replace(/^台詞中・/,'');
+          if(kind==='say.startled')btn.title=name;
+          btn.setAttribute('aria-label',name);
+          btn.setAttribute('aria-pressed','false');
+          btn.onclick=()=>playAction(key,kind);
+          row.append(btn);
+        }
+        rows.append(row);
+      }
+      const kinds=Object.entries(actionKinds(key,'hero'));
+      if(key==='emotion'){
+        addRow(kinds.filter(([k])=>!k.startsWith('say.')),'単独');
+        addRow(kinds.filter(([k])=>k.startsWith('say.')),'台詞中');
+      }else addRow(kinds);
+      groups.set(key,group);
+      items.append(group);
+    }
+    const order='emote cut stage camera face enter exit walk run stepBack act pose strike say voice pause move offer receive give open put slide screen shot field visit choice task battle label jump record'.split(' ');
     const ops=[...Scenario.commands].sort((a,b)=>order.indexOf(a)-order.indexOf(b));
     for(const key of ['idle','emotion',...ops]){
       const b=document.createElement('button');
       const title=document.createElement('span');
       title.textContent=quick[key]||labels[key];
       b.append(title);
-      if(quick[key])b.dataset.action=key;
       if(labels[key]){
         b.dataset.op=key;
         const id=document.createElement('code');
         id.textContent='s.'+key;b.append(id);
         b.setAttribute('aria-label',title.textContent+' s.'+key);
       }
-      b.onclick=()=>key===active&&(action||input.value!==preset)?run():pick(key);
-      items.append(b);buttons.set(key,b);
+      if(quick[key]){
+        b.dataset.action=key;
+        b.onclick=()=>playAction(key);
+        makeGroup(key,b);
+      }else{
+        b.onclick=()=>key===active&&input.value!==preset?run():pick(key);
+        commands.append(b);
+      }
+      buttons.set(key,b);
     }
+    items.append(commands);
     search();
     function message(text,error=false){
       msg.textContent=text;msg.classList.toggle('error',error);
     }
+    function updateKinds(){
+      const hero=!actor.hidden&&actor.value==='hero';
+      if(heroAvailable!==hero){heroAvailable=hero;search(false)}
+    }
     function show(r,args){
       const selected=action&&input.value===preset&&r.op===action.op;
+      items.querySelector('[data-kind][aria-pressed=true]')?.setAttribute('aria-pressed','false');
       for(const [key,b] of buttons)b.setAttribute('aria-pressed',String(key===(selected?active:r.op)));
       pane.querySelector('#si-op').value=r.op;
       get('usage').textContent=!calls?'':counts.has(r.op)?'台本で '+counts.get(r.op)+' 件使用':'この台本では未使用';
       get('params').textContent=args;
       if(selected){
-        actor.hidden=variant.hidden=false;
+        variant.hidden=true;
+        actor.hidden=false;
         actor.replaceChildren(...actorsFor(active).map(([id,name])=>new Option(name,id)));
         actor.value=action.id;
-        variant.replaceChildren(...Object.entries(actionKinds(active,action.id)).map(([key,title])=>new Option(title,key)));
-        variant.value=action.kind;
-        actor.onchange=variant.onchange=()=>pick(active,true,variant.value,actor.value);
-        return;
+        actor.onchange=()=>pick(active,true,action.kind,actor.value);
+        const btn=groups.get(active).querySelector('[data-kind="'+action.kind+'"]');
+        btn.setAttribute('aria-pressed','true');
+        return updateKinds();
       }
       const options=variants[r.op];
       // Preset controls rewrite the field only while it is unmodified.
@@ -558,6 +626,7 @@ const ScenarioInspector=(()=>{
         variant.value=r.args[index];
         actor.onchange=variant.onchange=()=>pick(r.op,true,variant.value,actor.hidden?undefined:actor.value);
       }
+      updateKinds();
     }
     function clear(){
       back();
@@ -607,7 +676,11 @@ const ScenarioInspector=(()=>{
     get('run').onclick=()=>run();
     get('reset').onclick=()=>pick(active,false);
     get('copy').onclick=async()=>message(await copy(input.value)?'コピーしました':'テキストを選択してコピーしてください');
-    input.oninput=()=>{clear();message('編集中')};
+    input.oninput=()=>{
+      clear();
+      items.querySelector('[data-kind][aria-pressed=true]')?.setAttribute('aria-pressed','false');
+      message('編集中');
+    };
     input.onkeydown=e=>{
       if(!e.isComposing&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}
     };

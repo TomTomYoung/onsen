@@ -112,8 +112,8 @@ const {resolve}=require('node:path');
         }
         choose('emote');
         const moods=new Set();
-        for(const opt of [...el('api-variant').options]){
-          set('api-variant',opt.value);set('si-time',500,'input');
+        for(const btn of el('api-list').querySelectorAll('button[data-effect=emote]')){
+          btn.click();set('si-time',500,'input');
           moods.add(pixels(346,0,270,208));
         }
         check(moods.size===12,'indistinguishable bubbles '+moods.size);

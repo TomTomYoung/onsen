@@ -16,13 +16,24 @@ const {chromium}=require('playwright');
     await p.waitForSelector('#api-list [data-action]');
     const quick=p.locator('#api-list [data-action]');
     assert.deepEqual(await quick.locator('span').allTextContents(),['待機モーション','感情動作','フキダシ']);
-    for(const [word,key] of [['背面','idle'],['おびえる','emotion'],['ふきだし','emote'],['s.emote','emote']]){
+    const button=(key,kind)=>p.locator('#api-list button[data-effect="'+key+'"][data-kind="'+kind+'"]');
+    const kinds=p.locator('#api-list button[data-kind]:visible');
+    assert.equal(await kinds.count(),26);
+    for(const [word,key,n] of [['背面','idle',2],['おびえる','emotion',2],['ふきだし','emote',12],['s.emote','emote',12],['照れ','emote',1]]){
       await p.fill('#api-find',word);
-      assert.equal(await p.locator('#api-list button:visible').getAttribute('data-action'),key);
+      assert.equal(await p.locator('#api-list [data-action]:visible').getAttribute('data-action'),key);
+      assert.equal(await kinds.count(),n,word);
     }
     await p.fill('#api-find','');
-    await quick.first().click();
-    await p.selectOption('#api-variant','battleBack');
+    await button('emote','blush').click();
+    await p.selectOption('#api-actor','child');
+    await button('emotion','say.scared').click();
+    assert.equal(await p.inputValue('#api-actor'),'child');
+    assert.match(await p.inputValue('#api-input'),/s\.say\("react", "child".*reaction: "scared"/);
+    await button('emotion','scared').click();
+    assert.match(await p.inputValue('#api-input'),/s\.pose\("react", "child", "scared"/);
+    await p.selectOption('#api-actor','heroine');
+    await button('idle','battleBack').click();
     await p.waitForFunction(()=>document.querySelector('#si-cue').selectedIndex===2);
     const counts=await p.evaluate(async()=>{
       const get=id=>document.getElementById(id);
@@ -35,7 +46,15 @@ const {chromium}=require('playwright');
         check(el.value===String(value),key+' missing '+value);
         el.dispatchEvent(new Event(event));
       }
-      const active=key=>get('api-list').querySelector('[aria-pressed=true]')?.dataset.action===key;
+      const active=key=>get('api-list').querySelector('[data-action][aria-pressed=true]')?.dataset.action===key;
+      const selected=()=>get('api-list').querySelector('button[data-kind][aria-pressed=true]')?.dataset.kind;
+      const buttons=key=>[...get('api-list').querySelectorAll('button[data-effect="'+key+'"]:not([hidden])')];
+      function press(key,kind){
+        const btn=buttons(key).find(b=>b.dataset.kind===kind);
+        check(btn&&!btn.disabled&&btn.offsetWidth>0,key+' missing button '+kind);
+        btn.click();
+        check(get('api-variant').hidden,key+' unexpected dropdown');
+      }
       const roster=['hero',...Array.from({length:30},(_,i)=>'w'+(i+1)),'child',...ScenarioMotion.supporting,
         ...Array.from({length:24},(_,i)=>'q'+i),...Array.from({length:19},(_,i)=>'e'+i).filter(IdleSprites.canFace)];
       const ids=values('api-actor');
@@ -57,7 +76,7 @@ const {chromium}=require('playwright');
         return emotion.call(this,ctx,actor,kind,...rest);
       };
       function sample(key,id,kind,k,ops){
-        change('api-variant',kind);
+        press(key,kind);
         const tag=[k,key,id,kind].join(' ');
         check(!get('api-message').classList.contains('error'),tag+' '+get('api-message').textContent);
         const src=get('api-input').value;
@@ -67,7 +86,7 @@ const {chromium}=require('playwright');
         change('si-time',500,'input');
         const cast=beat.frame.cast,unit=cast[id],step=beat.step;
         check(unit&&Object.keys(cast).length===1&&unit.k===rig(id,k),tag+' wrong cast '+JSON.stringify(cast));
-        check(active(key)&&get('api-actor').value===id&&get('api-variant').value===kind,tag+' lost selection');
+        check(active(key)&&get('api-actor').value===id&&selected()===kind,tag+' lost selection');
         if(key==='idle'){
           const battle=kind.startsWith('battle'),back=/back/i.test(kind);
           check(drawn?.row===IdleSprites.resolve(rig(id,k),true)&&drawn.battle===battle&&drawn.back===back,
@@ -94,7 +113,11 @@ const {chromium}=require('playwright');
             await person.onchange({target:person});
             for(let i=0;i<300&&!get('api-list')?.children.length;i++)await new Promise(requestAnimationFrame);
           }
-          check(active('idle')&&get('api-variant').value==='battleBack'&&get('api-actor').value==='heroine','switch '+k);
+          // The last non-heroine tested in the first file remains selected
+          // across the switch to file 2. Later switches follow the heroine.
+          const previous=k===2?ids.at(-1):'heroine';
+          check(active('idle')&&selected()==='battleBack'&&get('api-actor').value===previous,'switch '+k);
+          check(get('api-input').value.includes('"'+rig(previous,k)+'"'),'wrong costume after switch '+k);
           const text=get('se-script').value;
           const subjects=k===1?ids:['heroine'];
           for(const id of subjects){
@@ -106,17 +129,17 @@ const {chromium}=require('playwright');
           check(values('api-actor').join(' ')==='hero heroine child','unsupported gesture actor');
           for(const id of k===1?values('api-actor'):['heroine']){
             change('api-actor',id);
-            const kinds=values('api-variant');
+            const kinds=buttons('emotion').map(b=>b.dataset.kind);
             check(kinds.length===(id==='hero'?11:10),'missing gestures '+id);
             for(const kind of kinds)sample('emotion',id,kind,k,kind.startsWith('say.')?'cut say':'cut pose');
           }
           click('emote');
-          check(values('api-variant').length===12,'missing bubbles');
+          check(buttons('emote').length===12,'missing bubbles');
           for(const id of subjects){
             change('api-actor',id);
             for(const kind of Object.keys(ScenarioMotion.emotions))sample('emote',id,kind,k,'cut say emote');
           }
-          click('idle');change('api-variant','battleBack');
+          press('idle','battleBack');
           check(get('se-script').value===text,'modified manuscript '+k);
         }
       }finally{
