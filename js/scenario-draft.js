@@ -34,8 +34,8 @@ const ScenarioDraft=(()=>{
     ['empty route','移動先と出発点が同じです。'],['too little time','移動時間を長くしてください。'],
     ['first command','最初の命令に s.cut が必要です。'],['invalid duration','時間は正のミリ秒で指定します。']
   ];
-  function parse(input,fallback,settings){
-    let t='',start=0,loc=0;
+  function read(input,fallback){
+    let t='',start=0;
     const constants=new Map(Object.entries({adult:144,child:109,wide:[480,228,1],hall:[480,246,1]}));
     const fail=(message,at=start)=>{throw Object.assign(new Error(message),{at})};
     if(input.length>200000)fail('一度に編集できる台本は20万文字までです。');
@@ -132,6 +132,11 @@ const ScenarioDraft=(()=>{
     if(wrapped){need('}');need(')');eat(';');eat(',')}
     if(t)fail('台本は一つずつ入力してください。');
     if(!calls.length)fail('最初に s.cut で背景と人物を配置します。',0);
+    return {calls,spec,fail};
+  }
+  function parse(input,fallback,settings){
+    const {calls,spec,fail}=read(input,fallback);
+    let loc=0;
     try{
       const scene=Scenario.define(spec,api=>{
         for(const c of calls){
@@ -174,5 +179,5 @@ const ScenarioDraft=(()=>{
       }
       return {scene,calls,rows};
   }
-  return {source,compile,parse};
+  return {source,compile,parse,read};
 })();

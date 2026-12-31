@@ -67,7 +67,7 @@ const {files}=require('../tools/scenario-export.cjs');
     assert.equal(await p.evaluate(()=>window.invalid),undefined);
     await p.click('#api-reset');
     assert.match(await p.inputValue('#api-input'),/520/);
-    for(const [op,n] of [['face',4],['emote',12],['act',3],['pose',7]]){
+    for(const [op,n] of [['face',4],['emote',12],['act',3],['pose',14]]){
       await p.click(btn(op));
       const values=await p.locator('#api-variant option').evaluateAll(nodes=>nodes.map(n=>n.value));
       assert.equal(values.length,n);
@@ -77,7 +77,7 @@ const {files}=require('../tools/scenario-export.cjs');
         assert.ok((await p.inputValue('#api-input')).includes('"'+v+'"'));
       }
     }
-    console.log('26 direction, emotion, combat and pose variants OK');
+    console.log('33 direction, emotion, combat and pose variants OK');
     for(let k=1;k<=30;k++){
       await p.evaluate(async k=>{
         const s=document.querySelector('#se-person');s.value=k;await s.onchange({target:s});

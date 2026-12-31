@@ -311,8 +311,11 @@
   #se-examples .api-trial .api-frame{margin:5px 0}
 }
 #api-list.filtered{grid-auto-rows:46px;align-content:start}
-#se-catalogue #api-variant{padding:1px 6px;font-size:13px;color:var(--amber)}
+#se-catalogue :is(#api-actor,#api-variant){padding:1px 6px;font-size:13px;color:var(--amber)}
 #scenarioEditor #scenarioApi #si-shared{margin:12px 0}
 @media(max-width:600px){
   #api-variant:not([hidden])+#api-usage{display:none}
 }
+
+#se-catalogue #api-actor:not([hidden])~#api-usage{display:none}
+#se-catalogue #api-actor{max-width:138px}

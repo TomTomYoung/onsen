@@ -318,6 +318,22 @@ const ScenarioMotion=(()=>{
       impact:Math.sin(Math.PI*clamp((p-gate)/.2))};
   }
 
+  // Timed exposures for a short performance. The actor may be staying on
+  // the same mark. Facing and drawing changes are independent of distance.
+  const combatTimes={
+    brace:[0,.11,.23,.35,.48,.61,.74,.87],
+    lunge:[0,.08,.16,.23,.30,.38,.45,.52,.59,.66,.74,.84],
+    recoil:[0,.07,.14,.22,.33,.46,.62,.79]
+  };
+  function combatFrame(kind,p){
+    const times=combatTimes[kind];
+    const index=Math.max(0,times.findLastIndex(t=>t<=p+1e-8));
+    return {index,count:times.length};
+  }
+  function advanceCombat(kind,p,delta){
+    const times=combatTimes[kind],i=combatFrame(kind,p).index+delta;
+    return i<=0?0:i>=times.length-1?1:times[i];
+  }
   // Only a compiled action moves an actor. A stage or pose change is a new
   // drawing at a fixed mark. Item transfers interpolate only the prop.
   function plan(step,before,after,reduced){
@@ -343,14 +359,24 @@ const ScenarioMotion=(()=>{
     }
     const gait=action.steps?stride(track,u):null;
     let f=ease(u);
-    if(action.op==='lunge')f=u<.24?-.12*ease(u/.24):-.12+1.12*ease((u-.24)/.76);
+    if(action.op==='lunge')f=u<.23?-.12*ease(u/.23):-.12+1.12*ease(clamp((u-.23)/.49));
     if(action.op==='recoil')f=1-(1-u)**3;
     const pos=gait||point(a,b,0,f);
+    if(action.row!=null&&action.op!=='brace'){
+      // A stationary hit still shifts weight and returns to the exact mark.
+      const extent=Math.abs(b.h),room=Math.max(0,extent*.17-Math.hypot(b.x-a.x,b.y-a.y));
+      const sign=action.dir==='left'?-1:1;
+      const peak=action.op==='lunge'?.68:.32;
+      const reach=u<peak?ease(u/peak):ease((1-u)/(1-peak));
+      const offset=room*reach*(action.op==='lunge'?1:-1);
+      if(action.dir==='up'||action.dir==='down')pos.y+=action.dir==='up'?-offset:offset;
+      else pos.x+=sign*offset;
+    }
     return {x:pos.x,y:pos.y,p:u,unit:b,alpha:1,dx:b.x-a.x,
       walking:!!gait,gait};
   }
   return {emotions,emotion,supporting,supportingSlot,sheets,idleProfile,idleAt,costumeTime,gestures,poseSlot,gesture,gestureIndex,gestureFrame,restCel,
-    compile,plan,sample,stepFrame,castIndex,directions,facing,turn,stepsFor,sheetStride,strike};
+    compile,plan,sample,stepFrame,combatFrame,advanceCombat,castIndex,directions,facing,turn,stepsFor,sheetStride,strike};
 })();
 
 // Registered, image-generated whole cels. The sheet index describes a costume,

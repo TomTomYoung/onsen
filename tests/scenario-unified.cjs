@@ -92,7 +92,11 @@ const url=pathToFileURL(require.resolve('../scenario.html')).href+'#edit';
             if(c.op==='emote')check(s.emotion?.kind==='question',at+' emote');
             if(c.op==='shot')check(s.shot?.progress===.45,at+' exposure');
             if(c.op==='pose')check(s.gesture?.kind==='inspectGround',at+' pose');
-            if(c.op==='strike')check(s.action.slot===k,at+' strike');
+            if(c.op==='voice')check(!b.frame.cast.trialGuest,at+' offstage');
+            if(c.op==='exit')check(b.prev.cast.trialGuest.x===670&&!b.frame.cast.trialGuest,at+' exit');
+            if(c.op==='act')check(s.action.row===0&&b.frame.cast.hero.guarding&&
+              !b.frame.cast.trialPouch&&!b.frame.cast.trialEnvelope,at+' guard');
+            if(c.op==='strike')check(s.action.slot===k&&!b.frame.cast.hero.guarding,at+' strike');
             if(c.op==='receive')check(s.world.items.trialPouch.owner==='heroine',at+' transfer');
             if(c.op==='give')check(s.world.items.trialEnvelope.owner==='hero',at+' give');
             if(c.op==='field')check(s.q.talk.length===1,at+' dialogue');
