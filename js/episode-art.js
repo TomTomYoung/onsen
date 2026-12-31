@@ -60,7 +60,7 @@ function loadImage(key){
   return cache.get(key);
 }
 async function load(book){
-  const sheets=new Set([...Object.keys(ScenarioMotion.sheets()),'storyPoses','walkCast','partyAttacks','battleCast','battleFoes','homeProps','fieldProps','ridgeFoes','extra','old','D','s0','s1','s2']);
+  const sheets=new Set([...Object.keys(ScenarioMotion.sheets()),'walkCast','partyAttacks','battleCast','battleFoes','homeProps','fieldProps','ridgeFoes','extra','old','D','s0','s1','s2']);
   const views=Object.values(layouts).filter(view=>view.n===book.k);
   if(book.k===3||book.k===23)sheets.add('residence');
   for(const shot of [...book.shots,...views]){
@@ -282,7 +282,7 @@ function setPiece(s,d,shot,stride,acting){
        transit:stride?.transit,running:stride?.running,back:m.includes('+')});
    }else{
      const clip=acting.clip;
-     const cel=clip?clip.frames[ScenarioMotion.gestureIndex(clip,acting.progress)].cel:
+     const cel=clip?ScenarioMotion.gestureCel(clip,acting.progress):
        ScenarioMotion.restCel(acting.idle?.index||0);
      ScenarioGait.lead(g,assets,{x,y,h:flip?-h:h},role,cel,acting.idle);
    }
@@ -425,7 +425,7 @@ function draw(ctx,book,shot,current,prev,step,p,time,stats,idleMs=time,views=lay
     if(['resting','hall'].includes(current.cue)&&['panel','o21'].includes(k))continue;
     const code=EpisodeStage.facing(at,cast,false);
     let {x,y}=at;
-    if(strike&&unit===from){ScenarioGait.attack(g,assets.partyAttacks,strike);continue}
+    if(strike&&unit===from){ScenarioGait.attack(g,assets.partyAttacks,strike,null,assets);continue}
     const acting=actingAt(at,step,id,p,idleMs,prev.cast[id],step.attack&&p<1&&(unit===from||unit===to));
     acting.battle=!!step.fighters?.includes(id);
     if(!reduced.matches&&step.attack&&unit===from&&to&&!step.block&&!step.ranged){

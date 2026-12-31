@@ -5,7 +5,7 @@ const AkaneArt = (() => {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let loading;
   const sheets={
-      storyPoses:'storyPoses',storyWalk:'storyWalk',attacks:'partyAttacks',intro:'akPrologue',exit:'akRetreat',landing:'ksService',stalls:'akStalls',people:'walkCast',
+      storyWalk:'storyWalk',attacks:'partyAttacks',intro:'akPrologue',exit:'akRetreat',landing:'ksService',stalls:'akStalls',people:'walkCast',
       town:'town',office:'office',grunt:'centipede',market:'episode-g0',play:'episode-g2',
       G:'akBridge', A:'akA', B:'akB', C:'akC', D:'akD', pink:'akRose',
       old:'akKids', P:'akHero', F:'akF', extra:'castExtras', battle:'battleCast', station:'akStation'
@@ -251,13 +251,13 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
   function soloAction(frame,prev,step,id,k,p,idle){
     const t=reduced.matches?1:p,pose=frame.cast[id],old=prev.cast[id];
     const picture=(row,col)=>ScenarioGait.meeting(g,assets.storyMeet,row,col,pose.x,pose.y,Math.abs(pose.h));
-    const col=Math.min(5,Math.floor(t*6));
+    const col=[0,2,4,5][SpriteCycles.drawing(t,false)];
     if(k==='bow'&&old?.k==='bow'&&idle)
       return IdleSprites.draw(g,assets,IdleSprites.held.bow,idle,pose.x,pose.y,Math.abs(pose.h));
     if(k==='bow')picture(2,old?.k==='bow'?5:col);
     else if(old?.k==='bow'&&k==='akane'&&t<1)picture(2,5-col);
     else if(step.reaction?.kind==='startled'&&step.reaction.id===id&&t<1)
-      picture(3,[0,1,2,3,4,5,5,5,5,4,2,1][Math.floor(t*12)]);
+      return SpriteCycles.draw(g,assets,SpriteCycles.cell(0,'startled',SpriteCycles.drawing(t,false)),pose.x,pose.y,pose.h);
     else return false;
     return true;
   }
@@ -265,53 +265,37 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
   // line and scale come from the existing combat, idle and reaction sheets.
   function combatAct(action,at,p,idle,prior){
     const {row,op,dir}=action,{x,y}=at,h=Math.abs(at.unit.h);
-    const {index:i}=ScenarioMotion.combatFrame(op,p);
+    const {col}=ScenarioMotion.combatFrame(op,p);
     const left=dir==='left',rear=dir==='up';
     const rest=idle||{phase:0,fightPhase:0};
-    function guard(column){
-      const shift=[0,.16,.29,.4,.5][column];
-      return IdleSprites.draw(g,assets,row,{...rest,fightPhase:shift},x,y,h,left,true,rear);
-    }
-    if(i===0)return IdleSprites.draw(g,assets,row,rest,x,y,h,left,!!prior?.guarding,rear);
-    if(op==='brace'){
-      if(i===1)return IdleSprites.draw(g,assets,row,{...rest,phase:.5},x,y,h,left,false,rear);
-      return guard([0,0,0,1,2,3,4,3][i]);
-    }
+    if(!rear&&row===0)return SpriteCycles.draw(g,assets,SpriteCycles.cell(0,op,col),x,y,h,left);
+    if(col===0)return IdleSprites.draw(g,assets,row,rest,x,y,h,left,!!prior?.guarding,rear);
+    if(op==='brace'||op==='recoil'&&col===1)
+      return IdleSprites.draw(g,assets,row,{...rest,fightPhase:op==='brace'?p:.5},x,y,h,left,true,rear);
+    if(rear)return GaitSprites.draw(g,assets,row,4*p,x,y,h,left,op==='lunge',true);
     if(op==='lunge'){
-      if(!rear&&row<=30){
-        const pose=row===0?31:row-1;
-        const frame=[0,0,2,4,5,6,8,9,10,11,13,14][i];
+      if(row<=30){
+        const pose=row-1,frame=[0,5,9,14][col];
         ScenarioGait.attack(g,assets.attacks,{x,y,pose,frame,sign:left?-1:1,scale:h/96});
         return true;
       }
-      if(i<4)return guard(i);
-      if(!rear&&row===IdleSprites.resolve('grunt')){
-        sprite(i<8?'rush':'punch',x,y,h,!left);return true;
+      if(row===IdleSprites.resolve('grunt')&&col>=2){
+        sprite(col===2?'rush':'punch',x,y,h,!left);return true;
       }
-      if(!rear&&row===IdleSprites.resolve('worker')&&i>=8){
+      if(row===IdleSprites.resolve('worker')&&col===3){
         sprite('swing',x,y,h,!left);return true;
       }
-      if(i>=9)return guard(13-i);
-      return GaitSprites.draw(g,assets,row,[1,2,3,4,5][i-4],x,y,h,left,true,rear);
+      return GaitSprites.draw(g,assets,row,p*4,x,y,h,left,true);
     }
-    if(!rear&&row===0){
-      g.save();g.translate(x,y);if(left)g.scale(-1,1);
-      ScenarioGait.meeting(g,assets.storyMeet,3,[0,1,2,3,4,5,5,4][i],0,0,h);
-      g.restore();return true;
-    }
-    if(i<3)return guard(i===1?4:1);
-    if(!rear&&row===IdleSprites.resolve('grunt')){
+    if(row===IdleSprites.resolve('grunt')&&col===3){
       sprite('recoil',x,y,h,!left);return true;
     }
-    if(rear)return GaitSprites.draw(g,assets,row,10-i,x,y,h,left,false,true);
-    // Pull the hands back, then catch the balance with arms spread.
-    // Stop before the kneeling and prone drawings of the fall.
-    if(row<=31&&i<6){
+    if(row<=31&&col===2){
       const slot=ScenarioMotion.poseSlot(row===31?'child':'w'+row);
-      ScenarioGait.lead(g,assets,{x,y,h,dir},slot,14+i,null);
+      ScenarioGait.lead(g,assets,{x,y,h,dir},slot,18,null);
       return true;
     }
-    return ActorPoses.draw(g,assets,row,'fall',.23,rest,x,y,h,left);
+    return SpriteCycles.draw(g,assets,{...SpriteCycles.cell(row,'fall',col-2),original:col+1},x,y,h,left,31,'pose');
   }
   function draw(ctx,frame,prev,step,p,time,seconds,idleMs=time,overlay=false){
     g=ctx;
@@ -348,7 +332,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
         if(strike&&id===step.action.target)g.translate(strike.sign*strike.impact*14,0);
         const slot=ScenarioMotion.castIndex(k==='mugi'?'child':k);
         if(strike&&id===step.action.id){
-          ScenarioGait.attack(g,assets.attacks,strike);g.restore();return;
+          ScenarioGait.attack(g,assets.attacks,strike,null,assets);g.restore();return;
         }
         // Older festival chapters still use string marks. Sample the actor's
         // own turn in a sequence, so another actor leaving cannot restart a fall.
@@ -382,7 +366,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
         const line=step.reaction;
         const live=Number.isFinite(idleMs)&&!reduced.matches;
         const gesture=step.gesture?.id===id?step.gesture:null;
-        const clip=gesture&&(!live||(p<1&&gesture.kind!=='idle'))?
+        const clip=gesture&&p<1?
           gesture:line?.id===id&&p<1?line.clip:null;
         const inAction=step.action?.id===id||step.actions?.some(action=>action.id===id);
         const acting=clip||a||at.stride||walking||((!live||p<1)&&inAction)||
@@ -413,8 +397,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
         if(actor!==undefined&&(side||idle)&&!a&&!at.stride&&(clip||at.unit.stance||!acting)){
           let cel;
           if(clip){
-            const index=ScenarioMotion.gestureIndex(clip,reduced.matches?1:p);
-            cel=clip.frames[index].cel;
+            cel=ScenarioMotion.gestureCel(clip,reduced.matches?1:p);
           }else if(at.unit.stance){
             cel=4*ScenarioMotion.gestures[at.unit.stance].row+3;
           }else{
@@ -506,19 +489,20 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
       ctx.fillStyle=battle?'#ffca85':'#86ecdb';
       ctx.fillText((battle?'戦闘待機':'通常待機')+(back?'・背面':''),x,57);
       IdleSprites.draw(ctx,assets,row,pose,x,374,280,battle,battle,back);
-      const frame=IdleSprites.frame(pose,battle);
-      for(let i=0;i<5;i++){
+      const frame=SpriteCycles.index(battle?pose.fightPhase:pose.phase);
+      const count=SpriteCycles.frameCount,width=200/count;
+      for(let i=0;i<count;i++){
         ctx.fillStyle=i===frame?(battle?'#ffca85':'#86ecdb'):'#546d82';
-        ctx.fillRect(x-91+i*38,413,30,7);
+        ctx.fillRect(x-100+i*width,413,width*.8,7);
       }
     }
     ctx.restore();
   }
   // The left panel changes gait while the other two display full cycles.
   function compareGait(ctx,row,ms,back=false){
-    const t=ms%8000,pose=ScenarioMotion.idleAt('sample'+row,ms)||{phase:0,fightPhase:0};
-    const tick=Math.floor(2+Math.min(24,Math.max(0,t-1300)/100)+Math.max(0,t-3700)/55);
-    const active=t<1300||t>=6340?0:t<3700?1:2;
+    const t=ms/SpriteCycles.durationMs%10,pose=ScenarioMotion.idleAt('sample'+row,ms)||{phase:0,fightPhase:0};
+    const tick=GaitSprites.tick(ms);
+    const active=t<2||t>=8?0:t<5?1:2;
     ctx.save();
     ctx.fillStyle='#17253a';ctx.fillRect(0,0,960,456);
     ctx.fillStyle='#293f56';ctx.fillRect(0,333,960,123);
@@ -531,37 +515,38 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
       ctx.fillStyle=selected?'#9ff4d1':'#c4d4e2';
       ctx.font='bold 26px Dot,sans-serif';
       ctx.fillText(['待機 → 歩行 → 走行','歩行','走行'][j],x,57);
-      const mode=j||active,frame=j?Math.floor(ms/(j===1?100:55)):tick;
+      const mode=j||active,frame=tick;
       if(!mode)IdleSprites.draw(ctx,assets,row,pose,x,350,234,false,false,back);
       else GaitSprites.draw(ctx,assets,row,frame,x,350,234,false,mode===2,back);
-      const col=mode?frame%8:IdleSprites.frame(pose),count=mode?8:5;
+      const col=SpriteCycles.index(mode?frame/4:pose.phase),count=SpriteCycles.frameCount;
+      const width=Math.min(34,260/count);
       ctx.fillStyle=selected?'#9ff4d1':'#c4d4e2';
       ctx.font='20px Dot,sans-serif';
       ctx.fillText(names[mode]+'　'+(col+1)+' / '+count,x,399);
       for(let k=0;k<count;k++){
         ctx.fillStyle=k===col?'#9ff4d1':'#49627b';
-        ctx.fillRect(x-count*26/2+k*26,420,20,6);
+        ctx.fillRect(x-count*width/2+k*width,420,width*.78,6);
       }
     }
     ctx.restore();
   }
   function comparePoses(ctx,row,ms){
     // Read the same drawings, timings and holds as the chapter renderer.
-    const t=ms%8000;
+    const t=ms/SpriteCycles.durationMs%10;
     ctx.save();
     ctx.fillStyle='#17253a';ctx.fillRect(0,0,960,456);
     ctx.fillStyle='#293f56';ctx.fillRect(0,333,960,123);
     ctx.textAlign='center';
     const tracks=[
-      [[700,'fall'],[1480,'down'],[3250,'rise'],[5100,'fall'],[5880,'down'],[6620,'rise']],
-      [[0,'sleep'],[3050,'wake'],[5100,'nod']],
-      [[650,'nod'],[1850,'bow'],[4300,'nod'],[5750,'bow']]
+      [[1,'fall'],[2,'down'],[4,'rise'],[6,'fall'],[7,'down'],[8,'rise']],
+      [[0,'sleep'],[4,'wake'],[6,'nod']],
+      [[1,'nod'],[3,'bow'],[5,'nod'],[7,'bow']]
     ];
     tracks.forEach((sequence,j)=>{
       const x=160+320*j;
       const idle=ScenarioMotion.idleAt('sample'+row+'_'+j,ms)||{phase:0,fightPhase:0};
       const [start,kind]=sequence.findLast(([at])=>at<=t)||[];
-      const p=kind?Math.min(1,(t-start)/ActorPoses.duration[kind]):1;
+      const p=kind?Math.min(1,t-start):1;
       ctx.fillStyle=j?'#1e3047':'#264359';ctx.fillRect(x-157,0,314,333);
       ctx.fillStyle=j?'#d6e1ef':'#9ff4d1';ctx.font='bold 26px Dot,sans-serif';
       ctx.fillText(['倒れる・立ち上がる','眠る・起きる','うなずき・お辞儀'][j],x,57);

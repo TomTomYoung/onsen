@@ -1,17 +1,77 @@
 'use strict';
+// Four complete master drawings per action. Timing, playback exposures and
+// artwork addresses are independent. Nothing here owns a scene or a cue.
+const SpriteCycles=(()=>{
+  const defaults=Object.freeze({frameCount:4,durationMs:800,individual:true});
+  let settings=defaults;
+  const storageKey='onsen.spriteCycles.v1';
+  function configure(changes={},persist=true){
+    const {frameCount,durationMs,individual}={...settings,...changes};
+    if(!Number.isInteger(frameCount)||frameCount<1||frameCount>64||
+       !Number.isInteger(durationMs)||durationMs<100||durationMs>60000||
+       typeof individual!=='boolean')throw RangeError('コマ数は1～64、総時間は100～60000 ms の整数で指定してください。');
+    settings=Object.freeze({frameCount,durationMs,individual});
+    if(persist)try{localStorage.setItem(storageKey,JSON.stringify(settings))}catch{}
+    return settings;
+  }
+  function restore(value){try{configure(value?JSON.parse(value):defaults,false)}catch{}}
+  try{restore(localStorage.getItem(storageKey))}catch{}
+  if(typeof window!=='undefined'&&window.addEventListener)
+    window.addEventListener('storage',e=>{if(e.key===storageKey)restore(e.newValue)});
+  const keys=Object.freeze(['normal','battle','back','battleBack','walk','run','walkBack','runBack',
+    'nod','bow','fall','rise','sleep','wake','crouch','inspectGround','takeOut','angry','scared','handsUp',
+    'startled','stepBack','brace','lunge','strike','recoil']);
+  const offsets={stepBack:[55,32,0,-55],lunge:[-55,-61,-28,4],strike:[-35,-48,8,-27],recoil:[27,9,-17,-28]};
+  const index=p=>Math.min(settings.frameCount-1,Math.floor(Math.max(0,p)*settings.frameCount+1e-8));
+  function drawing(p,loop=true){
+    const i=index(p),n=settings.frameCount;
+    // Decimate a loop without duplicating its seam. One-shots reach their last pose.
+    return loop?Math.floor(4*i/n):n===1?3:Math.round(3*i/(n-1));
+  }
+  function cell(row,kind,col){
+    const k=keys.indexOf(kind);
+    if(!Number.isInteger(row)||row<0||row>=142||!Number.isInteger(col)||col<0||col>3||
+       k<0||k>=14&&row>=32||k>=20&&row!==0)return;
+    if(row===0)return {row,kind,col,key:'cycleHero'+(k>>2),x:360*col,y:320*(k%4),
+      w:360,h:320,feet:310,extent:300,offset:offsets[kind]?.[col]||0};
+    const [group,start,count,w]=k<4?['Idle',0,4,144]:k<8?['Gait',4,4,128]:
+      k<14?['Pose',8,6,144]:['Lead',14,6,144];
+    const a=k-start;
+    return {row,kind,col,key:'cycle'+group+(row>>3),x:w*((a%2)*4+col),
+      y:w*((row%8)*(count/2)+(a>>1)),w,h:w,feet:w-4,extent:w===128?119:134,offset:0};
+  }
+  function draw(g,assets,c,x,y,height,left=false,shadow=31,mode){
+    if(!c||!assets[c.key])return false;
+    const size=Math.abs(height)/c.extent,dx=-c.w/2-c.offset,dy=-c.feet;
+    g.save();g.translate(Math.round(x),Math.round(y));g.scale(left?-size:size,size);
+    if(shadow){
+      const z=c.extent/134;
+      g.fillStyle='#17112659';g.beginPath();g.ellipse(0,-z,shadow*z,6*z,0,0,Math.PI*2);g.fill();
+    }
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.drawImage(assets[c.key],c.x,c.y,c.w,c.h,dx,dy,c.w,c.h);
+    if(mode&&!c.mouthOpen)IdleSprites.closeMouth(g,assets,c,mode,dx,dy);
+    g.restore();
+    return true;
+  }
+  return Object.freeze({get settings(){return settings},get frameCount(){return settings.frameCount},
+    get durationMs(){return settings.durationMs},get frameMs(){return settings.durationMs/settings.frameCount},
+    defaults,configure,reset:()=>configure(defaults),keys,index,drawing,cell,draw});
+})();
+globalThis.OnsenMotion=SpriteCycles;
 // Compile an action once, outside the renderer. The same frame can then be
 // sampled in either direction, with no per-sprite timers or playback history.
 const ScenarioMotion=(()=>{
   // A pose is a sequence of complete drawings, never a tween of the torso.
-  // Each row has four cels. Row 6 is shared by the breathing and blink tracks.
+  // Logical row 6 returns to the same actor-specific idle clock.
   const gestures={
-    crouch:      {row:0,label:'しゃがむ',times:[85,105,125,230]},
-    inspectGround:{row:1,label:'地面を調べる',times:[140,160,210,380]},
-    takeOut:     {row:2,label:'物を取り出す',times:[145,135,165,255]},
-    angry:       {row:3,label:'憤る',times:[160,160,110,400]},
-    scared:      {row:4,label:'おびえる',times:[100,100,125,490]},
-    handsUp:     {row:5,label:'お手上げ',times:[180,155,175,440]},
-    idle:        {row:6,label:'待機',times:[610,740,560,55,90,55,1090]}
+    crouch:      {row:0,label:'しゃがむ'},
+    inspectGround:{row:1,label:'地面を調べる'},
+    takeOut:     {row:2,label:'物を取り出す'},
+    angry:       {row:3,label:'憤る'},
+    scared:      {row:4,label:'おびえる'},
+    handsUp:     {row:5,label:'お手上げ'},
+    idle:        {row:6,label:'待機'}
   };
   // Short punctuation is faster than a reaction that reads in several beats.
   const emotions={
@@ -57,7 +117,6 @@ const ScenarioMotion=(()=>{
   }
   function sheets(){
     const names={};
-    for(let i=0;i<6;i++)names['storyLead'+i]='storyLead'+i;
     for(let i=0;i<3;i++)names['storyCast'+i]='storyCast'+i;
     return {...names,...IdleSprites.sheetKeys(),...GaitSprites.sheetKeys(),...ActorPoses.sheetKeys()};
   }
@@ -76,9 +135,12 @@ const ScenarioMotion=(()=>{
         v=Math.imul(v^(v>>>15),0x735a2d97);
         return ((v^(v>>>15))>>>0)/4294967296;
       };
+      const cadence=()=>['hero','w0','sample0','party0','-1'].includes(key)?1:.96+next()*.08;
+      const normal=cadence(),fight=cadence();
+      const period=factor=>SpriteCycles.durationMs*(SpriteCycles.settings.individual?factor:1);
       idleProfiles.set(key,Object.freeze({breath:2250+next()*1500,blink:3150+next()*2860,
         shift:4130+next()*2400,chest:next(),eyes:next(),weight:next(),
-        period:1640+next()*590,fightPeriod:1060+next()*480,
+        get period(){return period(normal)},get fightPeriod(){return period(fight)},
         mouthPeriod:5000+next()*2000,mouthPhase:.1+next()*.8}));
     }
     return idleProfiles.get(key);
@@ -102,38 +164,25 @@ const ScenarioMotion=(()=>{
       fightPhase:(ms/a.fightPeriod+a.weight)%1,lean:Math.sin(2*Math.PI*(ms/a.shift+a.weight))};
   }
   const restCel=wait=>[24,25,27,26][wait];
-  function sequence(kind){
-    const {row,times}=gestures[kind];
-    return times.map((ms,i)=>({cel:row*4+(kind==='idle'?[0,1,0,2,3,2,0][i]:i),ms}));
+  function gestureCel({kind,from},p){
+    const col=SpriteCycles.drawing(p,false);
+    if(kind!=='idle')return gestures[kind].row*4+col;
+    if(from==='idle')return 24+col;
+    return SpriteCycles.index(p)===SpriteCycles.frameCount-1?24:gestures[from].row*4+3-col;
   }
   function gesture(id,rig,kind,from='idle',hold=true){
-    // Inspection shares the descent with crouching. A return retracts the
-    // hand before straightening the knees. Do not restart a held stance.
-    const path=k=>k==='idle'?[]:k==='inspectGround'?
-      sequence('crouch').concat(sequence(k)):sequence(k);
-    const old=path(from),next=path(kind);
-    let common=0;
-    while(common<old.length&&old[common].cel===next[common]?.cel)common++;
-    const reverse=frames=>frames.slice(0,-1).reverse().map(f=>({cel:f.cel,ms:95}));
-    const frames=reverse(old.slice(common));
-    if(old.length>common)frames.push({cel:common?old[common-1].cel:24,ms:140});
-    frames.push(...next.slice(common));
-    if(kind==='idle')frames.push(...sequence(kind));
-    if(!frames.length)frames.push(next.at(-1));
-    if(!hold&&kind!=='idle')frames.push(...reverse(next),{cel:24,ms:260});
-    let total=0;
-    for(const f of frames)f.end=total+=f.ms;
+    const {frameCount,frameMs,durationMs:total}=SpriteCycles;
+    const frames=Array.from({length:frameCount},(_,i)=>{
+      const cel=gestureCel({kind,from},i/frameCount);
+      return {cel,ms:frameMs,end:(i+1)*frameMs};
+    });
     return {id,slot:poseSlot(rig),kind,from,frames,total,hold};
   }
-  function gestureIndex(g,p){
-    const i=g.frames.findIndex(f=>f.end>p*g.total);
-    return i<0?g.frames.length-1:i;
-  }
+  function gestureIndex(g,p){return SpriteCycles.index(p)}
   function gestureFrame(g,p,d){
     const i=gestureIndex(g,p)+d;
     if(i<=0)return 0;
-    if(i>=g.frames.length-1)return 1;
-    return (g.frames[i-1].end+g.frames[i].end)/(2*g.total);
+    return Math.min(1,(i+.5)/SpriteCycles.frameCount);
   }
   const profiles={
     hero:  {idle:'hero', walk:.30,run:.54,stepBack:.43, directions:['side','up','down']},
@@ -191,8 +240,8 @@ const ScenarioMotion=(()=>{
     const arc=arcTable(a,b,bend),distance=arc.at(-1);
     if(op==='stepBack'&&distance>h*.64)fail('stepBack exceeds one step '+id);
     const steps=op==='stepBack'?1:Math.max(1,Math.round(distance/(h*model[op])));
-    const duration=ms??(op==='stepBack'?520:op==='run'?steps*176+135:steps*410+80);
-    if(!Number.isFinite(duration)||duration<steps*80+60)fail('too little time for '+steps+' steps');
+    const duration=ms??(op==='stepBack'?SpriteCycles.durationMs:op==='run'?steps*176+135:steps*410+80);
+    if(!Number.isFinite(duration)||duration<(op==='stepBack'?100:steps*80+60))fail('too little time for '+steps+' steps');
     const dir=face||(extraSlots.has(rig)&&axis==='side'?(left?'left':'right'):
       axis!=='side'&&IdleSprites.canFace(pose)&&op!=='stepBack'?axis:null);
     return {pos:[x,y,left?-h:h,pose,0,dir],duration,
@@ -224,17 +273,12 @@ const ScenarioMotion=(()=>{
     if(t>1-r)return 1-(1-t)*(1-t)/(2*r*(1-r));
     return (t-r/2)/(1-r);
   }
-  // Invert travel() to step through drawings without assuming a constant
-  // speed during takeoff or braking. Camera time precedes the walk.
+  // A camera pan never consumes the actor's first exposure.
   function stepFrame(motion,action,p,delta){
-    const {pan,duration}=motion,span=duration-pan;
-    const count=4*action.steps;
-    const u=clamp((p*duration-pan)/span);
-    const s=(Math.round(travel(u)*count)+delta)/count;
-    if(s<=0||s>=1)return clamp(s);
-    const d=Math.min(s,1-s)*(1-ramp);
-    const time=d<ramp/2?Math.sqrt(2*ramp*d):d+ramp/2;
-    return (pan+span*(s<.5?time:1-time))/duration;
+    const {pan=0,duration}=motion;
+    const unit=action.op==='stepBack'?(duration-pan)/SpriteCycles.frameCount:SpriteCycles.frameMs;
+    const i=Math.floor((p*duration-pan)/unit+1e-6);
+    return i+delta<=0?0:clamp((pan+(i+delta+.5)*unit)/duration);
   }
   function stride(track,u,s=travel(u)){
     const {action,a,b}=track,{steps,bend,op,sign}=action;
@@ -259,14 +303,10 @@ const ScenarioMotion=(()=>{
     }
     const feet=[foot(0),foot(1)];
     const cycle=Math.sin(n*Math.PI);
-    // The drawn feet and the root advance on the SAME exposure. Never
-    // translate a held cel between two footfalls. Keep the continuous
-    // coordinates for stage logic, path clearance and other attachments.
-    const rate=4;
-    const sample=Math.round(n*rate)/rate,tick=sample*4;
-    const drawing={...at(sample),h,plant:at(Math.round(sample)).x,
-      tick,rest:tick===0||tick===steps*4,
-      maxShift:Math.min(h*.03,Math.abs(b.x-a.x)/(steps*10))};
+    // The ground path stays continuous. Only the complete drawings are quantized.
+    const elapsed=u*(track.beat.end-track.beat.start);
+    const tick=op==='stepBack'?u*4:GaitSprites.tick(elapsed);
+    const drawing={...p,h,plant:at(Math.round(n)).x,tick,rest:u===0||u===1};
     return {...p,h,n,drawing,dx:b.x-a.x,dy:b.y-a.y,feet,cycle,air:!feet.some(f=>f.planted),running,sign,
       strength:ease(clamp(Math.min(u,1-u)*6)),axis:action.axis,rig:action.rig,op};
   }
@@ -292,10 +332,10 @@ const ScenarioMotion=(()=>{
     const i=t*(arc.length-1),j=Math.min(arc.length-2,Math.floor(i));
     const s=mix(arc[j],arc[j+1],i-j)/distance;
     const horizontal=Math.abs(dx)>=Math.abs(dy);
-    const gait=strides.rig==='child'&&horizontal?stride({a,b,action:strides},u,s):null;
-    const n=Math.round(s*steps*4)/4;
+    const gait=strides.rig==='child'&&horizontal?stride({a,b,beat:track.beat,action:strides},u,s):null;
+    const n=s*steps;
     const advance=fraction(strides,n/steps);
-    const transit={...point(a,b,track.lane,advance),n,dir,
+    const transit={...point(a,b,track.lane,advance),n,dir,tick:GaitSprites.tick(u*(track.beat.end-track.beat.start)),
       h:mix(Math.abs(a.h||98),Math.abs(b.h||98),advance)};
     return {dir,n:s*steps,running:op==='run',gait,transit};
   }
@@ -312,7 +352,7 @@ const ScenarioMotion=(()=>{
     const progress=reach?clamp(dx/reach):p<gate?ease(p/gate):ease((1-p)/(1-gate));
     const x=b.x-sign*(clip.reach*scale+Math.abs(b.h||98)*.15);
     const y=b.y+clip.height*scale-Math.abs(b.h||98)*.5;
-    return {pose,frame,tick,sign,scale,gate,
+    return {pose,frame,tick,sign,scale,gate,slot:index,col:SpriteCycles.drawing(p,false),
       x:mix(a.x,x,progress)+sign*(dx-progress*reach)*scale,
       y:mix(a.y,y,progress)+dy*scale,
       impact:Math.sin(Math.PI*clamp((p-gate)/.2))};
@@ -320,24 +360,18 @@ const ScenarioMotion=(()=>{
 
   // Timed exposures for a short performance. The actor may be staying on
   // the same mark. Facing and drawing changes are independent of distance.
-  const combatTimes={
-    brace:[0,.11,.23,.35,.48,.61,.74,.87],
-    lunge:[0,.08,.16,.23,.30,.38,.45,.52,.59,.66,.74,.84],
-    recoil:[0,.07,.14,.22,.33,.46,.62,.79]
-  };
   function combatFrame(kind,p){
-    const times=combatTimes[kind];
-    const index=Math.max(0,times.findLastIndex(t=>t<=p+1e-8));
-    return {index,count:times.length};
+    return {index:SpriteCycles.index(p),count:SpriteCycles.frameCount,col:SpriteCycles.drawing(p,false)};
   }
   function advanceCombat(kind,p,delta){
-    const times=combatTimes[kind],i=combatFrame(kind,p).index+delta;
-    return i<=0?0:i>=times.length-1?1:times[i];
+    const n=SpriteCycles.frameCount;
+    const i=SpriteCycles.index(p);
+    return i+delta<=0?0:i+delta>=n-1?1:(i+delta+.5)/n;
   }
   // Only a compiled action moves an actor. A stage or pose change is a new
   // drawing at a fixed mark. Item transfers interpolate only the prop.
   function plan(step,before,after,reduced){
-    const duration=step.ms||step.effectMs||step.reaction?.ms||step.emotion?.ms||0;
+    const duration=Math.max(step.ms||step.reaction?.ms||step.emotion?.ms||0,step.effectMs||0);
     if(reduced||!step.action)return {duration,fixed:true};
     const actions=step.actions||[step.action],tracks={};
     const beat={keys:actions.map(a=>a.id),start:0,end:duration};
@@ -375,21 +409,19 @@ const ScenarioMotion=(()=>{
     return {x:pos.x,y:pos.y,p:u,unit:b,alpha:1,dx:b.x-a.x,
       walking:!!gait,gait};
   }
-  return {emotions,emotion,supporting,supportingSlot,sheets,idleProfile,idleAt,costumeTime,gestures,poseSlot,gesture,gestureIndex,gestureFrame,restCel,
+  return {emotions,emotion,supporting,supportingSlot,sheets,idleProfile,idleAt,costumeTime,gestures,poseSlot,gesture,gestureCel,gestureIndex,gestureFrame,restCel,
     compile,plan,sample,stepFrame,combatFrame,advanceCombat,castIndex,directions,facing,turn,stepsFor,sheetStride,strike};
 })();
 
 // Registered, image-generated whole cels. The sheet index describes a costume,
 // not a person. The clock/phase comes from the instance even for identical NPCs.
 const IdleSprites=(()=>{
-  const tile=144,feet=140,extent=134;
-  const rear=Array.from({length:16},(_,i)=>'rearIdle'+i);
-  const names=Array.from({length:16},(_,i)=>'idleCast'+i).concat(rear,'quietMouth');
+  const names=Array.from({length:18},(_,i)=>'cycleIdle'+i)
+    .concat(Array.from({length:7},(_,i)=>'cycleHero'+i),'idleCast15','quietMouth');
   const enemyRows={normal:128,control:129,king:130,boss:130,shiro:131,invader:132,
     punk:133,tanuki:134,alien:135,drone:136,broken:137,little:138,pal:139,puddle:140,swollen:141};
   const enemyList=['normal','control','king',null,null,'shiro','invader','punk','tanuki','alien',
     'drone','broken','little','pal',null,null,null,'puddle','swollen'];
-  const sequence=[0,1,2,3,4,3,2,1];
   const leadRow=slot=>[0,2,31,1][slot]??slot-1;
   // Avoid requesting a simultaneous full-resolution decode for every atlas.
   // The browser can then evict and reload an unused sheet on small devices.
@@ -422,140 +454,86 @@ const IdleSprites=(()=>{
     return Number.isInteger(row)&&row>=0&&row<142;
   }
   function frame(idle,battle=false){
-    const u=battle?idle.fightPhase:idle.phase;
-    // Ease at the two ends without an extra duplicate cel on the return.
-    const half=u<.5?0:4,t=u*2%1;
-    return sequence[half+(t<.31?0:t<.56?1:t<.77?2:3)];
+    return SpriteCycles.drawing((battle?idle.fightPhase:idle.phase)||0);
   }
-  // Slots 142..144 were combined drawings. Never select those cells.
+  // Only the two prop poses remain on the old sheet. No paired bodies.
   const held={bow:145,phone:146};
-  // storyMeet shows 194 source pixels standing, 155 at the end of the
-  // bow. Its matching held cel is packed at 129 pixels, already bent over.
-  const bowExtent=129*194/155;
-  // Only these front-facing cels have an open mouth in the base drawing.
-  // The patches share their column and transform, with a local origin of (52,32).
   const mouthRows=new Map([
     [resolve('shout'),{idle:0,walk:2,run:3,pose:6}],
     [enemyRows.punk,{idle:1,walk:4,run:5}]
   ]);
   function closeMouth(g,assets,cell,mode,x,y){
-    const strip=mouthRows.get(cell.row)?.[mode];
-    if(strip==null||!assets.quietMouth||mode==='pose'&&cell.col>=6)return;
-    g.drawImage(assets.quietMouth,64*cell.col,80*strip,64,80,x+52,y+32,64,80);
+    const strip=mouthRows.get(cell.row)?.[mode],col=cell.original;
+    if(strip==null||!assets.quietMouth||col==null||mode==='pose'&&col>=6)return;
+    g.drawImage(assets.quietMouth,64*col,80*strip,64,80,x+52,y+32,64,80);
   }
   function source(row,idle,battle=false,back=false){
-    if(!idle||!Number.isInteger(row)||row<0||row>146||row>=142&&row<=144)return;
-    // The original 31 normal backs share space with the prop poses.
-    // Their new battle backs occupy two half-rows per line on pages 14–15.
-    // For the rest, each line holds normal and battle backs side by side.
-    if(back&&row<142&&(row>=31||battle)){
-      const original=row<31;
-      const line=original?row>>1:row-31;
-      const key=rear[(original?14:0)+(line>>3)];
-      const col=frame(idle,battle)+5*(original?row%2:Number(battle));
-      return {key,x:col*tile,y:(line%8)*tile,col,row};
+    if(!idle)return;
+    const col=frame(idle,battle),original=[0,1,4,3][col];
+    if(row===held.bow||row===held.phone)return {key:'idleCast15',row,col,
+      x:144*(original+(row===held.phone?5:0)),y:9*144,w:144,h:144,feet:140,
+      extent:row===held.bow?129*194/155:134,offset:0};
+    const cell=SpriteCycles.cell(row,back?battle?'battleBack':'back':battle?'battle':'normal',col);
+    if(cell){
+      cell.original=original+(battle?5:0);
+      cell.mouthOpen=!!idle.mouthOpen&&mouthRows.has(row);
     }
-    const halfRow=row>=142?31+row-142:back&&row<=30?row:null;
-    const line=halfRow==null?row:142+(halfRow>>1);
-    const fight=halfRow==null&&battle;
-    const col=frame(idle,fight)+(halfRow==null?(fight?5:0):halfRow%2*5);
-    const mouthOpen=!!idle.mouthOpen&&mouthRows.has(row);
-    return {key:names[Math.floor(line/10)],x:col*tile,y:(line%10)*tile,col,row,mouthOpen};
+    return cell;
   }
   function draw(g,assets,row,idle,x,y,h,left=false,battle=false,back=false,shadow=true){
-    const cell=source(row,idle,battle,back);
-    if(!cell||!assets[cell.key])return false;
-    const size=Math.abs(h)/(row===held.bow?bowExtent:extent);
-    g.save();
-    g.translate(Math.round(x),Math.round(y));
     const nativeLeft=(row>=128&&row<=130)||(row>=137&&row<=139);
-    g.scale(!back&&!!left!==nativeLeft?-size:size,size);
-    if(shadow){
-      g.fillStyle='#17112659';g.beginPath();
-      g.ellipse(0,-1,battle?42:31,6,0,0,Math.PI*2);g.fill();
-    }
-    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    g.drawImage(assets[cell.key],cell.x,cell.y,tile,tile,-tile/2,-feet,tile,tile);
-    if(!back&&!cell.mouthOpen)closeMouth(g,assets,cell,'idle',-tile/2,-feet);
-    g.restore();
-    return true;
+    return SpriteCycles.draw(g,assets,source(row,idle,battle,back),x,y,h,
+      !back&&!!left!==nativeLeft,shadow&&(battle?42:31),!back&&'idle');
   }
   return {names,held,loadSheet,sheetKeys,leadRow,enemyRows,resolve,canFace,frame,source,draw,closeMouth};
 })();
 
-// Each costume keeps its IdleSprites number. Two strips per costume:
-// contact / load / pass / reach, followed by the opposite leg.
+// Continuous tick in [0,4) is a phase, never a drawing index stored on an actor.
 const GaitSprites=(()=>{
-  const rear=Array.from({length:14},(_,i)=>'rearGait'+i);
-  const names=Array.from({length:22},(_,i)=>'gaitCast'+i).concat(rear);
+  const names=Array.from({length:18},(_,i)=>'cycleGait'+i);
   const sheetKeys=()=>Object.fromEntries(names.map(name=>[name,name]));
-  function source(row,tick,running=false,back=false){
-    if(!Number.isInteger(row)||row<0||row>=142)return;
-    const extra=back&&row>=31;
-    const line=extra?row-31:back?142+row:row;
-    const col=(Math.floor(tick)%8+8)%8;
-    return {key:(extra?rear:names)[line>>3],x:128*col,y:128*(2*(line%8)+Number(running)),col,row};
-  }
-  // Fractional exposure is retained when Shift changes the stride length.
-  function advance(tick,distance,height,running){
-    return ((tick??2)+4*distance/(height*(running?.61:.48)))%8;
-  }
-  function draw(g,assets,row,tick,x,y,h,left=false,running=false,back=false,shadow=true){
-    const cell=source(row,tick,running,back);
-    if(!cell||!assets[cell.key])return false;
-    const size=Math.abs(h)/119;
-    const air=running&&cell.col%4===3;
-    g.save();
-    g.translate(Math.round(x),Math.round(y));
-    g.scale(!back&&left?-size:size,size);
-    if(shadow){
-      g.fillStyle=air?'#17112640':'#17112659';
-      g.beginPath();g.ellipse(0,-1,air?22:28,5,0,0,Math.PI*2);g.fill();
+  const tick=ms=>ms/SpriteCycles.durationMs*4%4;
+  const advance=(previous,ms)=>((previous??0)+tick(ms))%4;
+  function source(row,t,running=false,back=false){
+    const phase=((t%4)+4)%4/4;
+    const col=SpriteCycles.drawing(phase);
+    const cell=SpriteCycles.cell(row,(running?'run':'walk')+(back?'Back':''),col);
+    if(cell){
+      cell.index=SpriteCycles.index(phase);
+      cell.original=running&&row===133?[2,1,7,6][col]:col*2+Number(running);
     }
-    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    g.drawImage(assets[cell.key],cell.x,cell.y,128,128,-64,-124,128,128);
-    if(!back)IdleSprites.closeMouth(g,assets,cell,running?'run':'walk',-64,-124);
-    g.restore();
-    return true;
+    return cell;
   }
-  return {names,sheetKeys,source,advance,draw};
+  function draw(g,assets,row,t,x,y,h,left=false,running=false,back=false,shadow=true){
+    const c=source(row,t,running,back);
+    return SpriteCycles.draw(g,assets,c,x,y,h,!back&&left,
+      shadow&&(running&&c?.col%2?24:31),!back&&(running?'run':'walk'));
+  }
+  return {names,sheetKeys,source,tick,advance,draw};
 })();
 
-// The same roster index is used for standing, walking and changing posture.
-// Columns are whole figures registered to a common ground line. A horizontal
-// figure keeps its own proportions. Its bounding box never sets the scale.
 const ActorPoses=(()=>{
-  const names=Array.from({length:18},(_,i)=>'poseCast'+i);
+  const names=Array.from({length:18},(_,i)=>'cyclePose'+i).concat(Array.from({length:4},(_,i)=>'cycleLead'+i));
   const sheetKeys=()=>Object.fromEntries(names.map(k=>[k,k]));
-  const duration={nod:440,bow:930,fall:780,down:1,sleep:1,rise:950,wake:1170};
   const labels={nod:'うなずく',bow:'お辞儀',fall:'倒れる',down:'倒れている',sleep:'眠っている',rise:'立ち上がる',wake:'起きる'};
+  const duration={};
+  for(const kind of Object.keys(labels))Object.defineProperty(duration,kind,
+    {enumerable:true,get:()=>kind==='down'?1:SpriteCycles.durationMs});
   const held={fall:'down',down:'down',sleep:'sleep'};
-  const clips={
-    nod:[0,1,1,0],bow:[0,1,2,2,2,2,1,0],
-    fall:[0,3,3,4,4,5,6,6,7],down:[7],
-    rise:[7,6,5,5,4,4,3,0],wake:[8,8,7,6,5,5,4,4,3,0]
-  };
+  const original={nod:[0,0,1,0],bow:[0,1,2,1],fall:[3,4,5,7],rise:[7,5,4,0],sleep:[8,9,7,6],wake:[8,5,4,0]};
   function source(row,kind,p,idle){
-    if(!Number.isInteger(row)||row<0||row>=142||!Object.hasOwn(duration,kind))return;
-    if(p>=1&&!held[kind])return; // resume the existing live clock
-    const sequence=clips[kind];
-    const col=kind==='sleep'?8+Number(!!idle&&IdleSprites.frame(idle)>=3):
-      sequence[Math.min(sequence.length-1,Math.floor(Math.max(0,p)*sequence.length))];
-    return {key:names[row>>3],x:col*144,y:(row%8)*144,col,row};
+    if(!Object.hasOwn(duration,kind)||p>=1&&!held[kind])return;
+    const col=kind==='sleep'?SpriteCycles.drawing(idle?.phase??0):
+      kind==='down'?3:SpriteCycles.drawing(p,false);
+    const cell=SpriteCycles.cell(row,kind==='down'?'fall':kind,col);
+    if(cell)cell.original=original[cell.kind][col];
+    return cell;
   }
   function draw(g,assets,row,kind,p,idle,x,y,h,left){
     const cell=source(row,kind,p,idle);
-    if(!cell||!assets[cell.key])return false;
-    const size=Math.abs(h)/134;
-    g.save();g.translate(Math.round(x),Math.round(y));
-    g.scale(left?-size:size,size);
-    g.fillStyle='#17112659';g.beginPath();
-    g.ellipse(0,-1,cell.col>=6?59:cell.col>=4?40:31,6,0,0,Math.PI*2);g.fill();
-    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    g.drawImage(assets[cell.key],cell.x,cell.y,144,144,-72,-140,144,144);
-    IdleSprites.closeMouth(g,assets,cell,'pose',-72,-140);
-    g.restore();
-    return true;
+    const col=cell?.original;
+    return SpriteCycles.draw(g,assets,cell,x,y,h,left,col>=6?59:col>=4?40:31,
+      kind==='nod'&&cell?.col===0?'idle':'pose');
   }
   return {names,sheetKeys,duration,labels,held,source,draw};
 })();

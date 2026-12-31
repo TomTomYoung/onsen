@@ -16,8 +16,9 @@ const EpisodeStage=(()=>{
       step.effectMs=0;
       for(const [actor,kind] of Object.entries(pose)){
         if(!Object.hasOwn(ActorPoses.duration,kind))throw Error('不明な姿勢です。 '+kind);
-        step.perform[actor]={kind,start:step.effectMs};
-        step.effectMs+=ActorPoses.duration[kind];
+        step.perform[actor]={kind,start:kind==='sleep'?0:step.effectMs};
+        // A sleeping actor is already lying down. The live loop consumes no staging time.
+        step.effectMs=kind==='sleep'?Math.max(1,step.effectMs):step.effectMs+ActorPoses.duration[kind];
       }
     }
     if(bubble)step.emotion=ScenarioMotion.emotion(...bubble);
@@ -49,7 +50,7 @@ const EpisodeStage=(()=>{
     if(step.cue&&step.op)return ScenarioMotion.plan(step,before,after,reduced);
     const falling=Object.entries(after.cast).some(([id,v])=>v.code?.includes('^')&&
       before.cast[id]&&!before.cast[id].code?.includes('^'));
-    const base=Math.max(step.ms||step.effectMs||step.reaction?.ms||step.emotion?.ms||(step.attack?510:step.move?450:0),
+    const base=Math.max(step.effectMs||0,step.ms||step.reaction?.ms||step.emotion?.ms||(step.attack?510:step.move?450:0),
       falling&&!step.attack?ActorPoses.duration.fall:0);
     const normal={duration:base};
     if(step.cut||step.map||step.attack||step.fx||step.film||step.timer)return normal;

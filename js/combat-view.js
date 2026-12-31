@@ -457,10 +457,10 @@ const BattleView = (() => {
             if(t<1&&['shovel','crowbar','jack'].includes(act.weapon))
               y-=Math.round((act.weapon==='jack'?18:33)*Math.sin(Math.PI*t));
           }
-          // During approach and retreat the feet follow the distance along
+          // During approach and retreat the feet share the clock on
           // the existing attack path. Contact and special poses keep priority.
           const dash=!gallery&&moving&&progress>0&&progress<.98&&Math.hypot(act.dx,act.dy)>8;
-          const step=dash?Math.hypot(act.dx,act.dy)*progress/13:0;
+          const step=dash?GaitSprites.tick(act.elapsed):0;
           if(f.episode){
             const enemy=f.episode.enemies[-u.slot-1];
             const row=enemy.row, height=enemy.height;
@@ -559,7 +559,7 @@ const BattleView = (() => {
         const stepping=!gallery&&!moving&&u.hp&&now<u.step;
         const row=(rest||stepping)&&(u.role==='giant'?139:u.form?IdleSprites.resolve(u.form,true):u.id+1);
         const height=u.role==='giant'?84:78,face=stepping?u.dir===3:left;
-        if((stepping&&GaitSprites.draw(c,art,row,u.gait??2,x,y,height,face,!!u.running,u.dir===2))||
+        if((stepping&&GaitSprites.draw(c,art,row,u.gait??0,x,y,height,face,!!u.running,u.dir===2))||
            (rest&&IdleSprites.draw(c,art,row,rest,x,y,height,left,true,u.dir===2))){
           if(weapon&&weapon!=='bare'&&!u.guard&&!u.form){
             c.translate(x,y);

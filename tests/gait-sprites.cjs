@@ -31,13 +31,13 @@ const origin='http://localhost:8173';
       for(const [row,key] of actors.entries()){
         check(IdleSprites.resolve(key,true)===row,'identity '+key);
         for(const back of [false,true]){
-          for(const run of [false,true])for(let frame=0;frame<8;frame++){
+          for(const run of [false,true])for(let frame=0;frame<4;frame++){
             const a=GaitSprites.source(row,frame,run,back);
-            check(a.row===row&&art[a.key]?.naturalWidth===1024&&art[a.key].naturalHeight===2048,'sheet '+row);
+            check(a.row===row&&art[a.key]?.naturalWidth>=a.x+a.w&&art[a.key].naturalHeight>=a.y+a.h,'sheet '+row);
             const id=[a.key,a.x,a.y].join('/');
             check(!cells.has(id),'alias '+id);cells.add(id);
             c.clearRect(0,0,128,128);
-            c.drawImage(art[a.key],a.x,a.y,128,128,0,0,128,128);
+            c.drawImage(art[a.key],a.x,a.y,a.w,a.h,0,0,128,128);
             const px=c.getImageData(0,0,128,128);
             let count=0,edge=0,sum=0;
             for(const [i,n] of new Uint32Array(px.data.buffer).entries()){
@@ -108,17 +108,17 @@ const origin='http://localhost:8173';
       for(const [moving,sprint] of [[false,false],[true,false],[true,true],[true,false],[false,false]]){
         keys={ArrowRight:moving,Shift:sprint};
         for(let j=0;j<5;j++){
-          const before={x:S.x,y:S.y},old=stepCount?fieldGait:2;
+          const before={x:S.x,y:S.y},old=stepCount?fieldGait:0;
           field.tick(1000+trace.length*16,16);
           const d=dist(S,before);
           check(moving===(d>.1),'position '+d+' '+S.x+','+S.y);
-          if(moving)check(Math.abs(fieldGait-GaitSprites.advance(old,d,77,sprint))<1e-7,'phase reset');
+          if(moving)check(Math.abs(fieldGait-GaitSprites.advance(old,16))<1e-7,'phase reset');
           for(const [row,a] of party.entries()){
             const k=a.sprite.texture.key;
             if(moving){
               const cell=GaitSprites.source(row,fieldGait,sprint);
-              check(k.startsWith([cell.key,cell.y,cell.col,''].join('_')),'party '+row+' '+k);
-            }else check(k.startsWith('idleCast0_'+row*144+'_'),'stop '+k);
+              check(k.startsWith([cell.key,cell.y,cell.x,''].join('_')),'party '+row+' '+k);
+            }else check(k.startsWith(row?'cycleIdle0_'+row*288+'_':'cycleHero0_0_'),'stop '+k);
             check(a.sprite.scaleX===a.sprite.scaleY,'stretch '+k);
           }
           trace.push(party[0].sprite.texture.key);
@@ -155,7 +155,7 @@ const origin='http://localhost:8173';
       return {sheets:GaitSprites.names.length,cells:cells.size,pixels:pixels.size,stories:actors.length,party:party.length,frames:trace.length};
     });
     assert.deepEqual(errors,[]);
-    assert.equal(result.cells,4544);
+    assert.equal(result.cells,2272);
     console.log('Gait atlas, field transitions and combat OK',result);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

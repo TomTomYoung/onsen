@@ -82,9 +82,9 @@ const MioArt = (() => {
     const row=typeof n==='number'?n+1:{girl:86,boy:85,dad:84,parent:83}[n];
     if(!frame&&Number.isFinite(idleMs)&&IdleSprites.draw(c,art,row,ScenarioMotion.idleAt(actor,idleMs),
         x,y,26*z,d===3,false,d===2))return;
-    // 0 rests, 1..8 walk, 9..16 run. All three states share a costume.
+    // 0 rests, walk phase starts at 1, run phase at 9. All three states share a costume.
     if(frame&&GaitSprites.draw(c,art,row,frame-1,x,y,26*z,d===3,frame>8,d===2))return;
-    frame=frame%4;
+    frame=Math.floor(frame)%4;
     let id = typeof n === 'number' ? n : { dad: 2, girl: 0, boy: -1, parent: 5 }[n];
     const k = actorDensity();
     const chip = cache('p' + n + d + frame, 22*k, 28*k, () => {
@@ -379,7 +379,7 @@ const MioArt = (() => {
         text('史郎の外出メモ', 93, 63, 11, '#ffdf91');
         text(v === 'earth' ? '9:20 − 9:40' : '13:00 − 13:30', 93, 83, 12, 'white');
       }
-      const walker=(who,x,y,d,u)=>person(who,x,y,d,2,u>0&&u<1?(1+Math.floor(t/90)%8):0);
+      const walker=(who,x,y,d,u)=>person(who,x,y,d,2,u>0&&u<1?(1+GaitSprites.tick(t)):0);
       if(v==='shift'){
         const come=id==='shift'?move(0,850):1;
         walker('dad',285,254-79*come,come===1?3:2,come);

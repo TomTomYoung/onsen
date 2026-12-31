@@ -44,7 +44,7 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
     await p.click('#si-before');
     await p.click('#si-forwardframe');
     assert.ok(Number(await p.inputValue('#si-time'))>0);
-    assert.match(await value('phase'),/原画 8 \/ 8/);
+    assert.match(await value('phase'),/歩行.*2 \/ 4/);
     await p.click('#si-backframe');
     assert.equal(await p.inputValue('#si-time'),'0');
     await p.selectOption('#si-rate','0.25');
@@ -74,7 +74,7 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
     }
     await p.selectOption('#api-actor','child');
     await p.click('#si-before');await p.click('#si-forwardframe');
-    assert.match(await value('phase'),/麦.*しゃがむ.*2 \/ 16/);
+    assert.match(await value('phase'),/麦.*地面を調べる.*2 \/ 4/);
     await filter('walk');
     assert.equal(await p.locator('#api-actor option').count(),75);
     for(const op of ['walk','run']){

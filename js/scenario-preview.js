@@ -19,7 +19,7 @@ const ScenarioPreview=(()=>{
   async function loadMio(){
     const names=['town','rooms','office','baths','bandai','faces','residence','walkCast','battleFoes',
       'battleCast','stageMap','hallMap','springMap','dryPool','fieldProps','homeProps','castExtras',
-      'storyPoses','storyLead0',...IdleSprites.names,...GaitSprites.names,...ActorPoses.names.slice(0,4)];
+      ...IdleSprites.names,...GaitSprites.names,...ActorPoses.names.slice(0,4),...ActorPoses.names.slice(-4)];
     await Promise.all(names.map(async name=>{
       if(art[name])return;
       const img=new Image();

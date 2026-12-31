@@ -238,7 +238,7 @@ function poseResident(scene, n, time) {
   }
   if(a.moving){
     const moved=Math.hypot(x-sprite.x,y-sprite.y);
-    if(moved>0)n.gait=GaitSprites.advance(n.gait??n.id%8,moved,77,false);
+    if(moved>0)n.gait=GaitSprites.tick(time+97*n.id);
   }
   const working = flat && !a.moving && ['stove','sink','laundry','desk','project','table'].includes(a.k);
   if (working) {

@@ -39,7 +39,7 @@ const {resolve}=require('node:path');
         }
         return original.call(this,image,...args);
       };
-      const trials={brace:8,lunge:12,recoil:8};
+      const trials={brace:4,lunge:4,recoil:4};
       function testActor(k,id){
         choose('act');
         const hero=id==='hero',x=480,dir=hero?1:-1;
@@ -60,16 +60,18 @@ const {resolve}=require('node:path');
             frames.add(cell.sheet+cell.src);
             images.add(pixels(x-75,206,150,161));
           }
-          check(images.size>=4&&frames.size>=4,tag+' static '+images.size+'/'+frames.size);
+          check(images.size===4&&frames.size===3,tag+' static '+images.size+'/'+frames.size);
           check(cell.x===x+dir*({brace:0,lunge:46,recoil:-50})[kind],tag+' feet');
-          if(kind==='brace'){
-            check(cell.sheet==='idleCast'+Math.floor(k/10)&&cell.src.startsWith('1152,'+(k%10*144)+','),tag+' guard');
+          if(hero){
+            const page=kind==='recoil'?6:5,line={brace:2,lunge:3,recoil:1}[kind];
+            check(cell.sheet==='cycleHero'+page&&cell.src===[1080,line*320,360,320].join(','),tag+' hero');
+          }else if(kind==='brace'){
+            check(cell.sheet==='cycleIdle'+(k>>3)&&cell.src.startsWith('1008,'+(k%8*288)+','),tag+' guard');
           }else if(kind==='lunge'){
             const pose=hero?31:k-1;
             check(cell.sheet==='partyAttacks'&&cell.src===[pose%5*640+512,Math.floor(pose/5)*560+224,128,112].join(','),tag+' reach');
           }else{
-            check(hero?cell.sheet==='storyMeet'&&cell.src==='1152,600,288,200':
-              cell.sheet==='poseCast'+(k>>3)&&cell.src==='432,'+(k%8*144)+',144,144',tag+' reaction');
+            check(cell.sheet==='cyclePose'+(k>>3)&&cell.src===[144,(k%8*3+1)*144,144,144].join(','),tag+' reaction');
           }
           ends.add(pixels(x-75,206,150,161));
           for(let i=length-1;i>0;i--)el('si-backframe').click();

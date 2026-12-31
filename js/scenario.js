@@ -169,7 +169,7 @@ const Scenario = (()=>{
           step.posture={id,kind:reaction};
           step.reaction={id,kind:reaction,ms:ActorPoses.duration[reaction]};
         }else if(reaction==='startled'&&rig==='hero'&&v[2]>0){
-          step.reaction={id,kind:reaction,ms:640};
+          step.reaction={id,kind:reaction,ms:SpriteCycles.durationMs};
         }else{
           if(!['angry','handsUp','scared'].includes(reaction))fail('invalid reaction '+reaction);
           const clip=ScenarioMotion.gesture(id,rig,reaction,'idle',false);
@@ -249,7 +249,7 @@ const Scenario = (()=>{
         if(!cast[id]||known(id))fail('expected visible prop '+id);
         stageChange('slide',ms,{[id]:to},opts);
       },
-      act(key,id,kind,pos,ms,{alongside,...opts}={}){
+      act(key,id,kind,pos,ms=SpriteCycles.durationMs,{alongside,...opts}={}){
         start(key);
         if(!['brace','lunge','recoil'].includes(kind))fail('invalid combat action '+id);
         if(alongside!==undefined&&(kind!=='recoil'||!alongside||typeof alongside!=='object'||
@@ -289,11 +289,11 @@ const Scenario = (()=>{
         const pos=[x,y,direction==='left'?-Math.abs(h):Math.abs(h),k,a,direction];
         stageChange('face',ms,{[id]:pos}).action={id,op:'face'};
       },
-      strike(key,id,target,ms=900){
+      strike(key,id,target,ms=SpriteCycles.durationMs){
         start(key);visible(id);visible(target);
         const slot=ScenarioMotion.castIndex(rigs[id]);
         if(id===target||!cast[id]||!cast[target]||slot===null)fail('invalid strike '+id);
-        if(!Number.isFinite(ms)||ms<250)fail('invalid strike duration');
+        if(!Number.isFinite(ms)||ms<100)fail('invalid strike duration');
         emit('strike',{ms,action:{op:'strike',id,target,slot}});
       },
       // Reactions are bound to the line, with no extra button press, wait

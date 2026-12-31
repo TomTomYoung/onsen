@@ -66,7 +66,7 @@ const MioTheatre = (() => {
       if(!scenery.wet)scenery.wet=MioField.scenery({...q,step:'lure'}).bg;
       const west=q.route==='call', move=(a,d)=>MioScenes.beat(age,a,d);
       const cross=move(20,870), face=move(970,330), tug=move(1430,480), drain=move(1900,520);
-      const dodge=move(2480,465), walk=u=>u===0||u===1?0:(9+Math.floor(age/53)%8);
+      const dodge=move(2480,465), walk=u=>u===0||u===1?0:(9+GaitSprites.tick(age));
       const {x,y,zoom}=cam;
       ctx.setTransform(zoom,0,0,zoom,-x*zoom,-y*zoom);
       ctx.imageSmoothingEnabled=false;
@@ -104,7 +104,7 @@ const MioTheatre = (() => {
       const giant=objects.find(o=>o.kind==='giant');
       giant.x=2*(west?219:361)+(SpringStage.dryGiant.x-2*(west?219:361))*MioScenes.beat(age,1220,520);
     }
-    RpgPaint.draw(ctx,bg,pose,cam,idleMs,pose!==q&&age>90&&age<1190?(1+Math.floor(age/84)%8):0,objects,[],null,age,!!q.joined,age+arrivalOffset);
+    RpgPaint.draw(ctx,bg,pose,cam,idleMs,pose!==q&&age>90&&age<1190?(1+GaitSprites.tick(age)):0,objects,[],null,age,!!q.joined,age+arrivalOffset);
     if(pose!==q)MioArt.paint(ctx,({person})=>{
       person(0,(904-cam.x)*cam.zoom,(302-cam.y)*cam.zoom,3,3.2*cam.zoom);
     });

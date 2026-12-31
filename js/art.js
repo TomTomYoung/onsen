@@ -328,14 +328,14 @@ function idleKey(scene, row, id, time, dir, w=28*actorDensity(), h=28*actorDensi
   const idle=ScenarioMotion.idleAt(id,time);
   const cell=IdleSprites.source(row,idle,false,dir===2);
   if(!cell||!art[cell.key])return;
-  const key=[cell.key,cell.y,cell.col,dir===3?1:0,w,h,extent].join('_')+(cell.mouthOpen?'_open':'');
+  const key=[cell.key,cell.y,cell.x,dir===3?1:0,w,h,extent].join('_')+(cell.mouthOpen?'_open':'');
   makeTexture(scene,key,c=>IdleSprites.draw(c,art,row,idle,w/2,h*.95,extent,dir===3,false,dir===2,false),w,h);
   return key;
 }
 function gaitKey(scene,row,dir,tick,running,w=28*actorDensity(),h=28*actorDensity(),extent=h*.92){
   const cell=GaitSprites.source(row,tick,running,dir===2);
   if(!cell||!art[cell.key])return;
-  const key=[cell.key,cell.y,cell.col,dir===3?1:0,w,h,extent].join('_');
+  const key=[cell.key,cell.y,cell.x,dir===3?1:0,w,h,extent].join('_');
   makeTexture(scene,key,c=>GaitSprites.draw(c,art,row,tick,w/2,h*.95,extent,dir===3,running,dir===2,false),w,h);
   return key;
 }

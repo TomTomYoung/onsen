@@ -52,7 +52,7 @@ const MioScenes=(()=>{
     const k=scene(q),left=q.talk.length,ms=still.matches?0:age;
     const move=(a,d)=>beat(age,a,d);
     const {rect,oval,line,person,silver,giant,local,text,shoe}=paint;
-    const walk=u=>u>0&&u<1?(1+Math.floor(ms/85)%8):0;
+    const walk=u=>u>0&&u<1?(1+GaitSprites.tick(ms)):0;
     const [speaker,,cue]=q.talk[0];
     const voice=(x,y)=>{
       if(speaker!=='史郎'&&speaker!=='史郎と巨人')return;
@@ -264,7 +264,7 @@ const MioScenes=(()=>{
         for(let j=0;j<Math.floor(3*wind);j++)line(x-20,207+j*6,x+21,202+j*6,3,'#ffde90');
         silver(x+41*Math.cos(wind*6.28),190+14*Math.sin(wind*6.28),.71);
       }
-      if(split>0)person('boy',437-22*split-219*retreat,240+34*split-20*retreat,3,1.22,retreat>0&&retreat<1?9+Math.floor(ms/55)%8:0);
+      if(split>0)person('boy',437-22*split-219*retreat,240+34*split-20*retreat,3,1.22,retreat>0&&retreat<1?9+GaitSprites.tick(ms):0);
     }
     const hx=door?108:shield?244:sleeve?392:cord?189:pull?556:holding?493:334;
     person(-1,hx,cord?181:knock&&!holding?291:266,cord||holding||pull?3:1,1.56);
