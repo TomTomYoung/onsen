@@ -64,11 +64,9 @@ return [
     });
     s.say('threat','other','くっ、覚えてやがれ！');
     s.shot('捨て台詞');
-    s.run('flee','other',{to:[914,320]});
-    s.shot('逃走',0.8);
-    s.run('runOff','other',{to:[1070,320]});
-    s.run('follow','grunt',{to:[1070,366],remove:['other']});
-    s.exit('gone','grunt',540);
+    s.run('flee','grunt',{to:[1070,368],alongside:{other:[1235,322]}});
+    s.shot('逃走',.18);
+    s.stage('gone',540,{},{remove:['grunt','other']});
     s.say('puzzled','hero','なんだったんだあいつら……');
     s.emote('hero','confusion');
     s.shot('広場に残った二人',.55);

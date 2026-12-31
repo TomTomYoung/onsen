@@ -38,8 +38,7 @@ const root=path.resolve(__dirname,'..');
         }
         return r-l;
       }
-      for(const reel of reels)for(const beat of reel.beats){
-        const {step,frame,prev}=beat,action=step.action;
+      for(const reel of reels)for(const {step,frame,prev} of reel.beats)for(const action of step.actions||[step.action]){
         if(!action)continue;
         const {id,steps,op,axis}=action;
         const sample=(p,reduced=false)=>EpisodeStage.sample(step.motion,id,p,prev.cast[id],frame.cast[id],reduced);
@@ -71,7 +70,7 @@ const root=path.resolve(__dirname,'..');
         if(op==='walk'&&air||op==='run'&&!air)throw Error('invalid ground contact '+step.cue);
         if(axis==='side'&&action.rig!=='grunt'&&poses.size<6)throw Error('stationary legs '+step.cue);
         if(snapshot!==JSON.stringify(sample(.63)))throw Error('unstable seek');
-        results.push([step.cue,op,poses.size]);
+        results.push([step.cue,op,poses.size,id]);
       }
       // Measure the supporting sole in the rendered alpha mask. Logical
       // foot marks alone cannot detect a misregistered source drawing.
@@ -108,7 +107,8 @@ const root=path.resolve(__dirname,'..');
       return results;
     });
     assert.deepEqual(errors,[]);
-    assert.equal(checks.length,23);
+    assert.deepEqual(checks.filter(([cue])=>cue==='flee').map(r=>r[3]).sort(),['grunt','other']);
+    assert.equal(checks.length,24);
     console.log(checks.length,'routes, stance, airtime, normalized silhouettes, rendered soles, clearance and endpoints OK');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

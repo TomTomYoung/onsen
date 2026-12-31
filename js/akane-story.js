@@ -885,5 +885,16 @@ const AkaneStory = (() => {
     if(chapters[state.ch].steps[run.pos]?.encounter)delete run.task;
     return run;
   };
+  // The two guards now leave on a single run. Old saves between legs
+  // continue at the clear stage, without replaying the fight or the run.
+  chapters.resumeV9=state=>{
+    const run={...state,version:10};
+    if(state.ch===0){
+      const firstRemoved=31;
+      run.pos-=Math.max(0,Math.min(2,state.pos-firstRemoved));
+      if(['runOff','follow'].includes(state.cursor?.cue))run.cursor={...state.cursor,cue:'gone'};
+    }
+    return run;
+  };
   return chapters;
 })();
