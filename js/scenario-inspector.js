@@ -137,9 +137,58 @@ const ScenarioInspector=(()=>{
       s.strike('contact','actor','foe',1200);
     });
   }
+  // This rehearsal is independent of the current manuscript. Even a brand
+  // new story with a single line can audition every public operation.
+  function catalogue(person){
+    const name=residents[person-1].name;
+    return Scenario.define({stage:'catalogue'+person,title:'全命令の用例　'+name,
+      actors:{hero:'悠介',heroine:name,guest:'係員'},rigs:{hero:'hero',heroine:'w'+person,guest:'worker'},
+      props:['pouch','envelope'],items:{pouch:{owner:'hero'},envelope:{inside:'pouch'}}},s=>{
+      s.cut('startHere','play','遊び場',{hero:[315,362,144],heroine:[655,362,-144]});
+      s.enter('arrive','guest',[892,316,-126,'worker'],300);
+      s.walk('approach','heroine',{to:[520,362]});
+      s.stepBack('back','heroine',{to:[558,362]});
+      s.face('turn','heroine','up',360);
+      s.face('backToHero','heroine','left',360);
+      s.say('ask','heroine','あれ、何か落としました？');
+      s.emote('heroine','question');
+      s.pose('inspect','heroine','inspectGround',1200,{hold:false});
+      s.voice('call','guest','受付はこちらです。');
+      s.stage('parcel',320,{pouch:[346,308,36]});
+      s.offer('show','pouch','hero','heroine',450,{pouch:[402,308,36]});
+      s.receive('accept','pouch','hero','heroine',520,{pouch:[515,308,36]});
+      s.open('unpack','pouch','heroine',380,{envelope:[512,270,28]});
+      s.give('giveBack','envelope','heroine','hero',500,{envelope:[342,303,28]});
+      s.put('putDown','pouch','heroine',520,{pouch:[523,365,36]});
+      s.slide('slideBag','pouch',[422,365,36],720);
+      s.camera('closer',[460,280,1.18],540);
+      s.pause('hold',700);
+      s.camera('wideView',[480,228,1],540);
+      s.run('leave','guest',{to:[1080,316]});
+      s.exit('gone','guest',150);
+      s.move(680,{move:[['hero',390,362]]});
+      s.act('ready','hero','brace',[390,362,144,'hero'],400);
+      s.enter('rival','guest',[732,361,-126,'worker'],320);
+      s.strike('contact','heroine','guest',1100);
+      s.shot('踏み込み',.45);
+      s.battle('fight',{id:'practice',foes:[['worker','係員','guest']]});
+      s.screen({ms:520,flash:true});
+      s.field('悠介','ここで待ち合わせだ。',{map:'town',x:480,y:340,dir:0,remaining:1});
+      s.choice('decide','先へ進みますか？','進む','accepted');
+      s.task('invitation');
+      s.record('checked');
+      s.jump('end','checked');
+      s.say('notChecked','hero','まだ確認していない。');
+      s.label('end');
+      s.visit('return','door');
+      s.cut('arrival','landing','玄関前',{hero:[340,362,144],heroine:[615,362,-144]});
+    });
+  }
   const direction={up:'奥',down:'手前',left:'左',right:'右'};
   const moods=Object.fromEntries(Object.entries(ScenarioMotion.emotions).map(([k,[name]])=>[k,name]));
   const labels={
+    field:'探索の会話',move:'配置を移動する',screen:'画面演出',task:'課題を開始する',
+    label:'分岐先の目印',jump:'条件で分岐する',record:'進行を記録する',
     emote:'感情の吹き出し',strike:'攻撃して戻る',
     cut:'場面を切り替える',enter:'登場させる',walk:'歩く',run:'走る',stepBack:'一歩下がる',slide:'小物を動かす',act:'戦闘動作',face:'向きを変える',
     pose:'ポーズを変える',stage:'複数の配置を変える',exit:'退場させる',camera:'カメラを動かす',
@@ -150,6 +199,8 @@ const ScenarioInspector=(()=>{
   const items={pouch:'集金袋',shooting:'射的の封筒',goldfish:'金魚すくいの封筒',cotton:'綿あめの封筒',box:'箱',paper:'魚屋のメモ',envelope:'封筒',envelopes:'封筒三通'};
   const hand='品物、渡す人、受け取る人、時間、配置、設定';
   const signature={
+    field:'話者、台詞、場所と会話の残り行数、設定',move:'時間、移動先と演出',screen:'画面演出の設定',
+    task:'課題、設定',label:'ラベル名',jump:'移動先、条件',record:'記録名',
     emote:'人物、反応、時間',strike:'攻撃する人、相手、時間',
     cut:'背景、場所、配置、カメラ',enter:'人物、位置、時間、設定',walk:'人物、経路と停止姿勢',run:'人物、経路と停止姿勢',stepBack:'人物、退く位置と向き',slide:'小物、位置、時間、設定',act:'人物、動作、姿勢、時間、設定',
     face:'人物、方向、時間',pose:'人物、絵、時間、設定',stage:'時間、配置、設定',exit:'人物、時間',
@@ -196,7 +247,8 @@ const ScenarioInspector=(()=>{
       const step=scene.steps[call.pos],state=states.get(step);
       const next=states.get(scene.steps[call.pos+1]);
       return {...state,...call,step,ch,scene,title:scene.title,
-        target:step.visit?next?.beat:null,
+        target:step.visit?next?.beat:step.to&&ScenarioPlayer.test(step.when,state.flags)?
+          states.get(scene.steps.find(s=>s.label===step.to))?.beat:null,
         photo:call.op==='shot'?step.shot:null};
     });
   }
@@ -229,6 +281,13 @@ const ScenarioInspector=(()=>{
       return name(id)+'が'+xy(goal)+'まで'+verb+'。'+path+'停止してから次の命令に進みます。';
     };
     const intro={
+      field:()=>step.q.map+' の探索中の台詞を表示します。',
+      move:()=>step.ms+' ミリ秒で指定した足元の座標へ移動します。',
+      screen:()=>step.film?'映像を送って時刻を選びます。':'画面の効果を再生します。',
+      task:()=>step.task+' の課題を開始します。選択肢を決定すると、課題の進行に応じて次へ進みます。',
+      record:()=>row.args[0]+' をこの試演の進行に記録します。',
+      label:()=>row.args[0]+' へジャンプしたときの再開位置です。',
+      jump:()=> (step.when?'条件 '+step.when+' が成立すると、':'')+step.to+' へ移動します。',
       cut:()=>step.place+'で人物と小物を配置し直します。',
       enter:()=>name(row.args[1])+'を指定位置に配置します。画面外から歩かせるときは次の walk か run で動かします。',
       walk:route,run:route,stepBack:route,
@@ -256,6 +315,10 @@ const ScenarioInspector=(()=>{
       shot:()=>'直前の '+step.cue+' を '+Math.round(photo.progress*100)+'% の時点で想定図にします。ゲームの進行は変わりません。'
     };
     let description=intro[op]();
+    if(op==='jump')change('分岐',step.when||'常に',row.target?'移動先 '+step.to:'次の行');
+    if(op==='label')change('ラベル','—',step.label);
+    if(op==='field')change('探索マップ',from?.place||'—',step.q.map);
+    if(op==='task')change('課題',step.task,beat.step.body||'開始');
     if(step.posture){
       const {id,kind}=step.posture;
       description=name(id)+'の動作「'+ActorPoses.labels[kind]+'」を再生します。';
@@ -333,7 +396,7 @@ const ScenarioInspector=(()=>{
   function open(ch,cue,onClose){
     ScenarioEditor.open(AkanePrologue[ch??0],cue,null,onClose,{ch,cue});
   }
-  function mount(host,ch,cue,{close,edit,copy,chapters=AkanePrologue}){
+  function mount(host,ch,cue,{close,edit,copy,chapters=AkanePrologue,person=2,operation}){
     const dlg=document.createElement('section');
     dlg.id='scenarioApi';
     dlg.setAttribute('open','');
@@ -575,7 +638,11 @@ const ScenarioInspector=(()=>{
       const r=row();
       $('time').value=Math.round(n*1000);
       render(r.beat||r.before,n,r.photo?'想定図 · '+r.photo.title:
-        r.step.visit?'操作をフィールドに戻す':r.beat.step.motion.duration?'動作　'+Math.round(n*100)+'%':'命令の表示');
+        r.step.visit?'操作をフィールドに戻す':
+        r.step.record?r.step.record+' を記録':
+        r.step.label?'分岐先　'+r.step.label:
+        r.step.to?(ScenarioPlayer.test(r.step.when,r.flags)?r.step.to+' へ移動':'条件不成立・次の行へ'):
+        r.step.encounter?'通常戦闘の開始位置':r.beat.step.motion.duration?'動作　'+Math.round(n*100)+'%':'命令の表示');
       const action=r.step.action;
       if(r.step.emotion){
         const {kind,id}=r.step.emotion;
@@ -647,7 +714,8 @@ const ScenarioInspector=(()=>{
       if(r.ch>=4)$('cast').value=String(r.ch-4);
       for(const button of $('poses').children)
         button.setAttribute('aria-pressed',String(r.ch>=4&&r.step.cue===button.dataset.kind));
-      const args=(['shot','emote'].includes(op)?'':'合図名、')+signature[op];
+      const keyed=step.cue===r.args[0]&&!['shot','emote'].includes(op);
+      const args=(keyed?'合図名、':'')+signature[op];
       $('args').textContent=args.split('、').slice(0,r.args.length).join(' ／ ');
       highlight($('code'),code(r));
       $('code').scrollTop=0;
@@ -691,7 +759,10 @@ const ScenarioInspector=(()=>{
       select(Math.max(0,list.indexOf(keep)));
     }
     $('close').onclick=close;
-    $('op').onchange=()=>filter($('op').value,row());
+    $('op').onchange=()=>{
+      const op=$('op').value;
+      filter(op,op&&person!==2?all.find(r=>r.ch===-1&&r.op===op):row());
+    };
     $('cue').onchange=()=>select($('cue').selectedIndex);
     $('all').onclick=()=>filter('',row());
     $('prev').onclick=()=>select(index-1);
@@ -734,7 +805,7 @@ const ScenarioInspector=(()=>{
     $('after').onclick=()=>{
       stop();
       const r=row();
-      if(r.target)return render(r.target,1,'到着後の場面');
+      if(r.target)return render(r.target,1,r.op==='jump'?'移動先　'+r.step.to:'到着後の場面');
       if(r.step.task||r.step.options){
         const next=all.find(x=>x.ch===r.ch&&x.pos===r.pos+1);
         if(next?.beat)return render(next.beat,1,'次の命令　'+next.step.cue);
@@ -783,13 +854,15 @@ const ScenarioInspector=(()=>{
       };
       group('主人公・住人・麦',players,0);
       group('モブ・敵・変身姿',extras,players.length);
+      const demos=trace(catalogue(person),-1,reduced);
       let poses;
       function buildTrials(){
-        all=authored.concat(trace(practice(Number($('person').value)),3,reduced),poses);
+        all=authored.concat(trace(practice(Number($('person').value)),3,reduced),poses,demos);
         $('op').replaceChildren(new Option('全命令 · 台本順',''));
-        for(const [op,label] of Object.entries(labels)){
+        for(const op of Scenario.commands){
+          const label=labels[op];
           const count=all.filter(r=>r.op===op).length;
-          if(count)$('op').add(new Option('s.'+op+'　'+label+' ('+count+')',op));
+          $('op').add(new Option('s.'+op+'　'+label+' ('+count+')',op));
         }
       }
       function chooseCast(animate){
@@ -848,9 +921,10 @@ const ScenarioInspector=(()=>{
       const first=window.ON_INSPECT==='reunion'?authored.find(r=>r.step.cue==='embrace'):
         window.ON_INSPECT==='poses'?poses.find(r=>r.step.cue==='idle'):
         all.find(r=>r.ch===3&&r.step.cue==='walkOn');
-      if(!current&&window.ON_INSPECT==='emotes'){
+      if(operation)filter(operation,demos.find(r=>r.op===operation));
+      else if(!current&&window.ON_INSPECT==='emotes'){
         filter('emote',authored.find(r=>r.op==='emote'&&r.step.emotion.kind==='anger'));
-      }else filter('',current||first);
+      }else filter('',current||(person===2?first:demos.find(r=>r.op==='walk')));
       $('loading').hidden=true;$('body').hidden=false;
       $('switch').disabled=false;
       $('edit').disabled=$('copy').disabled=false;
@@ -882,5 +956,5 @@ const ScenarioInspector=(()=>{
     });
     return destroy;
   }
-  return {open,mount,paint,basics,entrance,ensemble,ensembleAt,practice,labels};
+  return {open,mount,paint,catalogue,basics,entrance,ensemble,ensembleAt,practice,labels};
 })();

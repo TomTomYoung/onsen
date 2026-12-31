@@ -51,7 +51,7 @@ const ScenarioBook=(()=>{
       return {settings:json(header.slice(header.indexOf('\n'))),pages};
     }
     const meta=manifest(input['common.json']);
-    const settings={format:meta.format,books:[]},pages=[];
+    const settings={format:meta.format,books:[],names:meta.files.map(f=>f.slice(3,-4))},pages=[];
     add(settings,meta.settings);
     for(const [i,name] of meta.files.entries()){
       try{
@@ -81,7 +81,7 @@ const ScenarioBook=(()=>{
     const chapters=settings.books.map(()=>[]),stages=new Map(),nodes=new Map(),lines=new Map();
     for(const page of pages){
       try{
-        const {scene,spec}=ScenarioDraft.parse(page.text);
+        const {scene,spec}=ScenarioDraft.parse(page.text,undefined,settings);
         if(page.person&&spec.person!==page.person)throw Error('別の人物の場面が含まれています。');
         const list=chapters[spec.person-1];
         if(!Number.isInteger(spec.person)||!list||!Number.isInteger(spec.chapter)||spec.chapter<1||
@@ -130,15 +130,46 @@ const ScenarioBook=(()=>{
       if(targets.some(k=>k!=null&&!nodes.has(k))||(op==='retry'&&!lines.has(next)))
         throw Error(id+' の会話の接続先を確認してください。');
     }
+    // The field consumes dialogue queues, while the theatre uses a cursor.
+    // Keep the intervening commands attached to their source line so they
+    // survive shift(), save/load and repeated identical dialogue.
+    const performances=new Map(),queues=new Map();
+    chapters[0].forEach((scene,ch)=>{
+      if(!scene.common)return;
+      const steps=scene.steps;
+      let key,offset=0;
+      for(const [pos,s] of steps.entries()){
+        if(s.queue){key=s.queue;offset=0}
+        if(!s.q&&!s.live)continue;
+        let end=pos+1;
+        while(end<steps.length){
+          const next=steps[end];
+          if(next.q||next.live||next.duelKey||next.lineKey||next.options&&!next.op&&!next.task)break;
+          end++;
+        }
+        if(steps.slice(pos+1,end).some(a=>a.op||a.take||a.record||a.task||a.encounter)){
+          const range={ch,pos,end};
+          if(s.live)performances.set(s.id,range);
+          if(s.q&&key){
+            if(!queues.has(key))queues.set(key,new Map());
+            queues.get(key).set(offset,range);
+          }
+        }
+        if(s.q)offset++;
+      }
+    });
     function line(key){
       const step=lines.get(key);
       if(!step)throw Error('台本に会話が見つかりません。 '+key);
-      return step.q?structuredClone(step.q.talk):step.options?.[0]?.[0]??step.body;
+      if(!step.q)return step.options?.[0]?.[0]??step.body;
+      const talk=structuredClone(step.q.talk);
+      for(const [i,range] of queues.get(key)||[])if(talk[i])talk[i][3]={...range};
+      return talk;
     }
     const book=k=>settings.books[k-1];
     const scenes=k=>chapters[k-1];
     const staging=id=>stages.get(id)?.staging;
-    return {settings,book,scenes,staging,nodes,line,lines};
+    return {settings,book,scenes,staging,nodes,line,lines,performances};
   }
   return {read,split,manifest,unpack,json};
 })();

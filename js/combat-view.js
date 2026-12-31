@@ -39,7 +39,7 @@ const BattleView = (() => {
         b.save();
         b.translate(480,228);b.scale(z,z);
         b.translate(-clamp(cx,480/z,960-480/z),-clamp(cy,228/z,536-228/z));
-        (book===2?AkaneArt:EpisodeArt).battleBackground(b,map);
+        (book===2||f.episode.sharedMap?AkaneArt:EpisodeArt).battleBackground(b,map);
         b.restore();
       } else if (f.story) {
         const v = f.cam,

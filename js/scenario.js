@@ -7,34 +7,13 @@ const Scenario = (()=>{
   const calls=new WeakMap();
   const valid=id=>typeof id==='string'&&/^[a-zA-Z][\w.-]*$/.test(id);
   const copy=o=>JSON.parse(JSON.stringify(o));
-  // The three established theatre renderers have different coordinate systems.
-  // Keep those native values and the order of checkpoints in a common script.
-  function sequence(spec,write){
-    const {person,chapter,history,...header}=spec;
-    if(!Number.isInteger(person)||person<1||person>30||!Number.isInteger(chapter)||chapter<1||
-       !header.title||!header.stage)throw Error('person、chapter、stage、title を確認してください。');
-    const steps=[],source=[];
-    const ops={
-      say:(who,body,options)=>({who,body,...options}),
-      choice:(body,options,params)=>({body,options,...params}),
-      label:label=>({label}),jump:(to,when)=>({to,...(when?{when}:{})}),
-      record:record=>({record}),battle:encounter=>({encounter}),
-      task:(task,params)=>({task,...params}),
-      cut:params=>({...params}),move:(ms,params)=>({ms,...params}),
-      pause:ms=>({ms}),screen:params=>({...params}),
-      field:(who,body,q,params)=>({who,body,q:{...q},...params})
-    };
-    const api={};
-    for(const [op,fn] of Object.entries(ops))api[op]=(...args)=>{
-      const step=fn(...args);
-      if('ms' in step&&(!Number.isFinite(step.ms)||step.ms<=0))throw Error('invalid duration');
-      if('body' in step&&typeof step.body!=='string')throw Error('台詞は文字列で指定してください。');
-      if(step.options&&(!Array.isArray(step.options)||!step.options.length||step.options.some(a=>!Array.isArray(a))))
-        throw Error('選択肢を確認してください。');
-      if(step.q&&(!Number.isInteger(step.q.remaining)||step.q.remaining<1))throw Error('会話の残り行数を確認してください。');
-      source.push({op,args,pos:steps.length});steps.push(step);
-    };
-    write(api);
+  // A command has one public name. Overloads preserve older, unkeyed scripts.
+  const commands=Object.freeze('cut enter exit walk run stepBack slide act face strike emote pose stage camera pause say voice offer receive give put open visit choice battle shot field move screen task label jump record'.split(' '));
+  const literal={
+    cut:a=>typeof a[0]==='object',say:a=>typeof a[2]!=='string',
+    choice:a=>Array.isArray(a[1]),pause:a=>typeof a[0]==='number',battle:a=>typeof a[0]==='object'
+  };
+  function validate(steps){
     if(!steps.length)throw Error('空の場面です。');
     const labels=new Set();
     for(const {label} of steps)if(label){
@@ -44,7 +23,8 @@ const Scenario = (()=>{
     for(const [i,step] of steps.entries()){
       if(step.q){
         const {remaining,...q}=step.q;
-        const lines=steps.slice(i,i+remaining);
+        const lines=[];
+        for(let j=i;j<steps.length&&lines.length<remaining;j++)if(steps[j].q)lines.push(steps[j]);
         if(lines.length!==remaining||lines.some((s,n)=>s.q?.remaining!==remaining-n))
           throw Error('会話の残り行数が合いません。 '+(i+1));
         q.talk=lines.map(s=>s.focus==null?[s.who,s.body]:[s.who,s.body,s.focus]);
@@ -54,14 +34,38 @@ const Scenario = (()=>{
         if(typeof dest==='string'&&dest&&!labels.has(dest))throw Error('移動先がありません。 '+dest);
       }
     }
-    const scene={...header,steps};
-    calls.set(scene,{source,definition:spec,history});
-    return scene;
   }
-  function define(spec,write){
-    if(spec.person!=null&&spec.mode!=='cues')return sequence(spec,write);
-    const {stage,title,actors,props=[],items={},rigs={},marks={}}=spec;
+  // Resolve the same numbered tracks as the episode renderer, including twins.
+  function castFor(shot){
+    const cast={};
+    for(const item of (shot.actors||'').split(' ')){
+      const [data,...extra]=item.split('~'),[code,x,y,h,z]=data.split(',');
+      if(!code)continue;
+      const k=code.replace(/[-*!^?+]/g,'');
+      let id=k,n=1;
+      while(cast[id])id=k+'_'+(++n);
+      cast[id]={k,code,x:+x,y:+y,h:+h||0,z:+z||0,extra:extra.join('~')};
+    }
+    return cast;
+  }
+  function define(spec,write,settings){
+    const {person,chapter,history,...header}=spec;
+    const scripted=person==null||spec.mode==='cues';
+    if(person!=null&&(!Number.isInteger(person)||person<1||person>30||!Number.isInteger(chapter)||chapter<1))
+      throw Error('person、chapter、stage、title を確認してください。');
+    const {stage,title,props=[],items={},marks={}}=spec;
+    const actors={...(typeof spec.actors==='object'?spec.actors:{}),...spec.performers};
+    const rigs={...spec.rigs};
     const steps=[],keys=new Set(),names={...actors},objects=copy(items),exited=new Set();
+    const register=(id,rig,name=id)=>{
+      if(props.includes(id))return;
+      actors[id]??=name;names[id]??=actors[id];rigs[id]??=rig;
+    };
+    const resident=spec.performers?.heroine||settings?.names?.[person-1]||'ヒロイン';
+    if(person){
+      register('hero','hero','悠介');register('heroine','w'+person,resident);
+      register('H','hero','悠介');register('F','w'+person,resident);
+    }
     const known=id=>Object.hasOwn(actors,id);
     // A cut clears the stage, never the registered stature of an actor.
     const heights=new Map();
@@ -282,7 +286,7 @@ const Scenario = (()=>{
       // or save slot. The icon never supplies a speaker name.
       emote(id,kind,ms){
         const step=steps.at(-1);
-        if(!['say','voice'].includes(step?.op)||step.emotion||step.reaction)fail('one reaction per line');
+        if(!(step&&('who' in step||['say','voice'].includes(step.op)))||step.emotion||step.reaction)fail('one reaction per line');
         visible(id);
         if(!cast[id])fail('reaction needs a single actor '+id);
         const mood=ScenarioMotion.emotion(id,kind,ms);
@@ -376,20 +380,150 @@ const Scenario = (()=>{
         step.shot={title,progress};
       }
     };
+    const ops={
+      say:(who,body,options)=>({who,body,...options}),
+      choice:(body,options,params)=>({body,options,...params}),
+      label:label=>({label}),jump:(to,when)=>({to,...(when?{when}:{})}),
+      record:record=>({record}),battle:encounter=>({encounter}),
+      task:(task,params)=>({task,...params}),
+      cut:params=>({...params}),move:(ms,params)=>({ms,...params}),
+      pause:ms=>({ms}),screen:params=>({...params}),
+      field:(who,body,q,params)=>({who,body,q:{...q},...params})
+    };
     const source=[];
-    const record=([op,fn])=>[op,(...args)=>{
-      const result=fn(...args);
+    let shared=scripted,base={},mixed=false;
+    // Resolve native positions before a keyed performance. Never introduce
+    // an extra cut or a new checkpoint merely to switch command syntax.
+    function native(step,op){
+      if(op==='cut'||step.layout||person===1&&!shared&&(step.q||step.view)){
+        shared=false;cast={};base={};heights.clear();camera=step.cam||[480,254,1];
+        if(person>=3){
+          const view=settings?.layouts?.[step.layout||spec.layout]||spec;
+          if(typeof view.actors==='string')for(const [id,v] of Object.entries(castFor(view))){
+            const rig=v.k==='H'||v.k==='P'?'hero':v.k==='F'||v.k==='B'?'w'+person:v.k;
+            const h=v.h||98;
+            register(id,rig);
+            cast[id]=[v.x,v.y,v.code.includes('-')?-h:h,rig,0];
+          }
+        }else if(person===1){
+          const q=step.q;
+          cast.hero=[q?Math.min(480,q.x||480):348,q?Math.min(352,q.y||320):350,106,'hero',0];
+          cast.heroine=[628,346,-106,'w1',0];
+        }
+      }
+      if(step.cam)camera=step.cam;
+      if(typeof step.cast==='string')for(const part of step.cast.split(',')){
+        if(!part)continue;
+        if(part[0]==='-'){delete cast[part.slice(1)];continue}
+        const [tag,...data]=part.split(' '),[id,key]=tag.split(':');
+        const [x,y,h=cast[id]?.[2]??88]=data.map(Number),k=key||cast[id]?.[3]||id;
+        register(id,k);cast[id]=[x,y,h,k,0];
+      }
+      for(const [id,x,y,pose,height] of [...(step.move||[]),...(step.direction?.move||[])]){
+        if(x===null){delete cast[id];continue}
+        const v=cast[id],k=rigs[id]||pose||id;
+        register(id,k);cast[id]=[x,y,height||v?.[2]||98,k,0];
+      }
+      if(!shared)base={...cast};
+    }
+    function track(key){
+      if(!key||cast[key]||shared)return key;
+      const other={hero:'H',heroine:'F',H:'hero',F:'heroine'}[key];
+      return other&&cast[other]?other:key;
+    }
+    function plain(op,args){
+      const step=ops[op](...args);
+      if('ms' in step&&(!Number.isFinite(step.ms)||step.ms<=0))throw Error('invalid duration');
+      if('body' in step&&typeof step.body!=='string')throw Error('台詞は文字列で指定してください。');
+      if(step.options&&(!Array.isArray(step.options)||!step.options.length||step.options.some(a=>!Array.isArray(a))))
+        throw Error('選択肢を確認してください。');
+      if(step.q&&(!Number.isInteger(step.q.remaining)||step.q.remaining<1))throw Error('会話の残り行数を確認してください。');
+      const moves=op==='move'&&(step.direction?.move||step.move);
+      const portable=moves&&(shared||scripted||person<=2||moves.some(([id])=>id==='hero'||id==='heroine'));
+      // Keep existing episode moves on their native tracks. Portable moves
+      // use the same gait and scale checks as walk(), even on a field map.
+      if(portable){
+        const changes={},actions=[];
+        step.take={};
+        for(const [key,x,y,pose,height] of moves){
+          const id=track(key),old=cast[id];
+          if(!old)fail('absent actor '+id);
+          if(base[id]&&!shared)step.take[id]=base[id];
+          if(x===null){delete cast[id];changes[id]=null;exited.add(id);continue}
+          if(height&&Math.abs(height)!==Math.abs(old[2]))fail('actor height changed '+id);
+          if(known(id)&&(x!==old[0]||y!==old[1])){
+            const route=ScenarioMotion.compile('walk',id,rigs[id]||old[3],old,[x,y],{ms:step.ms},fail);
+            actions.push(route.action);
+            position(id,route.pos);
+          }else{
+            position(id,[x,y,old[2],pose||old[3]]);
+            if(x!==old[0]||y!==old[1])actions.push({op:'slide',id});
+          }
+          const [,,h,k,a,dir]=cast[id];
+          changes[id]={x,y,h,k,a,dir};
+        }
+        step.cast=changes;
+        if(actions.length)step.action=actions[0];
+        if(actions.length>1)step.actions=actions;
+        mixed=true;
+      }else native(step,op);
+      if(scripted||shared||portable||op==='screen'&&step.flash){
+        mixed=true;
+        const cue='cmd.'+source.length;
+        start(cue);
+        Object.assign(step,{op,cue,world:copy({names,items:objects})});
+        if(op==='screen'&&step.flash)step.fx=['flash',480,224];
+      }
+      steps.push(step);
+    }
+    function command(op,args){
+      if(!api[op]||literal[op]?.(args))plain(op,args);
+      else{
+        if(op==='cut'){
+          shared=true;base={};
+          // Do not allow height changes within a continuous performance.
+        }
+        // H/F are the printed episode tracks. hero/heroine are portable names.
+        const id=track;
+        const a=args.slice();
+        if(!shared){
+          if(['walk','run','stepBack','act','face','strike','pose','say','voice','exit'].includes(op))a[1]=id(a[1]);
+          if(op==='strike')a[2]=id(a[2]);
+          if(op==='emote')a[0]=id(a[0]);
+        }
+        if(person&&op==='cut')for(const [who,pos] of Object.entries(a[3]||{})){
+          if(!known(who)&&!props.includes(who)&&pos[3])register(who,pos[3]);
+        }
+        if(person&&op==='enter'&&!known(a[1])&&a[2]?.[3])register(a[1],a[2][3]);
+        api[op](...a);
+        const step=steps.at(-1);
+        if(!scripted){
+          mixed=true;
+          if(!shared){
+            const ids=new Set([...Object.keys(step.cast||{}),step.actor,step.emotion?.id,
+              step.action?.id,step.action?.target,...(step.fighters||[])]);
+            if(op==='emote'&&!step.op){
+              step.op=source.at(-1).op;
+              step.cue='cmd.'+(source.length-1);
+            }
+            step.take??={};
+            for(const who of ids)if(who&&base[who])step.take[who]=base[who];
+            step.world??=copy({names,items:objects});
+          }
+        }
+      }
       source.push({op,args:copy(args),pos:steps.length-1});
-      return result;
-    }];
-    write(Object.fromEntries(Object.entries(api).map(record)));
-    if(steps[0]?.op!=='cut')fail('first command must be a cut');
+    }
+    write(Object.fromEntries(commands.map(op=>[op,(...args)=>command(op,args)])));
+    if(scripted&&steps[0]?.op!=='cut')fail('first command must be a cut');
+    validate(steps);
     for(const [id,item] of Object.entries(objects))if(item.offered)fail('unresolved offer '+id);
-    const scene={title,stage,scripted:true,version:2,steps};
+    const scene=scripted?{title,stage,scripted:true,version:2,steps}:{...header,steps};
+    if(mixed||person===1&&steps.some(s=>s.encounter||s.task||s.record))scene.common=true;
     if(spec.onFinish)scene.onFinish=spec.onFinish;
-    calls.set(scene,{source,definition:copy({...spec,stage,title,actors,props,items,rigs,marks})});
+    calls.set(scene,{source,definition:spec,history});
     return scene;
   }
-  return {define,history:scene=>calls.get(scene)?.history,calls:scene=>copy(calls.get(scene)?.source||[]),
+  return {define,commands,castFor,history:scene=>calls.get(scene)?.history,calls:scene=>copy(calls.get(scene)?.source||[]),
     definition:scene=>copy(calls.get(scene)?.definition||{})};
 })();

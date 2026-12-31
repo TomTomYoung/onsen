@@ -11,7 +11,7 @@ const ScenarioPreview=(()=>{
   const assets=new Map();
   function load(person){
     if(!assets.has(person)){
-      const task=person===1?loadMio():person>=3?EpisodeArt.load(EpisodeBooks[person]):AkaneArt.load();
+      const task=Promise.all([AkaneArt.load(),person===1?loadMio():person>=3?EpisodeArt.load(EpisodeBooks[person]):null]);
       assets.set(person,task.catch(e=>{assets.delete(person);throw e}));
     }
     return assets.get(person);
@@ -29,26 +29,23 @@ const ScenarioPreview=(()=>{
   function reel(scene,calls,spec,settings=GameStory.settings){
     const {person:k,chapter}=spec,run={ch:chapter-1,pos:0,flags:{}};
     let frame={cast:{},cam:[480,259,1]},last=null;
+    const ranges=[];
+    for(const c of calls){
+      const range=ranges[c.pos]??={...c};
+      range.end=c.end;
+    }
     return scene.steps.map((raw,i)=>{
-      const {op,from,end}=calls[i];
+      const {op,from,end}=ranges[i];
       try{
         const meta=raw.label||raw.to||raw.record||raw.restart;
         let step=raw.task?EpisodeGames.view(raw,{...run,pos:i},settings):raw;
-        const previous=frame;
-        if(!meta){
-          if(k===1)frame={...MioTheatre.frame(previous,step),cast:{},cam:previous.cam};
-          else{
-            step=EpisodeStage.direct(scene.stage,step);
-            frame=k===2?AkaneArt.frame(chapter-1,previous,step):EpisodeArt.frame(scene,previous,step,settings.layouts);
-          }
-        }
-        const prev=step.cut||step.map?frame:previous;
-        const motion=k===1?{duration:step.ms||MioTheatre.hold(step,settings.holds)}:
-          EpisodeStage.plan(scene.stage,step,prev,frame,false,scene.staging||{},settings.staging);
-        const beat=meta&&last?last:{frame,prev,step:{...step,motion},scene,person:k,settings};
+        const state=meta&&last?last:ScenarioPlayer.compose(scene,k,chapter-1,frame,step,false,settings);
+        frame=state.frame;
+        const motion=state.step.motion;
+        const beat={...state,scene,person:k,settings};
         last=beat;
         const title=step.body||step.caption||step.label||step.to||step.record||step.trial||step.task||step.place||'';
-        const cue=String(i+1).padStart(3,'0')+' '+op;
+        const cue=raw.cue||String(i+1).padStart(3,'0')+' '+op;
         const ms=meta?450:Math.max(motion.duration,step.body?Math.min(6000,1050+step.body.length*85):step.encounter?1250:motion.duration||700);
         if(!Number.isFinite(ms)||ms<=0)throw Error('動作時間を確認してください。');
         return {from,end,beat,ms,meta,step:{...step,op,cue},title};
@@ -56,12 +53,14 @@ const ScenarioPreview=(()=>{
     });
   }
   function draw(ctx,{step,prev,frame,scene,person:k,settings},p,ms,idle){
+    if(frame.shared)return ScenarioPlayer.drawShared(ctx,scene,k,{frame,prev,step},p,ms,step.film?p*8:0,idle,settings);
     if(k===1){
       if(frame.scene)MioTheatre.preview(ctx,frame.scene,step,ms,idle);
     }else if(k>=3){
       EpisodeArt.draw(ctx,EpisodeBooks[k],scene,frame,prev,step,p,ms,null,idle,settings?.layouts);
       EpisodeGames.draw(ctx,step,settings);
     }else ScenarioPlayer.draw(ctx,{step,prev,frame},p,ms,step.film?p*8:0,idle);
+    if(k===1&&step.task)EpisodeGames.draw(ctx,step,settings);
   }
   return {reel,draw,load,scenes};
 })();

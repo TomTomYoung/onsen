@@ -50,6 +50,7 @@ const Akane = (() => {
     BattleSound.stop('attackSound');
   }
   function close(){
+    mioReturn=null;
     clear();
     mode='';
     root.hidden=true;
@@ -148,6 +149,25 @@ const Akane = (() => {
     choose(k);
     list();
   }
+  // Inserted commands in a live Mio queue borrow the regular event player.
+  // The player returns to the queue before it consumes the next line.
+  let mioReturn;
+  function mioPerformance({ch,pos,end},done){
+    if(open())return;
+    choose(1);enter(false);mioReturn=done;
+    const saved=S.mio.performance;
+    if(saved&&saved.ch===ch&&saved.anchor===pos&&saved.stop===end)return start(structuredClone(saved));
+    const anchor=chapters[ch].steps[pos];
+    const state=fresh(ch,{...S.mio.scriptFlags});
+    state.frame={scene:anchor,cam:[480,228,1],cast:{},place:anchor.place,music:anchor.music};
+    start({...state,pos:pos+1,anchor:pos,stop:end});
+  }
+  function returnToMio(){
+    const done=mioReturn;
+    S.mio.scriptFlags=run.flags;
+    delete S.mio.performance;
+    close();done();save();
+  }
   async function start(state){
     clear();
     mode='loading';
@@ -179,7 +199,10 @@ const Akane = (() => {
     if(chapters[ch]?.scripted)run=ScenarioPlayer.resume(chapters[ch],run);
     if(!Number.isFinite(run.idleMs))run.idleMs=0;
     root.innerHTML='<div class="ak-loading">' + sceneName() + '　　読み込み中…</div>';
-    try{if(!isMio())await (book?EpisodeArt.load(book):AkaneArt.load())}catch(err){
+    try{
+      if(!isMio())await (book?EpisodeArt.load(book):AkaneArt.load());
+      if(chapters[ch]?.common||isMio()&&chapters[ch]?.steps.some(s=>s.encounter))await AkaneArt.load();
+    }catch(err){
       if(key===token) root.innerHTML='<div class="ak-loading">画像を読み込めませんでした。 <button data-cmd="retry">再試行</button> <button data-cmd="back">戻る</button></div>';
       return;
     }
@@ -232,10 +255,11 @@ const Akane = (() => {
     cancelAnimationFrame(raf);
     root.hidden=true;
     el('restart').hidden=true;
-    const map=run.frame.map||chapters[run.ch].map;
+    const map=run.frame.map||chapters[run.ch].map||'play';
+    const sharedMap=run.frame.shared&&!run.frame.native||isMio();
     const hero=run.frame.cast?.hero?.k;
     const form=field.transforms.includes(hero)?hero:null;
-    Battle.episode({id,book:k,map,cam:[480,map==='landing'?246:228,1],idleMs:run.idleMs,
+    Battle.episode({id,book:k,map,sharedMap,cam:[480,map==='landing'?246:228,1],idleMs:run.idleMs,
       preview:watching,form,solo:encounter.solo,enemies,excluded,spectators,objective,summary},run.battle);
   }
   function attachBattle(d){
@@ -243,7 +267,8 @@ const Akane = (() => {
     if(watching)return;
     checkpoint();
     // The normal engine writes its live clock, queues and result through this reference.
-    (book?S.episodes[book.k]:S.akane).run.battle=d;
+    if(mioReturn)S.mio.performance.battle=d;
+    else (book?S.episodes[book.k]:S.akane).run.battle=d;
   }
   function resumeBattle(){
     if(S.akane?.run?.battle){launchAkane(S.akane.run);return true}
@@ -305,6 +330,7 @@ const Akane = (() => {
   }
   function checkpoint(){
     if(watching)return;
+    if(mioReturn){S.mio.performance=structuredClone(run);save();return}
     if(book){
       const progress=(S.episodes??={})[book.k]??={};
       progress.run=structuredClone(run);
@@ -403,7 +429,11 @@ const Akane = (() => {
   }
   function play(){
     interlude=null;
+    const visited=new Set();
     while(true){
+      if(visited.has(run.pos))throw Error('入力も待機もない分岐が循環しています。 '+chapters[run.ch].stage);
+      visited.add(run.pos);
+      if(mioReturn&&(run.leave||run.pos>=run.stop||run.pos<=run.anchor))return returnToMio();
       if(run.leave)run.pos=script().length;
       step=script()[run.pos];
       if(!step)return finish();
@@ -411,7 +441,11 @@ const Akane = (() => {
       if(step.visit){
         if(chapters[run.ch].scripted)ScenarioPlayer.advance(chapters[run.ch],run,step);
         else run.pos++;
-        if(!watching&&!book&&S.stage[1]<3)return fieldBreak(step.visit,run);
+        if(!watching){
+          if(!book&&S.stage[1]<3)return fieldBreak(step.visit,run);
+          if(mioReturn)return returnToMio();
+          if(book){checkpoint();close();refresh();directions();return}
+        }
         continue;
       }
       if(step.restart){
@@ -426,32 +460,19 @@ const Akane = (() => {
       if(step.label){run.pos++;continue}
       if(!step.to)break;
       const f=step.when;
-      if(!f||(f[0]==='!'?!run.flags[f.slice(1)]:run.flags[f]))locate(step.to);
+      if(ScenarioPlayer.test(f,run.flags))locate(step.to);
       else run.pos++;
     }
     const scene=chapters[run.ch];
     let frame;
-    if(scene.scripted){
-      ({step,prev,frame}=ScenarioPlayer.prepare(scene,run,matchMedia('(prefers-reduced-motion: reduce)').matches));
-    }else{
-      if(step.task)step=EpisodeGames.view(step,run);
-      if(step.task==='witnesses'&&step.who)delete step.options;
-      if(step.encounter)return launchBattle(step.encounter);
-      if(step.duel)return interactive(EventPlay.battles.find(p=>p.key===step.duel));
-      const stage=chapters[run.ch].stage||'2.'+(run.ch+1);
-      if(!isMio()){
-        step=EpisodeStage.direct(stage,step);
-      }
-      prev=run.frame;
-      frame=run.frame=isMio()?book.frame(prev,step):book?EpisodeArt.frame(chapters[run.ch],prev,step):
-        AkaneArt.frame(run.ch,prev,step);
-      if(step.place)frame.place=step.place;
-      if(step.map||step.cut)prev=frame;
-      if(!isMio()){
-        const motion=EpisodeStage.plan(stage,step,prev,frame,matchMedia('(prefers-reduced-motion: reduce)').matches);
-        step={...step,motion,ms:step.ms?motion.duration:step.ms};
-      }
-    }
+    if(step.task)step=EpisodeGames.view(step,run);
+    if(step.task==='witnesses'&&step.who)delete step.options;
+    if(step.encounter)return launchBattle(step.encounter);
+    if(step.duel)return interactive(EventPlay.battles.find(p=>p.key===step.duel));
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    ({step,prev,frame}=scene.scripted?ScenarioPlayer.prepare(scene,run,reduced):
+      ScenarioPlayer.compose(scene,book?.k||2,run.ch,run.frame,step,reduced));
+    run.frame=frame;
     const api=$('[data-cmd="inspect"]');
     if(api)api.textContent='API · s.'+(step.emotion?'emote':step.op);
     Music.scene(frame.music);
@@ -484,7 +505,7 @@ const Akane = (() => {
       const portrait=masked?'<i class="ak-face"></i>':showFace?face((book?.k||2)-1,106):'';
       foot.innerHTML='<button class="ak-line" data-cmd="advance">'+portrait+'<span><b></b><span class="ak-text"></span></span><em>Ａ ▼</em></button>';
       if(masked)$('.ak-face').style.backgroundImage='url("'+asset('akRose')+'")';
-      const named=s=>s.replaceAll(isMio()?'＠':'悠介',Commands.heroName());
+      const named=s=>(s??'').replaceAll(isMio()?'＠':'悠介',Commands.heroName());
       const line=scene.scripted?ScenarioPlayer.dialogue(step,Commands.heroName()):{who:named(step.who),body:named(step.body)};
       $('.ak-line b').textContent=line.who;
       $('.ak-text').textContent=line.body;
@@ -519,14 +540,9 @@ const Akane = (() => {
       if(history.length>75)history.shift();
     }
     if(step.task){
-      if(chapters[run.ch].scripted)ScenarioPlayer.advance(chapters[run.ch],run,step,n);
-      else step.act(n);
+      step.act(n);
       if(!run.task)checkpoint();
       if(run.task)BattleSound.effect(['prints','wide','seats','camera'].includes(step.task)?'snap':'wood',.25);
-      return play();
-    }
-    if(chapters[run.ch].scripted){
-      ScenarioPlayer.advance(chapters[run.ch],run,step,n);
       return play();
     }
     if(flag)run.flags[flag]=true;
@@ -535,9 +551,15 @@ const Akane = (() => {
     play();
   }
   function draw(){
+    if(run.frame.shared){
+      const duration=step.motion.duration;
+      return ScenarioPlayer.drawShared(ctx,chapters[run.ch],book?.k||2,{frame:run.frame,prev,step},
+        duration?Math.min(1,clock/duration):1,clock,seconds,run.idleMs);
+    }
     if(isMio()){
       if(interlude)SpringStage.advanceShot(interlude,clock);
-      return book.draw(ctx,run.frame.scene,step,clock-(interlude?.start||0),interlude?.pose,run.idleMs);
+      book.draw(ctx,run.frame.scene,step,clock-(interlude?.start||0),interlude?.pose,run.idleMs);
+      if(step.task)EpisodeGames.draw(ctx,step);return;
     }
     if(book){
       const duration=step.motion.duration;
@@ -547,6 +569,7 @@ const Akane = (() => {
     const p=step.motion.duration?Math.min(1,clock/step.motion.duration):1;
     if(chapters[run.ch].scripted)return ScenarioPlayer.draw(ctx,{frame:run.frame,prev,step},p,clock,seconds,run.idleMs);
     AkaneArt.draw(ctx,run.frame,prev,step,p,clock,seconds,run.idleMs);
+    if(step.task)EpisodeGames.draw(ctx,step);
   }
   let lastTime=0;
   function tick(t){
@@ -588,7 +611,7 @@ const Akane = (() => {
   }
   function back(){
     if(proofReturn)return proofReturn();
-    if(!watching&&mode==='story'&&step.task)checkpoint();
+    if(!watching&&mode==='story'&&(step.task||mioReturn))checkpoint();
     if(!watching||mode==='catalogue')return close();
     if(mode==='list')return fromCatalogue?catalogue((book?.k||2)-1):close();
     list(viewMode?returnIndex:run.ch);
@@ -838,6 +861,6 @@ const Akane = (() => {
   }
   const soundScene=()=>open() && mode==='story' && isMio() && !paused && !step?.ms &&
     run?.frame?.music!=='quiet' ? step?.q : null;
-  return {open,plaza,waypoint,phoneDue,arrive,underground,theatre,catalogue,episodeOption,direct,soundScene,attachBattle,finishBattle,resumeBattle,watching:()=>openingProof||((open()||mode==='combat')&&watching),
+  return {open,mioPerformance,plaza,waypoint,phoneDue,arrive,underground,theatre,catalogue,episodeOption,direct,soundScene,attachBattle,finishBattle,resumeBattle,watching:()=>openingProof||((open()||mode==='combat')&&watching),
     option:()=>[S.akane?.pending?waypoint().name:S.akane?.done?'イベント確認':S.akane?.run?'茜の話を再開':S.akane?.reserved?'予約した回に出発':'もう一つの話',story]};
 })();

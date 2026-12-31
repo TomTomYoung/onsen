@@ -261,7 +261,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
     else return false;
     return true;
   }
-  function draw(ctx,frame,prev,step,p,time,seconds,idleMs=time){
+  function draw(ctx,frame,prev,step,p,time,seconds,idleMs=time,overlay=false){
     g=ctx;
     const u=p*p*(3-2*p),pan=EpisodeStage.view(step.motion,p);
     const lerp=(a,b)=>a+(b-a)*pan*pan*(3-2*pan);
@@ -273,7 +273,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
     g.translate(480+(shaking?intensity*7*Math.sin(37*p):0),228+(shaking?intensity*4*Math.sin(60*p):0));
     g.scale(z,z);
     g.translate(-clamp(cx,480/z,960-480/z),-clamp(cy,228/z,536-228/z));
-    backdrop(frame.map);
+    if(!overlay)backdrop(frame.map);
     const layers=[];
     const strike=step.op==='strike'&&!reduced.matches&&p>0&&p<1?
       ScenarioMotion.strike(step.action.slot,frame.cast[step.action.id],frame.cast[step.action.target],p):null;
@@ -401,7 +401,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
     }
     g.restore();
     if(step.film)film(480,255,seconds);
-    if(frame.map==='C3'){
+    if(!overlay&&frame.map==='C3'){
       scan(0,0,960,456);
       label('●  内声　入',102,413,'#ffb3ca');
     }

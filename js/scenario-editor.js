@@ -2,10 +2,7 @@
 const ScenarioEditor=(()=>{
   // One draft per heroine. All navigation uses offsets into that same textarea.
   const drafts=new Map(),imports=[],books=[],trials=new Map();
-  const label=op=>ScenarioInspector.labels[op]||({
-    field:'探索の会話',task:'課題',move:'移動',screen:'画面演出',label:'分岐の目印',
-    jump:'分岐する',record:'進行を記録',restart:'やり直し'
-  })[op]||op;
+  const label=op=>ScenarioInspector.labels[op]||op;
   const key=scene=>scene.stage+' '+scene.title;
   const layout=`
     <div class="se-top">
@@ -372,6 +369,10 @@ const ScenarioEditor=(()=>{
       const token=++revision;
       clearTimeout(delay);delay=0;
       try{
+        if((scene.owner||person)===1){
+          await ScenarioPreview.load(1);
+          if(token!==revision||!dlg.open)return;
+        }
         const result=ScenarioDocument.compile(box.value,scene.owner||person,scene.fallback||Scenario.definition(scene),compiled);
         failed=true;say('背景と人物を準備中…');
         await ScenarioPreview.load(result.pages[0].result.person||2);
@@ -381,7 +382,8 @@ const ScenarioEditor=(()=>{
         dlg.classList.remove('se-invalid');$('error').hidden=true;
         if(result.person>0)$('scene').replaceChildren(...result.pages.map((part,i)=>new Option(pad(i+1)+'　'+part.title,i)));
         const methods=[...new Set(result.calls.map(c=>c.op))];
-        $('filter').replaceChildren(new Option('全命令',''),...methods.map(k=>new Option('s.'+k+'　'+label(k),k)));
+        $('filter').replaceChildren(new Option('全命令',''),...Scenario.commands.map(k=>
+          new Option('s.'+k+'　'+label(k)+(methods.includes(k)?'':'　未使用・試す'),k)));
         filter(!target&&methods.includes(op)?op:'');
         status();
         if(target){
@@ -488,7 +490,12 @@ const ScenarioEditor=(()=>{
     }
     $('filter').onchange=()=>{
       if(!compiled||failed)return;
-      filter($('filter').value);
+      const op=$('filter').value;
+      if(op&&!compiled.calls.some(c=>c.op===op)){
+        $('filter').value='';filter('');$('cue').value=String(current);
+        examples(undefined,undefined,op);return;
+      }
+      filter(op);
       pick(visible.includes(current)?current:visible[0]);
     };
     $('cue').onchange=e=>pick(Number(e.target.value));
@@ -583,19 +590,22 @@ const ScenarioEditor=(()=>{
       if(!detachApi)return;
       detachApi();detachApi=null;
       $('examples').hidden=true;$('preview').hidden=false;
+      $('mode').textContent=label(compiled?.rows[current]?.step.op)||'';
       $('live').setAttribute('aria-pressed','true');
       $('api').setAttribute('aria-pressed','false');
       if(!dlg.contains(document.activeElement))$('live').focus({preventScroll:true});
       if(resume&&compiled&&!failed)play(!reduced);
     }
-    function examples(ch,cue){
+    function examples(ch,cue,operation){
       if(detachApi)return;
       play(false);
       $('preview').hidden=true;$('examples').hidden=false;
+      $('mode').textContent='全'+Scenario.commands.length+'種類';
       $('live').setAttribute('aria-pressed','false');
       $('api').setAttribute('aria-pressed','true');
       const edited=compiled?.person===2?compiled.pages.slice(0,2).map(p=>p.result.scene):[];
       detachApi=ScenarioInspector.mount($('examples'),ch,cue,{
+        person:compiled?.person>0?compiled.person:2,operation,
         chapters:edited.length===2&&edited.every(s=>s.scripted)?edited:undefined,
         close:()=>inspect?dlg.close():live(),
         copy:async text=>{

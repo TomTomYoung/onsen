@@ -64,8 +64,10 @@ async function load(book){
   const views=Object.values(layouts).filter(view=>view.n===book.k);
   if(book.k===3||book.k===23)sheets.add('residence');
   for(const shot of [...book.shots,...views]){
+    if(!shot.map&&shot.common)continue;
     const key=shot.map.split('.')[0];
     sheets.add(locals[key]?.[0]||key[0]);
+    if(typeof shot.actors!=='string')continue;
     if(shot.actors.includes('screen,'))sheets.add('A');
     if(shot.actors.includes('reel,'))sheets.add('exhibit');
     if(shot.actors.includes('ministage,')){sheets.add('g5');sheets.add('A')}
@@ -308,18 +310,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const plain=token=>token.replace(/[-*!^?+]/g,'');
 const heroNames=['H','P'],partnerNames=['F','B','mourning'];
 const isProp=name=>/^(o\d+|p\d+|passage|panel|card|note|tag|path|clock|plate|coffin|pin|pic|ret|cord|door|mirror|reel|spark|chain|glow|photo|chest|gem|rabbit|tv|camera|blank|speaker|van|bike)$/.test(name);
-function castFor(shot){
-  const cast={};
-  for(const item of shot.actors.split(' ')){
-    const [data,...extra]=item.split('~'),[code,x,y,h,z]=data.split(',');
-    if(!code)continue;
-    const k=plain(code);
-    let id=k,n=1;
-    while(cast[id])id=k+'_'+(++n);
-    cast[id]={k,code,x:+x,y:+y,h:+h||0,z:+z||0,extra:extra.join('~')};
-  }
-  return cast;
-}
+const castFor=Scenario.castFor;
 function locate(cast,id){
   if(id==='lead')return cast.H||cast.P||cast.F||cast.B||cast[Object.keys(cast)[0]];
   if(id==='partner')return cast.F||cast.B||cast.mourning;

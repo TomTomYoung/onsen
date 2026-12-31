@@ -89,7 +89,11 @@ const Mio = (() => {
       sc = scenes[id],
       seq = ++serial;
     const { part, place, view, who, line, options } = sc;
-    const opts = options.map(([label, to, kind]) => [read(label), () => transition(to), read(kind)]);
+    const range=GameStory.performances.get(id);
+    const opts = options.map(([label, to, kind]) => [read(label), () => {
+      if(range)Akane.mioPerformance(range,()=>transition(to));
+      else transition(to);
+    }, read(kind)]);
     const name = read(who),
       hero = name.startsWith('三浦 澪') || name === '澪';
     const time = words.sceneTime[id] || '';
