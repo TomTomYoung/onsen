@@ -339,9 +339,9 @@ function camera(cast,point,scale){
   const tall=a.h||98;
   return [a.x,a.y-(isProp(a.k)?10:tall*.43),scale||1.48];
 }
-function frame(shot,prev,step){
+function frame(shot,prev,step,views=layouts){
   const layout=step.layout??(step.cut?shot.layout:prev.layout);
-  const view=layouts[layout];
+  const view=views[layout];
   const cast=step.layout||step.cut?castFor(view||shot):structuredClone(prev.cast);
   if(step.move){
     for(const [id,x,y,pose,h] of step.move){
@@ -402,9 +402,9 @@ function actingAt(at,step,id,p,idleMs,previous,busy=false){
   const idle=busy||clip||at.stride||at.walking||isProp(unit.k)?null:ScenarioMotion.idleAt(id,idleMs);
   return {idle,idleMs,clip,posture,waiting:!!cue&&!posture,progress:reduced.matches?1:progress};
 }
-function draw(ctx,book,shot,current,prev,step,p,time,stats,idleMs=time){
+function draw(ctx,book,shot,current,prev,step,p,time,stats,idleMs=time,views=layouts){
   g=ctx;
-  if(current.layout)return drawLayout(ctx,current,prev,step,p,idleMs);
+  if(current.layout)return drawLayout(ctx,current,prev,step,p,idleMs,views);
   const eased=p*p*(3-2*p),pan=EpisodeStage.view(step.motion,p);
   const lerp=(a,b)=>a+(b-a)*pan*pan*(3-2*pan);
   const [cx,cy,z]=current.cam.map((v,i)=>reduced.matches?v:lerp(prev.cam[i],v));
@@ -588,11 +588,11 @@ function frame(a){
  Q(469,95,401,210,5,'#f1dcbc','#704738',3);R(481,107,377,186,'#776a57');G.save();G.filter='grayscale(1) sepia(.9)';for(let x of [604,730]){R(x-34,108,67,79,'#3e3542');R(x-36,147,71,21,'#463e46')}G.translate(601,190);G.scale(1.35,1);boot(0,8,1,3.13,true);boot(0+96,8,-1,2.35);G.restore();A.scan(482,108,375,182);miniMark('翌朝の写真',664,290);G.restore();break
  }
 }
-return (ctx,current,prev,step,p,idleMs)=>{
+return (ctx,current,prev,step,p,idleMs,views)=>{
   G=ctx;
   G.save();
   G.imageSmoothingEnabled=false;
-  const view=layouts[current.layout];
+  const view=views[current.layout];
   const actors=[],strides=[],acting=[];
   for(const id of new Set([...Object.keys(prev.cast),...Object.keys(current.cast)])){
     const at=EpisodeStage.sample(step.motion,id,p,prev.cast[id],current.cast[id],reduced.matches);

@@ -145,8 +145,7 @@ const MioTheatre = (() => {
     }
   }
   // Autoplay must let silent actions finish even on very short lines.
-  const holds=GameStory.settings.holds;
-  const hold=step=>holds[step.q?.step]||holds[step.focus]||holds.default;
+  const hold=(step,holds=GameStory.settings.holds)=>holds[step.q?.step]||holds[step.focus]||holds.default;
   const portrait=who=>/^(三浦 )?澪($|[（の])/.test(who);
   return {portrait,k:1,name:resident.first,full:resident.name,title:GameStory.book(resident.id+1).title,prepare,frame,draw,hold,release,inspect,preview};
 })();

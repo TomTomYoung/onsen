@@ -8,7 +8,7 @@
 
 ## シナリオを編集する
 
-全30人・465場面を [ヒロインごとの台本](scenarios/) と [共通設定](scenarios/common.json) に分けています。本編と [エディター](scenario.html#edit) は同じファイルを使います。Web 版では、たとえば [茜編](scenarios/02-野中茜.txt) だけを書き換えて再読み込みできます。手元のファイルを [本編で試す](index.html?scenario=local) こともできます。[台本の構成と編集手順](docs/scenario.md) を参照してください。
+全30人・465場面を [ヒロインごとの台本](scenarios/) と [共通設定](scenarios/common.json) に分けています。本編と [エディター](scenario.html#edit) は同じファイルを使います。エディターでは、右側で選んだヒロインの全文を編集・コピー・貼り付けできます。左側で台本の再生と API の動作確認を切り替えます。下書きはタブを再読み込みするまで残ります。Web 版では、たとえば [茜編](scenarios/02-野中茜.txt) だけを書き換えて再読み込みできます。手元のファイルを [本編で試す](index.html?scenario=local) こともできます。[台本の構成と編集手順](docs/scenario.md) を参照してください。
 
 ## 戦闘アニメ図鑑
 

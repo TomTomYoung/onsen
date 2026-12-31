@@ -1,7 +1,11 @@
 'use strict';
 const ScenarioEditor=(()=>{
-  // Temporary buffers live only in this tab, including while looking at the API.
-  const drafts=new Map(),imports=[];
+  // One draft per heroine. All navigation uses offsets into that same textarea.
+  const drafts=new Map(),imports=[],books=[],trials=new Map();
+  const label=op=>ScenarioInspector.labels[op]||({
+    field:'探索の会話',task:'課題',move:'移動',screen:'画面演出',label:'分岐の目印',
+    jump:'分岐する',record:'進行を記録',restart:'やり直し'
+  })[op]||op;
   const key=scene=>scene.stage+' '+scene.title;
   const layout=`
     <div class="se-top">
@@ -10,12 +14,21 @@ const ScenarioEditor=(()=>{
       <select id="se-scene" aria-label="編集する場面"></select>
       <input hidden type="file" id="se-file" multiple accept=".txt,.js,.onsen,.scenario,.json,text/plain">
       <button id="se-open" title="UTF-8の台本を選ぶか、この画面にドロップ">台本を開く</button>
-      <span class="se-hint">編集はこのタブだけ</span>
+      <button id="se-return" hidden>編集中の台本に戻る</button>
+      <span class="se-hint">このタブでのみ編集</span>
       <button id="se-close" aria-label="エディターを閉じる">閉じる　×</button>
     </div>
     <div class="se-work">
-      <section class="se-preview" aria-label="動作プレビュー">
+      <section class="se-left" aria-label="動作プレビュー">
+        <div class="se-tabs">
+          <button id="se-live" aria-pressed="true">台本の再生</button>
+          <button id="se-api" aria-pressed="false">API 動作確認</button>
+          <span id="se-mode"></span>
+        </div>
+        <div id="se-examples" hidden></div>
+        <div class="se-preview" id="se-preview">
         <div class="se-nav">
+          <select id="se-filter" aria-label="API 命令で絞り込み"></select>
           <button id="se-prev" aria-label="前の命令">‹</button>
           <select id="se-cue" aria-label="再生する命令"></select>
           <button id="se-next" aria-label="次の命令">›</button>
@@ -32,14 +45,22 @@ const ScenarioEditor=(()=>{
           <button id="se-restart" aria-label="範囲の先頭から再生" title="先頭から再生（Ctrl + Enter）">↺</button>
           <button id="se-play">再生</button>
           <select id="se-scope" aria-label="再生範囲">
-            <option value="line">この命令</option><option value="tail">ここから最後まで</option><option value="all">台本全体</option>
+            <option value="line">この命令</option><option value="page">この場面</option><option value="tail">ここから最後まで</option><option value="all">全場面</option>
           </select>
           <select id="se-rate" aria-label="再生速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
           <label><input id="se-loop" type="checkbox" checked> ループ</label>
         </div>
+        <div class="se-step">
+          <code id="se-method"></code>
+          <button id="se-before">実行前</button>
+          <button id="se-backframe" aria-label="1コマ戻る">−1コマ</button>
+          <button id="se-forwardframe" aria-label="1コマ進む">＋1コマ</button>
+          <button id="se-after">実行後</button>
+        </div>
         <div class="se-positions">
           <div class="se-sub"><b>足元の座標</b><span id="se-pointer">画面上で位置を確認</span></div>
           <div id="se-cast"></div>
+        </div>
         </div>
       </section>
       <section class="se-panel" aria-label="台本の編集">
@@ -48,6 +69,7 @@ const ScenarioEditor=(()=>{
           <button id="se-restore">元に戻す</button>
           <button id="se-copy">命令をコピー</button>
           <button id="se-full">全文コピー</button>
+          <button id="se-paste" title="クリップボードの全文で置き換え">全文貼り付け</button>
         </div>
         <div class="se-pad">
           <div id="se-marker"></div>
@@ -59,10 +81,10 @@ const ScenarioEditor=(()=>{
           <button id="se-error" hidden title="該当の行へ移動"></button>
           <span id="se-info" role="status"></span><span id="se-pos"></span>
         </div>
-        <p class="se-note">行を選ぶとその動作を再生。複数行を選択するとまとめて再生できます。<br>Ctrl / ⌘ + Enter で先頭から再生　·　Ctrl / ⌘ + V で貼り付け</p>
+        <p class="se-note">行を選ぶとその動作を再生します。複数行を選択するとまとめて再生できます。<br>Ctrl / ⌘ + Enter で再生　·　Ctrl / ⌘ + A で全文選択</p>
       </section>
     </div>`;
-  function open(scene=AkanePrologue[0],cue,through,onClose){
+  function open(scene=AkanePrologue[0],cue,through,onClose,inspect){
     if(document.getElementById('scenarioEditor'))return;
     const dlg=document.createElement('dialog');
     dlg.id='scenarioEditor';dlg.setAttribute('aria-label','台本エディター');
@@ -70,20 +92,25 @@ const ScenarioEditor=(()=>{
     const $=id=>dlg.querySelector('#se-'+id),box=$('script'),ink=$('ink'),gutter=$('gutter');
     const samples=[ScenarioInspector.practice(0),ScenarioInspector.basics(2),
       ScenarioInspector.entrance(48),ScenarioInspector.ensemble().scene];
+    for(const s of samples)if(!trials.has(key(s)))trials.set(key(s),s);
     const initial=Scenario.definition(scene).person??(AkanePrologue.includes(scene)?2:0);
-    if(!initial&&!samples.some(s=>key(s)===key(scene)))samples.push(scene);
+    if(!initial)trials.set(key(scene),scene);
     const pad=n=>String(n).padStart(2,'0');
     residents.forEach(({name},i)=>$('person').add(new Option(pad(i+1)+'　'+name,i+1)));
     $('person').add(new Option('動作サンプル',0));
-    const catalog=new Map();
+    let person=initial,docKey,returnTo,detachApi=null,visible=[],lastPage=-1;
+    const list=()=>person<0?imports:[...trials.values()];
+    function registerBook(entry,index){
+      $('person').add(new Option('読込 · '+entry.title,-2-index));
+    }
+    books.forEach(registerBook);
     function group(k){
       if(imports.length&&!$('person').querySelector('[value="-1"]'))$('person').add(new Option('読み込んだ台本',-1));
-      $('person').value=String(k);catalog.clear();$('scene').replaceChildren();
-      const list=k<0?imports:k?ScenarioPreview.scenes(k):samples;
-      for(const [i,s] of list.entries()){
-        catalog.set(key(s),s);
-        $('scene').add(new Option((k>0?pad(i+1)+'　':'')+s.title,key(s)));
-      }
+      person=k;$('person').value=String(k);
+      $('return').hidden=!returnTo||k!==0;
+      $('scene').replaceChildren();
+      const items=k>0?ScenarioPreview.scenes(k):k<-1?[]:list();
+      items.forEach((s,i)=>$('scene').add(new Option((k>0?pad(i+1)+'　':'')+s.title,i)));
     }
     group(initial);
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -92,9 +119,9 @@ const ScenarioEditor=(()=>{
     const buffer=document.createElement('canvas');
     buffer.width=960;buffer.height=456;
     const pen=buffer.getContext('2d');
-    let compiled,original,lines=[],tops=[],from=0,to=0,first=0,last=0,current=-1;
+    let compiled,original,lines=[],painted=[],tops=[],from=0,to=0,first=0,last=0,current=-1;
     let running=false,raf=0,stamp=0,idle=0,time=0,span=0,delay=0,composing=false,failed=false;
-    let resetTimer=0,toast=0,measuredWidth=0,pasteFrom,revision=0;
+    let resetTimer=0,toast=0,measuredWidth=0,pasteFrom,replacement,revision=0;
     const pretty=ms=>(ms/1000).toFixed(2);
     function say(text,brief=false){
       clearTimeout(toast);
@@ -103,7 +130,7 @@ const ScenarioEditor=(()=>{
     }
     function status(){
       if(failed)return;
-      say((box.value===original?'原稿':'編集中')+'　·　'+compiled.rows.length+' 命令');
+      say((box.value===original?'原稿':'編集中')+'　·　'+compiled.pages.length+' 場面　'+compiled.calls.length+' 命令　·　'+box.value.length.toLocaleString('ja-JP')+' 文字');
     }
     function lineAt(offset){
       let a=0,b=lines.length;
@@ -122,21 +149,33 @@ const ScenarioEditor=(()=>{
       measuredWidth=box.clientWidth;
       ink.style.width=box.clientWidth+'px';
       const nodes=Array.from(ink.children);
-      tops=nodes.map(node=>node.offsetTop);
-      if(nodes.length)tops.push(tops.at(-1)+nodes.at(-1).offsetHeight);
-      gutter.replaceChildren(...nodes.map((_,i)=>{
-        const n=document.createElement('div');
-        n.textContent=i+1;n.style.height=tops[i+1]-tops[i]+'px';return n;
-      }));
+      const offsets=nodes.map(node=>node.offsetTop);
+      if(nodes.length)offsets.push(offsets.at(-1)+nodes.at(-1).offsetHeight);
+      // Keep the line numbers when an edit has not changed the wrapping.
+      if(tops.length!==offsets.length||offsets.some((v,i)=>v!==tops[i])){
+        tops=offsets;
+        gutter.replaceChildren(...nodes.map((_,i)=>{
+          const n=document.createElement('div');
+          n.textContent=i+1;n.style.height=tops[i+1]-tops[i]+'px';return n;
+        }));
+      }
       if(recenter&&current>=0&&!failed){
         const row=compiled.rows[current];
         mark(row.from,row.end,true);
       }else sync();
     }
     function highlight(){
-      const text=box.value;
+      const parts=box.value.split('\n');
       lines=[0];
-      for(const m of text.matchAll(/\n/g))lines.push(m.index+1);
+      for(let i=1;i<parts.length;i++)lines.push(lines[i-1]+parts[i-1].length+1);
+      // Re-tokenize only the edited lines unless a comment can span lines.
+      let head=0,tail=0;
+      const n=Math.min(parts.length,painted.length);
+      if(!parts.some(s=>s.includes('/*'))&&!painted.some(s=>s.includes('/*'))){
+        while(head<n&&parts[head]===painted[head])head++;
+        while(tail<n-head&&parts.at(-tail-1)===painted.at(-tail-1))tail++;
+      }
+      const text=parts.slice(head,parts.length-tail).join('\n');
       const fragment=document.createDocumentFragment();
       let row=document.createElement('div');fragment.append(row);
       function append(s,cls){
@@ -155,7 +194,12 @@ const ScenarioEditor=(()=>{
         append(value,value[0]==='/'?'se-comment':/^['"]/.test(value)?'se-string':/^[-.\d]/.test(value)?'se-num':'se-fn');
         end=m.index+value.length;
       }
-      append(text.slice(end));ink.replaceChildren(fragment);
+      append(text.slice(end));
+      const after=ink.children[painted.length-tail]||null;
+      if(!head&&!tail)ink.replaceChildren();
+      else while(ink.children.length>head+tail)ink.children[head].remove();
+      if(head+tail<parts.length)ink.insertBefore(fragment,after);
+      painted=parts;
       measure();
     }
     function mark(a,b=a,center=false){
@@ -170,10 +214,11 @@ const ScenarioEditor=(()=>{
       sync();
     }
     function remember(){
-      drafts.set(key(scene),{text:box.value,cue:compiled?.rows[current]?.step.cue});
+      if(docKey)drafts.set(docKey,{text:box.value,index:current,scroll:box.scrollTop,
+        start:box.selectionStart,end:box.selectionEnd});
     }
     function play(on){
-      cancelAnimationFrame(raf);raf=0;stamp=0;running=on&&!failed;
+      cancelAnimationFrame(raf);raf=0;stamp=0;running=on&&!failed&&!detachApi;
       $('play').textContent=running?'Ⅱ 停止':'▶ 再生';
       if(running)raf=requestAnimationFrame(tick);
     }
@@ -216,14 +261,22 @@ const ScenarioEditor=(()=>{
       }
       if(current!==i){
         current=i;
+        if(lastPage!==row.page&&compiled.person>0){
+          $('scene').value=String(row.page);
+          lastPage=row.page;
+        }
+        if(!visible.includes(i))filter('');
         $('cue').value=String(i);
-        $('prev').disabled=i===0;$('next').disabled=i===rows.length-1;
+        $('prev').disabled=i===visible[0];$('next').disabled=i===visible.at(-1);
+        $('method').textContent='s.'+step.op;
+        $('method').title=label(step.op);
+        $('mode').textContent=label(step.op);
         mark(row.from,row.end);
         if(document.activeElement!==box&&first!==last){
           const y=tops[lineAt(row.from)];
           if(y<box.scrollTop||y>box.scrollTop+box.clientHeight-48)mark(row.from,row.end,true);
         }
-        $('speaker').textContent=step.who||beat.frame.place||compiled.scene.title;
+        $('speaker').textContent=step.who||beat.frame.place||compiled.pages[row.page].title;
         $('line').textContent=step.visit?'フィールド移動を省略':step.encounter?'通常戦闘の開始位置のみ表示':
           step.options?[step.body,...step.options.map(o=>o[0])].join('　／　'):
           step.body||step.shot?.title||row.title||ScenarioInspector.labels[step.op]||step.op;
@@ -250,8 +303,9 @@ const ScenarioEditor=(()=>{
       const rows=compiled.rows;
       from=a;to=b;
       $('scope').options[0].textContent=a===b?'この命令':'選択範囲・'+(b-a+1)+'命令';
-      first=$('scope').value==='all'?0:a;
-      last=$('scope').value==='line'?b:rows.length-1;
+      const scope=$('scope').value,page=compiled.pages[rows[a].page];
+      first=scope==='all'?0:scope==='page'?page.first:a;
+      last=scope==='line'?b:scope==='page'?page.last:rows.length-1;
       span=0;
       for(let i=first;i<=last;i++)span+=rows[i].ms;
       $('time').max=span;
@@ -268,7 +322,7 @@ const ScenarioEditor=(()=>{
     function seek(i){
       if(!compiled||failed)return;
       if(i<0||i>=compiled.rows.length)return;
-      if($('scope').value==='all')$('scope').value='tail';
+      if(['all','page'].includes($('scope').value))$('scope').value='line';
       start(i,i,true,!reduced);
     }
     function atCursor(force=false,paste){
@@ -284,51 +338,105 @@ const ScenarioEditor=(()=>{
       const begin=call.pos,end=picked.at(-1)?.pos??begin;
       $('copy').textContent=box.selectionStart===b?'命令をコピー':'選択をコピー';
       if(!force&&from===begin&&to===end&&current===begin&&call.op!=='shot')return;
-      if($('scope').value==='all'||begin!==end)$('scope').value='line';
+      if(['all','page'].includes($('scope').value)||begin!==end)$('scope').value='line';
       start(begin,end,false,!reduced,call.op==='shot'&&begin===end?rows[begin].step.shot?.progress:null);
+    }
+    function filter(op){
+      $('filter').value=op;
+      const frag=document.createDocumentFragment();
+      let group,page=-1;
+      visible=[];
+      const seen=new Set();
+      for(const c of compiled.calls){
+        if(op&&c.op!==op||seen.has(c.pos))continue;
+        seen.add(c.pos);
+        const {step,title}=compiled.rows[c.pos];
+        if(c.page!==page){
+          page=c.page;group=document.createElement('optgroup');
+          group.label=pad(page+1)+'　'+compiled.pages[page].title;frag.append(group);
+        }
+        const text=step.shot?.title||title||step.body||step.place||label(c.op);
+        group.append(new Option(step.cue+'　'+text,c.pos));
+        visible.push(c.pos);
+      }
+      $('cue').replaceChildren(frag);
+    }
+    function atTarget(target){
+      if(target.index!=null)return Math.max(0,Math.min(compiled.rows.length-1,target.index));
+      const part=compiled.pages[target.page]||compiled.pages[0];
+      if(typeof target.cue==='number')return Math.min(part.last,part.first+target.cue);
+      const i=part.result.rows.findIndex(r=>r.step.cue===target.cue);
+      return part.first+Math.max(0,i);
     }
     async function update(target){
       const token=++revision;
-      if(!delay)highlight();
       clearTimeout(delay);delay=0;
       try{
-        const result=ScenarioDraft.compile(box.value,scene.fallback||Scenario.definition(scene),AkanePrologue.indexOf(scene)===1?1:0);
+        const result=ScenarioDocument.compile(box.value,scene.owner||person,scene.fallback||Scenario.definition(scene),compiled);
         failed=true;say('背景と人物を準備中…');
-        await ScenarioPreview.load(result.person||2);
+        await ScenarioPreview.load(result.pages[0].result.person||2);
         if(token!==revision||!dlg.open)return;
-        compiled=result;failed=false;
+        const op=$('filter').value;
+        compiled=result;failed=false;lastPage=-1;
         dlg.classList.remove('se-invalid');$('error').hidden=true;
-        $('cue').replaceChildren(...result.rows.map(({step,title},i)=>{
-          const text=step.shot?.title||title||step.body||step.place||ScenarioInspector.labels[step.op]||'';
-          return new Option((result.person?'':pad(i+1)+'  ')+step.cue+'　'+text,i);
-        }));
+        if(result.person>0)$('scene').replaceChildren(...result.pages.map((part,i)=>new Option(pad(i+1)+'　'+part.title,i)));
+        const methods=[...new Set(result.calls.map(c=>c.op))];
+        $('filter').replaceChildren(new Option('全命令',''),...methods.map(k=>new Option('s.'+k+'　'+label(k),k)));
+        filter(!target&&methods.includes(op)?op:'');
         status();
-        if(target!=null)seek(typeof target==='number'?Math.min(result.rows.length-1,target):Math.max(0,result.rows.findIndex(r=>r.step.cue===target)));
-        else atCursor(true,pasteFrom);
+        if(target){
+          seek(atTarget(target));
+          if(target.scroll!=null){
+            box.setSelectionRange(target.start,target.end);box.scrollTop=target.scroll;sync();
+          }
+        }else if(pasteFrom===0&&(!box.selectionEnd||box.selectionEnd===box.value.length)){
+          seek(0);
+        }else atCursor(true,pasteFrom);
       }catch(e){if(token===revision)error(e)}
       finally{if(token===revision)pasteFrom=undefined}
     }
     function cancelReset(){
       clearTimeout(resetTimer);resetTimer=0;$('restore').textContent='原稿に戻す';
     }
-    function load(s,id){
+    function load(s,id,page){
       cancelReset();play(false);
-      clearTimeout(delay);delay=0;
-      scene=s;$('scene').value=key(s);
-      const draft=drafts.get(key(s));
-      original=s.input??ScenarioDraft.source(s);
+      clearTimeout(delay);delay=0;pasteFrom=undefined;
+      replacement=null;scene=s;docKey=person>0?'heroine:'+person:key(s);
+      const draft=drafts.get(docKey);
+      if(person<=0&&!scene.owner)$('scene').value=String(list().indexOf(s));
+      original=person>0?ScenarioDocument.original(person):s.input??ScenarioDraft.source(s);
       box.value=draft?.text??original;
-      box.scrollTop=box.scrollLeft=0;$('scope').value='line';$('copy').textContent='命令をコピー';
-      return update(id??draft?.cue??'');
+      box.scrollTop=box.scrollLeft=0;
+      box.setSelectionRange(0,0);$('scope').value='line';$('copy').textContent='命令をコピー';
+      $('title').textContent=person>0?ScenarioDocument.names[person-1]:s.title;
+      $('title').title=$('title').textContent;
+      compiled=null;current=-1;failed=true;
+      highlight();
+      const ch=page??(Scenario.definition(s).chapter||1)-1;
+      return update(id!=null?{page:ch,cue:id}:draft??{page:ch});
+    }
+    function selectPerson(k,s,id,page){
+      remember();live(false);group(k);
+      return load(s??(k>0?ScenarioPreview.scenes(k)[0]:k<-1?books[-2-k]:list()[0]),id,page);
     }
     $('restore').onclick=()=>{
       if(!resetTimer){
-        $('restore').textContent='編集を破棄？';resetTimer=setTimeout(cancelReset,3500);return;
+        $('restore').textContent='全文を戻す？';resetTimer=setTimeout(cancelReset,3500);return;
       }
-      drafts.delete(key(scene));load(scene,compiled?.rows[current]?.step.cue);
+      drafts.delete(docKey);live(false);load(scene,0,lastPage);
     };
-    $('scene').onchange=e=>{remember();load(catalog.get(e.target.value))};
-    $('person').onchange=()=>{remember();group(Number($('person').value));load(catalog.values().next().value)};
+    $('scene').onchange=e=>{
+      live(false);
+      const i=Number(e.target.value);
+      if(person<=0&&!scene.owner){remember();load(list()[i]);return}
+      if(failed||delay||!compiled?.pages[i]){
+        const p=ScenarioBook.split(box.value).pages[i];
+        if(p){box.focus();box.setSelectionRange(p.from,p.from);mark(p.from,p.from,true)}
+        return;
+      }
+      $('scope').value='line';seek(compiled.pages[i].first);
+    };
+    $('person').onchange=e=>selectPerson(Number(e.target.value));
     async function read(files){
       if(!files.length)return;
       const entries=[];
@@ -338,17 +446,27 @@ const ScenarioEditor=(()=>{
         for(const file of scripts){
           if(file.size>8000000)throw Error('台本は1ファイル8 MBまでです。');
           const text=(await file.text()).replace(/\r\n?/g,'\n');
-          const {pages}=ScenarioBook.split(text);
+          const {pages,header}=ScenarioBook.split(text);
+          if(header.startsWith('// @heroine')){
+            const {person:k}=ScenarioBook.json(header.slice(header.indexOf('\n')));
+            if(!Number.isInteger(k)||!GameStory.book(k))throw Error('人物番号を確認してください。');
+            entries.push({title:file.name,stage:'file'+(books.length+imports.length+entries.length),input:text,owner:k});
+            continue;
+          }
           const add=(title,input)=>{
             if(!input.trim())throw Error('台本が空です。');
-            entries.push({title,stage:'file'+(imports.length+entries.length),input:input.trim(),
+            entries.push({title,stage:'file'+(books.length+imports.length+entries.length),input:input.trim(),
               fallback:scene.fallback||Scenario.definition(scene)});
           };
           if(!pages.length)add(file.name,text);
           else for(const page of pages)add(page.name,page.text);
         }
-        remember();imports.push(...entries);group(-1);await load(entries[0]);
-        if(!failed)say(entries.length+' 場面を読み込みました',true);
+        for(const entry of entries){
+          if(entry.owner){registerBook(entry,books.length);books.push(entry)}
+          else imports.push(entry);
+        }
+        await selectPerson(entries[0].owner?-2-books.indexOf(entries[0]):-1,entries[0]);
+        if(!failed)say((entries[0].owner?compiled.pages.length:entries.length)+' 場面を読み込みました',true);
       }catch(e){say(e.message,true)}
     }
     $('open').onclick=()=>$('file').click();
@@ -359,8 +477,23 @@ const ScenarioEditor=(()=>{
       dlg.classList.remove('se-drop');
       if(e.dataTransfer.files.length){e.preventDefault();read(Array.from(e.dataTransfer.files))}
     };
-    $('cue').onchange=e=>seek(Number(e.target.value));
-    $('prev').onclick=()=>seek(current-1);$('next').onclick=()=>seek(current+1);
+    function pick(i){
+      const op=$('filter').value;
+      seek(i);
+      const cmd=op&&compiled?.calls.find(c=>c.pos===i&&c.op===op);
+      if(cmd){
+        box.setSelectionRange(cmd.from,cmd.from);mark(cmd.from,cmd.end,true);
+        $('method').textContent='s.'+op;$('mode').textContent=label(op);
+      }
+    }
+    $('filter').onchange=()=>{
+      if(!compiled||failed)return;
+      filter($('filter').value);
+      pick(visible.includes(current)?current:visible[0]);
+    };
+    $('cue').onchange=e=>pick(Number(e.target.value));
+    $('prev').onclick=()=>pick(visible[visible.indexOf(current)-1]);
+    $('next').onclick=()=>pick(visible[visible.indexOf(current)+1]);
     $('scope').onchange=()=>start(from,to,false,true);
     $('restart').onclick=async()=>{if(delay)await update();if(!failed){time=0;paint();play(true)}};
     $('play').onclick=()=>{
@@ -372,6 +505,33 @@ const ScenarioEditor=(()=>{
       if(failed)return;
       play(false);time=Number(e.target.value);paint();
     };
+    function scrub(where){
+      if(failed||!compiled||current<0)return;
+      play(false);
+      const row=compiled.rows[current],duration=row.beat.step.motion.duration||row.ms;
+      let t=Math.min(time,span);
+      for(let i=first;i<current;i++)t-=compiled.rows[i].ms;
+      first=last=from=to=current;span=row.ms;
+      $('time').max=span;$('scope').value='line';$('scope').options[0].textContent='この命令';
+      if(where==='before'){
+        const previous=current>compiled.pages[row.page].first?compiled.rows[current-1]:null;
+        time=0;paint();
+        if(previous){
+          pen.reset();ScenarioPreview.draw(pen,previous.beat,1,previous.ms,idle);
+          ctx.drawImage(buffer,0,0);
+        }else ctx.clearRect(0,0,960,456);
+        $('mode').textContent='実行前';
+        return;
+      }
+      const {step}=row.beat;
+      const clip=step.gesture||step.reaction?.clip,p=Math.min(1,t/duration);
+      const n=where==='after'?1:clip?ScenarioMotion.gestureFrame(clip,p,where):
+        step.action?.steps?ScenarioMotion.stepFrame(step.motion,step.action,p,where):p+where*1000/(30*duration);
+      time=Math.max(0,Math.min(1,n))*duration;
+      paint();$('mode').textContent=where==='after'?'実行後':'コマ送り';
+    }
+    for(const [key,action] of [['before','before'],['after','after'],['backframe',-1],['forwardframe',1]])
+      $(key).onclick=()=>scrub(action);
     canvas.onpointermove=canvas.onpointerdown=e=>{
       if(!compiled||current<0)return;
       const rect=canvas.getBoundingClientRect(),{beat}=compiled.rows[current];
@@ -401,44 +561,117 @@ const ScenarioEditor=(()=>{
       say('コピーしました　'+text.length+' 文字',true);
     }
     $('full').onclick=()=>copy(true);$('copy').onclick=()=>copy(false);
-    box.onscroll=sync;
-    box.onpaste=e=>{
-      const text=e.clipboardData?.getData('text/plain');
-      if(text&&/^\/\/ @scene[ \t]+/m.test(text)){
-        e.preventDefault();read([new File([text],'貼り付けた台本.txt')]);
+    $('paste').onclick=async()=>{
+      const token=revision;
+      let text;
+      try{text=await navigator.clipboard.readText()}catch{
+        if(!dlg.open||token!==revision)return;
+        box.focus();box.select();say('全文を選択しました。Ctrl / ⌘ + V で貼り付けてください。',true);return;
       }
+      if(!dlg.open||token!==revision)return;
+      if(!text){say('クリップボードにテキストがありません。',true);return}
+      // Inserting thousands of newlines one by one stalls some browsers.
+      // Keep the replaced text for Undo when pasting via the toolbar.
+      replacement={before:box.value,after:text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n')};
+      box.focus();replaceAll(replacement.after);
     };
+    function replaceAll(text){
+      box.value=text;box.setSelectionRange(0,0);box.scrollTop=0;
+      pasteFrom=0;edit();
+    }
+    function live(resume=true){
+      if(!detachApi)return;
+      detachApi();detachApi=null;
+      $('examples').hidden=true;$('preview').hidden=false;
+      $('live').setAttribute('aria-pressed','true');
+      $('api').setAttribute('aria-pressed','false');
+      if(!dlg.contains(document.activeElement))$('live').focus({preventScroll:true});
+      if(resume&&compiled&&!failed)play(!reduced);
+    }
+    function examples(ch,cue){
+      if(detachApi)return;
+      play(false);
+      $('preview').hidden=true;$('examples').hidden=false;
+      $('live').setAttribute('aria-pressed','false');
+      $('api').setAttribute('aria-pressed','true');
+      const edited=compiled?.person===2?compiled.pages.slice(0,2).map(p=>p.result.scene):[];
+      detachApi=ScenarioInspector.mount($('examples'),ch,cue,{
+        chapters:edited.length===2&&edited.every(s=>s.scripted)?edited:undefined,
+        close:()=>inspect?dlg.close():live(),
+        copy:async text=>{
+          try{await navigator.clipboard.writeText(text);return true}
+          catch{
+            const node=document.createElement('textarea');
+            node.value=text;dlg.append(node);node.select();
+            const ok=document.execCommand('copy');node.remove();
+            if(!ok)say('命令欄のテキストを選択してコピーしてください。',true);
+            return ok;
+          }
+        },
+        edit:(sample,id)=>{
+          const k=Scenario.definition(sample).person||0;
+          if(!k)trials.set(key(sample),sample);
+          if(person!==0&&!k)returnTo={person,scene};
+          if(k&&k===scene.owner)selectPerson(person,scene,id,Scenario.definition(sample).chapter-1);
+          else selectPerson(k,sample,id);
+        }
+      });
+    }
+    $('live').onclick=()=>live();
+    $('api').onclick=async()=>{
+      if(delay)await update();
+      const row=compiled?.rows[current];
+      const ch=compiled?.person===2&&row&&row.page<2?row.page:undefined;
+      examples(ch,ch==null?undefined:row.step.cue);
+    };
+    $('return').onclick=()=>{
+      if(!returnTo)return;
+      const prev=returnTo;returnTo=null;selectPerson(prev.person,prev.scene);
+      $('live').focus({preventScroll:true});
+    };
+    box.onscroll=sync;
     box.onbeforeinput=e=>{pasteFrom=e.inputType==='insertFromPaste'?box.selectionStart:undefined};
     box.oncompositionstart=()=>{composing=true;clearTimeout(delay);delay=0;play(false)};
     box.oncompositionend=()=>{composing=false;edit()};
     function edit(){
-      revision++;cancelReset();play(false);highlight();
+      live(false);revision++;cancelReset();play(false);highlight();
       if(composing)return;
       clearTimeout(delay);delay=setTimeout(()=>update(),220);
     }
     box.oninput=edit;
-    box.onclick=()=>atCursor(true);
+    box.onclick=()=>{live();atCursor(true)};
     box.onkeyup=e=>{if(['ArrowUp','ArrowDown','ArrowRight','ArrowLeft','Home','End','PageUp','PageDown'].includes(e.key))atCursor()};
     box.onselect=()=>{if(document.activeElement===box)$('copy').textContent=box.selectionEnd>box.selectionStart?'選択をコピー':'命令をコピー'};
     dlg.onkeydown=e=>{
       e.stopPropagation();
       if(e.isComposing||composing)return;
+      if(e.key==='Escape'){e.preventDefault();dlg.close();return}
+      if(e.target===box&&replacement&&(e.metaKey||e.ctrlKey)&&!e.altKey){
+        const key=e.key.toLowerCase(),{before,after}=replacement;
+        if(key==='z'&&!e.shiftKey&&box.value===after){
+          e.preventDefault();replaceAll(before);return;
+        }
+        if((key==='y'||key==='z'&&e.shiftKey)&&box.value===before){
+          e.preventDefault();replaceAll(after);return;
+        }
+      }
       if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){
-        e.preventDefault();if(!delay)atCursor(true);$('restart').click();
+        e.preventDefault();live(false);if(!delay)atCursor(true);$('restart').click();
       }
     };
     dlg.onkeyup=e=>e.stopPropagation();
     const resize=new ResizeObserver(measure);
     dlg.onclose=()=>{
-      resize.disconnect();remember();play(false);clearTimeout(delay);clearTimeout(toast);clearTimeout(resetTimer);
+      detachApi?.();resize.disconnect();remember();play(false);clearTimeout(delay);clearTimeout(toast);clearTimeout(resetTimer);
       dlg.remove();onClose?.();
     };
     $('close').onclick=()=>dlg.close();
     document.body.append(dlg);dlg.showModal();
     resize.observe(box);
     load(scene,cue).then(()=>{
+      if(inspect&&dlg.open)examples(inspect.ch,inspect.cue);
       if(through&&!failed&&compiled){
-        const end=compiled.rows.findIndex(r=>r.step.cue===through);
+        const end=compiled.rows.findIndex(r=>r.page===lastPage&&r.step.cue===through);
         if(end>from)start(from,end,true,!reduced);
       }
     });

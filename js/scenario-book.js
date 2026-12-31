@@ -3,11 +3,14 @@
 // does not start a preview, load art, touch storage or evaluate the source.
 const ScenarioBook=(()=>{
   function split(text){
-    const [header,...parts]=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n')
-      .split(/^\/\/ @scene[ \t]+(.+)$/gm);
-    const pages=[];
-    for(let i=0;i<parts.length;i+=2)pages.push({name:parts[i],text:parts[i+1].trim()});
-    return {header:header.trim(),pages};
+    text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+    const headings=[...text.matchAll(/^\/\/ @scene[ \t]+(.+)$/gm)];
+    const pages=headings.map((match,i)=>{
+      const from=match.index,start=from+match[0].length,end=headings[i+1]?.index??text.length;
+      const block=text.slice(start,end).trimStart();
+      return {name:match[1],from,offset:end-block.length,end,text:block.trimEnd()};
+    });
+    return {header:text.slice(0,headings[0]?.index??text.length).trim(),pages};
   }
   function json(text){
     return JSON.parse(text.replace(/^\uFEFF/,''),(key,value)=>{
@@ -137,5 +140,5 @@ const ScenarioBook=(()=>{
     const staging=id=>stages.get(id)?.staging;
     return {settings,book,scenes,staging,nodes,line,lines};
   }
-  return {read,split,manifest,unpack};
+  return {read,split,manifest,unpack,json};
 })();

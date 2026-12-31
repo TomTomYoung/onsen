@@ -2,8 +2,7 @@
 // Combat belongs to Battle. The trial script owns clues, routes and the
 // continuation after victory. Only data, never callbacks, enters a save.
 const EpisodeTrials=(()=>{
-  const words=GameStory.settings.messages.trials;
-  function play(step,run,v,ask,opt,done,go){
+  function play(step,run,v,ask,opt,done,go,words=GameStory.settings.messages.trials){
     const t=run.task,f=run.flags,name=step.trial;
     const p=t.phase;
     const next=(phase,note='')=>{t.phase=phase;t.note=note};
@@ -410,7 +409,7 @@ const EpisodeTrials=(()=>{
       default:throw Error('Unknown encounter '+name);
     }
   }
-  function draw(c,v){
+  function draw(c,v,words=GameStory.settings.messages.trials){
     c.save();c.textBaseline='middle';c.textAlign='center';
     const box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
     const text=(x,y,str,size=16,color='#fff4ca')=>{c.fillStyle=color;c.font='bold '+size+'px sans-serif';c.fillText(str,x,y)};

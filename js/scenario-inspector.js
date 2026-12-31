@@ -329,17 +329,21 @@ const ScenarioInspector=(()=>{
     if(!rows.length)change('配置','現在の位置','変化なし');
     return {description,rows};
   }
-  let active=null;
+  // A trial occupies the editor's left pane. The current document stays mounted.
   function open(ch,cue,onClose){
-    if(active)return;
-    const dlg=active=document.createElement('dialog');
+    ScenarioEditor.open(AkanePrologue[ch??0],cue,null,onClose,{ch,cue});
+  }
+  function mount(host,ch,cue,{close,edit,copy,chapters=AkanePrologue}){
+    const dlg=document.createElement('section');
     dlg.id='scenarioApi';
+    dlg.setAttribute('open','');
     dlg.setAttribute('aria-labelledby','si-title');
     dlg.innerHTML=`
       <div class="si-bar">
-        <strong id="si-title">シナリオAPI</strong><span class="si-safe">確認用 · セーブなし</span>
+        <strong id="si-title">API 用例</strong>
         <button id="si-switch" disabled>全員の待機・移動</button>
-        <button id="si-edit" disabled>台本を編集</button>
+        <button id="si-copy" disabled>命令をコピー</button>
+        <button id="si-edit" disabled>用例を編集</button>
         <button id="si-close" aria-label="確認を閉じて戻る">戻る　×</button>
       </div>
       <div id="si-loading" role="status">場面を準備しています…</div>
@@ -375,8 +379,7 @@ const ScenarioInspector=(()=>{
             <button id="si-next" aria-label="次の命令">→</button>
           </div>
         </div>
-        <div class="si-work">
-          <div>
+        <div class="si-viewer">
             <canvas id="si-screen" width="960" height="600" aria-label="選択中の命令を本編の絵で再生"></canvas>
             <div class="si-controls">
               <button id="si-before">実行前</button>
@@ -385,6 +388,9 @@ const ScenarioInspector=(()=>{
               <button id="si-after">実行後</button>
             </div>
             <div class="si-meta"><span id="si-state"></span><span id="si-duration"></span></div>
+        </div>
+        <div class="si-work" tabindex="0" aria-label="用例と引数">
+          <div>
             <div id="si-motion" hidden>
               <div class="si-tools">
                 <button id="si-backframe" aria-label="1コマ戻す">−1コマ</button>
@@ -534,7 +540,7 @@ const ScenarioInspector=(()=>{
       $('body').hidden=show;
       $('group').hidden=!show;
       $('switch').textContent=show?'命令一覧':'全員の待機・移動';
-      $('title').textContent=show?'全員の待機・移動':'シナリオAPI';
+      $('title').textContent=show?'人物':'API 用例';
       dlg.scrollTop=0;
       if(show)paintGroup();
       runGroup(show&&!reduced);
@@ -684,7 +690,7 @@ const ScenarioInspector=(()=>{
       }
       select(Math.max(0,list.indexOf(keep)));
     }
-    $('close').onclick=()=>dlg.close();
+    $('close').onclick=close;
     $('op').onchange=()=>filter($('op').value,row());
     $('cue').onchange=()=>select($('cue').selectedIndex);
     $('all').onclick=()=>filter('',row());
@@ -738,9 +744,9 @@ const ScenarioInspector=(()=>{
     // A filter or a navigation button can disable itself and drop focus.
     // Keep input out of the game even while the document owns focus.
     function keydown(e){
-      if(!dlg.open||document.getElementById('scenarioEditor')?.open)return;
+      if(!dlg.isConnected||!dlg.contains(e.target)&&e.target!==document.body)return;
       e.stopImmediatePropagation();
-      if(e.key==='Escape'){e.preventDefault();dlg.close();return}
+      if(e.key==='Escape'){e.preventDefault();close();return}
       if(!$('group').hidden){
         if(e.target.matches?.('select'))return;
         if(picker.value!==''&&e.key.startsWith('Arrow')&&!e.target.matches?.('input')){
@@ -758,14 +764,15 @@ const ScenarioInspector=(()=>{
       }
     }
     window.addEventListener('keydown',keydown,true);
-    dlg.addEventListener('close',()=>{
+    function destroy(){
       window.removeEventListener('keydown',keydown,true);
-      runGroup(false);stop();dlg.remove();active=null;onClose?.();
-    },{once:true});
-    document.body.append(dlg);dlg.showModal();
+      runGroup(false);stop();dlg.remove();
+    }
+    host.append(dlg);
+    dlg.tabIndex=-1;dlg.focus({preventScroll:true});
     Promise.all([AkaneArt.load(),document.fonts.load('23px Dot')]).then(()=>{
-      if(!dlg.open)return;
-      const authored=[...AkanePrologue,examples()].flatMap((scene,i)=>trace(scene,i,reduced));
+      if(!dlg.isConnected)return;
+      const authored=[...chapters,examples()].flatMap((scene,i)=>trace(scene,i,reduced));
       // Keep the command list small. Only the selected costume's sample
       // is appended, alongside the two complete scripts and movement test.
       const group=(name,items,offset)=>{
@@ -846,11 +853,20 @@ const ScenarioInspector=(()=>{
       }else filter('',current||first);
       $('loading').hidden=true;$('body').hidden=false;
       $('switch').disabled=false;
-      $('edit').disabled=false;
+      $('edit').disabled=$('copy').disabled=false;
+      const example=()=>$('group').hidden?row():{scene:reel.scene,step:ensembleAt(reel,position).beat.step};
+      $('copy').onclick=async()=>{
+        const r=example();
+        const call=r.args?r:Scenario.calls(r.scene).find(c=>c.pos===r.scene.steps.findIndex(s=>s.cue===r.step.cue));
+        if(!call)return;
+        if(await copy(code(call)+';')){
+          $('copy').textContent='コピーしました';
+          setTimeout(()=>$('copy').textContent='命令をコピー',1500);
+        }
+      };
       $('edit').onclick=()=>{
-        stop();runGroup(false);
-        if(!$('group').hidden)ScenarioEditor.open(reel.scene,ensembleAt(reel,position).beat.step.cue);
-        else ScenarioEditor.open(row().scene,row().step.cue);
+        const r=example();
+        edit(r.scene,r.step.cue);
       };
       if(!current&&window.ON_INSPECT==='posture'){
         picker.value='0';posture=true;stageMs=0;choose(0);switchGroup(true);
@@ -864,6 +880,7 @@ const ScenarioInspector=(()=>{
       $('loading').textContent='命令を読み込めませんでした。'+err.message;
       console.error(err);
     });
+    return destroy;
   }
-  return {open,paint,basics,entrance,ensemble,ensembleAt,practice,labels};
+  return {open,mount,paint,basics,entrance,ensemble,ensembleAt,practice,labels};
 })();
