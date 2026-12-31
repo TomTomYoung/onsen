@@ -150,9 +150,9 @@ const MioArt = (() => {
   }
   function giant(x, y, z = 1, mode = 'normal', t = 0, acting = false, frame=0, dir=3) {
     sample?.('巨人',x,y);
-    if(frame&&GaitSprites.draw(c,art,IdleSprites.enemyRows[mode],frame-1,x,y,96*z,dir===3,frame>8))return;
+    if(frame&&GaitSprites.draw(c,art,IdleSprites.enemyRows[mode],frame-1,x,y,96*z,dir===3,frame>8,dir===2))return;
     if(!acting&&Number.isFinite(idleMs)&&IdleSprites.draw(c,art,IdleSprites.enemyRows[mode],
-      ScenarioMotion.idleAt('giant',idleMs),x,y,96*z,dir===3,mode==='control'))return;
+      ScenarioMotion.idleAt('giant',idleMs),x,y,96*z,dir===3,mode==='control',dir===2))return;
     const bob = Math.round(Math.sin(t/320)*1.3*z);
     if (z > .3) BattleArt.shadow(c,x,y-2,39*z);
     BattleArt.draw(c,mode,x,y+bob,98*z);

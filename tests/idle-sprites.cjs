@@ -32,7 +32,7 @@ const origin='http://localhost:8173';
           check(!cells.has(mark),'alias '+mark);
           cells.add(mark);
           const image=art[cell.key];
-          check(image?.width===1440&&image.height===1440,'missing '+cell.key);
+          check(image?.width===1440&&image.height===(cell.key.startsWith('rearIdle')?1152:1440),'missing '+cell.key);
           c.clearRect(0,0,144,144);
           c.drawImage(image,cell.x,cell.y,144,144,0,0,144,144);
           const data=c.getImageData(0,0,144,144).data;
@@ -48,7 +48,7 @@ const origin='http://localhost:8173';
       }
       for(let row=0;row<142;row++){
         sample(row,false,false);sample(row,true,false);
-        if(row<=30)sample(row,false,true);
+        sample(row,false,true);sample(row,true,true);
         const profile=ScenarioMotion.idleProfile('actor'+row);
         periods.add(profile.period);fights.add(profile.fightPeriod);
       }
@@ -101,7 +101,7 @@ const origin='http://localhost:8173';
       return {sheets:names.length,cells:cells.size,field:tracks.length,battle:streams.size};
     });
     assert.deepEqual(errors,[]);
-    assert.equal(result.cells,1600);
+    assert.equal(result.cells,2865);
     console.log('Idle atlas, map and battle OK',result);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

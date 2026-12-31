@@ -68,7 +68,8 @@ assert.throws(()=>test(s=>s.run('bad','hero',{to:'west',remove:['hero']})),/cann
 assert.throws(()=>test(s=>s.run('bad','hero',null)),/route options/);
 assert.throws(()=>test(s=>s.strike('self','hero','hero')),/invalid strike/);
 assert.throws(()=>test(s=>s.strike('missing','hero','mom')),/offstage actor/);
-assert.throws(()=>test(s=>s.face('invalid','kid','up')),/invalid direction/);
+test(s=>s.face('away','kid','up'));
+assert.throws(()=>test(s=>s.face('invalid','kid','north')),/invalid facing/);
 assert.throws(()=>test(s=>s.emote('kid','question')),/per line/);
 assert.throws(()=>test(s=>{s.say('line','hero','何？');s.emote('mom','question')}),/offstage actor/);
 assert.throws(()=>test(s=>{s.say('line','hero','何？');s.emote('hero','flash')}),/invalid reaction/);
