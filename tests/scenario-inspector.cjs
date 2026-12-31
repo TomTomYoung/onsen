@@ -12,7 +12,13 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
     p.on('pageerror',e=>errors.push(e.message));
     p.setDefaultTimeout(90000);
     const value=id=>p.locator('#si-'+id).textContent();
-    const filter=op=>p.selectOption('#si-op',op);
+    // The operation selector opens the isolated example. Explicitly pick
+    // manuscript row zero to test the authored scene with all its actors.
+    const filter=async op=>{
+      await p.selectOption('#si-op',op);
+      assert.match(await value('origin'),/全命令の用例/);
+      await p.selectOption('#si-cue',{index:0});
+    };
     const ready=()=>p.waitForSelector('#scenarioApi[open] #si-body');
     const close=async()=>{
       await p.keyboard.press('Escape');
@@ -36,7 +42,7 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
     await p.click('[data-cmd=inspect]');
     await ready();
     assert.equal(await value('method'),'s.walk');
-    assert.match(await value('code'),/walkOn/);
+    assert.match(await value('code'),/approach/);
     await p.click('#si-loop');
     await p.click('#si-before');
     await p.click('#si-forwardframe');
@@ -78,9 +84,12 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
         }
         for(const id of ['before','after'])document.getElementById('si-'+id).click();
       }
+      const demos=[...sel.options].filter(o=>o.parentElement.label.includes('全命令の用例'));
+      if(!Scenario.commands.every(op=>demos.filter(o=>o.textContent.includes('s.'+op+'　')).length===1))
+        throw Error('Expected one isolated example per command');
       return {total,source:all.length,ops:ops.size};
     });
-    assert.deepEqual(stats,{total:303,source:242,ops:33});
+    assert.deepEqual(stats,{total:297,source:242,ops:33});
     assert.equal(await p.locator('#si-person option').count(),31);
     await p.selectOption('#si-action','contact');
     await p.selectOption('#si-person','30');
@@ -155,6 +164,6 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
     await p.click('#next');
     assert.match(await p.textContent('#count'),/02 \/ 16/);
     assert.deepEqual(errors,[]);
-    console.log('33 APIs, 242 chapter calls, 61 example calls and 440 cast samples, motion, battle, save isolation, mobile and return OK');
+    console.log('33 APIs, 242 chapter calls, 55 example calls and 440 cast samples, motion, battle, save isolation, mobile and return OK');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -27,10 +27,22 @@ const url=pathToFileURL(require.resolve('../scenario.html')).href+'#edit';
       // BEFORE adding any new cut. Then append identical API calls to each story.
       for(let k=1;k<=30;k++){
         const file=ScenarioDocument.names[k-1],raw=ScenarioDocument.original(k);
-        const book=ScenarioBook.split(raw),demo=ScenarioInspector.catalogue(k);
-        const sample=Scenario.definition(demo);
+        const book=ScenarioBook.split(raw);
+        // Compose a coverage fixture from the independent menu scripts.
+        // The offer already includes acceptance, and the jump its own label.
+        // Exercise the ownership changes in order, as one continuous story.
+        const sample={title:'全命令の照合',stage:'combined',actors:{hero:'悠介',heroine:residents[k-1].name,guest:'係員'},
+          rigs:{hero:'hero',heroine:'w'+k,guest:'worker'},props:['pouch','envelope'],
+          items:{pouch:{owner:'hero'},envelope:{inside:'pouch'}}};
+        const order=ops.filter(op=>!['receive','give','put','label'].includes(op)).concat('give','put');
+        const demo=Scenario.define(sample,s=>{
+          for(const op of order){
+            const test=ScenarioInspector.catalogue(k,op);
+            for(const c of Scenario.calls(test))s[c.op](...c.args);
+          }
+        });
         const extra=ScenarioDraft.source(demo).split('}, s => {')[1].split('\n});')[0]
-          .replaceAll("'end'","'catalogueEnd'").replaceAll('pouch','trialPouch').replaceAll('envelope','trialEnvelope')
+          .replaceAll("'end'","'catalogueEnd'").replaceAll("'cancel'","'catalogueCancel'").replaceAll('pouch','trialPouch').replaceAll('envelope','trialEnvelope')
           .replaceAll("'guest'","'trialGuest'").replaceAll('guest:', 'trialGuest:')
           .replace(/(s\.(?:cut|enter|exit|walk|run|stepBack|slide|act|face|strike|pose|stage|camera|pause|say|voice|offer|receive|give|put|open|visit|choice|battle)\(')/g,'$1check.');
         const out=[];
@@ -86,17 +98,21 @@ const url=pathToFileURL(require.resolve('../scenario.html')).href+'#edit';
               check(b.prev.cast.heroine.x===655&&b.frame.cast.heroine.x===520,at+' walk');
               check(b.step.motion.tracks.heroine.action.rig==='w'+k,at+' identity');
             }
-            if(c.op==='move')check(b.step.action.steps>0&&b.frame.cast.hero.x===390,at+' gait');
+            if(c.op==='move')check(b.step.action.steps>0&&b.frame.cast.hero.x===540,at+' gait');
             if(c.op==='screen')check(b.step.fx[0]==='flash',at+' effect');
             if(c.op==='enter')check(b.frame.cast.trialGuest,at+' entry');
             if(c.op==='emote')check(s.emotion?.kind==='question',at+' emote');
-            if(c.op==='shot')check(s.shot?.progress===.45,at+' exposure');
+            if(c.op==='shot')check(s.shot?.progress===.65,at+' exposure');
             if(c.op==='pose')check(s.gesture?.kind==='inspectGround',at+' pose');
             if(c.op==='voice')check(!b.frame.cast.trialGuest,at+' offstage');
-            if(c.op==='exit')check(b.prev.cast.trialGuest.x===670&&!b.frame.cast.trialGuest,at+' exit');
-            if(c.op==='act')check(s.action.row===0&&b.frame.cast.hero.guarding&&
-              !b.frame.cast.trialPouch&&!b.frame.cast.trialEnvelope,at+' guard');
-            if(c.op==='strike')check(s.action.slot===k&&!b.frame.cast.hero.guarding,at+' strike');
+            if(c.op==='exit'){
+              check(b.prev.cast.trialGuest&&!b.frame.cast.trialGuest,at+' exit');
+              if(c.args[0]==='check.gone')check(Object.keys(b.prev.cast).join()==='trialGuest'&&
+                !Object.keys(b.frame.cast).length,at+' exit must leave an empty stage');
+            }
+            if(c.op==='act')check(s.action.row===0&&Object.keys(b.frame.cast).join()==='hero'&&
+              !!b.frame.cast.hero.guarding===(s.action.op==='brace'),at+' solo action');
+            if(c.op==='strike')check(s.action.slot===k&&!b.frame.cast.hero,at+' strike');
             if(c.op==='receive')check(s.world.items.trialPouch.owner==='heroine',at+' transfer');
             if(c.op==='give')check(s.world.items.trialEnvelope.owner==='hero',at+' give');
             if(c.op==='field')check(s.q.talk.length===1,at+' dialogue');

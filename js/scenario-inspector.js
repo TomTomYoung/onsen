@@ -137,53 +137,114 @@ const ScenarioInspector=(()=>{
       s.strike('contact','actor','foe',1200);
     });
   }
-  // This rehearsal is independent of the current manuscript. Even a brand
-  // new story with a single line can audition every public operation.
-  function catalogue(person){
+  // A menu item has its own executable script, including its initial state.
+  // No track, prop, caption, ownership or flag is inherited from another item.
+  function combatMark(id,kind){
+    const side=id==='heroine'?-1:1;
+    return [480+side*({brace:0,lunge:46,recoil:-50}[kind]),362,144*side];
+  }
+  function catalogue(person,op,args){
     const name=residents[person-1].name;
-    return Scenario.define({stage:'catalogue'+person,title:'全命令の用例　'+name,
-      actors:{hero:'悠介',heroine:name,guest:'係員'},rigs:{hero:'hero',heroine:'w'+person,guest:'worker'},
-      props:['pouch','envelope'],items:{pouch:{owner:'hero'},envelope:{inside:'pouch'}}},s=>{
-      s.cut('startHere','play','遊び場',{hero:[315,362,144],heroine:[655,362,-144]});
-      s.voice('call','guest','受付はこちらです。');
-      s.enter('arrive','guest',[875,316,-126,'worker',0,'left'],400);
-      s.walk('approach','heroine',{to:[520,362]});
-      s.stepBack('back','heroine',{to:[558,362]});
-      s.face('turn','heroine','up',360);
-      s.face('backToHero','heroine','left',360);
-      s.say('notice','hero','すみません。ちょっと待ってください。');
-      s.say('ask','heroine','あれ、何か落としました？');
-      s.emote('heroine','question');
-      s.pose('inspect','heroine','inspectGround',1200,{hold:false});
-      s.stage('parcel',320,{pouch:[346,308,36]});
-      s.offer('show','pouch','hero','heroine',450,{pouch:[402,308,36]});
-      s.receive('accept','pouch','hero','heroine',520,{pouch:[515,308,36]});
-      s.open('unpack','pouch','heroine',380,{envelope:[512,270,28]});
-      s.give('giveBack','envelope','heroine','hero',500,{envelope:[342,303,28]});
-      s.put('putDown','pouch','heroine',520,{pouch:[523,365,36]});
-      s.slide('slideBag','pouch',[422,365,36],720);
-      s.camera('closer',[460,280,1.18],540);
-      s.pause('hold',700);
-      s.camera('wideView',[480,228,1],540);
-      s.run('leave','guest',{to:[670,316]});
-      s.exit('gone','guest',400);
-      s.move(680,{move:[['hero',390,362],['pouch',null],['envelope',null]]});
-      s.act('ready','hero','brace',[390,362,144,'hero'],640);
-      s.enter('rival','guest',[732,361,-126,'worker',0,'left'],320);
-      s.strike('contact','heroine','guest',1100);
-      s.shot('踏み込み',.45);
-      s.battle('fight',{id:'practice',foes:[['worker','係員','guest']]});
-      s.screen({ms:520,flash:true});
-      s.field('悠介','ここで待ち合わせだ。',{map:'town',x:480,y:340,dir:0,remaining:1});
-      s.choice('先へ進みますか？',[['課題に進む','','accepted'],['玄関に戻る','end']]);
-      s.task('invitation');
-      s.record('checked');
-      s.jump('end','checked');
-      s.say('notChecked','hero','まだ確認していない。');
-      s.label('end');
-      s.visit('return','door');
-      s.cut('arrival','landing','玄関前',{hero:[340,362,144],heroine:[615,362,-144]});
-    });
+    const names={hero:'悠介',heroine:name,guest:'係員'};
+    const costumes={hero:'hero',heroine:'w'+person,guest:'worker'};
+    const solo={heroine:[480,362,-144]};
+    const pair={hero:[353,362,144],heroine:[607,362,-144]};
+    const guest=[480,362,-126,'worker',0,'left'];
+    const bag=[394,308,36],held=[566,308,36];
+    const scene=(cast,write,items={},offstage=[])=>{
+      const ids=[...Object.keys(cast),...offstage].filter(id=>Object.hasOwn(names,id));
+      const pick=values=>Object.fromEntries(ids.map(id=>[id,values[id]]));
+      const props=[...new Set([...Object.keys(items),...Object.keys(cast).filter(id=>!ids.includes(id))])];
+      return Scenario.define({stage:'catalogue'+person+'.'+op,title:'全命令の用例　'+name+'　／　'+labels[op],
+        actors:pick(names),rigs:pick(costumes),props,items},s=>{
+        s.cut('setup.'+op,'play','遊び場',cast);
+        write(s,(...defaults)=>s[op](...(args??defaults)));
+      });
+    };
+    const simple=(cast,...defaults)=>scene(cast,(_,run)=>run(...defaults));
+    switch(op){
+      case 'cut':return simple({},'landing','landing','玄関前',{});
+      case 'enter':return scene({},(_,run)=>run('arrive','guest',guest,400),{},['guest']);
+      case 'exit':return simple({guest},'gone','guest',400);
+      case 'walk':return simple({heroine:[655,362,-144]},'approach','heroine',{to:[520,362]});
+      case 'run':return simple({heroine:[725,362,-144]},'runAcross','heroine',{to:[235,362]});
+      case 'stepBack':return simple({heroine:[450,362,-144]},'back','heroine',{to:[510,362]});
+      case 'slide':return simple({pouch:[610,365,36]},'slideBag','pouch',[350,365,36],720);
+      case 'act':{
+        const id=args?.[1]??'hero';
+        return simple({[id]:combatMark(id,'brace')},'ready','hero','brace',combatMark('hero','brace'),640);
+      }
+      case 'face':{
+        const dir=args?.[2]??'up',from={left:'right',right:'left',down:'up',up:'down'}[dir];
+        return simple({heroine:[480,362,from==='left'?-144:144,'w'+person,0,from]},'turn','heroine',dir,360);
+      }
+      case 'strike':return simple({heroine:[324,362,144],guest:[636,362,-126,'worker',0,'left']},
+        'contact','heroine','guest',1100);
+      case 'emote':return scene(solo,(s,run)=>{
+        s.say('ask','heroine','あれ？');
+        run('heroine','question');
+      });
+      case 'pose':return scene(solo,(s,run)=>{
+        const kind=args?.[2];
+        if(kind==='rise'||kind==='wake')s.pose('resting','heroine',kind==='rise'?'down':'sleep');
+        run('inspect','heroine','inspectGround',1200,{hold:false});
+      });
+      case 'stage':return scene({},(_,run)=>run('placePair',400,pair),{},['hero','heroine']);
+      case 'camera':return simple({},'closer',[460,280,1.3],650);
+      case 'pause':return simple(solo,'hold',1200);
+      case 'say':return simple(solo,'notice','heroine','すみません。ちょっと待ってください。');
+      case 'voice':return scene({},(_,run)=>run('call','guest','受付はこちらです。'),{},['guest']);
+      case 'offer':return scene({...pair,pouch:bag},(s,run)=>{
+        run('show','pouch','hero','heroine',450,{pouch:[476,308,36]});
+        // A standalone script must resolve an offer. The viewer stops at show.
+        s.receive('finishOffer','pouch','hero','heroine',520,{pouch:held});
+      },{pouch:{owner:'hero'}});
+      case 'receive':return scene({...pair,pouch:[476,308,36]},(_,run)=>
+        run('accept','pouch','hero','heroine',520,{pouch:held}),{pouch:{owner:'hero',offered:'heroine'}});
+      case 'give':return scene({...pair,envelope:[566,303,28]},(_,run)=>
+        run('giveBack','envelope','heroine','hero',500,{envelope:[394,303,28]}),{envelope:{owner:'heroine'}});
+      case 'put':return scene({...solo,pouch:[439,308,36]},(_,run)=>
+        run('putDown','pouch','heroine',520,{pouch:[418,365,36]}),{pouch:{owner:'heroine'}});
+      case 'open':return scene({...solo,pouch:[439,308,36]},(_,run)=>
+        run('unpack','pouch','heroine',380,{envelope:[429,267,28]}),
+        {pouch:{owner:'heroine'},envelope:{inside:'pouch'}});
+      case 'visit':return scene({},(s,run)=>{
+        run('return','door');
+        s.cut('arrival','landing','玄関前',{});
+      });
+      case 'choice':return scene({},(s,run)=>{
+        run('先へ進みますか？',[['課題に進む','','accepted'],['終了する','cancel']]);
+        s.task('invitation');
+        s.label('cancel');
+      });
+      case 'battle':return scene({hero:[305,362,144],guest:[655,362,-126,'worker',0,'left']},(s,run)=>{
+        run('fight',{id:'practice',foes:[['worker','係員','guest']]});
+        s.exit('dismiss','guest',150);
+        s.say('afterFight','hero','ここで待ち合わせだ。');
+      });
+      case 'shot':return scene({hero:combatMark('hero','brace')},(s,run)=>{
+        s.act('stepIn','hero','lunge',combatMark('hero','lunge'),640);
+        run('踏み込み',.65);
+      });
+      case 'field':return simple({hero:[480,362,144]},'悠介','ここで待ち合わせだ。',
+        {map:'town',x:480,y:340,dir:0,remaining:1});
+      case 'move':return simple({hero:[340,362,144]},680,{move:[['hero',540,362]]});
+      case 'screen':return simple({},{ms:520,flash:true});
+      case 'task':return simple({},'invitation');
+      case 'label':return simple({},'end');
+      case 'jump':return scene({},(s,run)=>{
+        s.record('checked');
+        run('end','checked');
+        s.label('end');
+      });
+      case 'record':return simple({},'checked');
+      default:throw Error('用例のない命令 s.'+op);
+    }
+  }
+  function exampleRow(person,op,reduced,args){
+    // Prerequisites such as a cut, sleeping pose or dialogue belong to the
+    // script but aren't extra choices in the menu.
+    return trace(catalogue(person,op,args),-1,reduced).findLast(r=>r.op===op);
   }
   const combatLabels={brace:'構える',lunge:'踏み込む',recoil:'のけぞる'};
   const direction={up:'奥',down:'手前',left:'左',right:'右'};
@@ -290,7 +351,7 @@ const ScenarioInspector=(()=>{
       record:()=>row.args[0]+' をこの試演の進行に記録します。',
       label:()=>row.args[0]+' へジャンプしたときの再開位置です。',
       jump:()=> (step.when?'条件 '+step.when+' が成立すると、':'')+step.to+' へ移動します。',
-      cut:()=>step.place+'で人物と小物を配置し直します。',
+      cut:()=>step.place+'に場面を切り替えます。',
       enter:()=>name(row.args[1])+'を指定位置に配置します。画面外から歩かせるときは次の walk か run で動かします。',
       walk:route,run:route,stepBack:route,
       emote:()=>name(step.emotion.id)+'の吹き出しに「'+moods[step.emotion.kind]+'」を'+step.emotion.ms+' ミリ秒表示します。台詞の送り方は変わりません。',
@@ -477,7 +538,7 @@ const ScenarioInspector=(()=>{
       b.dataset.op=op;
       const title=document.createElement('span'),id=document.createElement('code');
       title.textContent=labels[op];id.textContent='s.'+op;
-      b.title='s.'+op+' を試す'+(calls?'　／　'+(counts.get(op)||0)+' 件使用':'');
+      b.setAttribute('aria-label',labels[op]+' s.'+op);
       b.append(title,id);
       b.onclick=()=>{
         try{
@@ -510,11 +571,8 @@ const ScenarioInspector=(()=>{
           const args=r.args.slice();
           args[index]=variant.value;
           if(r.op==='act'){
-            const id=actor.value,unit=r.before.frame.cast[id];
-            const facing=ScenarioMotion.facing(unit)==='left'?-1:1;
-            const step={brace:0,lunge:46,recoil:-50}[variant.value];
-            args[1]=id;
-            args[3]=[unit.x+facing*step,unit.y,unit.h,unit.k];
+            args[1]=actor.value;
+            args[3]=combatMark(actor.value,variant.value);
           }
           if(r.op==='pose')args[3]=({sleep:2000,down:900,idle:2400})[variant.value]||
             ActorPoses.duration[variant.value]||1200;
@@ -537,32 +595,19 @@ const ScenarioInspector=(()=>{
         let r=selected;
         const text=input.value.trim();
         if(text!==code(r)+';'){
-          const src=Scenario.calls(base.scene);
-          let i=src.findIndex(c=>c.op===base.op&&c.pos===base.pos);
-          if(i<0)throw Error('用例を選び直してください。');
-          // Give each isolated trial its actual starting state. The pose
-          // after a fall is a prerequisite for rising. Never edit the book.
-          if(base.ch===-1&&(base.op==='face'||base.op==='pose')){
-            const {calls}=ScenarioDraft.read(text,Scenario.definition(base.scene));
-            if(calls.length!==1||calls[0].op!==base.op)throw Error('s.'+base.op+' の引数を編集してください。');
-            const [,id,kind]=calls[0].args;
-            if(base.op==='face'&&id==='heroine'){
-              src[i-1].args[2].face=({left:'right',right:'left',down:'up',up:'down'})[kind];
-            }
-            if(base.op==='pose'){
-              if(kind==='rise'||kind==='wake'){
-                src.splice(i,0,{op:'pose',args:['resting',id,kind==='rise'?'down':'sleep']});
-                i++;
-              }else if(ActorPoses.held[kind]){
-                src.splice(i+1,0,{op:'pose',args:['stand',id,kind==='sleep'?'wake':'rise']});
-              }
-            }
+          const spec=Scenario.definition(base.scene);
+          const {calls}=ScenarioDraft.read(text,spec);
+          if(calls.length!==1||calls[0].op!==base.op)throw Error('s.'+base.op+' の引数を編集してください。');
+          if(base.ch===-1){
+            r=exampleRow(person,base.op,reduced,calls[0].args);
+          }else{
+            const src=Scenario.calls(base.scene);
+            const i=src.findIndex(c=>c.op===base.op&&c.pos===base.pos);
+            if(i<0)throw Error('用例を選び直してください。');
+            const source=src.map((c,j)=>j===i?text:code(c)+';').join('\n');
+            const parsed=ScenarioDraft.parse(source,spec,GameStory.settings);
+            r=trace(parsed.scene,base.ch,reduced)[i];
           }
-          const source=src.map((c,j)=>j===i?text:code(c)+';').join('\n');
-          const parsed=ScenarioDraft.parse(source,Scenario.definition(base.scene),GameStory.settings);
-          if(parsed.calls.length!==src.length||parsed.calls[i].op!==base.op)
-            throw Error('s.'+base.op+' の引数を編集してください。');
-          r=trace(parsed.scene,base.ch,reduced)[i];
           r.modified=true;
         }
         choose(r,true);
@@ -810,7 +855,8 @@ const ScenarioInspector=(()=>{
     };
     function render(beat,p,label){
       const screen=$('screen');
-      const height=beat?.step.ms?456:600;
+      const caption=beat&&(beat.step.options||ScenarioPlayer.dialogue(beat.step,Commands.heroName()));
+      const height=caption?600:456;
       if(screen.height!==height)screen.height=height;
       if(beat)paint(screen,beat,p,row().photo?undefined:stageMs);
       else{
@@ -968,7 +1014,7 @@ const ScenarioInspector=(()=>{
     $('close').onclick=close;
     $('op').onchange=()=>{
       const op=$('op').value;
-      filter(op,op&&person!==2?all.find(r=>r.ch===-1&&r.op===op):row());
+      filter(op,op?all.find(r=>r.ch===-1&&r.op===op):row());
     };
     $('cue').onchange=()=>select($('cue').selectedIndex);
     $('all').onclick=()=>filter('',row());
@@ -1015,7 +1061,7 @@ const ScenarioInspector=(()=>{
       const r=row();
       if(r.target)return render(r.target,1,r.op==='jump'?'移動先　'+r.step.to:'到着後の場面');
       if(r.step.task||r.step.options){
-        const next=all.find(x=>x.ch===r.ch&&x.pos===r.pos+1);
+        const next=trace(r.scene,r.ch,reduced).find(x=>x.pos===r.pos+1);
         if(next?.beat)return render(next.beat,1,'次の命令　'+next.step.cue);
       }
       scrub(stamp());
@@ -1062,7 +1108,7 @@ const ScenarioInspector=(()=>{
       };
       group('主人公・住人・麦',players,0);
       group('モブ・敵・変身姿',extras,players.length);
-      const demos=trace(catalogue(person),-1,reduced);
+      const demos=Scenario.commands.map(op=>exampleRow(person,op,reduced));
       menu=commandList(cataloguePane,host,dlg,person,calls,copy,reduced,(r,modified)=>{
         if(!$('group').hidden)switchGroup(false);
         if(modified){
@@ -1139,11 +1185,11 @@ const ScenarioInspector=(()=>{
       if(!current&&!reduced)$('loop').setAttribute('aria-pressed','true');
       const first=window.ON_INSPECT==='reunion'?authored.find(r=>r.step.cue==='embrace'):
         window.ON_INSPECT==='poses'?poses.find(r=>r.step.cue==='idle'):
-        all.find(r=>r.ch===3&&r.step.cue==='walkOn');
+        demos.find(r=>r.op==='walk');
       if(operation)filter(operation,demos.find(r=>r.op===operation));
       else if(!current&&window.ON_INSPECT==='emotes'){
         filter('emote',authored.find(r=>r.op==='emote'&&r.step.emotion.kind==='anger'));
-      }else filter('',current||(person===2?first:demos.find(r=>r.op==='walk')));
+      }else filter('',current||first);
       $('loading').hidden=true;$('body').hidden=false;
       $('switch').disabled=false;
       $('edit').disabled=$('copy').disabled=false;

@@ -419,10 +419,13 @@ const ScenarioEditor=(()=>{
     function load(s,id,page){
       cancelReset();play(false);
       clearTimeout(delay);delay=0;pasteFrom=undefined;
-      replacement=null;scene=s;docKey=person>0?'heroine:'+person:key(s);
-      const draft=drafts.get(docKey);
+      replacement=null;scene=s;
       if(person<=0&&!scene.owner)$('scene').value=String(list().indexOf(s));
       original=person>0?ScenarioDocument.original(person):s.input??ScenarioDraft.source(s);
+      // Variants share the same menu entry, but not an editable buffer.
+      // Reopening the identical sample still restores its unsaved edits.
+      docKey=person>0?'heroine:'+person:person===0?key(s)+'\n'+original:key(s);
+      const draft=drafts.get(docKey);
       box.value=draft?.text??original;
       box.scrollTop=box.scrollLeft=0;
       box.setSelectionRange(0,0);$('scope').value='line';$('copy').textContent='命令をコピー';
