@@ -92,17 +92,7 @@ const ScenarioGait=(()=>{
     g.drawImage(sheet,leadCels[cel]*144,row%5*144,144,144,-72,-141,144,144);
     g.restore();
   }
-  function sprint(g,sheet,slot,{x,y,h,n,sign}){
-    const tick=Math.round(n*4)%8;
-    const scale=Math.abs(h)*.93/178;
-    g.save();g.translate(x,y);g.scale(scale*(slot===4?1:sign),scale);
-    const airborne=tick%4===3;
-    oval(g,0,-1,airborne?32:43,7,airborne?'#17112649':'#17112669');
-    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    g.drawImage(sheet,tick*196,slot*184,196,184,-98,-181-(airborne?14:0),196,184);
-    g.restore();
-  }
-  // Only transit and static boards use the original costume sheet.
+  // Keep the old sheet for static boards and incomplete asset bundles.
   // The art faces left. During transit the travel direction wins over
   // the authored facing, which is restored on the last planted foot.
   function support(g,assets,slot,{x,y,h,left,idle,transit,running=false,battle=false}){
@@ -110,6 +100,7 @@ const ScenarioGait=(()=>{
     if(transit){
       ({x,y,h}=transit);
       if(transit.dir)left=transit.dir==='left';
+      if(GaitSprites.draw(g,assets,32+slot,Math.round(transit.n*4)+6,x,y,h*.96,left,running))return;
     }
     const sheet=assets['storyCast'+Math.floor(slot/24)];
     const masked=[16,18,19,22,23,24,26,27,28,29,30,31,35,38,39,45,47,48,56,57,58,59,60,61,63,66,67,68,69,70].includes(slot);
@@ -163,28 +154,27 @@ const ScenarioGait=(()=>{
     return back?opposite[direction]:direction;
   }
   function exposure(m){
-    return !m?.running&&m?.drawing&&walkCel(m.rig,walkDirection(m),m.drawing,m.op==='stepBack');
+    if(!m?.drawing)return null;
+    if(m.rig==='family')return walkCel(m.rig,walkDirection(m),m.drawing);
+    const {tick,rest}=m.drawing;
+    const row=IdleSprites.resolve(m.rig,true);
+    const index=m.running?tick:6+(m.op==='stepBack'?-tick:tick);
+    return rest?{row,col:8}:GaitSprites.source(row,index,m.running,walkDirection(m)==='up');
   }
-  function draw(g,assets,m){
-    if(!m.running&&paintWalk(g,assets.storyWalk,m.rig,walkDirection(m),m,m.drawing,m.op==='stepBack'))return;
-    const {rig,axis,sign,n,drawing}=m;
-    const fast=axis==='side'?{hero:0,akane:1,child:2,grunt:3}[rig]:
-      axis==='down'&&rig==='worker'?4:undefined;
-    if(m.running&&Number.isInteger(fast)){
-      return sprint(g,assets.storyRun,fast,{...drawing,n,sign});
-    }
-    const extra=ScenarioMotion.supportingSlot(rig,true);
-    if(extra!==undefined){
-      const contact=Math.round(n*2)/2;
-      return support(g,assets,extra,{...drawing,left:sign<0,running:m.running,
-        transit:{...drawing,n:contact}});
-    }
-    const index=ScenarioMotion.castIndex(rig);
-    if(index!==null){
-      return cast(g,assets.people,index,drawing.x,drawing.y,drawing.h,
-        {dir:walkDirection(m),n:drawing.tick/4,running:m.running});
-    }
-    throw Error('Missing gait for '+rig+' '+axis);
+  function transit(g,assets,row,stride,scale){
+    const t=stride?.transit;
+    if(!t)return false;
+    return GaitSprites.draw(g,assets,row,Math.round(t.n*4)+(stride.running?0:6),t.x,t.y,t.h*scale,
+      stride.dir==='left',stride.running,stride.dir==='up');
   }
-  return {draw,cast,attack,emotion,paintWalk,paintPose,exposure,lead,support,sprint,meeting};
+  function draw(g,assets,m,idle,battle=false){
+    const dir=walkDirection(m);
+    if(m.rig==='family')return paintWalk(g,assets.storyWalk,m.rig,dir,m,m.drawing);
+    const {row,col}=exposure(m),{x,y,h,rest}=m.drawing;
+    const height=h*GaitSprites.stageScale(row);
+    const left=dir==='left',back=dir==='up';
+    if(rest&&IdleSprites.draw(g,assets,row,idle||{phase:0,fightPhase:0},x,y,height,left,battle,back))return;
+    if(!GaitSprites.draw(g,assets,row,col,x,y,height,left,m.running,back))throw Error('Missing gait for '+m.rig);
+  }
+  return {draw,transit,cast,attack,emotion,paintWalk,paintPose,exposure,lead,support,meeting};
 })();

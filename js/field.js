@@ -5,7 +5,8 @@ let field,
   lock = false,
   lastNear = null,
   keys = {},
-  stepCount = 0;
+  stepCount = 0,
+  fieldGait = 2;
 let trail = [],
   look = 1;
 const clamp = (v, a, b) => Math.max(a, Math.min(v, b));
@@ -185,6 +186,8 @@ function walk(ms) {
   const moved = dist(before, S);
   if(moved>.1&&typeof Akane!=='undefined'&&Akane.plaza())return false;
   if (moved > 0.1) {
+    const height=77*(S.area===Bathhouse.menArea?Bathhouse.menScale:1);
+    fieldGait=GaitSprites.advance(stepCount?fieldGait:2,moved,height,!!keys.Shift);
     stepCount += moved;
     globalThis.FieldSound?.walk(moved, !!keys.Shift);
     recordTrail(trail, S, look, before);
@@ -324,15 +327,15 @@ function worldScene() {
         S.area ? 0 : clamp(Math.round(S.x - W / 2), 0, 1536 - W),
         S.area ? 0 : clamp(Math.round(Math.max(S.y - 435, Math.min(153, S.y - 265))), 0, 1024 - H),
       );
-      const stride = art.walkCast ? (S.area === Bathhouse.menArea ? 16 : 21) : 13;
-      const frame = walking ? Math.floor(stepCount / stride) % 4 : 0;
+      const running=!!keys.Shift;
       const place = (actor, p, id, dir) => {
         const x = Math.round(p.x),
           y = Math.round(p.y);
         actor.sprite
           .setPosition(x, y)
           .setDepth(y + 1)
-          .setTexture((!walking&&idleKey(this,id+1,id,time,dir))||actorKey(this,id,dir,frame));
+          .setTexture((walking?gaitKey(this,id+1,dir,fieldGait,running):
+            idleKey(this,id+1,id,time,dir))||actorKey(this,id,dir));
         actor.shadow.setPosition(x, y);
       };
       place(this.player, S, -1, look);
@@ -345,7 +348,11 @@ function worldScene() {
         member.sprite.setAlpha(dist(S,p) < 23 ? .4 : 1);
       });
       MioArt.follow(this.giant, positions[this.partners.length]);
-      if(this.giant)this.giant.setTexture((!walking&&idleKey(this,139,-2,time,1,132,108,97))||'giantPal-pal');
+      if(this.giant){
+        const dir=positions[this.partners.length]?.dir??1;
+        this.giant.setTexture((walking?gaitKey(this,139,dir,fieldGait,running,132,108,97):
+          idleKey(this,139,-2,time,dir,132,108,97))||'giantPal-pal');
+      }
       for (const f of this.figures) {
         if (f.id != null) {
           poseResident(this, f, time);

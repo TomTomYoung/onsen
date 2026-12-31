@@ -521,6 +521,9 @@ const Battle = (() => {
     if (travel > 0.01) {
       u.dir = direction(u.x - start.x, u.y - start.y);
       u.walk += travel;
+      u.running=!!(on&&held.Shift);
+      if(typeof GaitSprites!=='undefined')
+        u.gait=GaitSprites.advance(u.gait,travel,u.role==='giant'?84:78,u.running);
       u.step = fight.time + 110;
     }
   }

@@ -310,6 +310,7 @@ const EpisodeStage=(()=>{
     const cast=after.cast,prev=before.cast;
     const listed=step.move?.map(a=>a[0])||step.cast?.split(',').map(a=>a.split(/[ :]/)[0])||[];
     const ids=[...new Set([...listed,...Object.keys(cast),...Object.keys(ends)])];
+    const festivalScene=id.startsWith('2.');
     const changed={},tracks={},beats=[];
     for(const k of ids){
       const v=cast[k],old=prev[k],from=starts[k],exit=ends[k];
@@ -319,7 +320,7 @@ const EpisodeStage=(()=>{
       const distance=Math.hypot(a.x-b.x,a.y-b.y);
       if(distance<2&&a.code===b.code&&a.h===b.h)continue;
       const lane=step.lanes?.[k]??(distance>=125&&!step.task?lanes[id]?.[k]||0:0);
-      const extra=ScenarioMotion.supportingSlot(b.k,id.startsWith('2.'));
+      const extra=ScenarioMotion.supportingSlot(b.k,festivalScene);
       changed[k]={a,b,lane,extra,distance:Math.hypot(distance,2*lane),enter:!old,leave:!v};
     }
     if(reduced||!Object.keys(changed).length)return {duration:base||(camera?320:0)};
@@ -350,7 +351,8 @@ const EpisodeStage=(()=>{
       beat.end=t+=(duration-overhead)*beat.weight/total;
       for(const id of beat.keys){
         const track=tracks[id];
-        if(track.distance>1&&(track.extra!==undefined||/^(H|F|P|B|w\d+|hero|akane|mugi|child|flee)$/.test(track.b.k)))
+        if(track.distance>1&&(track.extra!==undefined||/^(H|F|P|B|G|L|R|Y|A|S|X)$/.test(track.b.k)||
+           GaitSprites.source(IdleSprites.resolve(track.b.k,festivalScene),0)))
           track.strides=ScenarioMotion.stepsFor(track);
       }
       t+=gap;

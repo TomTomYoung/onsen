@@ -52,7 +52,7 @@ const MioScenes=(()=>{
     const k=scene(q),left=q.talk.length,ms=still.matches?0:age;
     const move=(a,d)=>beat(age,a,d);
     const {rect,oval,line,person,silver,giant,local,text,shoe}=paint;
-    const walk=u=>u>0&&u<1?(Math.floor(ms/95)%4||4):0;
+    const walk=u=>u>0&&u<1?(1+Math.floor(ms/85)%8):0;
     const [speaker,,cue]=q.talk[0];
     const voice=(x,y)=>{
       if(speaker!=='史郎'&&speaker!=='史郎と巨人')return;
@@ -94,7 +94,7 @@ const MioScenes=(()=>{
         const up=bath?move(290,730):1;
         c.save();c.beginPath();c.rect(281,0,98,85);c.clip();
         const bow=cue==='bow'?move(200,420)-move(980,460):0;
-        giant(328,156+79*(1-up)+13*bow,1.16,'pal',0);
+        giant(328,156+79*(1-up)+13*bow,1.16,'pal',0,false,walk(up));
         if(!bath && cue==='tear'){
           const h=71+Math.round(move(100,940)*11);
           oval(341,h,2,3,'#87eaff');rect(340,h-2,1,3,'white');
@@ -264,7 +264,7 @@ const MioScenes=(()=>{
         for(let j=0;j<Math.floor(3*wind);j++)line(x-20,207+j*6,x+21,202+j*6,3,'#ffde90');
         silver(x+41*Math.cos(wind*6.28),190+14*Math.sin(wind*6.28),.71);
       }
-      if(split>0)person('boy',437-22*split-219*retreat,240+34*split-20*retreat,3,1.22,walk(retreat));
+      if(split>0)person('boy',437-22*split-219*retreat,240+34*split-20*retreat,3,1.22,retreat>0&&retreat<1?9+Math.floor(ms/55)%8:0);
     }
     const hx=door?108:shield?244:sleeve?392:cord?189:pull?556:holding?493:334;
     person(-1,hx,cord?181:knock&&!holding?291:266,cord||holding||pull?3:1,1.56);

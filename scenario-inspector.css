@@ -140,6 +140,10 @@
  #scenarioApi .si-bar{gap:6px;padding:10px}
  #scenarioApi .si-bar button{padding:8px;font-size:13px}
  #si-group{padding:10px}
+ #scenarioApi .si-roster{flex-wrap:wrap}
+ #scenarioApi #si-costume{flex-basis:100%!important}
+ #scenarioApi .si-roster button{padding:8px;font-size:13px}
+ #si-back-cast{margin-left:auto}
  #si-cycles{grid-template-columns:repeat(3,minmax(0,1fr));font-size:14px;gap:7px 14px}
  #si-elapsed{display:none}
  #si-caption{padding:7px 10px;min-height:4.6em}

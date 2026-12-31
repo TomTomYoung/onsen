@@ -90,7 +90,9 @@ const MioField = (() => {
     autosave = 0,
     path = [],
     aim = null,
-    lastStep = 0,
+    lastStep = -Infinity,
+    gaitTick = 2,
+    sprinting = false,
     pressed = {},
     tail = [],
     targets = [],
@@ -252,7 +254,8 @@ const MioField = (() => {
     timer = 0;
     lastLine=previousCue='';
     lineStart=arrivalOffset=0;
-    lastStep = 0;
+    lastStep = -Infinity;
+    gaitTick = 2;
     pop = null;
     layout = '';
     painted = '';
@@ -1204,6 +1207,8 @@ const MioField = (() => {
     const walked = Math.hypot(q.x - ox, q.y - oy);
     if (walked > 0.01) {
       q.walked += walked;
+      sprinting=!!pressed.Shift;
+      gaitTick=GaitSprites.advance(gaitTick,walked,80,sprinting);
       globalThis.FieldSound?.walk(walked, !!pressed.Shift);
       lastStep = timer;
       recordTrail(tail, q, q.dir, {x:ox, y:oy}, Mountain.has(q.map)?340:182);
@@ -1385,7 +1390,7 @@ const MioField = (() => {
       painted = tag;
     }
     targets = objects();
-    const frame = timer - lastStep < 115 ? (Math.floor(q.walked / (art.walkCast ? 22 : 14)) % 4 || 4) : 0;
+    const frame = timer - lastStep < 115 ? (sprinting?9:1)+Math.floor(gaitTick) : 0;
     const members = Party.story(q);
     if (S.mio.joined && members.length<3 && (q.kind==='hike'||(q.kind==='main' && q.map!=='hut' && q.after!=='plaza')))members.push(-2);
     const positions = Mountain.has(q.map) ? hikingParty(q,tail,members.length,pass) : formation(q, q.dir, tail, members.length, pass, 50);

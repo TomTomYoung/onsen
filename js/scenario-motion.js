@@ -59,7 +59,7 @@ const ScenarioMotion=(()=>{
     const names={};
     for(let i=0;i<6;i++)names['storyLead'+i]='storyLead'+i;
     for(let i=0;i<3;i++)names['storyCast'+i]='storyCast'+i;
-    return {...names,storyRun:'storyRun',...IdleSprites.sheetKeys()};
+    return {...names,...IdleSprites.sheetKeys(),...GaitSprites.sheetKeys()};
   }
   // Identity belongs to the actor, even when two actors share a costume.
   // All tracks sample the same playthrough clock. No cue or roster state.
@@ -136,10 +136,10 @@ const ScenarioMotion=(()=>{
   const profiles={
     hero:  {idle:'hero', walk:.30,run:.54,stepBack:.43, directions:['side','up','down']},
     akane: {idle:'akane',walk:.30,run:.54,stepBack:.51, directions:['side','up','down']},
-    child: {idle:'child',walk:.29,run:.46,directions:['side']},
+    child: {idle:'child',walk:.29,run:.46,directions:['side','up','down']},
     family:{idle:'family',walk:.18,directions:['up']},
-    grunt: {idle:'grunt',run:.43,directions:['side']},
-    worker:{idle:'worker',run:.37,directions:['down']}
+    grunt: {idle:'grunt',walk:.33,run:.43,directions:['side','up','down']},
+    worker:{idle:'worker',walk:.33,run:.37,directions:['side','up','down']}
   };
   // w0 is the caretaker. w1..w30 are the same resident slots used by
   // EpisodeArt and the field. No dependency on character names or chapter.
@@ -163,10 +163,10 @@ const ScenarioMotion=(()=>{
   const length=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
 
   function compile(op,id,rig,from,mark,opts,fail){
-    const model=rig==='worker'&&op==='run'?{...profiles.worker,directions:['down','side']}:
-      Object.hasOwn(profiles,rig)&&profiles[rig][op]?profiles[rig]:
+    const model=Object.hasOwn(profiles,rig)?profiles[rig]:
       castIndex(rig)!==null?{...profiles.hero,idle:rig}:
-      extraSlots.has(rig)?{idle:rig,walk:.33,run:.48,directions:['side']}:null;
+      GaitSprites.source(IdleSprites.resolve(rig,true),0)?
+        {idle:rig,walk:.33,run:.48,directions:['side','up','down']}:null;
     if(!model||!model[op])fail('no '+op+' animation for '+id);
     const {bend=0,face,pose=model.idle,ms}=opts;
     if(pose!==model.idle&&!(rig==='hero'&&pose==='look'))fail('unsupported stop pose '+pose);
@@ -226,20 +226,13 @@ const ScenarioMotion=(()=>{
   // speed during takeoff or braking. Camera time precedes the walk.
   function stepFrame(motion,action,p,delta){
     const {pan,duration}=motion,span=duration-pan;
-    const count=exposures(action)*action.steps;
+    const count=4*action.steps;
     const u=clamp((p*duration-pan)/span);
     const s=(Math.round(travel(u)*count)+delta)/count;
     if(s<=0||s>=1)return clamp(s);
     const d=Math.min(s,1-s)*(1-ramp);
     const time=d<ramp/2?Math.sqrt(2*ramp*d):d+ramp/2;
     return (pan+span*(s<.5?time:1-time))/duration;
-  }
-  function exposures({rig,op,axis}){
-    if(op==='run'&&(axis==='side'&&['hero','akane','child','grunt'].includes(rig)||
-       rig==='worker'&&axis==='down'))return 4;
-    if(op!=='run'&&(rig==='family'||['hero','w0'].includes(rig)||
-        axis==='side'&&['akane','w2','child'].includes(rig)))return 4;
-    return 2;
   }
   function stride(track,u,s=travel(u)){
     const {action,a,b}=track,{steps,bend,op,sign}=action;
@@ -267,7 +260,7 @@ const ScenarioMotion=(()=>{
     // The drawn feet and the root advance on the SAME exposure. Never
     // translate a held cel between two footfalls. Keep the continuous
     // coordinates for stage logic, path clearance and other attachments.
-    const rate=exposures(action);
+    const rate=4;
     const sample=Math.round(n*rate)/rate,tick=sample*4;
     const size=mix(Math.abs(a.h),Math.abs(b.h),fraction(action,sample/steps));
     const drawing={...at(sample),h:size,plant:at(Math.round(sample)).x,
@@ -299,9 +292,9 @@ const ScenarioMotion=(()=>{
     const s=mix(arc[j],arc[j+1],i-j)/distance;
     const horizontal=Math.abs(dx)>=Math.abs(dy);
     const gait=strides.rig==='child'&&horizontal?stride({a,b,action:strides},u,s):null;
-    const n=Math.round(s*steps*2)/2;
+    const n=Math.round(s*steps*4)/4;
     const advance=fraction(strides,n/steps);
-    const transit={...point(a,b,track.lane,advance),n,dir:horizontal?dir:null,
+    const transit={...point(a,b,track.lane,advance),n,dir,
       h:mix(Math.abs(a.h||98),Math.abs(b.h||98),advance)};
     return {dir,n:s*steps,running:op==='run',gait,transit};
   }
@@ -430,4 +423,40 @@ const IdleSprites=(()=>{
     return true;
   }
   return {names,held,loadSheet,sheetKeys,leadRow,enemyRows,resolve,frame,source,draw};
+})();
+
+// Each costume keeps its IdleSprites number. Two strips per costume:
+// contact / load / pass / reach, followed by the opposite leg.
+const GaitSprites=(()=>{
+  const names=Array.from({length:22},(_,i)=>'gaitCast'+i);
+  const stageScale=row=>row<31?.93:row===31?1:.96;
+  const sheetKeys=()=>Object.fromEntries(names.map(name=>[name,name]));
+  function source(row,tick,running=false,back=false){
+    if(!Number.isInteger(row)||row<0||row>=142)return;
+    const line=back&&row<=30?142+row:row;
+    const col=(Math.floor(tick)%8+8)%8;
+    return {key:names[line>>3],x:128*col,y:128*(2*(line%8)+Number(running)),col,row};
+  }
+  // Fractional exposure is retained when Shift changes the stride length.
+  function advance(tick,distance,height,running){
+    return ((tick??2)+4*distance/(height*(running?.61:.48)))%8;
+  }
+  function draw(g,assets,row,tick,x,y,h,left=false,running=false,back=false,shadow=true){
+    const cell=source(row,tick,running,back);
+    if(!cell||!assets[cell.key])return false;
+    const size=Math.abs(h)/119;
+    const air=running&&cell.col%4===3;
+    g.save();
+    g.translate(Math.round(x),Math.round(y));
+    g.scale(left?-size:size,size);
+    if(shadow){
+      g.fillStyle=air?'#17112640':'#17112659';
+      g.beginPath();g.ellipse(0,-1,air?22:28,5,0,0,Math.PI*2);g.fill();
+    }
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.drawImage(assets[cell.key],cell.x,cell.y,128,128,-64,-124,128,128);
+    g.restore();
+    return true;
+  }
+  return {names,sheetKeys,stageScale,source,advance,draw};
 })();

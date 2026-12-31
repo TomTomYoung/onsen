@@ -100,12 +100,15 @@ const BattleArt = (() => {
     if(!rest||!IdleSprites.draw(c,art,130,rest,x,y-14,110,left,true,false,false))
       draw(c,'king',x,y-14+Math.round(2*Math.sin(ms/340)),90,true);
   }
-  function foe(c,key,x,y,ms,attack=0,wind=0,rest=null,left=true){
+  function foe(c,key,x,y,ms,attack=0,wind=0,rest=null,left=true,step=null){
+    if(step!=null&&key==='boss'&&GaitSprites.draw(c,art,130,step,x,y-14,110,left,true))return;
     if(key==='boss') return octopus(c,x,y,ms,wind,rest,left);
     const w={alien:105,punk:86,tanuki:95,drone:94,invader:96}[key];
     const floating=key==='drone'||key==='alien';
     const dy=floating?14+Math.sin(ms/247)*4:Math.sin(ms/367)*1.5;
     shadow(c,x,y-1,w*.36);
+    if(step!=null&&GaitSprites.draw(c,art,IdleSprites.enemyRows[key],step,x,floating?y-dy:y,
+      key==='punk'?96:w,left,true,false,false))return;
     if(rest&&IdleSprites.draw(c,art,IdleSprites.enemyRows[key],rest,x,floating?y-dy:y,
       key==='punk'?96:w,left,true,false,false))return;
     if (key === 'tanuki') {

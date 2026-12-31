@@ -283,7 +283,7 @@ const RpgPaint = (() => {
             case 'npc':
               if(n.id==='chain' && s==='lure' && q.talk.length){
                 const p=SpringStage.toStake(age);
-                person(0,p.x,p.y,p.dir,1.6,p.frame||(age<1740?4:0));
+                person(0,p.x,p.y,p.dir,1.6,p.frame);
                 break;
               }
               person(
@@ -399,12 +399,12 @@ const RpgPaint = (() => {
           c.beginPath();
           c.rect(340, 431 + Math.max(0, dt - 800) * .107, 100, 80);
           c.clip();
-          person(0, x, y, dt < 510 ? 3 : 2, 1.55, Math.floor(dt / 95) % 4 || 4);
+          person(0, x, y, dt < 510 ? 3 : 2, 1.55, 1+Math.floor(dt/80)%8);
           c.restore();
         }
         if (!q.duel) {
           for (const p of follow) {
-            if(p.id===-2)giant(p.x/2,p.y/2,.75,'pal',t);
+            if(p.id===-2)giant(p.x/2,p.y/2,.75,'pal',t,false,frame,p.dir);
             else person(p.id,p.x/2,p.y/2,p.dir,1.5,frame);
           }
         }

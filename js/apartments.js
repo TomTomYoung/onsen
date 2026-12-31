@@ -233,14 +233,17 @@ function poseResident(scene, n, time) {
     const other = lifeAt(a.event.partner);
     dir = direction(other.x - x, other.y - y);
   }
-  const step = a.moving ? Math.floor(S.time * 7) % 4 : 0;
+  if(a.moving){
+    const moved=Math.hypot(x-sprite.x,y-sprite.y);
+    if(moved>0)n.gait=GaitSprites.advance(n.gait??n.id%8,moved,77,false);
+  }
   const working = flat && !a.moving && ['stove','sink','laundry','desk','project','table'].includes(a.k);
   if (working) {
     const hand = flats[n.id].spots.desk.prop.x < x ? 3 : 1;
     dir = a.k === 'desk' || a.k === 'project' ? hand : a.k === 'laundry' && x % 320 > 160 ? 3 : 1;
   }
-  const idle=!a.moving&&!working&&idleKey(scene,n.id+1,n.id,time,dir);
-  sprite.setTexture(idle||actorKey(scene,n.id,dir,step)).setPosition(x,y);
+  const texture=a.moving?gaitKey(scene,n.id+1,dir,n.gait??2,false):idleKey(scene,n.id+1,n.id,time,dir);
+  sprite.setTexture(texture||actorKey(scene,n.id,dir)).setPosition(x,y);
   if (working && (dir === 1 || dir === 3)) {
     const beat = Math.round((1 + Math.sin(phase * 3)) * 2);
     const key = 'task-' + a.k + '-' + beat;

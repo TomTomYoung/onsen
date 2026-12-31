@@ -121,11 +121,11 @@ const SpringStage = (() => {
   function toStake(ms){
     const east=progress(ms,0,690), north=progress(ms,690,1050);
     return {x:320+132*east, y:321-37*east-133*north,
-      dir:north===1?3:east===1?2:1, frame:north===1?0:Math.floor(ms/89)%4};
+      dir:north===1?3:east===1?2:1, frame:north===1?0:9+Math.floor(ms/55)%8};
   }
   function actors(q,ms){
     const key=cue(q), move=(start,time)=>progress(ms,start,time);
-    const walk=u=>u<=0||u>=1?0:(Math.floor(ms/87)%4||4);
+    const walk=u=>u<=0||u>=1?0:(1+Math.floor(ms/87)%8);
     const hero={x:268,y:330,dir:2},mio={x:304,y:330,dir:2};
     if(q.after==='fight'){
       if(key==='phone'){mio.dir=1;hero.dir=1;}
@@ -259,12 +259,13 @@ const SpringStage = (() => {
         const step=lifting?move(220,520):0, lift=lifting?move(740,430):0;
         const walk=lifting?move(1170,750):0, lower=lifting?move(1920,360):0;
         const gx=400+63*step+106*walk, gy=257+52*step-3*Math.sin(3*Math.PI*(step+walk));
-        giant(gx,gy,1.32,'pal',t);
+        const gait=step>0&&step<1||walk>0&&walk<1?1+Math.floor((step*8+walk*12)%8):0;
+        giant(gx,gy,1.32,'pal',t,false,gait,1);
         const x=mix(mix(wreck.x,gx,lift),parked.x,lower),y=mix(mix(wreck.y,gy-32,lift),parked.y,lower);
         disk(x,y);
         if(lift>0){
           c.save();c.beginPath();c.rect(gx-62,gy-48,25,32);c.rect(gx+37,gy-48,25,32);
-          c.clip();giant(gx,gy,1.32,'pal',t);c.restore();
+          c.clip();giant(gx,gy,1.32,'pal',t,false,gait,1);c.restore();
         }
       }else{
         disk(parked.x,parked.y);
@@ -272,8 +273,8 @@ const SpringStage = (() => {
         const gx=569-113*u,gy=309-55*(key==='flow'?move(310,490):1)-3*Math.sin(3*Math.PI*u);
         // The giant steps clear of the open channel to look back at the phone.
         local(gx,gy,1,()=>{
-          if(u>.5)c.scale(-1,1);
-          giant(0,0,1.32,'pal',t);
+          const gait=u>0&&u<1?1+Math.floor(u*12)%8:0;
+          giant(0,0,1.32,'pal',t,false,gait,u===1?1:3);
         });
       }
     }
