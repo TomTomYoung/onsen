@@ -13,7 +13,7 @@ const path=require('node:path');
     p.setDefaultTimeout(22000);
     await p.addInitScript(require('./regular-battle.cjs'));
     await p.addInitScript(()=>localStorage.setItem('onsen:music:volume','0'));
-    const href=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../scenario.html'))).href;
+    const href=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../scenario-editor.html'))).href;
     await require('./open-game.cjs')(p,href+'#edit');
     const ready=()=>p.waitForFunction(()=>document.querySelector('#se-info')?.textContent.includes('命令'));
     await ready();
@@ -44,6 +44,7 @@ const path=require('node:path');
     };
     // Direct seek from the editor. Restore the cast, fight, then play both
     // guards' exit on the same timeline and continue to the next line.
+    await person(2);
     const a=await from("s.battle('rescue'");
     await fight('2.rescue',a);
     await a.waitForFunction(()=>document.querySelector('.ak-text')?.textContent==='くっ、覚えてやがれ！');

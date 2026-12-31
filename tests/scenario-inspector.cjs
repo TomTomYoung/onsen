@@ -25,7 +25,8 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
         const limit=document.querySelector('.ak-grid').getBoundingClientRect().top;
         return [...h.querySelectorAll('button,a')].every(el=>{
           const r=el.getBoundingClientRect();
-          return r.top>=frame.top-1&&r.bottom<=limit+1&&r.right<=frame.right+1;
+          return r.top>=frame.top-1&&r.bottom<=limit+1&&r.right<=frame.right+1&&
+            el.scrollWidth<=el.clientWidth+1;
         });
       }),'header elements stay above scene grid');
     };
@@ -102,7 +103,7 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
     await p.keyboard.press('a');
     assert.equal(await p.locator('.ak-text').textContent(),'なんだ！？');
     assert.equal(await p.evaluate(()=>JSON.stringify(localStorage)),saved);
-    await require('./open-game.cjs')(p,local(process.argv[2]||'scenario.html'));
+    await require('./open-game.cjs')(p,process.argv[2]?local(process.argv[2])+'#api':local('scenario.html'));
     await p.setViewportSize({width:375,height:800});
     if(!process.argv[2])await p.click('#inspect');
     await ready();
@@ -110,8 +111,13 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
     await filter('open');
     assert.ok(await p.evaluate(()=>document.querySelector('#scenarioApi').scrollWidth<=window.innerWidth));
     await close();
-    await p.click('#next');
-    assert.match(await p.textContent('#count'),/02 \/ 16/);
+    if(process.argv[2]){
+      assert.ok(await p.isVisible('main#scenarioEditor #se-script'));
+      assert.equal(await p.locator('#stage').count(),0);
+    }else{
+      await p.click('#next');
+      assert.match(await p.textContent('#count'),/02 \/ 16/);
+    }
     assert.deepEqual(errors,[]);
     console.log('33 APIs, visible dependencies, walking/running, return and mobile OK');
   }finally{await browser.close()}

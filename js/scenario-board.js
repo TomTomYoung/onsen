@@ -1,7 +1,4 @@
 'use strict';
-// Read-only host. No game save, field, timers, or parallel cast definitions.
-const art={},asset=name=>window.ON_ART?.[name]||'assets/'+name+'.webp';
-const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),Commands={heroName:()=>'悠介'};
 const ScenarioBoard=(()=>{
   const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0');
   const canvas=$('stage'),list=$('list');
@@ -65,7 +62,7 @@ const ScenarioBoard=(()=>{
       $('chapters').append(tab);
       return ScenarioPlayer.rehearse(scene,i,reduced);
     });
-    $('inspect').onclick=()=>ScenarioInspector.open(chapter,entries[index].step.cue);
+    $('inspect').onclick=()=>ScenarioInspector.open(AkanePrologue[chapter],entries[index].step.cue);
     $('edit').onclick=()=>ScenarioEditor.open(AkanePrologue[chapter],entries[index].step.cue);
     $('edit').disabled=false;
     $('prev').onclick=()=>select(index-1);
@@ -88,15 +85,9 @@ const ScenarioBoard=(()=>{
     });
     show(0);
     $('inspect').disabled=false;
-    if(location.hash==='#posture')window.ON_INSPECT='posture';
-    if(location.hash==='#rear')window.ON_INSPECT='rear';
-    if(location.hash==='#gait')window.ON_INSPECT='gait';
-    if(location.hash==='#reunion')window.ON_INSPECT='reunion';
-    if(location.hash==='#edit'||window.ON_INSPECT==='edit'&&location.hash!=='#api')ScenarioEditor.open(AkanePrologue[0],'recoil','gone');
-    else if(location.hash==='#api'||window.ON_INSPECT)ScenarioInspector.open();
     return reels;
   }
-  const ready=init();
+  const ready=document.documentElement.hidden?Promise.resolve([]):init();
   ready.catch(e=>{$('status').textContent='想定図を読み込めませんでした。'+e.message;console.error(e)});
   return {ready,paint,show,select};
 })();

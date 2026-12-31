@@ -110,7 +110,7 @@ const open=require('./open-game.cjs');
     assert.match(battle[0],/差し替え確認・広場/);
     assert.deepEqual(battle.slice(1),[106,'隊員乙']);
     loaded();
-    await open(page,local('scenario.html')+'#edit');
+    await open(page,local('scenario-editor.html')+'?person=2#edit');
     await page.waitForSelector('#se-script');
     assert.match(await page.inputValue('#se-script'),/差し替え確認・広場/);
     await page.selectOption('#se-person','3');
@@ -133,8 +133,8 @@ const open=require('./open-game.cjs');
         JSON.stringify(GameStory.scenes(3)).includes('差し替え確認')]);
       assert.deepEqual([title,phone,third],['茜のみ変更','はい、ひなた団地の管理室です。',false]);
     };
-    for(const name of ['index.html','scenario.html']){
-      await page.goto('http://localhost:8173/'+name+'?scenario=local#edit');
+    for(const name of ['index.html','scenario-editor.html']){
+      await page.goto('http://localhost:8173/'+name+'?scenario=local&person=2#edit');
       await page.waitForSelector('#storyLoad[open]');
       await choose(one);
       await check(page);
@@ -152,7 +152,7 @@ const open=require('./open-game.cjs');
 
     // Local files can arrive in any order. Missing or invalid scripts must not
     // boot a partial project, and a corrected selection must work immediately.
-    await page.goto(local('scenario.html')+'#edit');
+    await page.goto(local('scenario-editor.html')+'?person=2#edit');
     await page.waitForSelector('#storyLoad[open]');
     await choose(one);
     await page.waitForFunction(()=>document.querySelector('#storyLoad p').textContent.includes('common.json がありません'));

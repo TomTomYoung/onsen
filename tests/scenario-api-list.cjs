@@ -18,8 +18,8 @@ const {files}=require('../tools/scenario-export.cjs');
     if(!standalone&&!process.env.EDITOR_URL)await p.addInitScript(text=>{
       if(parent===window)window.ON_SCENARIO=text;
     },files());
-    await p.goto(standalone?pathToFileURL(path.resolve(standalone)).href:
-      (process.env.EDITOR_URL||pathToFileURL(require.resolve('../scenario.html')).href)+'#api');
+    await p.goto(standalone?pathToFileURL(path.resolve(standalone)).href+'#api':
+      (process.env.EDITOR_URL||pathToFileURL(require.resolve('../scenario-editor.html')).href)+'#api');
     const btn=op=>'#api-list button[data-op="'+op+'"]';
     await p.waitForSelector(btn('walk'));
     const saved=()=>p.evaluate(()=>JSON.stringify(localStorage)),before=await saved();

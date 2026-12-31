@@ -13,7 +13,7 @@ const {files}=require('../tools/scenario-export.cjs');
     const errors=[];
     p.on('pageerror',e=>{console.error(e.message);errors.push(e.message)});
     await p.addInitScript(data=>{if(window===parent)window.ON_SCENARIO=data;localStorage.setItem('onsen:music:volume','0')},files());
-    await p.goto(process.env.EDITOR_URL||pathToFileURL(require.resolve('../scenario.html')).href+'#edit');
+    await p.goto(process.env.EDITOR_URL||pathToFileURL(require.resolve('../scenario-editor.html')).href+'#edit');
     await p.waitForSelector('#se-script');
     const targets=await p.evaluate(()=>residents.slice(1).flatMap(({id})=>
       GameStory.scenes(id+1).flatMap((scene,ch)=>scene.steps.flatMap((step,pos)=>

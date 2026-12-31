@@ -532,9 +532,9 @@ const ScenarioInspector=(()=>{
     return {show,run,pick,destroy(){back();trial.remove();pane.replaceChildren()}};
   }
   // A trial occupies the editor's left pane. The current document stays mounted.
-  function open(ch,cue,onClose){
-    if(window.ON_INSPECT==='reunion'&&ch==null)return ScenarioEditor.open(AkanePrologue[0],'embrace',null,onClose);
-    ScenarioEditor.open(AkanePrologue[ch??0],cue,null,onClose,{ch,cue});
+  function open(scene,cue,onClose){
+    const ch=(Scenario.definition(scene).chapter||1)-1;
+    ScenarioEditor.open(scene,cue,onClose,{ch,cue});
   }
   function mount(host,ch,cue,{close,copy,person=2,operation,cataloguePane,calls,divider}){
     const dlg=document.createElement('section');
@@ -1001,7 +1001,7 @@ const ScenarioInspector=(()=>{
       const mode=window.ON_INSPECT;
       const focus=cue&&calls?.find(c=>c.page===ch&&c.args[0]===cue);
       const op=operation||focus?.op||(mode==='emotes'?'emote':
-        mode==='poses'||mode===true||location.hash==='#api'?'pose':'walk');
+        mode==='poses'||mode==='api'?'pose':'walk');
       menu.pick(op,!['choice','task','battle'].includes(op));
       if(window.ON_INSPECT==='posture'){
         picker.value='0';posture=true;stageMs=0;choose(0);switchGroup(true);

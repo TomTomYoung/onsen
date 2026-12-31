@@ -17,7 +17,7 @@ const {files}=require('../tools/scenario-export.cjs');
     await page.addInitScript(require('./regular-battle.cjs'));
     await page.addInitScript(()=>{localStorage.setItem('onsen:music:volume','0')});
     const url=process.argv[2]?pathToFileURL(path.resolve(process.argv[2])).href:
-      pathToFileURL(require.resolve('../scenario.html')).href+'#edit';
+      pathToFileURL(require.resolve('../scenario-editor.html')).href+'#edit';
     // Use the browser's own asset loading. Intercepting hundreds of MB per
     // game with Playwright route.fulfill disables the shared HTTP cache.
     if(!process.argv[2]&&!process.env.EDITOR_URL)
