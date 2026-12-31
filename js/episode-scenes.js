@@ -162,7 +162,7 @@ const EpisodeScenes=(()=>{
             ['悠介','波多野洋さん'],'返事をした洋が運転席を立つ。今度は三人で階段を上がる。'
           ],['最後の席が空いた。泉と航平が階段を上がる。地上で洋が二人を待っていた。']));break;
       case '19.2':
-        replace(at('悠介が左右'),4,task('seatsLive'),'二人が出口へ走った。',null,'栞の体力が１になり、変身が解ける。');break;
+        replace(at('悠介が左右'),4,task('seatsLive'),'二人が出口へ走った。',null,'栞が膝をつき、変身が解ける。');break;
       case '19.3':
         replace(at('母の大庭'),2,...branch('known',[['律子','うちの娘、お世話になっちゃって']],[['律子','母の大庭律子です']]),
           ['律子','……この子、ひとりで帰ろうとしてました？'],{record:'metRitsuko'});break;
@@ -206,7 +206,7 @@ const EpisodeScenes=(()=>{
       case '26.15':
         replace(2,a.length-2,null);s.actors=s.actors.split(' panel,')[0];trial('castle');break;
       case '27.8':
-        replace(1,a.length-1,'耕が打撃を返す構えを取る。',null);
+        replace(0,a.length,'梢と耕がリングの中央で向き合う。','耕が打撃を返す構えを取る。',null);
         manual('ringMatch');break;
       case '27.9':a.push('百人抜き阻止・降参勝ち');break;
       case '28.3':
@@ -312,7 +312,7 @@ const EpisodeScenes=(()=>{
       case '19.11':trial('ticket');
         replace(at('背もたれを'),0,input('半券と同じ写真を貼った席へ。','背もたれを倒す'));
         a.push(input('階段の下に栞がいる。','檻の錠を壊す'));break;
-      case '19.12':trial('curtain');a.push('律子の体力が１になった。');break;
+      case '19.12':trial('curtain');a.push('律子はその場に膝をついた。');break;
       case '19.13':replace(a.indexOf(null)+1,0,'同行　栞が律子を背負っている');break;
       case '20.2':replace(0,1,input('指輪を渡す前の記録を再生する。','卓上図を調べる'),'章吾 → 紬の右腕　／　紬 → 機械の手',
         input('オルゴールが止まった。','接続を戻す'),'紬 → 自分の右腕　／　章吾 → 機械の手');break;
@@ -347,7 +347,9 @@ const EpisodeScenes=(()=>{
       case '25.1':s.cue[0]='一つ前のカットへ';break;
       case '25.6':replace(0,2,a[1],'初めて画面に顔が出た者、一人につき家賃一年分。生中継中の客席も含む');break;
       case '26.3':trial('lantern');break;
-      case '26.4':trial('mirrors');break;
+      case '26.4':
+        replace(at('右近の左右に'),1,'右近が左右に分かれ、二人で道を塞ぐ。');
+        trial('mirrors');break;
       case '26.5':replace(3,3,null);trial('trap');break;
       case '26.6':trial('drum');s.actors=s.actors.split(' panel,')[0];break;
       case '26.7':a.splice(a.indexOf(null)+1);break;
@@ -361,7 +363,7 @@ const EpisodeScenes=(()=>{
       case '27.5':replace(4,5,null);trial('qualifier');break;
       case '27.9':a.unshift({ms:490,caption:'ワン',sound:'wood'},{ms:500,caption:'ツー',sound:'wood'});
         replace(at('ギブアップ'),0,change(['F',366,365,'F'],['suit',485,379,'suit',110]),{ms:600,caption:'ゴング',sound:'bell'});
-        a.push(input('百人抜き阻止・降参勝ち','リザルトを閉じる'));break;
+        a.push({ms:680,caption:'百人抜き阻止・降参勝ち'});break;
       case '27.7':replace(4,0,'客席「今まで一度も休ませろなんて言わなかったぞ」「逃げるのかよ！」');a.push(input('用務員が青コーナーに戻った。梢だけで挑む。','ゴング'));break;
       case '28.12':a.unshift('継ぎ目から「澄子に声を掛ける」ことができる。');break;
       case '29.4':
@@ -505,7 +507,7 @@ const EpisodeScenes=(()=>{
           {label:'row'},input('半券　初日の最前列','三席を数える'),input('栞に答える','三人'),{label:'right'},null);
         a.push(input('階段の下','檻の錠を壊して栞を出す'));break;
       case '20.3':replace(8,0,['スピーカーの男','構うな！'],'振り上げた腕が、紬を乗せた荷台の手前で止まる。',
-        input('運搬機　解放レバー','たたかう'));break;
+        input('運搬機　解放レバー','レバーを引く'));break;
       case '20.11':replace(12,2,'水槽の生命維持灯は緑のままだ。',{ms:650,music:'quiet'});break;
       case '21.2':
         replace(3,7,input('４号棟２０１号室','扉越しに凪の声を確かめる'),['凪','ちゃんと鍵、掛けたよ。お父さん、ケーキ取ってくるって'],
@@ -521,8 +523,11 @@ const EpisodeScenes=(()=>{
       case '22.5':replace(0,1,['志津','私がいるって聞いて、無理して来るようなら、呼ばないでね'],input('しの','七時の待ち合わせを本人に伝える'));break;
       case '22.6':replace(4,1,'志津が携帯の電源を切る。自販機の下に宿の鍵を置いて角を曲がった。',
         input('七時　自販機の下の鍵','防犯映像で志津の行き先を調べる'),'七時前。志津が角を曲がったところで映像が途切れている。');break;
-      case '24.6':replace(4,5,input('長椅子の下','使者の包みを開ける'),'肖像と同じ剣だ。',['玲子','三十年前に王様に返したのに、持ってきちゃったの？'],
-        input('勇者の剣','玲子に渡す'),{ms:620,flash:true,sound:'metal'},input('兜が割れた','悠介の通常攻撃'),['魔物','リサ陛下、万歳！']);break;
+      case '24.6':
+        s.cue=null;
+        replace(2,1,'一撃を受けても、魔物の甲冑には傷ひとつ付かない。');
+        replace(4,5,input('長椅子の下','使者の包みを開ける'),'肖像と同じ剣だ。',['玲子','三十年前に王様に返したのに、持ってきちゃったの？'],
+        input('勇者の剣','玲子に渡す'),{ms:620,flash:true,sound:'metal'},{encounter:{id:'24.6',foes:[['knight','甲冑の魔物']]}},['魔物','リサ陛下、万歳！']);break;
       case '24.8':replace(0,5,input('薪割り台の横','戸を調べる'),input('鍵が掛かっている','玲子に話す'),['玲子','下がって'],
         input('戸の前','一歩退く'),{ms:550,sound:'heavy',flash:true},{ms:690,sound:'metal'});break;
       case '24.11':replace(1,3,['菓子職人','姫様のお誕生会の続きを、毎晩やらされてるんです'],

@@ -297,18 +297,16 @@ const Scenario = (()=>{
         start(key);if(!body||!label)fail('missing choice');
         emit('choice',{body,options:[flag?[label,'',flag]:[label]]});
       },
-      battle(key,{id,foe,enemy,hp=50,tell,defend,strike,weapon='bare',partner}){
-        start(key);visible(foe);
-        if(!id||!enemy||!tell||!defend||!strike||!Number.isFinite(hp)||hp<1)fail('incomplete battle');
-        const duel={task:'duel',id,foe,weapon,music:'battle',stats:{enemy,hp,max:hp,life:90,energy:0},tell,defend,strike};
-        if(partner){
-          visible(partner.foe);
-          if(foe===partner.foe)fail('duplicate foe');
-          const saved=cast[foe];
-          duel.partner={foe:partner.foe,enemy:partner.enemy,afterFirst:position(foe,partner.fallen)};
-          duel.cast=position(foe,saved);
+      battle(key,{id,foes}){
+        start(key);
+        if(!id||!foes?.length)fail('incomplete battle');
+        const fighters=['hero'];
+        for(const [sprite,name,actor] of foes){
+          visible(actor);
+          if(!sprite||!name||fighters.includes(actor))fail('invalid foe');
+          fighters.push(actor);
         }
-        emit('battle',duel);
+        emit('battle',{encounter:{id,foes:foes.map(([sprite,name])=>[sprite,name])},fighters});
       },
       shot(title,progress=1){
         const step=steps.at(-1);

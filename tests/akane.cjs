@@ -12,6 +12,7 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
   p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)});
   p.setDefaultTimeout(12000);
   try{
+    await p.addInitScript(require('./regular-battle.cjs'));
     await p.goto(url);
     const saved=()=>p.evaluate(()=>localStorage.getItem(saveKey));
     await p.waitForSelector('.ak-entry');
@@ -26,6 +27,7 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
         const key=k=>window.dispatchEvent(new KeyboardEvent('keydown',{key:k}));
         const used=new Set();
         for(let j=0;j<160;j++){
+          if(fight){result.push(playBattle());continue}
           if(!$('.ak-foot') || $('[data-cmd="next"]') || $('.ak-foot [data-cmd="start"]'))return {result,overflow};
           let msg=$('.ak-foot').innerText;
           if($('.ak-text') || $('.ak-actions'))result.push(msg);

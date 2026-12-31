@@ -155,7 +155,7 @@ function listen() {
       if (!e.repeat) StartMenu.key(k);
       return;
     }
-    if (k === 'n' && !e.repeat && !el('status').querySelector('form')) {
+    if (k === 'n' && !fight?.episode && !e.repeat && !el('status').querySelector('form')) {
       e.preventDefault();
       return StartMenu.show('confirm');
     }
@@ -242,13 +242,13 @@ function listen() {
     keys = {};
     MioField.blur();
     if (fight) Battle.blur();
-    if (!fight || fight.story) save();
+    if (!fight || fight.story || fight.episode) save();
   });
   document.addEventListener('visibilitychange', () => {
     if(document.hidden && fight) Battle.blur();
   });
   addEventListener('pagehide', () => {
-    if (!fight || fight.story) save();
+    if (!fight || fight.story || fight.episode) save();
   });
 }
 async function run() {

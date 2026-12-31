@@ -78,6 +78,7 @@ const StartMenu = (() => {
       if (StatusMenu.open()) StatusMenu.close();
       if (el('overlay').querySelector('.main-menu')) closePanel();
     }
+    if(resume&&!fight&&Akane.resumeBattle())return;
     const q = S.mio.run;
     if (q?.step === 'ring' && !q.talk.length && !Landline.ready) Landline.arm();
   }

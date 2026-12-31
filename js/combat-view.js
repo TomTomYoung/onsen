@@ -33,7 +33,15 @@ const BattleView = (() => {
     const b = bg.getContext('2d');
     b.imageSmoothingEnabled = false;
     function change() {
-      if (f.story) {
+      if(f.episode){
+        const {book,map,cam}=f.episode;
+        const [cx,cy,z]=cam;
+        b.save();
+        b.translate(480,228);b.scale(z,z);
+        b.translate(-clamp(cx,480/z,960-480/z),-clamp(cy,228/z,536-228/z));
+        (book===2?AkaneArt:EpisodeArt).battleBackground(b,map);
+        b.restore();
+      } else if (f.story) {
         const v = f.cam,
           map = MioField.combatBase();
         b.drawImage(map, v.x, v.y, 960 / v.sx, 414 / v.sy, 0, 0, 960, 414);
@@ -306,7 +314,7 @@ const BattleView = (() => {
       ellipse(p.x, p.y, 8, 5, '#fff39b44', ink);
     }
     const guest=(x,y,h)=>{
-      if(gallery||!IdleSprites.draw(c,art,1,ScenarioMotion.idleAt('mio',now),x,y,h*.92,true,true))
+      if(gallery||!IdleSprites.draw(c,art,1,ScenarioMotion.idleAt('mio',now),x,y,h*.92,true,false))
         BattleArt.actor(c,0,x,y,true,0,false,0,h);
     };
     MioArt.withIdle(gallery?null:now,()=>MioArt.paint(c, ({ person, disk, giant, local, oval, rect, fist, silver, line }) => {
@@ -340,7 +348,8 @@ const BattleView = (() => {
         if (isTarget(o)) ellipse(x,y,36,16,'#ffdf6a66','#fff191',4);
         ellipse(x, y, 26, 10, on ? '#87fff6bd' : '#17142b49', on ? tide : gold, 3);
         local(x, y, 1.5, () => {
-          if (o.type==='ridge')MountainArt.tool(c,o.tool,0,0,42);
+          if(o.id==='scene')EpisodeArt.battleProp(c,o.name);
+          else if (o.type==='ridge')MountainArt.tool(c,o.tool,0,0,42);
           else if (o.id === 'disk') disk(0, -6);
           else if (o.id === 'west') {
             rect(-6, -36, 4, 36, ink);
@@ -418,6 +427,12 @@ const BattleView = (() => {
           }
         }
       }
+      // Spectators have no unit slot, target, gauge, collision or guard stance.
+      for(const a of f.episode?.spectators||[]){
+        const idle=ScenarioMotion.idleAt(a.id,f.episode.idleMs+now);
+        IdleSprites.draw(c,art,a.row,idle,a.x,a.y,a.h,a.left,false,a.back);
+        block(a.x,a.y-a.h,a.h*.3,a.y+5);
+      }
       const list = f.units.concat(enemies.map(e=>({...e,enemy:true})))
         .map(u => ({ u, dy: u.slot === act?.slot ? act.dy * progress : 0 }))
         .sort((a, b) => {
@@ -446,7 +461,14 @@ const BattleView = (() => {
           // the existing attack path. Contact and special poses keep priority.
           const dash=!gallery&&moving&&progress>0&&progress<.98&&Math.hypot(act.dx,act.dy)>8;
           const step=dash?Math.hypot(act.dx,act.dy)*progress/13:0;
-          if(f.ridge){
+          if(f.episode){
+            const enemy=f.episode.enemies[-u.slot-1];
+            const row=enemy.row, height=enemy.height;
+            const idle=rest||ScenarioMotion.idleAt('foe'+u.slot,now);
+            if(!(dash&&GaitSprites.draw(c,art,row,step,x,y,height,faceLeft,true,rear))){
+              IdleSprites.draw(c,art,row,idle,x,y,height,faceLeft,true,rear);
+            }
+          }else if(f.ridge){
             const i=u.species;
             const height=MountainArt.width[i]*1.05;
             if(!(dash&&GaitSprites.draw(c,art,104+i,step,x,y,height,faceLeft,true,rear))&&
@@ -498,7 +520,7 @@ const BattleView = (() => {
             BattleArt.foe(c,key,x,y,cycle,moving?progress:0,wind,rest,faceLeft,dash?step:null,rear);
           }
           if(gallery)continue;
-          const top = f.ridge?MountainArt.width[u.species]+15:u.slot<-1 ? 108 : f.id === 'giant' ? 171 : f.story ? 115 : f.index === 3 ? 151 : 113;
+          const top = f.episode?f.episode.enemies[-u.slot-1].height+8:f.ridge?MountainArt.width[u.species]+15:u.slot<-1 ? 108 : f.id === 'giant' ? 171 : f.story ? 115 : f.index === 3 ? 151 : 113;
           block(x, y - top + 8, f.index===3 && u.slot===-1 ? 131 : f.id==='giant' ? 83 : 51, y + 11);
           if (f.escorts.length) {
             rect(x-32,y+6,64,6,ink);

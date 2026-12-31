@@ -62,14 +62,8 @@ for(const b of Object.values(books)){
    const labels=s.steps.map(x=>x.label).filter(Boolean);
    assert.equal(labels.length,new Set(labels).size,key(i));
    if(s.cue?.[0].startsWith('!')){
-     const duel=s.steps.find(x=>x.task==='duel');
-     if(duel){
-       assert.ok(s.steps.some(x=>x.attack&&!x.counter),key(i));
-       const run={ch:i,pos:0,flags:{}};
-       games.view(duel,run).act(0);
-       const reply=games.view(duel,run);
-       assert.ok(reply.attack&&reply.counter,key(i));
-     }else assert.ok(s.steps.some(x=>x.task==='trial'),key(i));
+     assert.ok(s.steps.some(x=>x.encounter||x.battleTrial),key(i));
+     assert.ok(!s.steps.some(x=>x.task==='duel'||x.stats),key(i));
      fights++;
    }
    for(const step of s.steps){

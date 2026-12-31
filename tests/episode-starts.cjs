@@ -10,7 +10,8 @@ const {pathToFileURL}=require('node:url');
    p.setDefaultTimeout(12000);
    const errors=[];
    p.on('pageerror',e=>{console.log(e.stack);errors.push(e.message)});
-   await p.goto(pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../index.html'))).href);
+   await p.addInitScript(require('./regular-battle.cjs'));
+    await p.goto(pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../index.html'))).href);
    await p.waitForSelector('.ak-entry');
    await p.evaluate(()=>document.querySelector('#q-begin').click());
    const times=[0,0,960,570,1200,840,930,660,420,870,690,990,990,900,630,780,1080,1020,540,390,600,810,810,1230,1110,1050,510,960,540,900,1200];
@@ -93,6 +94,8 @@ const {pathToFileURL}=require('node:url');
      const el=s=>document.querySelector('#akane '+s);
      const seen=[];
      for(let j=0;j<500;j++){
+       if(fight&&target==='battle')return fight.episode.id;
+       if(fight){playBattle();continue}
        const foot=el('.ak-foot');
        if(!foot){await new Promise(r=>setTimeout(r,12));continue}
        const ch=Number(el('.ak-head span').textContent.slice(0,2));
@@ -103,10 +106,15 @@ const {pathToFileURL}=require('node:url');
      throw Error('missing '+target+' '+seen.join(' ').slice(-180));
    },target);
    const choose=s=>p.locator('#akane .ak-foot').getByText(s,{exact:true}).click();
-   await keys(2,12);await through('貫通砲を充填');await choose('正面から攻撃');
-   await through('再装填');await choose('正面から攻撃');await through('第15場の初手へ');await choose('第15場の初手へ');
-   await through('鉄平のコア');
-   assert.equal(await p.evaluate(()=>!!S.akane.run.flags.redCore),false);
+   await p.evaluate(()=>{S.hp=1;Party.set([])});await keys(2,12);
+   assert.equal(await through('battle'),'2.fish');
+   await p.evaluate(()=>{
+     for(let n=0;n<1800&&!fight.result;n++)Battle.tick(100);
+     if(fight.result!=='lost')throw Error('Defeat did not use regular results '+JSON.stringify([fight.result,fight.time,fight.hp,fight.units.map(u=>u.name)]));
+     Battle.option(0);
+     if(fight.episode.id!=='2.fish'||!S.akane.run.flags.redCore||fight.units[0].hp!==maxHP())throw Error('Retry reset the story');
+     playBattle();
+   });
    await keys(19,3);const intro=await through('ひとりで帰ろう');
    assert.match(intro,/母の大庭律子/);assert.doesNotMatch(intro,/うちの娘/);
    await p.keyboard.press('a');

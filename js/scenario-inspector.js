@@ -181,15 +181,13 @@ const ScenarioInspector=(()=>{
       el.append(part);
     }
   }
-  // Each trace belongs to an isolated player, including the real battle AI
-  // solution and flag transitions. visit and shot have no frames of their own.
+  // The board previews the encounter, without simulating turns or granting rewards.
   function trace(scene,ch,reduced){
     const states=new Map();
     let before=null,flags={};
     ScenarioPlayer.rehearse(scene,ch,reduced,(raw,beat,run)=>{
-      if(!states.has(raw))states.set(raw,{before,flags,beat,rounds:[]});
+      if(!states.has(raw))states.set(raw,{before,flags,beat});
       const state=states.get(raw);
-      if(raw.task)state.rounds.push(beat);
       state.afterFlags={...run.flags};
       flags=state.afterFlags;
       if(beat)before=beat;
@@ -249,7 +247,7 @@ const ScenarioInspector=(()=>{
       open:()=>name(step.owner)+'が'+obj+'を開け、中身を取り出します。',
       choice:()=>'ボタンを押すまで進行を止めます。下の変化は決定後の状態です。',
       visit:()=>'本編ではここで操作をプレイヤーに返します。「到着先」で次の場面の配置を確認できます。',
-      battle:()=>'標準の操作例で戦闘を進めます。下の手順を選ぶと、その時点の相手とHPを確認できます。',
+      battle:()=>'現在の編成と装備で通常戦闘を開始します。勝利すると台本の続きに戻ります。',
       shot:()=>'直前の '+step.cue+' を '+Math.round(photo.progress*100)+'% の時点で想定図にします。ゲームの進行は変わりません。'
     };
     let description=intro[op]();
@@ -309,10 +307,7 @@ const ScenarioInspector=(()=>{
       if(old&&holder(old)!==holder(v))change(name(id),holder(old),holder(v));
     }
     if(op==='open'&&row.args[5]?.afterExit)description+=' '+name(row.args[5].afterExit)+'の退場が開封条件です。';
-    if(step.task){
-      change('敵',step.stats.enemy+(step.partner?'・'+step.partner.enemy:''),'撃退');
-      change('主人公 HP',step.stats.life,afterFlags.lastLife);
-    }
+    if(step.encounter)change('対戦相手','',step.encounter.foes.map(f=>f[1]).join('・'));
     for(const [id,value] of Object.entries(afterFlags)){
       if(id!=='lastLife'&&flags[id]!==value)change(id,flags[id]??'未設定',value);
     }
@@ -399,7 +394,6 @@ const ScenarioInspector=(()=>{
               <button id="si-test">試す</button>
             </div>
             <div id="si-picks" aria-label="動作を選ぶ"></div>
-            <div id="si-rounds" aria-label="標準の戦闘手順"></div>
           </div>
           <div class="si-detail">
             <section id="si-bubbles" aria-label="感情の吹き出し">
@@ -656,23 +650,14 @@ const ScenarioInspector=(()=>{
         }
         $('diff').append(line);
       }
-      $('rounds').replaceChildren();
-      r.rounds.forEach((turn,n)=>{
-        const button=document.createElement('button');
-        button.textContent=(n+1)+'　'+turn.step.options[turn.step.solution??0][0];
-        button.onclick=()=>{
-          stop();render(turn,1,'操作前　'+(n+1)+' / '+r.rounds.length);
-        };
-        $('rounds').append(button);
-      });
       $('motion').hidden=!ms;
       for(const button of $('moods').children)
         button.setAttribute('aria-pressed',String(step.emotion?.kind===button.dataset.mood));
       $('phase').hidden=!step.emotion&&!step.gesture&&!step.reaction?.clip&&!step.action?.steps&&op!=='strike';
       for(const b of $('picks').children)b.setAttribute('aria-pressed',String(b.dataset.cue===step.cue&&Number(b.dataset.chapter)===r.ch));
       $('time').disabled=$('play').disabled=!ms;
-      $('duration').textContent=ms?'':step.task?'標準の戦闘手順':step.visit?'フィールド移動':step.options?'決定待ち':'台詞送り';
-      $('after').textContent=step.visit?'到着先':r.photo?'指定時点':step.task?'戦闘後':step.options?'決定後':'実行後';
+      $('duration').textContent=ms?'':step.encounter?'通常戦闘':step.visit?'フィールド移動':step.options?'決定待ち':'台詞送り';
+      $('after').textContent=step.visit?'到着先':r.photo?'指定時点':step.encounter?'開戦時':step.options?'決定後':'実行後';
       $('before').textContent=r.photo?(ms?'開始時':'直前の場面'):'実行前';
       if(animate&&ms&&!r.photo&&!reduced){scrub(0);play()}
       else scrub(stamp());

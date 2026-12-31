@@ -247,15 +247,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
     }
     return out;
   }
-  // The battle and the storyboard share the same whole-body drawings and
-  // contact frames. Approach and return stay local to this story shot.
-  function counterattack(step,cast,p){
-    const {hero}=cast,enemy=cast[step.foe],a=step.reply;
-    const strike=ScenarioMotion.strike(0,hero,enemy,p,a.contact,a.pose);
-    if(reduced.matches){strike.x=hero.x;strike.y=hero.y}
-    ScenarioGait.attack(g,assets.attacks,strike,a.weapon);
-    if(strike.impact>0)spark(enemy.x-strike.sign*Math.abs(enemy.h)*.16,enemy.y-Math.abs(enemy.h)*.5,45*strike.impact);
-  }
+  function battleBackground(ctx,map){g=ctx;backdrop(map)}
   function soloAction(frame,prev,step,id,k,p,idle){
     const t=reduced.matches?1:p,pose=frame.cast[id],old=prev.cast[id];
     const picture=(row,col)=>ScenarioGait.meeting(g,assets.storyMeet,row,col,pose.x,pose.y,Math.abs(pose.h));
@@ -300,14 +292,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
       const flip=walking&&at.dx&&['hero','akane'].includes(k)?at.dx<0:h<0;
       layers.push({depth:(directory[k]||extra!==undefined)&&k!=='crest'?y:600,paint(){
         g.save();g.globalAlpha=at.alpha;
-        const target=step.foe===id;
-        const struck=target&&step.reply&&p>=step.reply.contact&&p<1;
-        const pose=target&&['grunt','rush'].includes(k)?
-          (struck?'recoil':step.counter&&p<1?'punch':k):k;
-        if(!reduced.matches){
-          if(step.counter&&target)g.translate(-Math.max(18,x-frame.cast.hero.x-146)*intensity,0);
-          if(struck)g.translate(28*intensity,0);
-        }
+        const pose=k;
         if(strike&&id===step.action.target)g.translate(strike.sign*strike.impact*14,0);
         const slot=ScenarioMotion.castIndex(k==='mugi'?'child':k);
         if(strike&&id===step.action.id){
@@ -327,7 +312,8 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
           }
         }
         const gait=at.gait||(!a&&at.stride?.gait);
-        const battle=frame.music==='battle'||step.op==='strike'||step.op==='battle'||!!step.reply;
+        const battle=!!step.fighters?.includes(id)||
+          (step.op==='strike'&&[step.action.id,step.action.target].includes(id));
         if(gait){ScenarioGait.draw(g,assets,gait,ScenarioMotion.idleAt(id,idleMs),battle);g.restore();return}
         if(!a&&ScenarioGait.transit(g,assets,row,at.stride)){
           g.restore();return;
@@ -338,8 +324,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
         const clip=gesture&&(!live||(p<1&&gesture.kind!=='idle'))?
           gesture:line?.id===id&&p<1?line.clip:null;
         const acting=clip||a||at.stride||walking||((!live||p<1)&&step.action?.id===id)||
-          (strike&&id===step.action.target)||(p<1&&id==='hero'&&step.reply)||
-          (p<1&&target&&(step.reply||step.counter));
+          (strike&&id===step.action.target);
         const idle=acting||reduced.matches||['down','fallen','bike','van','crest'].includes(k)?
           null:ScenarioMotion.idleAt(id,idleMs);
         const posture=step.posture?.id===id?step.posture.kind:at.unit.posture;
@@ -354,7 +339,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
             Math.abs(h),false,battle,true)){
           g.restore();return;
         }
-        if(extra!==undefined&&!a&&pose===k&&!(p<1&&target&&(step.reply||step.counter))){
+        if(extra!==undefined&&!a&&pose===k){
           const nativeRight=['dad','boy','mother','man','fishSeller','flee','tRun','kRun','run','rose','beetle'].includes(k);
           const left=at.unit.dir?at.unit.dir==='left':nativeRight?flip:!flip;
           ScenarioGait.support(g,assets,extra,{x,y,h,left,
@@ -377,12 +362,12 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
           ScenarioGait.lead(g,assets,at.unit,actor,cel,rest,battle);
           g.restore();return;
         }
-        if(!a&&!at.stride&&!clip&&!at.unit.stance&&!step.reply&&!step.counter&&
+        if(!a&&!at.stride&&!clip&&!at.unit.stance&&
           row<142&&(step.action?.id===id||idle||!directory[k])&&IdleSprites.draw(g,assets,row,idle||{phase:0,fightPhase:0},
           x,y,Math.abs(h),ScenarioMotion.facing(at.unit)==='left',battle,at.unit.dir==='up')){
           g.restore();return;
         }
-        if(!a&&!at.stride&&!(id==='hero'&&step.reply)&&step.op&&
+        if(!a&&!at.stride&&step.op&&
           ScenarioGait.paintWalk(g,assets.storyWalk,k,ScenarioMotion.facing(at.unit),{x,y,h:Math.abs(h)},null,false)){
           g.restore();return;
         }
@@ -390,8 +375,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
           ScenarioGait.cast(g,assets.people,slot,x,y,Math.abs(h),at.stride||{dir:ScenarioMotion.facing(at.unit),idle});
           g.restore();return;
         }
-        if(p<1&&id==='hero'&&step.reply)counterattack(step,frame.cast,p);
-        else if(directory[k])sprite(pose,x,y,Math.abs(h),flip,!a&&k!=='kick'&&k!=='yKick'&&k!=='crest',a,at.stride?Math.floor(at.stride.n*2+.5)%4:0,idle);
+        if(directory[k])sprite(pose,x,y,Math.abs(h),flip,!a&&k!=='kick'&&k!=='yKick'&&k!=='crest',a,at.stride?Math.floor(at.stride.n*2+.5)%4:0,idle);
         else prop(k,x,y,h,a,time,idle);
         g.restore();
       }});
@@ -419,12 +403,6 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
     if(frame.map==='C3'){
       scan(0,0,960,456);
       label('●  内声　入',102,413,'#ffb3ca');
-    }
-    if(step.stats){
-      const {life,enemy,hp,max}=step.stats;
-      label(Commands.heroName()+'　HP '+life+' / 90',210,97);
-      label(enemy+'　HP '+hp+' / '+max,frame.map==='landing'?512:738,97);
-      if(step.partner)label(step.partner.enemy+'　HP '+step.partner.hp+' / '+max,738,136);
     }
     if(step.map||fx==='flash'||fx==='fade'){
       g.save();g.globalAlpha=step.map?1-u:fx==='flash'?(reduced.matches?.18:.78)*intensity:u;
@@ -526,5 +504,5 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
     });
     ctx.restore();
   }
-  return {resources,frame,load,pose,draw,battlePose,compareIdle,compareGait,comparePoses};
+  return {battleBackground,resources,frame,load,pose,draw,battlePose,compareIdle,compareGait,comparePoses};
 })();

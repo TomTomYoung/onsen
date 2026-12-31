@@ -27,6 +27,7 @@ function sequence(s,ch){
    run=structuredClone(run);
    for(let i=0;i<180&&!run.pos&&!run.leave;i++){
      const v=g.view(s,run),j=v.solution??0;
+     if(v.encounter){if(first)path.push('通常戦闘　'+v.encounter.foes.map(f=>f[1]).join('・'));v.onVictory();continue}
      const names=v.options.map(o=>o[0]);assert.ok(names[j],s.task);
      names.forEach(x=>labels.add(x));
      if(first)path.push(names[j]);
@@ -85,6 +86,7 @@ for(const [k,chapters] of Object.entries(books)){
       continue;
     }
     if(s.film)rows.push('**映像**　左右で送り、車が来る前にＡで止める。');
+    if(s.encounter)rows.push('**通常戦闘**　'+s.encounter.foes.map(f=>f[1]).join('・'));
     if(s.duel&&s.duel!=='giant')rows.push('**戦闘**　'+boss[s.duel]);
     if(s.task){
        const info=sequence(s,ch);

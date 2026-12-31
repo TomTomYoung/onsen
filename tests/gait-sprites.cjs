@@ -97,7 +97,7 @@ const origin='http://localhost:8173';
         }
         check(watching.length===11&&watching.every((a,i)=>a[1]===row&&!!a[3]===(i<10))&&
           watching.map(a=>a[0]).join()==='idle,idle,idle,walk,idle,idle,idle,run,idle,idle,idle'&&
-          watching[9][4]&&watching[1][2]===watching[5][2],
+          !watching[9][4]&&!watching[10][4]&&watching[1][2]===watching[5][2],
           'north '+rig+' '+JSON.stringify(watching));
       }
       IdleSprites.draw=idleDraw;GaitSprites.draw=moveDraw;

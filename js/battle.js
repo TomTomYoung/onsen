@@ -121,7 +121,7 @@ const Battle = (() => {
   function mode() {
     auto = !auto;
     try {
-      if (!EventPlay.current) localStorage.setItem(pref, auto ? 'auto' : 'manual');
+      if (!EventPlay.current && !fight?.episode?.preview) localStorage.setItem(pref, auto ? 'auto' : 'manual');
     } catch {}
     if (fight) {
       // A mode change is explicit. Keep an order the player has already given.
@@ -136,15 +136,15 @@ const Battle = (() => {
   function object(id, type, name, label, x, y, range = 77) {
     return { id, type, name, label, x, y, range, spent: false };
   }
-  function town(index, practice = false, demo=null) {
+  function town(index, practice = false, demo=null, episode=null) {
     if (fight) return;
-    if (!practice) {
+    if (!practice && !episode) {
       save();
       closePanel();
     }
-    const f = foes[index],
+    const f = episode?.enemies[0] ?? foes[index],
       boss = index === 3,
-      members = demo ? (demo.id>=0?[demo.id]:[]) : practice && !Party.ids().length ? [0, 1, 2] : Party.ids(),
+      members = demo ? (demo.id>=0?[demo.id]:[]) : practice && !Party.ids().length ? [0, 1, 2] : Party.ids().filter(id=>!episode?.excluded.includes(id)),
       fullSize = demo ? demo.id===-2 : members.length < Party.size && (practice || Mio.fullSize());
     const enemy = { x: boss ? 480 : 685, y: boss ? 238 : 246 };
     const team = [
@@ -168,7 +168,7 @@ const Battle = (() => {
     // Chiyo looks like Emi after the bite. She uses the same equipment,
     // takes only an empty seat and never awards a second set of XP or bonds.
     const chiyo=S.episodes?.[10];
-    if (!practice && chiyo?.chiyo && !chiyo.rest && team.length<=Party.size) {
+    if (!practice && !episode?.excluded.includes(9) && chiyo?.chiyo && !chiyo.rest && team.length<=Party.size) {
       const pos=positions.filter(([x,y])=>!team.some(u=>u.x===x&&u.y===y))[0];
       if(pos)team.push(human('guest',9,'千代',...pos,.28));
     }
@@ -179,6 +179,20 @@ const Battle = (() => {
       for(const u of team)u.fill=0;
       Object.assign(star,{trialWeapon:demo.weapon,fill:1,target:'enemy',x:WeaponRules.of(demo.weapon).flight?185:345,y:238});
       if(star!==team[0])Object.assign(team[0],{x:126,y:375});
+    }
+    if(episode){
+      if(episode.form)team[0].form=episode.form;
+      if(episode.solo!=null){
+        const id=episode.solo;
+        team.splice(0,team.length,human('friend',id,residents[id].first,305,254,.71));
+      }
+      // Use the same roster, equipment, commands, collision and action clock as town.
+      const escorts=episode.enemies.slice(1).map((unit,i)=>({...unit,max:unit.hp,
+        x:i?760:563,y:i?168:329}));
+      const props=episode.objective?[object('scene','stun',episode.objective,episode.objective,438,340)]:[];
+      begin({episode,story:false,fullSize:episode.solo==null&&fullSize,id:f.key,name:f.name,hp:f.hp,damage:f.damage,move:f.move,
+        enemy,escorts,units:team,props,drink:S.drinks,shoulder:episode.solo==null&&!Mio.fullSize()&&S.mio.joined});
+      return;
     }
     const props = [
       object(
@@ -217,6 +231,12 @@ const Battle = (() => {
       drink: practice ? 4 : S.drinks,
       shoulder: !practice && !Mio.fullSize() && S.mio.joined,
     });
+  }
+  function episode(spec,restored){
+    if(fight)throw Error('A battle is already active');
+    if(restored?.format===1&&restored.episode?.id===spec.id)return begin(restored,true);
+    spec.auto=auto;
+    town(null,false,null,spec);
   }
   function practice(demo=WeaponCatalog.request()) {
     if(fight)return;
@@ -324,7 +344,7 @@ const Battle = (() => {
         u.ms = Weapons.interval(Weapons.baseTime(u.id,d.story),Weapons.get(u));
       }
       u.dealt ??= 0;
-      if (!u.slot) u.name = Commands.heroName();
+      if (!u.slot && u.role==='hero') u.name = Commands.heroName();
       u.evasion ??= 0;
       u.preview ??= 'act';
       if (u.queue) u.queue.bank ??= Commands.bank(u);
@@ -351,6 +371,7 @@ const Battle = (() => {
     fight = d;
     lock = true;
     if (d.story) S.mio.run.duel = d;
+    if (d.episode) Akane.attachBattle(d);
     grid = null;
     if (!resume) {
       const occupied = [];
@@ -391,7 +412,7 @@ const Battle = (() => {
     Music.combat();
     if (!resume) BattleSound.enemy(d, -1, 'cry');
     render();
-    if (d.story) save();
+    if (d.story || d.episode) save();
   }
   function world(p) {
     const v = fight.cam;
@@ -761,7 +782,7 @@ const Battle = (() => {
     const base = Commands.power(u);
     let hit = 0;
     say(u.name + '　' + r.label, 1400);
-    if (main) u.form = {claw:'yCrab',cannon:'yFish'}[id] || null;
+    if (main) u.form = {claw:'yCrab',cannon:'yFish'}[id] || f.episode?.form || null;
     if (id==='claw' || id==='cannon' || id==='tsubame') {
       hit = id==='claw' ? base+6 : id==='cannon' ? base+12 : base*2+4;
     } else if (target?.type) applyObject(target,u);
@@ -865,8 +886,8 @@ const Battle = (() => {
       f.pin = c.cover && r.source==='input';
       assign();
     }
-    if (f.story) {
-      S.drinks = f.drink;
+    if (f.story || f.episode) {
+      if(f.story)S.drinks = f.drink;
       save();
     }
   }
@@ -1021,7 +1042,7 @@ const Battle = (() => {
       say(u.name + '　反撃！', 1400);
       lunge(u.slot, a.slot, 16, true, true);
     }
-    if (f.story) save();
+    if (f.story || f.episode) save();
   }
   function hurt(u, amount, heavy, smash) {
     const f = fight;
@@ -1138,7 +1159,7 @@ const Battle = (() => {
     }
     enemy();
     if (fight !== f || dialog) return;
-    if (f.story && f.time - lastSave > 840) {
+    if ((f.story || f.episode) && f.time - lastSave > 840) {
       lastSave = f.time;
       save();
     }
@@ -1157,6 +1178,7 @@ const Battle = (() => {
     const reward = d.practice ? '模擬戦のため本編への影響はありません。'
       : result === 'lost' ? '倒れてしまった。再挑戦すると体力が回復する。'
       : result === 'fled' ? '戦闘から離脱した。報酬はありません。'
+      : d.episode ? (d.episode.summary || (d.escorts.length?'敵を全員退けた。':d.name+'を退けた。'))
       : d.id === 'tanuki' ? '桜色の手ぬぐいを取り戻した。'
       : d.id === 'giant' ? '巨人の動きが止まった。'
       : d.id === 'invader' ? '男の子を襲った宇宙人を倒した。'
@@ -1167,16 +1189,21 @@ const Battle = (() => {
     modal({
       kind: 'done', report: reportCard(d, result, reward), title: result, sub: '',
       rows: d.practice ? [['again', 'もう一度'], ['exit', d.demo?'図鑑に戻る':'本編に戻る']]
+        : d.episode && !won ? [['finish','再挑戦'],['suspend',d.episode.preview?'場面一覧へ':'中断する']]
         : [['finish', result === 'lost' ? '再挑戦へ　A' : result === 'fled' && EventPlay.duel ? '場面一覧へ　A' : 'つづける　A']],
     });
   }
   function end(result) {
     const d = fight;
     if (!d) return;
-    if (result !== 'exit' && (d.practice || d.story || EventPlay.duel)) {
+    if (result !== 'exit' && (d.practice || d.story || d.episode || EventPlay.duel)) {
       if (d.result) return;
       d.result = result;
-      if (d.story) save();
+      if(d.episode && result==='won'){
+        const ids=d.units.filter(u=>u.role!=='guest').map(u=>u.id);
+        d.growth=d.episode.preview?[]:Growth.plan(ids,Growth.reward(d));
+      }
+      if (d.story || d.episode) save();
       return showResult(d);
     }
     leave(result);
@@ -1197,6 +1224,10 @@ const Battle = (() => {
       Music.field();
       lock = MioField.active();
       return;
+    }
+    if(d.episode){
+      if(d.episode.preview)auto=d.episode.auto;
+      return Akane.finishBattle(d,result);
     }
     if (EventPlay.duel) return EventPlay.send(result==='won'?'won':result==='lost'?'retry':'back');
     const hero = d.units[0];
@@ -1238,13 +1269,14 @@ const Battle = (() => {
     render();
   }
   function canFlee() {
-    return !fight.story || Mountain.has(S.mio.run.map);
+    return !fight.episode && (!fight.story || Mountain.has(S.mio.run.map));
   }
   function pause() {
     const rows = [
       ['resume', '戦いに戻る'],
       ['mode', '仲間　' + modeName() + '　切替'],
     ];
+    if(fight.episode)rows.push(['suspend',fight.episode.preview?'場面一覧へ':'中断する']);
     if (fight.practice) rows.push(['again', '最初から練習'], ['exit', fight.demo?'図鑑に戻る':'本編に戻る']);
     else if (canFlee() && !fight.action) rows.push(['flee', 'にげる']);
     modal({
@@ -1258,6 +1290,7 @@ const Battle = (() => {
     const row = dialog?.rows[i];
     if (!row || row[3]) return;
     const k = row[0];
+    if (k === 'suspend') return leave('suspend');
     if (k === 'finish') return leave(fight.result);
     if (k === 'mode') { mode(); return pause(); }
     modal();
@@ -1370,7 +1403,7 @@ const Battle = (() => {
     held = {};
     Music.result(false);
   }
-  return { reset, story, town, practice, enemies, modeName, mode, tick, key, point, option, input, blur,
+  return { reset, story, town, episode, practice, enemies, modeName, mode, tick, key, point, option, input, blur,
     reslot, refresh:render, release:()=>{held={};} };
 })();
 function reportCard(d, result, reward) {

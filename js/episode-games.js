@@ -262,31 +262,6 @@ const EpisodeGames=(()=>{
         }
         break;
       }
-      case 'ringMatch':{
-        const a=t.a??2,b=t.b??2,throwing=!!t.throwing;
-        v.move=[['F',p===1?509:p===2?408:337,379,p===2?'F^':'F',105],
-          ['wres',p===1?449:p===2?470:604,384,p===1?'wres^':'wres',158]];
-        const bars=n=>'◆'.repeat(n)+'◇'.repeat(2-n);
-        ask(t.note||'耕は打撃を返す構えだ。','梢　'+bars(a),'耕　'+bars(b));
-        if(p===0){
-          v.detail=throwing?'耕は腰を落として投げを待っている':'耕が両腕を上げて打撃を待っている';
-          ['投げ','打撃'].forEach((s,i)=>opt(s,()=>{
-            t.throwing=!throwing;
-            if(i===Number(throwing)){phase(1);t.note='耕の背中がついた。今だ！'}
-            else {phase(2);t.note='返された！　梢の両肩がマットにつく。ワン、ツー……'}
-          },i===Number(throwing)));
-        }else if(p===1){
-          opt('押さえ込む',()=>{
-            if(!b){f.pin=true;done()}
-            else {t.b=b-1;phase(0);t.note='ワン、ツー……耕が肩を上げた！'}
-          });
-          opt('離れる',()=>phase(0));
-        }else if(p===2){
-          if(a)opt('肩を上げる',()=>{t.a=a-1;phase(0);t.note='カウントが止まった！'});
-          opt('耐える',()=>{phase(3);t.note='スリー！　梢の両肩がついた。'});
-        }else opt('試合をやり直す',()=>{run.task={phase:0}});
-        break;
-      }
       case 'sumo':
         v.move=[['H',p===1?668:762,p===1?302:397]];
         ask(t.note||'重吉が軍配を返した。',p?'畳と俵の継ぎ目':'俵の外','取り直し　'+(t.resets||0));
@@ -348,72 +323,9 @@ const EpisodeGames=(()=>{
         }
         break;
       }
-      case 'duel':{
-        const {id,stats,defend,strike,tell}=step;
-        // A double encounter is one saved battle. Defeating A changes the
-        // active opponent without resetting the player's damage or controls.
-        const second=step.partner&&t.phase===1;
-        if(step.partner){
-          v.partner={...step.partner,hp:second?t.hp:stats.max};
-          if(second){
-            v.foe=step.partner.foe;
-            v.cast=step.partner.afterFirst;
-            v.effectMs=310;
-          }
-        }
-        const hp=t.hp??stats.hp,life=t.life??(id==='30.31'?f.duelLife??90:90),energy=t.energy||0;
-        v.stats={...stats,hp:second?0:hp,life,energy};
-        const first=id==='30.30',floor=first?50:0;
-        const large=id==='9.2'&&f.army==='源';
-        const combo=id==='21.3'&&!t.stopped;
-        const loss=combo?55:large?18:34;
-        const power=energy?(['30.6','19.2','24.13'].includes(id)?100:50):20;
-        if(t.anim){
-          v.attack=true;v.counter=t.anim!=='hit';v.impact=v.counter?'lead':step.foe;
-          v.ranged=v.counter&&step.ranged;
-        }
-        const damage=(amount,cost,charge,msg)=>{
-          t.anim=cost?'hurt':charge?'guard':'hit';
-          t.hp=Math.max(floor,hp-amount);
-          t.life=Math.max(0,life-cost);
-          t.energy=charge;
-          t.note=msg;
-          if(!t.hp&&step.partner&&!second){
-            t.phase=1;t.hp=stats.max;t.note=step.partner.enemy+'が続けて殴りかかってきた！';
-            delete t.anim;
-            return;
-          }
-          if(t.hp<=floor){if(first)f.duelLife=t.life;f.lastLife=t.life;done()}
-        };
-        if(!life){
-          ask('倒れた。戦闘開始時点からやり直す。');
-          opt('構え直す',()=>{if(id==='30.31'){delete f.duelLife;go(30)}else run.task={phase:0}});
-          break;
-        }
-        ask(t.note||tell);
-        if(!energy&&t.note)v.detail=tell;
-        if(energy){
-          opt(strike,()=>damage(power,0,0,strike+'！　敵に '+power+' のダメージ。'));
-          if(id==='30.31')opt('攻撃を続ける',()=>damage(Math.max(0,hp-1),0,0,'ヨシオが踏みとどまった！'));
-          if(life<90)opt('立て直す',()=>{t.life=Math.min(90,life+35);t.energy=0;t.note='体勢を戻した。'});
-        }else{
-          const guard=()=>{
-            if(combo){t.stopped=true;f.wolf='gong'}
-            damage(0,0,1,'攻撃を止めた。今なら動ける！');
-          };
-          opt(combo?'ゴングを外す':id==='21.3'?'拳をかわす':defend,guard);
-          if(combo)opt('小狼を先に倒す',()=>{
-            f.wolf='pup';t.stopped=true;damage(0,10,1,'セコンドを倒した。追加攻撃が止まる！');
-          });
-          opt('正面から攻める',()=>{
-            const block=id.startsWith('30.');
-            damage(block?0:Math.min(20,hp-floor-1),loss,0,(combo?'ゴングが鳴った。追加の一撃！　':'被弾！　')+'HP −'+loss);
-          });
-        }
-        break;
-      }
       default:throw Error('Unknown story action '+step.task);
     }
+    if(v.encounter)return {encounter:v.encounter,onVictory:v.onVictory,options:[]};
     v.act=i=>{answer[i]();v.afterAction?.()};
     return v;
   }

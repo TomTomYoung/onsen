@@ -2,25 +2,12 @@
 // Action points use map coordinates. Destinations in the books are numbered
 // like the manuscripts (1-based), local labels never leave the current scene.
 const EpisodeDirector=(()=>{
+  // The first actor also identifies the sprite to lay down after victory.
   const battles={
-    '3.1':['teen','直美の前に入る','道を空ける'],
-    '3.7':['zom','登と引き離す','腕を押さえる'],
-    '3.12':['zom','背中を預ける','鉄扉まで押し返す'],
-    '3.17':['suit','背後を守る','腕を取る'],
-    '3.22':['suit','棺の陰へ','懐に飛び込む'],
-    '6.8':['teen','悠太をかばう','吉乃と挟む'],
-    '8.3':['kappa','水を受け流す','船着き場を抜ける'],
-    '8.10':['kappa','水の腕を切る','長を打つ'],
-    '9.2':['teddy','投げた玩具を防ぐ','玩具を倒す'],
-    '10.10':['B_2','笑美をかばう','千代を押し返す'],
-    '16.5':['q9','ぼうぎょ','蛇の口を打つ'],
-    '19.2':['demon','悪魔の口を塞ぐ','栞の封印'],
-    '21.3':['wolf','ゴングを外す','踏み込んで打つ','o14'],
-    '24.13':['school','リサの剣を受ける','剣を弾く'],
-    '30.6':['q4_2','伏せる','ヨシオと打つ'],
-    '30.21':['yaku','出口を守る','二人を離す'],
-    '30.30':['sword','伏せる','空振りに反撃'],
-    '30.31':['sword','防御','刀を落とす']
+    '3.1':['teen'],'3.7':['zom'],'3.12':['zom','zom'],'3.17':['suit'],'3.22':['suit'],
+    '6.8':['teen'],'8.3':['kappa','kappa'],'8.10':['kappa'],'9.2':['teddy'],
+    '10.10':['B_2'],'16.5':['q9'],'19.2':['demon'],'21.3':['wolf','wolf'],
+    '24.13':['school'],'30.6':['q4_2'],'30.21':['yaku','yaku'],'30.30':['sword'],'30.31':['sword']
   };
   // The player is asked to inspect a small clue in these shots.
   const closeups={
@@ -57,18 +44,32 @@ const EpisodeDirector=(()=>{
   // compilation so old saves keep their place without scheduling empty waits.
   const retired=new WeakMap();
   function resumeV5(scene,state){
-    const pos=state.pos-retired.get(scene).filter(i=>i<state.pos).length;
+    const pos=state.pos-retired.get(scene).removed.filter(i=>i<state.pos).length;
     // A save at an inspection prompt already has its authored close-up.
     const detail=scene.steps[pos-1]?.zoom;
     const cam=detail&&state.frame?.cam?.[2]===detail?state.frame.cam:EpisodeStage.wide;
     return {...state,version:6,pos,frame:{...state.frame,cam}};
   }
+  function resumeV6(scene,state){
+    const pos=state.pos-retired.get(scene).dropped.filter(i=>i<state.pos).length;
+    const run={...state,pos,version:7};
+    const step=scene.steps[pos];
+    if(step?.encounter||step?.battleTrial)delete run.task;
+    return run;
+  }
   function compile(book,shot,i){
     const id=book.k+'.'+(i+1),date=shot.date;
     shot=EpisodeScenes.amend(id,shot);
-    const steps=[],add=(...args)=>steps.push(...args);
-    const removed=[];
-    const skipCamera=()=>removed.push(steps.length+removed.length);
+    const steps=[],removed=[],dropped=[];
+    const skipCamera=()=>removed.push(steps.length+dropped.length+removed.length);
+    const skipStep=()=>dropped.push(steps.length+dropped.length);
+    function add(...args){
+      for(const s of args){
+        if(s.task==='trial')steps.push(EpisodeTrials.compile(id,s));
+        else if(s.task==='ringMatch')steps.push({encounter:{id,foes:[['wres','耕']],solo:26,flags:{pin:true}}});
+        else steps.push(s);
+      }
+    }
     const exists=key=>shot.actors.split(' ').some(x=>x.split(',')[0].replace(/[-!?*^+]/g,'')===key.split('_')[0]);
     const detail=closeups[id];
     let music=date||/過去|昔|朝日|夜明け|回想|翌日|霊|病室|告白|母と娘|夕|取調|庭|写真|自宅|再会|明け方|葬|空席/.test(shot.loc+shot.map)||i>=book.shots.length-3?'quiet':'town';
@@ -116,21 +117,20 @@ const EpisodeDirector=(()=>{
       add({to:'ask'},{label:'yes'});
     }
     function fight(){
-      const [foe,defend,strike,part]=battles[id];
       const [enemy,move]=shot.cue[0].slice(1).split('/');
-      const ranged=/発砲|水しぶき|腕|吐|演奏|社員|影|遠|鐘|水で|送信|巨大/.test(move);
-      const last=id==='30.31',first=id==='30.30',hp=last?50:100;
-      const stats={enemy,hp,max:100,life:90,energy:0};
-      const action={foe,music:'battle'};
-      beat('wide',620,{...action,stats,sound:'sweep'});
-      const tell=first||last||id==='30.6'?'ヨシオは　おおきく　ふりかぶった！':enemy+'　／　'+move;
-      add({task:'duel',id,...action,stats,defend,strike,tell,ranged,part});
-      const defeated=!first&&!['9.10','21.9','24.13','30.31'].includes(id);
-      add({label:'hit'},{...action,ms:650,attack:true,impact:part||foe,sound:'heavy',flash:true});
-      beat('wide',590,{...action,stats:{...stats,hp:first?50:0},takeDown:defeated,
-        move:part&&exists(part)&&!['o15','speaker'].includes(part)?[[part,null]]:undefined});
-      beat('wide',550,{music});
-      if(!first)choice('戦闘結果　'+enemy+'　HP 0 ／ 100',[['リザルトを閉じる']]);
+      const sprites=battles[id],foe=sprites[0];
+      const foes=sprites.map((key,i)=>[
+        key==='B_2'?'w10':key.split('_')[0],
+        id==='21.3'?(i?'小狼':enemy):enemy+(sprites.length>1?'ＡＢ'[i]:''),
+        sprites.length>1?36:id==='30.30'||id==='30.31'?50:60,7,move
+      ]);
+      skipStep();
+      add({encounter:{id,foes,excluded:id==='10.10'?[9]:[],objective:id==='21.3'?'ゴング':undefined}});
+      skipStep();skipStep();
+      beat('wide',590,{foe,music,takeDown:!['24.13','30.30','30.31'].includes(id),
+        move:id==='21.3'?[['o14',null]]:undefined});
+      skipStep();
+      if(id!=='30.30')skipStep();
     }
     function cue(){
       if(date){
@@ -140,20 +140,16 @@ const EpisodeDirector=(()=>{
         say('',yes);add({to:'end'},{label:'friends'});skipCamera();say('',no);add({label:'end'});return;
       }
       if(shot.game){
-        add({task:shot.game,trial:shot.trial,...(id==='27.8'||id==='6.6'||shot.trial&&!['studio','negative','breaker','count','ticket','escort'].includes(shot.trial)?{music:'battle'}:{})});
-        const outcome={
-          rearGuard:'負傷者一人と二人を救出',chairman:'拘束を解除　登の正面が開いた',rewind:'携帯送信機を破壊し、恭平を確保',bust:'大黒万作を撃破',
-          captain:'隊長の機体を撃破　保護 43 / 43',lion:'青い石を奪還',curtain:'封印成功　律子 HP 1',
-          carry:'運搬機二台を停止',sea:'海伯爵を撃破　真珠を入手',orchestra:'指揮者を撃破　楽譜を入手',
-          lantern:'夜叉丸を撃破',mirrors:'右近を撃破',trap:'槍蔵を撃破',drum:'大膳を撃破',chief:'剛を撃破',
-          bikes:'予選　１勝',counterkick:'予選　２勝',qualifier:'予選　３勝'
-        }[shot.trial];
-        if(outcome)choice('戦闘結果　'+outcome,[['リザルトを閉じる']]);
+        add({task:shot.game,trial:shot.trial});
+        // v6 displayed a second, scripted result at these indexes.
+        if(['rearGuard','chairman','rewind','bust','captain','lion','curtain','carry','sea','orchestra',
+          'lantern','mirrors','trap','drum','chief','bikes','counterkick','qualifier'].includes(shot.trial))skipStep();
         if(id==='17.10')for(let j=1;j<=3;j++)beat('wide',340,{sound:'wood',caption:'拍手　'+j});
         else beat('wide',460,{sound:['4.15','25.9'].includes(id)?'snap':'bell',flash:id==='4.15'});
         return;
       }
       if(battles[id])return fight();
+      if(id==='24.6'){skipCamera();skipStep();beat('wide',460,{music});return}
       if(id==='30.14'||id==='30.28'||id==='30.29'){
         const who=id==='30.14'?'teen':id==='30.28'?'H':'sword';
         if(shot.cue)choice(shot.cue[1],[[shot.cue[0]]]);
@@ -204,7 +200,8 @@ const EpisodeDirector=(()=>{
       else if(shot.cue){
         const [verb,goal]=shot.cue;
         const action=verb.replace(/^[↑↓→←]　?/,'');
-        choice(goal,[[action==='決定'?goal:action]]);
+        if(id==='30.4')add({encounter:{id,foes:[['sword','ヨシオ']]}});
+        else choice(goal,[[action==='決定'?goal:action]]);
       }
       const move=acting[id]?.filter(([key])=>exists(key));
       let sound=/撮|再生|止める|押|確認|照合|録音|調べ|見る/.test(shot.cue?.[0])?'snap':/扉|鎖|鍵|格子/.test(shot.loc+shot.cue)?'metal':/手渡|受け取|拾|読む/.test(shot.cue?.[0])?'bell':'wood';
@@ -247,7 +244,7 @@ const EpisodeDirector=(()=>{
     }
     add({ms:540,focus:'wide',out:true,caption:'　'});
     const scene={...shot,stage:shot.layout?"layout."+id:id,steps};
-    retired.set(scene,removed);
+    retired.set(scene,{removed,dropped});
     return scene;
   }
   const cache=new Map();
@@ -263,5 +260,5 @@ const EpisodeDirector=(()=>{
     }
     return i+1;
   }
-  return {prepare,next,resumeV5};
+  return {prepare,next,resumeV5,resumeV6};
 })();

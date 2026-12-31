@@ -25,14 +25,18 @@ const ProofStage=(()=>{
     // never mistake a finite search for an exhaustive list of player states.
     const seeds=[{}, {forts:15,paths:15,army:'源',searchMs:66000,known:true,withoutShiro:true}];
     if(step.task==='prints')seeds.push({darkroom:{left:1,last:50,wide:false}});
-    if(step.trial==='captain')seeds.push({lost:true});
     const queue=seeds.map(flags=>({ch,pos:0,flags})),seen=new Set(),names=new Set(),targets=new Map();
-    if(step.trial==='captain'||step.id==='30.31')queue.push({ch,pos:0,flags:{},task:{phase:0,life:0}});
     for(let head=0;head<queue.length&&seen.size<120;head++){
       const state=queue[head],token=json([state.task,state.flags]);
       if(seen.has(token))continue;
       seen.add(token);
-      const options=EpisodeGames.view(step,structuredClone(state)).options;
+      const probe=structuredClone(state),view=EpisodeGames.view(step,probe);
+      if(view.encounter){
+        view.onVictory();
+        if(!probe.leave&&!probe.pos)queue.push(probe);
+        continue;
+      }
+      const {options}=view;
       options.forEach(([label],i)=>{
         names.add(label);
         const child=structuredClone(state);
@@ -45,7 +49,8 @@ const ProofStage=(()=>{
     if(targets.size)note('分岐先',[...targets.values()]);
     for(let i=0;i<180&&!run.pos&&!run.leave;i++){
       const v=EpisodeGames.view(step,run),answer=v.solution??0;
-      const row=[v.body,v.options.map(o=>o[0]),answer,v.detail,v.move,v.stats];
+      if(v.encounter){note('戦闘',v.encounter);v.onVictory();continue}
+      const row=[v.body,v.options.map(o=>o[0]),answer,v.detail,v.move];
       const last=commands.at(-1);
       if(last&&json(last[1])===json(row))last[0]++;
       else commands.push([1,row]);
@@ -110,8 +115,9 @@ const ProofStage=(()=>{
         warnings.add('操作で変わる表示・選択肢は初期状態からの自動進行例です。判定と残り時間はゲーム側で計算します。');
       }
       if(s.film){note('演出','フィルムを止める');warnings.add('映像の停止時刻は再生時に操作します。')}
-      if(s.stats||s.foe||s.attack||s.impact||s.hit||s.fx||s.music==='battle'||s.takeDown!=null)
-        note('戦闘',{敵:s.foe,状態:s.stats,攻撃:s.attack,命中:s.impact||s.hit,効果:s.fx,撃破:s.takeDown,
+      if(s.encounter)note('戦闘',s.encounter);
+      if(s.foe||s.attack||s.impact||s.hit||s.fx||s.takeDown!=null)
+        note('戦闘',{敵:s.foe,攻撃:s.attack,命中:s.impact||s.hit,効果:s.fx,撃破:s.takeDown,
           防御:s.defend,技:s.strike,予告:s.tell,遠隔:s.ranged,音:s.sound,曲:s.music});
       if(s.ms||s.sound||s.caption||s.flash||s.dark||s.out)note('演出',{長さ:s.ms,音:s.sound,字幕:s.caption,閃光:s.flash,暗転:s.dark,終了:s.out});
       if(k===1)mio(s);
