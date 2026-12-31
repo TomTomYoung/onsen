@@ -16,12 +16,9 @@ const AkaneArt = (() => {
     return {background:sheets[bg],actors:[...new Set(Object.values(cast).map(a=>sheets[directory[a.k]?.[0]]).filter(Boolean))]};
   }
   function load() {
-    Object.assign(sheets,ScenarioMotion.sheets(),{storyMeet:'storyMeet'});
+    Object.assign(sheets,ScenarioMotion.sheets());
     return loading ||= Promise.all(Object.entries(sheets).map(async ([key,name])=>{
-      const image=new Image();
-      if (art[name]) {assets[key]=art[name];return}
-      await IdleSprites.loadSheet(image,asset(name));
-      assets[key]=image;
+      assets[key]=art[name]||await IdleSprites.request(name,asset(name));
     })).catch(err=>{loading=null; throw err;});
   }
 const old=[[2,2,42,82],[204,2,58,79],[406,2,54,92],[608,2,61,80],[2,129,129,120],[204,129,133,51],[406,129,44,98],[608,129,111,71],[2,256,124,82],[204,256,188,114],[406,256,90,82],[608,256,63,67]];
@@ -250,52 +247,29 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
   function battleBackground(ctx,map){g=ctx;backdrop(map)}
   function soloAction(frame,prev,step,id,k,p,idle){
     const t=reduced.matches?1:p,pose=frame.cast[id],old=prev.cast[id];
-    const picture=(row,col)=>ScenarioGait.meeting(g,assets.storyMeet,row,col,pose.x,pose.y,Math.abs(pose.h));
-    const col=[0,2,4,5][SpriteCycles.drawing(t,false)];
+    const col=SpriteCycles.drawing(t,false);
     if(k==='bow'&&old?.k==='bow'&&idle)
       return IdleSprites.draw(g,assets,IdleSprites.held.bow,idle,pose.x,pose.y,Math.abs(pose.h));
-    if(k==='bow')picture(2,old?.k==='bow'?5:col);
-    else if(old?.k==='bow'&&k==='akane'&&t<1)picture(2,5-col);
-    else if(step.reaction?.kind==='startled'&&step.reaction.id===id&&t<1)
-      return SpriteCycles.draw(g,assets,SpriteCycles.cell(0,'startled',SpriteCycles.drawing(t,false)),pose.x,pose.y,pose.h);
-    else return false;
-    return true;
+    if(k==='bow'||old?.k==='bow'&&k==='akane'&&t<1){
+      const line=k==='bow'?old?.k==='bow'?1:0:2;
+      return SpriteCycles.draw(g,assets,IdleSprites.heldCell(line,col),pose.x,pose.y,Math.abs(pose.h));
+    }
+    if(step.reaction?.kind==='startled'&&step.reaction.id===id&&t<1)
+      return SpriteCycles.draw(g,assets,SpriteCycles.cell(0,'startled',col),pose.x,pose.y,pose.h);
+    return false;
   }
-  // Each exposure is a complete, individually registered actor. The ground
-  // line and scale come from the existing combat, idle and reaction sheets.
+  // The stage owns the movement. The actor's sheet supplies all four
+  // exposures of the requested action without changing the ground mark.
   function combatAct(action,at,p,idle,prior){
     const {row,op,dir}=action,{x,y}=at,h=Math.abs(at.unit.h);
     const {col}=ScenarioMotion.combatFrame(op,p);
-    const left=dir==='left',rear=dir==='up';
+    if(dir!=='up')return SpriteCycles.draw(g,assets,SpriteCycles.cell(row,op,col),x,y,h,dir==='left');
+    // Preserve the rear view throughout a north-facing performance.
     const rest=idle||{phase:0,fightPhase:0};
-    if(!rear&&row===0)return SpriteCycles.draw(g,assets,SpriteCycles.cell(0,op,col),x,y,h,left);
-    if(col===0)return IdleSprites.draw(g,assets,row,rest,x,y,h,left,!!prior?.guarding,rear);
+    if(col===0)return IdleSprites.draw(g,assets,row,rest,x,y,h,false,!!prior?.guarding,true);
     if(op==='brace'||op==='recoil'&&col===1)
-      return IdleSprites.draw(g,assets,row,{...rest,fightPhase:op==='brace'?p:.5},x,y,h,left,true,rear);
-    if(rear)return GaitSprites.draw(g,assets,row,4*p,x,y,h,left,op==='lunge',true);
-    if(op==='lunge'){
-      if(row<=30){
-        const pose=row-1,frame=[0,5,9,14][col];
-        ScenarioGait.attack(g,assets.attacks,{x,y,pose,frame,sign:left?-1:1,scale:h/96});
-        return true;
-      }
-      if(row===IdleSprites.resolve('grunt')&&col>=2){
-        sprite(col===2?'rush':'punch',x,y,h,!left);return true;
-      }
-      if(row===IdleSprites.resolve('worker')&&col===3){
-        sprite('swing',x,y,h,!left);return true;
-      }
-      return GaitSprites.draw(g,assets,row,p*4,x,y,h,left,true);
-    }
-    if(row===IdleSprites.resolve('grunt')&&col===3){
-      sprite('recoil',x,y,h,!left);return true;
-    }
-    if(row<=31&&col===2){
-      const slot=ScenarioMotion.poseSlot(row===31?'child':'w'+row);
-      ScenarioGait.lead(g,assets,{x,y,h,dir},slot,18,null);
-      return true;
-    }
-    return SpriteCycles.draw(g,assets,{...SpriteCycles.cell(row,'fall',col-2),original:col+1},x,y,h,left,31,'pose');
+      return IdleSprites.draw(g,assets,row,{...rest,fightPhase:op==='brace'?p:.5},x,y,h,false,true,true);
+    return GaitSprites.draw(g,assets,row,4*p,x,y,h,false,op==='lunge',true);
   }
   function draw(ctx,frame,prev,step,p,time,seconds,idleMs=time,overlay=false){
     g=ctx;

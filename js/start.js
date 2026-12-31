@@ -1,5 +1,5 @@
 'use strict';
-const asset = (name) => window.ON_ART?.[name] || 'assets/' + name + '.webp';
+const asset = (name) => window.ON_ART?.[name] || 'assets/' + name + '.webp' + (/^cycle/.test(name)?'?v=cast4b':'');
 const art = {};
 const pixels = {
   sun: [

@@ -39,8 +39,9 @@ async function build(){
   // The inlined game loads the same modules as index.html in a separate frame.
   for(const dir of ['','acts/']){
     for(const file of fs.readdirSync(path.join(root,'assets',dir))){
-      // Archive sheets are only inputs to build-cycles. Keep the two prop poses.
-      if(file!=='idleCast15.webp'&&/^(?:idleCast|gaitCast|poseCast|rearIdle|rearGait|storyLead)\d+\.webp$/.test(file))continue;
+      // The current atlases include open-mouth and held-pose exposures.
+      if(['quietMouth.webp','storyMeet.webp'].includes(file))continue;
+      if(/^(?:idleCast|gaitCast|poseCast|rearIdle|rearGait|storyLead)\d+\.webp$/.test(file))continue;
       if(file.endsWith('.webp'))images[dir+file.slice(0,-5)]??=data('assets/'+dir+file,'image/webp');
     }
   }

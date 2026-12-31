@@ -9,9 +9,8 @@ const {SpriteCycles:api,GaitSprites:gait,ScenarioMotion:motion,ActorPoses:poses,
   vm.runInNewContext(source+'\n;({SpriteCycles,GaitSprites,ScenarioMotion,ActorPoses,IdleSprites})');
 const addresses=new Set();
 for(let row=0;row<142;row++){
-  const actions=row===0?26:row<32?20:14;
   for(const [k,key] of api.keys.entries()){
-    if(k>=actions){assert.equal(api.cell(row,key,0),undefined);continue}
+    if(row>=32&&k>=14&&k<20){assert.equal(api.cell(row,key,0),undefined);continue}
     for(let i=0;i<4;i++){
       const c=api.cell(row,key,i),addr=[c.key,c.x,c.y].join('/');
       assert(!addresses.has(addr),addr);addresses.add(addr);
@@ -20,7 +19,7 @@ for(let row=0;row<142;row++){
     }
   }
 }
-assert.equal(addresses.size,(142*14+32*6+6)*4);
+assert.equal(addresses.size,(142*20+32*6)*4);
 const profile=motion.idleProfile('guard-2');
 const clip=motion.gesture('hero','hero','angry','idle',false);
 assert.equal(clip.total,800);

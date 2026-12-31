@@ -21,6 +21,10 @@ const SpriteCycles=(()=>{
   const keys=Object.freeze(['normal','battle','back','battleBack','walk','run','walkBack','runBack',
     'nod','bow','fall','rise','sleep','wake','crouch','inspectGround','takeOut','angry','scared','handsUp',
     'startled','stepBack','brace','lunge','strike','recoil']);
+  // One reference dimension per costume, shared by every pose and gait.
+  // Written with the atlases by tools/build-cycles.cjs.
+  const extents=[300,129.92,132.9,128.64,127.3,125.82,131.75,123.37,123.02,121.03,125.35,128.72,123.37,125.42,130.76,132.83,126.37,129.53,131.73,128.12,130.78,131.75,125.07,125.21,127.3,128.55,131.67,129.75,131.73,132.85,121.24,131.71,123.69,121.41,120.42,105.29,124.82,131.15,115.49,128.42,122.61,112.8,128.26,130.09,123.83,127.25,129.21,124.63,121.12,124.36,116.2,132.15,127.44,128.38,119.99,125.91,113.25,126.01,118.79,110.51,126.95,119.61,126.68,120.69,124.95,123.06,128.53,119.4,125.07,101.87,122.83,118.09,124.88,118.71,130.35,120.04,131.11,125.57,125.24,127.87,128.38,130.2,125.51,127.35,130.3,127.3,129.04,132.1,128.38,128.42,119.02,115.19,123.69,114.98,129.28,127.15,132.09,131.07,133.09,122.68,128.17,116.71,122.39,118.73,111.38,121.49,115.26,120.42,107.56,133.08,125.51,107.9,108.09,102.1,114.48,119.21,121.9,113.54,121.24,116.95,99.19,112.44,117.25,124.15,107.02,127.75,107.37,116.41,119.51,116.08,118.9,129.94,122.46,121.12,112.45,121.82,127.67,111.96,114.32,119.11,122.11,110.46];
+  const actExtents=[300,131.95,131.09,130.62,130.68,132.88,131.8,127.3,126.31,130.59,127.62,126.56,124.5,131.92,134,131.84,133.02,134,134,131.73,130.76,128.68,134,134,134,134,121.38,134,130.86,131.87,129.75,131.92,125.13,123.87,132.92,127.1,132.88,131.82,131.79,132.9,134,130.91,132.78,134,129.91,132.82,130.12,127.1,112,132.9,125.35,130.81,132.96,129.61,128.6,123.92,106.44,130.91,118.58,120.21,120.26,130.76,119.85,125.82,119.68,118.89,114.86,132.96,116.44,101.59,115.42,111.23,125.84,132.93,124.07,131.82,132.94,131.79,132.91,127.2,123.92,120.06,127.77,130.93,130.5,134,130.76,132.89,118.35,115.68,107.39,108.39,126.89,111.19,131.73,131.73,134,132.92,130.95,113.24,110.7,100.95,103.42,129.18,110.57,119.79,119.57,123.61,118.66,126,125.94,101.81,115.68,112.84,116.77,116.77,119.22,118.69,114.74,118.81,100.01,121.99,120.37,126.18,121.73,119.54,115.33,129.38,108.6,111.05,121.63,122.21,108.7,131.98,116.43,122.55,130.68,120.7,119.84,105.1,113.9,115.01];
   const offsets={stepBack:[55,32,0,-55],lunge:[-55,-61,-28,4],strike:[-35,-48,8,-27],recoil:[27,9,-17,-28]};
   const index=p=>Math.min(settings.frameCount-1,Math.floor(Math.max(0,p)*settings.frameCount+1e-8));
   function drawing(p,loop=true){
@@ -31,16 +35,16 @@ const SpriteCycles=(()=>{
   function cell(row,kind,col){
     const k=keys.indexOf(kind);
     if(!Number.isInteger(row)||row<0||row>=142||!Number.isInteger(col)||col<0||col>3||
-       k<0||k>=14&&row>=32||k>=20&&row!==0)return;
+       k<0||k>=14&&k<20&&row>=32)return;
     if(row===0)return {row,kind,col,key:'cycleHero'+(k>>2),x:360*col,y:320*(k%4),
       w:360,h:320,feet:310,extent:300,offset:offsets[kind]?.[col]||0};
     const [group,start,count,w]=k<4?['Idle',0,4,144]:k<8?['Gait',4,4,128]:
-      k<14?['Pose',8,6,144]:['Lead',14,6,144];
+      k<14?['Pose',8,6,144]:k<20?['Lead',14,6,144]:['Act',20,6,144];
     const a=k-start;
     return {row,kind,col,key:'cycle'+group+(row>>3),x:w*((a%2)*4+col),
-      y:w*((row%8)*(count/2)+(a>>1)),w,h:w,feet:w-4,extent:w===128?119:134,offset:0};
+      y:w*((row%8)*(count/2)+(a>>1)),w,h:w,feet:w-4,extent:k>=20?actExtents[row]:extents[row]*(w===128?119/134:1),offset:0};
   }
-  function draw(g,assets,c,x,y,height,left=false,shadow=31,mode){
+  function draw(g,assets,c,x,y,height,left=false,shadow=31){
     if(!c||!assets[c.key])return false;
     const size=Math.abs(height)/c.extent,dx=-c.w/2-c.offset,dy=-c.feet;
     g.save();g.translate(Math.round(x),Math.round(y));g.scale(left?-size:size,size);
@@ -50,7 +54,6 @@ const SpriteCycles=(()=>{
     }
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     g.drawImage(assets[c.key],c.x,c.y,c.w,c.h,dx,dy,c.w,c.h);
-    if(mode&&!c.mouthOpen)IdleSprites.closeMouth(g,assets,c,mode,dx,dy);
     g.restore();
     return true;
   }
@@ -417,7 +420,7 @@ const ScenarioMotion=(()=>{
 // not a person. The clock/phase comes from the instance even for identical NPCs.
 const IdleSprites=(()=>{
   const names=Array.from({length:18},(_,i)=>'cycleIdle'+i)
-    .concat(Array.from({length:7},(_,i)=>'cycleHero'+i),'idleCast15','quietMouth');
+    .concat(Array.from({length:7},(_,i)=>'cycleHero'+i),'cycleHeld','cycleShout');
   const enemyRows={normal:128,control:129,king:130,boss:130,shiro:131,invader:132,
     punk:133,tanuki:134,alien:135,drone:136,broken:137,little:138,pal:139,puddle:140,swollen:141};
   const enemyList=['normal','control','king',null,null,'shiro','invader','punk','tanuki','alien',
@@ -432,6 +435,28 @@ const IdleSprites=(()=>{
       img.onerror=()=>reject(Error('Sprite load failed: '+url.slice(0,100)));
       img.src=url;
     });
+  }
+  // The editor, episodes and festival can request the same large page while
+  // another loader is still waiting. Share its Image and bound concurrent reads.
+  const pending=[],shared=new Map();
+  let active=0;
+  function pump(){
+    while(pending.length&&active<6){
+      const {name,url,resolve,reject}=pending.shift();
+      active++;
+      const image=new Image();
+      loadSheet(image,url).then(()=>resolve(image),error=>{
+        shared.delete(name);
+        reject(error);
+      }).finally(()=>{active--;pump()});
+    }
+  }
+  function request(name,url){
+    if(!shared.has(name)){
+      shared.set(name,new Promise((resolve,reject)=>pending.push({name,url,resolve,reject})));
+      pump();
+    }
+    return shared.get(name);
   }
   function sheetKeys(){
     return Object.fromEntries(names.map(key=>[key,key]));
@@ -456,36 +481,31 @@ const IdleSprites=(()=>{
   function frame(idle,battle=false){
     return SpriteCycles.drawing((battle?idle.fightPhase:idle.phase)||0);
   }
-  // Only the two prop poses remain on the old sheet. No paired bodies.
+  // Separate four-frame actions for a sustained bow and a phone in hand.
   const held={bow:145,phone:146};
-  const mouthRows=new Map([
-    [resolve('shout'),{idle:0,walk:2,run:3,pose:6}],
-    [enemyRows.punk,{idle:1,walk:4,run:5}]
-  ]);
-  function closeMouth(g,assets,cell,mode,x,y){
-    const strip=mouthRows.get(cell.row)?.[mode],col=cell.original;
-    if(strip==null||!assets.quietMouth||col==null||mode==='pose'&&col>=6)return;
-    g.drawImage(assets.quietMouth,64*col,80*strip,64,80,x+52,y+32,64,80);
+  const heldExtents=[122.01,134];
+  function heldCell(line,col){
+    return {key:'cycleHeld',row:line===3?held.phone:held.bow,col,
+      x:144*col,y:144*line,w:144,h:144,feet:140,extent:heldExtents[line===3?1:0],offset:0};
   }
+  const mouthRows=new Map([[resolve('shout',true),0],[enemyRows.punk,1]]);
   function source(row,idle,battle=false,back=false){
     if(!idle)return;
-    const col=frame(idle,battle),original=[0,1,4,3][col];
-    if(row===held.bow||row===held.phone)return {key:'idleCast15',row,col,
-      x:144*(original+(row===held.phone?5:0)),y:9*144,w:144,h:144,feet:140,
-      extent:row===held.bow?129*194/155:134,offset:0};
+    const col=frame(idle,battle);
+    if(row===held.bow||row===held.phone)return heldCell(row===held.phone?3:1,col);
     const cell=SpriteCycles.cell(row,back?battle?'battleBack':'back':battle?'battle':'normal',col);
-    if(cell){
-      cell.original=original+(battle?5:0);
-      cell.mouthOpen=!!idle.mouthOpen&&mouthRows.has(row);
+    if(cell&&!back&&idle.mouthOpen&&mouthRows.has(row)){
+      cell.key='cycleShout';
+      cell.y=144*mouthRows.get(row);
+      cell.mouthOpen=true;
     }
     return cell;
   }
   function draw(g,assets,row,idle,x,y,h,left=false,battle=false,back=false,shadow=true){
-    const nativeLeft=(row>=128&&row<=130)||(row>=137&&row<=139);
     return SpriteCycles.draw(g,assets,source(row,idle,battle,back),x,y,h,
-      !back&&!!left!==nativeLeft,shadow&&(battle?42:31),!back&&'idle');
+      !back&&left,shadow&&(battle?42:31));
   }
-  return {names,held,loadSheet,sheetKeys,leadRow,enemyRows,resolve,canFace,frame,source,draw,closeMouth};
+  return {names,held,heldCell,loadSheet,request,sheetKeys,leadRow,enemyRows,resolve,canFace,frame,source,draw};
 })();
 
 // Continuous tick in [0,4) is a phase, never a drawing index stored on an actor.
@@ -498,42 +518,35 @@ const GaitSprites=(()=>{
     const phase=((t%4)+4)%4/4;
     const col=SpriteCycles.drawing(phase);
     const cell=SpriteCycles.cell(row,(running?'run':'walk')+(back?'Back':''),col);
-    if(cell){
-      cell.index=SpriteCycles.index(phase);
-      cell.original=running&&row===133?[2,1,7,6][col]:col*2+Number(running);
-    }
+    if(cell)cell.index=SpriteCycles.index(phase);
     return cell;
   }
   function draw(g,assets,row,t,x,y,h,left=false,running=false,back=false,shadow=true){
     const c=source(row,t,running,back);
     return SpriteCycles.draw(g,assets,c,x,y,h,!back&&left,
-      shadow&&(running&&c?.col%2?24:31),!back&&(running?'run':'walk'));
+      shadow&&(running&&c?.col%2?24:31));
   }
   return {names,sheetKeys,source,tick,advance,draw};
 })();
 
 const ActorPoses=(()=>{
-  const names=Array.from({length:18},(_,i)=>'cyclePose'+i).concat(Array.from({length:4},(_,i)=>'cycleLead'+i));
+  const names=Array.from({length:18},(_,i)=>'cyclePose'+i).concat(Array.from({length:18},(_,i)=>'cycleAct'+i),Array.from({length:4},(_,i)=>'cycleLead'+i));
   const sheetKeys=()=>Object.fromEntries(names.map(k=>[k,k]));
   const labels={nod:'うなずく',bow:'お辞儀',fall:'倒れる',down:'倒れている',sleep:'眠っている',rise:'立ち上がる',wake:'起きる'};
   const duration={};
   for(const kind of Object.keys(labels))Object.defineProperty(duration,kind,
     {enumerable:true,get:()=>kind==='down'?1:SpriteCycles.durationMs});
   const held={fall:'down',down:'down',sleep:'sleep'};
-  const original={nod:[0,0,1,0],bow:[0,1,2,1],fall:[3,4,5,7],rise:[7,5,4,0],sleep:[8,9,7,6],wake:[8,5,4,0]};
+  const shadows={fall:[31,40,40,59],rise:[59,40,40,31],sleep:[59,59,59,59],wake:[59,40,40,31]};
   function source(row,kind,p,idle){
     if(!Object.hasOwn(duration,kind)||p>=1&&!held[kind])return;
     const col=kind==='sleep'?SpriteCycles.drawing(idle?.phase??0):
       kind==='down'?3:SpriteCycles.drawing(p,false);
-    const cell=SpriteCycles.cell(row,kind==='down'?'fall':kind,col);
-    if(cell)cell.original=original[cell.kind][col];
-    return cell;
+    return SpriteCycles.cell(row,kind==='down'?'fall':kind,col);
   }
   function draw(g,assets,row,kind,p,idle,x,y,h,left){
     const cell=source(row,kind,p,idle);
-    const col=cell?.original;
-    return SpriteCycles.draw(g,assets,cell,x,y,h,left,col>=6?59:col>=4?40:31,
-      kind==='nod'&&cell?.col===0?'idle':'pose');
+    return SpriteCycles.draw(g,assets,cell,x,y,h,left,shadows[cell?.kind]?.[cell?.col]??31);
   }
   return {names,sheetKeys,duration,labels,held,source,draw};
 })();

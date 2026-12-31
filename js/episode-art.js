@@ -2,7 +2,7 @@
 // The event maps use the same feet positions and 960-wide stage as the festival.
 // Keep the stage fixed. Only an explicit detail shot can change its framing.
 const EpisodeArt = (() => {
-const assets={},cache=new Map();
+const assets={};
 let g;
 const directory={
   mother:['extra',[66,252,66,84]],mugi:['extra',[66,0,66,84]],dad:['extra',[66,168,66,84]],boy:['extra',[66,84,66,84]],
@@ -49,18 +49,15 @@ function sheet(key){
   return ({A:'akA',B:'akB',C:'akC',G:'akBridge',extra:'castExtras',old:'akKids',D:'akD'})[key]||
     (/^([sg][0-9]|exhibit)$/.test(key)?'episode-'+key:key);
 }
-function loadImage(key){
+async function loadImage(key){
   const id=sheet(key);
-  if(assets[key])return;
-  if(art[id]){assets[key]=art[id];return}
-  if(!cache.has(key)){
-    const pic=new Image();
-    cache.set(key,IdleSprites.loadSheet(pic,asset(id)).then(()=>{assets[key]=pic}).catch(err=>{cache.delete(key);throw err}));
-  }
-  return cache.get(key);
+  if(!assets[key])assets[key]=art[id]||await IdleSprites.request(id,asset(id));
 }
 async function load(book){
   const sheets=new Set([...Object.keys(ScenarioMotion.sheets()),'walkCast','partyAttacks','battleCast','battleFoes','homeProps','fieldProps','ridgeFoes','extra','old','D','s0','s1','s2']);
+  // Only the lead slots 0..30 can strike here. Scripted stage actions load
+  // the full cast separately through AkaneArt.
+  for(let i=4;i<18;i++)sheets.delete('cycleAct'+i);
   const views=Object.values(layouts).filter(view=>view.n===book.k);
   if(book.k===3||book.k===23)sheets.add('residence');
   for(const shot of [...book.shots,...views]){

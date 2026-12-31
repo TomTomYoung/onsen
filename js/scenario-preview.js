@@ -22,8 +22,7 @@ const ScenarioPreview=(()=>{
       ...IdleSprites.names,...GaitSprites.names,...ActorPoses.names.slice(0,4),...ActorPoses.names.slice(-4)];
     await Promise.all(names.map(async name=>{
       if(art[name])return;
-      const img=new Image();
-      await IdleSprites.loadSheet(img,asset(name));art[name]=img;
+      art[name]=await IdleSprites.request(name,asset(name));
     }));
   }
   function reel(scene,calls,spec,settings=GameStory.settings){

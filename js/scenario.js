@@ -311,7 +311,7 @@ const Scenario = (()=>{
         start(key);const pos=cast[id];
         if(!pos)fail('cannot pose '+id);
         const {height=pos[2],angle=0}=opts??{};
-        // Akane's sustained thank-you has an authored six-cel bow.
+        // Akane has separate four-cel sequences to enter, hold and leave the bow.
         const sustained=sprite==='bow'&&pos[3]==='akane'&&opts?.hold===true;
         if(Object.hasOwn(ActorPoses.duration,sprite)&&!sustained){
           const rig=rigs[id]||pos[3];
