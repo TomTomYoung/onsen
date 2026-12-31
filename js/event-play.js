@@ -26,7 +26,9 @@ const EventPlay = (() => {
   const mapsFor=id=>id?town[id].filter(p=>p.enemy==null):maps;
   const requestFor=id=>town[id].find(p=>p.enemy!=null);
   const params=new URLSearchParams(location.search);
-  const current=window.parent!==window && [...maps,...battles,...town.flat()].find(p=>p.key===params.get('eventPlay'));
+  const key=params.get('eventPlay')||window.ON_EMBEDDED_POINT;
+  const trial=window.parent!==window&&key==='editor'&&window.ON_TRIAL;
+  const current=trial?{key,loadout:later}:window.parent!==window&&[...maps,...battles,...town.flat()].find(p=>p.key===key);
   const duel = current && current.ch!=null;
   const description = p=>'Lv.'+p.loadout.level+'　'+Weapons.byId[p.loadout.weapon].name+'　牛乳'+p.loadout.milk+'本';
   // No player data crosses the frame boundary. file: pages have opaque origins.
@@ -108,7 +110,9 @@ const EventPlay = (() => {
   }
   function boot(){
     document.body.classList.add('event-preview');
-    const {at,loadout,key}=current;
+    const {loadout,key}=current;
+    const at=duel&&window.ON_CHECKPOINT?.map===current.at?.map&&current.at?
+      {...current.at,...window.ON_CHECKPOINT}:current.at;
     const show=!!current.show;
     const quest=current.id!=null;
     const joined=loadout===later;
@@ -116,6 +120,15 @@ const EventPlay = (() => {
       joinDate:0,morning:show||quest,separated:show});
     if(show||quest) S.time+=1440;
     provision(loadout);
+    if(trial){
+      // This instance is disposable. Provision it *after* the field and
+      // controls exist, without ever mounting or restoring a saved game.
+      S.mio.morning=true;S.rate=0;
+      document.body.classList.add('script-trial');
+      resize();
+      Akane.trial(trial).catch(e=>parent.postMessage({type:'trial-failure',message:e.message},'*'));
+      return;
+    }
     if(current.hub){
       S.time=current.time;
       S.mio.morning=current.morning;
@@ -145,13 +158,19 @@ const EventPlay = (() => {
       if(!e.repeat)send('back');
     },true);
   }
-  let layer,frame,callback;
+  let layer,frame,callback,checkpoint;
   function close(){
     layer?.remove();
-    layer=frame=callback=null;
+    layer=frame=callback=checkpoint=null;
   }
-  function launch(p,onReturn){
+  function launch(p,onReturn,scene){
     close();
+    if(trial&&scene?.q&&p.at&&scene.q.map===p.at.map){
+      // The player may already have drained the spring on either route.
+      // Carry the authored position into battle, never its dummy dialogue HP.
+      const {map,step,x,y,dir,dry,route}=scene.q;
+      checkpoint={map,step,x,y,dir,dry,route};
+    }
     globalThis.FieldSound?.silence();
     Music.scene('quiet');
     Music.silence?.();
@@ -167,7 +186,9 @@ const EventPlay = (() => {
       frame?.remove();
       frame=document.createElement('iframe');
       frame.title='イベント確認　'+p.title;
-      frame.src=url.href;
+      if(window.ON_GAME_HTML){
+        frame.name=p.key;frame.srcdoc=window.ON_GAME_HTML;
+      }else frame.src=url.href;
       layer.append(frame);
     }
     layer.querySelector('[data-return]').onclick=()=>callback('back');
@@ -178,7 +199,7 @@ const EventPlay = (() => {
   addEventListener('message',e=>{
     if(!frame||e.source!==frame.contentWindow)return;
     if(e.data?.type==='request-local-scenario'&&window.ON_SCENARIO){
-      frame.contentWindow.postMessage({type:'local-scenario',text:window.ON_SCENARIO},'*');
+      frame.contentWindow.postMessage({type:'local-scenario',text:window.ON_SCENARIO,checkpoint},'*');
       return;
     }
     if(e.data?.type!=='event-play')return;
@@ -187,5 +208,5 @@ const EventPlay = (() => {
     if(action==='retry') layer.querySelector('[data-restart]').click();
     if(action==='won'||action==='back') callback(action);
   });
-  return {current,duel,mapsFor,requestFor,battles,description,boot,climb,launch,close,send};
+  return {current,trial,duel,mapsFor,requestFor,battles,description,boot,climb,launch,close,send};
 })();

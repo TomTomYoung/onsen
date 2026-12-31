@@ -195,3 +195,25 @@
   #scenarioEditor #scenarioApi #si-group{overflow-y:auto}
   #scenarioEditor #scenarioApi #si-shared{margin-top:5px}
 }
+
+#scenarioEditor #se-trial{color:#ffda94}
+#scenarioEditor #se-trial[aria-pressed=true]{background:#4c3921;border-color:#986b32}
+#se-player{padding:10px 18px 16px;overflow:auto}
+#se-player .se-jump,#se-player .se-readout{display:flex;align-items:center;gap:8px;min-width:0}
+#se-player .se-jump button{white-space:nowrap}
+#se-player #se-fights{flex:1;min-width:0}
+#se-frame{background:#0c101d;margin:12px 0;aspect-ratio:8 / 5;position:relative}
+#se-game{display:block;position:absolute;inset:0;width:100%;height:100%;border:0}
+#se-game:focus{outline:1px solid var(--mint)}
+#se-state{white-space:nowrap;color:var(--mint)}
+#se-place{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#se-help,#se-dirty{margin:9px 0;line-height:1.8;color:var(--amber);font-size:14px}
+#se-help{color:#cfdfef}
+#se-player .se-note{margin:6px 0}
+@media(max-width:950px){
+  #se-player{padding:9px 10px}
+  #se-player .se-jump{flex-wrap:wrap;gap:5px}
+  #se-player #se-fights{flex-basis:100%}
+  #scenarioEditor .se-tabs button{white-space:nowrap;padding:5px 6px}
+}
+

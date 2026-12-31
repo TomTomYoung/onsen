@@ -23,13 +23,43 @@ async function build(){
     }
   });
   const credits=['CREDITS.md','vendor/DotGothic16-LICENSE.txt'].map(f=>read(f).toString()).join('\n');
-  const html=read('scenario.html').toString()
+  const scripts={};
+  const inline=(file,asUrls=false)=>read(file).toString()
     .replace(/<link rel="stylesheet" href="([^"?]+)[^"]*">/g,
       (_,file)=>'<style>'+read(file).toString()+'</style>')
     .replace('vendor/font.woff2',data('vendor/font.woff2','font/woff2'))
     .replace(/<script src="([\w./-]+\.js)(?:\?v=\w+)?"><\/script>/g,
-      (_,file)=>'<script>\n'+read(file).toString().replace(/<\/script/gi,'<\\/script')+'\n</script>')
-    .replace('</head>',()=>'<script>window.ON_SCENARIO='+JSON.stringify(manuscript).replaceAll('<','\\u003c')+';window.ON_INSPECT='+JSON.stringify(process.argv.includes('--edit')?'edit':process.argv.includes('--posture')?'posture':process.argv.includes('--rear')?'rear':process.argv.includes('--gait')?'gait':process.argv.includes('--idle')?'idle':process.argv.includes('--emotes')?'emotes':process.argv.includes('--reunion')?'reunion':process.argv.includes('--poses')?'poses':process.argv.includes('--api'))+';window.ON_ART='+JSON.stringify(images)+'</script>\n</head>')
+      (_,file)=>{
+        const source=read(file).toString();
+        if(!asUrls)return '<script>\n'+source.replace(/<\/script/gi,'<\\/script')+'\n</script>';
+        scripts[file]=source;
+        return '<script src="@module:'+file+'"></script>';
+      });
+  // Keep one image dictionary in the editor, including the battle sheets.
+  // The inlined game loads the same modules as index.html in a separate frame.
+  for(const dir of ['','acts/']){
+    for(const file of fs.readdirSync(path.join(root,'assets',dir))){
+      if(file.endsWith('.webp'))images[dir+file.slice(0,-5)]??=data('assets/'+dir+file,'image/webp');
+    }
+  }
+  const game=inline('index.html',true).replace('</head>',
+    '<script>window.ON_ART=parent.ON_ART;window.ON_GAME_HTML=parent.ON_GAME_HTML;window.ON_EMBEDDED_POINT=window.name</script></head>');
+  // Use one URL per image in every replay. Data URLs would copy the entire
+  // sprite library into each iframe's style rules and each Image.src.
+  const urls=String.raw`
+    (function(scripts){
+      window.ON_GAME_HTML=window.ON_GAME_HTML.replace(/@module:([\w./-]+\.js)/g,
+        (_,key)=>URL.createObjectURL(new Blob([scripts[key]],{type:'text/javascript'})));
+    })(${JSON.stringify(scripts).replaceAll('<','\\u003c')});
+    for(const key of Object.keys(window.ON_ART)){
+      const src=window.ON_ART[key];
+      const binary=atob(src.slice(src.indexOf(',')+1)),bytes=new Uint8Array(binary.length);
+      for(let i=0;i<bytes.length;i++)bytes[i]=binary.charCodeAt(i);
+      window.ON_ART[key]=URL.createObjectURL(new Blob([bytes],{type:'image/webp'}));
+    }
+  `;
+  const html=inline('scenario.html')
+    .replace('</head>',()=>'<script>window.ON_GAME_HTML='+JSON.stringify(game).replaceAll('<','\\u003c')+';window.ON_SCENARIO='+JSON.stringify(manuscript).replaceAll('<','\\u003c')+';window.ON_INSPECT='+JSON.stringify(process.argv.includes('--edit')?'edit':process.argv.includes('--posture')?'posture':process.argv.includes('--rear')?'rear':process.argv.includes('--gait')?'gait':process.argv.includes('--idle')?'idle':process.argv.includes('--emotes')?'emotes':process.argv.includes('--reunion')?'reunion':process.argv.includes('--poses')?'poses':process.argv.includes('--api'))+';window.ON_ART='+JSON.stringify(images)+';'+urls+'</script>\n</head>')
     .replace('</body>',()=>'<!--\n'+credits.replaceAll('--','—')+'\n-->\n</body>');
   if(/<script src=|url\('vendor/.test(html))throw Error('Unpacked dependency');
   fs.writeFileSync(target,html,{flag:'wx'});

@@ -65,7 +65,8 @@ const storyReady=(async()=>{
   const params=new URLSearchParams(location.search);
   const local=location.protocol==='file:'||params.get('scenario')==='local';
   try{
-    if(window!==parent&&params.has('eventPlay')){
+    const point=params.get('eventPlay')||window.ON_EMBEDDED_POINT;
+    if(window!==parent&&point){
       // Event previews share the exact input already validated by the parent.
       // file: URLs have opaque origins, so also check the sender window.
       text=await new Promise((resolve,reject)=>{
@@ -73,6 +74,11 @@ const storyReady=(async()=>{
           if(e.source!==parent||(web&&e.origin!==location.origin)||e.data?.type!=='local-scenario')return;
           removeEventListener('message',receive);
           clearTimeout(timeout);
+          if(e.data.checkpoint)window.ON_CHECKPOINT=e.data.checkpoint;
+          if(point==='editor'){
+            if(!e.data.trial)return reject(Error('試遊する場面がありません。'));
+            window.ON_TRIAL=e.data.trial;
+          }
           resolve(e.data.text);
         };
         const timeout=setTimeout(()=>{
@@ -89,6 +95,7 @@ const storyReady=(async()=>{
     else text=await load();
     GameStory=ScenarioBook.read(text);
   }catch(e){
+    if(window.ON_TRIAL)throw e;
     const selected=await choose(e.message);
     GameStory=selected.project;text=selected.text;
   }
@@ -109,6 +116,7 @@ const storyReady=(async()=>{
   })));
 })();
 storyReady.catch(error=>{
+  if(window!==parent&&window.ON_TRIAL)parent.postMessage({type:'trial-failure',message:error.message},'*');
   const p=document.createElement('p');
   p.textContent='ゲームを起動できませんでした。 '+error.message;
   document.body.prepend(p);

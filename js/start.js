@@ -282,7 +282,7 @@ async function run() {
     ),
   );
   if (!window.Phaser) throw Error('Phaser');
-  new Phaser.Game({
+  const game=new Phaser.Game({
     type: Phaser.CANVAS,
     width: W,
     height: H,
@@ -294,7 +294,9 @@ async function run() {
     audio: { noAudio: true },
     scene: Object.assign(new Phaser.Scene('Field'), worldScene()),
   });
+  if(EventPlay.trial)addEventListener('pagehide',()=>game.destroy(true),{once:true});
 }
 run().catch((e) => {
+  if(window.ON_TRIAL)parent.postMessage({type:'trial-failure',message:e.message},'*');
   el('boot').innerText = '読み込み失敗（' + e.message + '）。ファイルをすべて展開して開いてください。';
 });
