@@ -42,7 +42,7 @@ const {resolve}=require('node:path');
       const trials={brace:8,lunge:12,recoil:8};
       function testActor(k,id){
         choose('act');
-        const hero=id==='hero',x=hero?390:558,dir=hero?1:-1;
+        const hero=id==='hero',x=480,dir=hero?1:-1;
         set('api-actor',id);
         const ends=new Set();
         for(const [kind,length] of Object.entries(trials)){
@@ -89,17 +89,19 @@ const {resolve}=require('node:path');
         // Isolate the active part of the screen for the examples, including
         // pre-existing caption/prop locations. A pause has no scripted change.
         const regions={
-          cut:[12,16,180,150],enter:[810,171,148,153],exit:[625,168,125,145],
-          walk:[501,214,191,153],run:[625,164,324,150],stepBack:[463,216,162,150],
-          slide:[390,347,147,36],face:[505,208,110,159],strike:[635,205,125,160],
-          emote:[450,20,233,188],pose:[458,205,186,166],stage:[320,255,52,55],
+          cut:[12,16,180,150],enter:[405,210,150,160],exit:[405,210,150,160],
+          walk:[501,214,191,153],run:[165,180,632,190],stepBack:[388,209,188,159],
+          slide:[310,319,340,65],face:[407,208,150,159],strike:[330,205,261,160],
+          emote:[344,20,271,188],pose:[372,205,216,166],stage:[261,200,440,173],
           camera:[5,5,150,120],say:[8,463,868,130],voice:[8,463,868,130],
-          offer:[323,271,108,46],receive:[380,268,146,50],give:[319,254,201,60],
-          put:[490,270,60,112],open:[478,238,49,56],visit:[33,45,197,165],
-          field:[7,463,870,130],move:[274,204,177,168],screen:[22,32,160,160]
+          offer:[380,271,115,46],receive:[450,268,120,50],give:[385,254,184,60],
+          put:[396,270,60,112],open:[399,222,52,52],
+          field:[7,463,870,130],move:[264,204,354,170],screen:[22,32,160,160]
         };
         for(const [op,rect] of Object.entries(regions)){
-          choose(op);el('si-before').click();
+          choose(op);
+          if(op==='receive')set('si-cue','2');
+          el('si-before').click();
           const frames=new Set([pixels(...rect)]);
           for(const t of [240,510,780,1000]){
             if(t===1000)el('si-after').click();else set('si-time',t,'input');
@@ -112,7 +114,7 @@ const {resolve}=require('node:path');
         const moods=new Set();
         for(const opt of [...el('api-variant').options]){
           set('api-variant',opt.value);set('si-time',500,'input');
-          moods.add(pixels(414,0,287,208));
+          moods.add(pixels(346,0,270,208));
         }
         check(moods.size===12,'indistinguishable bubbles '+moods.size);
         for(const op of ['face','pose']){
@@ -120,22 +122,25 @@ const {resolve}=require('node:path');
           for(const opt of [...el('api-variant').options]){
             set('api-variant',opt.value);
             el('si-before').click();
-            const poses=new Set([pixels(463,197,190,180)]);
+            const poses=new Set([pixels(383,197,194,180)]);
             for(const n of [90,310,535,760,980,1000]){
-              set('si-time',n,'input');poses.add(pixels(463,197,190,180));
+              set('si-time',n,'input');poses.add(pixels(383,197,194,180));
             }
             check(poses.size>1,op+' '+opt.value+' unchanged');
           }
         }
         // Typed edits must retain the same precondition as the selector.
-        set('api-input',"s.pose('inspect','heroine','wake',1150);",'input');
+        set('api-variant','wake');
+        const wake=el('api-input').value;
+        check(wake.includes('"sleep"'),'missing visible sleep');
+        set('api-input',wake.replace(/"wake", \d+/, '"wake", 1150'),'input');
         el('api-run').click();
         check(!el('api-message').classList.contains('error'),'edited wake');
-        el('si-before').click();const sleeping=pixels(463,197,190,180);
-        el('si-after').click();check(sleeping!==pixels(463,197,190,180),'still asleep');
+        el('si-before').click();const sleeping=pixels(383,197,194,180);
+        el('si-after').click();check(sleeping!==pixels(383,197,194,180),'still asleep');
         choose('record');el('si-after').click();
         check(/checked.*→.*true/.test(el('si-state').textContent),'record '+el('si-state').textContent);
-        choose('jump');check(el('si-state').textContent.includes('移動先　end'),'jump destination');
+        choose('jump');check(el('si-state').textContent.includes('条件不成立'),'jump with no record');
         choose('label');check(el('si-state').textContent.includes('分岐先　end'),'label');
         choose('pause');
         const waiting=new Set();
@@ -143,8 +148,8 @@ const {resolve}=require('node:path');
           set('si-time',t,'input');
           waiting.add(pixels(209,100,615,303));
         }
-        check(!el('si-time').disabled&&waiting.size>=3,'idle during pause');
-        choose('shot');check(el('si-state').textContent.includes('踏み込み'),'shot');
+        check(!el('si-time').disabled&&waiting.size===1,'unwritten actor during pause');
+        choose('shot');check(el('si-state').textContent.includes('玄関前'),'shot');
         // Repeat the original failing input with no displacement. Freeze the
         // idle clock, so neither an ordinary blink nor translation can pass.
         const surface=document.createElement('canvas');surface.width=960;surface.height=456;

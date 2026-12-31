@@ -14,6 +14,8 @@ const url=pathToFileURL(require.resolve('../scenario.html')).href+'#edit';
     page.on('pageerror',e=>errors.push(e.message));
     await open(page,url);
     await page.waitForSelector('#se-script');
+    await page.click('#se-api');
+    await page.waitForSelector('#api-list button');
     const counts=await page.evaluate(async()=>{
       const check=(ok,what)=>{if(!ok)throw Error(what)};
       const ctx=document.createElement('canvas').getContext('2d');
@@ -27,10 +29,30 @@ const url=pathToFileURL(require.resolve('../scenario.html')).href+'#edit';
       // BEFORE adding any new cut. Then append identical API calls to each story.
       for(let k=1;k<=30;k++){
         const file=ScenarioDocument.names[k-1],raw=ScenarioDocument.original(k);
-        const book=ScenarioBook.split(raw),demo=ScenarioInspector.catalogue(k);
-        const sample=Scenario.definition(demo);
+        const book=ScenarioBook.split(raw);
+        // Read the exact calls offered by the UI. Combine them only in this
+        // loader test, since full chapters require completed item transfers.
+        const sample={title:'全命令の照合',stage:'combined',actors:{hero:'悠介',heroine:residents[k-1].name,guest:'係員'},
+          rigs:{hero:'hero',heroine:'w'+k,guest:'worker'},props:['pouch','envelope'],
+          items:{pouch:{owner:'hero'},envelope:{inside:'pouch'}}};
+        const order=ops.filter(op=>!['offer','give','put','label','jump'].includes(op)).concat('give','put','jump');
+        const demo=Scenario.define(sample,s=>{
+          for(const op of order){
+            const sel=document.getElementById('si-op');
+            sel.value=op;sel.onchange();
+            const text=document.getElementById('api-input').value;
+            const {calls}=ScenarioDraft.read(text,sample);
+            for(const c of calls){
+              const a=c.args;
+              if(c.op==='cut')a[0]='begin'+op;
+              if(c.op==='label'||c.op==='jump')a[0]='end';
+              if(c.op==='voice')a[1]='guest';
+              s[c.op](...a);
+            }
+          }
+        });
         const extra=ScenarioDraft.source(demo).split('}, s => {')[1].split('\n});')[0]
-          .replaceAll("'end'","'catalogueEnd'").replaceAll('pouch','trialPouch').replaceAll('envelope','trialEnvelope')
+          .replaceAll("'end'","'catalogueEnd'").replaceAll("'cancel'","'catalogueCancel'").replaceAll('pouch','trialPouch').replaceAll('envelope','trialEnvelope')
           .replaceAll("'guest'","'trialGuest'").replaceAll('guest:', 'trialGuest:')
           .replace(/(s\.(?:cut|enter|exit|walk|run|stepBack|slide|act|face|strike|pose|stage|camera|pause|say|voice|offer|receive|give|put|open|visit|choice|battle)\(')/g,'$1check.');
         const out=[];
@@ -86,17 +108,21 @@ const url=pathToFileURL(require.resolve('../scenario.html')).href+'#edit';
               check(b.prev.cast.heroine.x===655&&b.frame.cast.heroine.x===520,at+' walk');
               check(b.step.motion.tracks.heroine.action.rig==='w'+k,at+' identity');
             }
-            if(c.op==='move')check(b.step.action.steps>0&&b.frame.cast.hero.x===390,at+' gait');
+            if(c.op==='move')check(b.step.action.steps>0&&b.frame.cast.hero.x===540,at+' gait');
             if(c.op==='screen')check(b.step.fx[0]==='flash',at+' effect');
             if(c.op==='enter')check(b.frame.cast.trialGuest,at+' entry');
             if(c.op==='emote')check(s.emotion?.kind==='question',at+' emote');
-            if(c.op==='shot')check(s.shot?.progress===.45,at+' exposure');
+            if(c.op==='shot')check(s.shot?.progress===1,at+' exposure');
             if(c.op==='pose')check(s.gesture?.kind==='inspectGround',at+' pose');
             if(c.op==='voice')check(!b.frame.cast.trialGuest,at+' offstage');
-            if(c.op==='exit')check(b.prev.cast.trialGuest.x===670&&!b.frame.cast.trialGuest,at+' exit');
-            if(c.op==='act')check(s.action.row===0&&b.frame.cast.hero.guarding&&
-              !b.frame.cast.trialPouch&&!b.frame.cast.trialEnvelope,at+' guard');
-            if(c.op==='strike')check(s.action.slot===k&&!b.frame.cast.hero.guarding,at+' strike');
+            if(c.op==='exit'){
+              check(b.prev.cast.trialGuest&&!b.frame.cast.trialGuest,at+' exit');
+              if(c.args[0]==='check.gone')check(Object.keys(b.prev.cast).join()==='trialGuest'&&
+                !Object.keys(b.frame.cast).length,at+' exit must leave an empty stage');
+            }
+            if(c.op==='act')check(s.action.row===0&&Object.keys(b.frame.cast).join()==='hero'&&
+              !!b.frame.cast.hero.guarding===(s.action.op==='brace'),at+' solo action');
+            if(c.op==='strike')check(s.action.slot===k&&!b.frame.cast.hero,at+' strike');
             if(c.op==='receive')check(s.world.items.trialPouch.owner==='heroine',at+' transfer');
             if(c.op==='give')check(s.world.items.trialEnvelope.owner==='hero',at+' give');
             if(c.op==='field')check(s.q.talk.length===1,at+' dialogue');
@@ -121,6 +147,7 @@ const url=pathToFileURL(require.resolve('../scenario.html')).href+'#edit';
       }
       return total;
     });
+    await page.click('#se-live');
     console.log(counts);
     assert.deepEqual(counts,{people:30,scenes:465,commands:15345,direct:465});
     // Check both visible menus for every manuscript. Exercise each filter,
@@ -138,7 +165,7 @@ const url=pathToFileURL(require.resolve('../scenario.html')).href+'#edit';
       await page.waitForSelector('#si-body');
       await page.evaluate(k=>{
         const get=id=>document.getElementById('si-'+id),menu=get('op');
-        if(menu.options.length!==34)throw Error('API list '+k);
+        if(menu.options.length!==33)throw Error('API list '+k);
         for(const op of Scenario.commands){
           menu.value=op;menu.dispatchEvent(new Event('change'));
           if(get('method').textContent!=='s.'+op||!get('code').textContent.includes('s.'+op+'('))
@@ -159,9 +186,9 @@ const url=pathToFileURL(require.resolve('../scenario.html')).href+'#edit';
     await page.waitForSelector('#si-body');
     assert.equal(await page.inputValue('#si-op'),'walk');
     assert.match(await page.textContent('#si-origin'),/直美/);
-    await page.click('#si-after');await page.click('#si-edit');
-    await page.waitForFunction(()=>document.querySelector('#se-script').value.includes("s.walk('approach'"));
-    await page.click('#se-return');
+    await page.click('#si-after');
+    assert.match(await page.inputValue('#api-input'),/s\.walk\("approach"/);
+    await page.click('#se-live');
     assert.equal(await page.inputValue('#se-script'),raw);
     assert.deepEqual(errors,[]);
     console.log('Unused operation, actor-specific rehearsal, edit and return OK');

@@ -48,7 +48,7 @@ const Scenario = (()=>{
     }
     return cast;
   }
-  function define(spec,write,settings){
+  function build(spec,write,settings,fragment){
     const {person,chapter,history,...header}=spec;
     const scripted=person==null||spec.mode==='cues';
     if(person!=null&&(!Number.isInteger(person)||person<1||person>30||!Number.isInteger(chapter)||chapter<1))
@@ -531,13 +531,17 @@ const Scenario = (()=>{
     write(Object.fromEntries(commands.map(op=>[op,(...args)=>command(op,args)])));
     if(scripted&&steps[0]?.op!=='cut')fail('first command must be a cut');
     validate(steps);
-    for(const [id,item] of Object.entries(objects))if(item.offered)fail('unresolved offer '+id);
+    for(const [id,item] of Object.entries(objects))if(item.offered&&!fragment)fail('unresolved offer '+id);
     const scene=scripted?{title,stage,scripted:true,version:2,steps}:{...header,steps};
     if(mixed||person===1&&steps.some(s=>s.encounter||s.task||s.record))scene.common=true;
     if(spec.onFinish)scene.onFinish=spec.onFinish;
     calls.set(scene,{source,definition:spec,history});
     return scene;
   }
-  return {define,commands,castFor,history:scene=>calls.get(scene)?.history,calls:scene=>copy(calls.get(scene)?.source||[]),
+  // The API input may stop while an item is being offered. A manuscript
+  // must still complete every handoff. Never append a receive command.
+  const define=(spec,write,settings)=>build(spec,write,settings,false);
+  const fragment=(spec,write,settings)=>build(spec,write,settings,true);
+  return {define,fragment,commands,castFor,history:scene=>calls.get(scene)?.history,calls:scene=>copy(calls.get(scene)?.source||[]),
     definition:scene=>copy(calls.get(scene)?.definition||{})};
 })();

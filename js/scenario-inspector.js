@@ -39,15 +39,6 @@ const ScenarioInspector=(()=>{
       text(ctx,s.options.map(([v],i)=>'ＡＳＤＦ'[i]+'　'+v).join('　　 '),28,550,900,20,'#fff6df');
     }
   }
-  // Small isolated examples for stationary poses and a silent wait.
-  function examples(){
-    return Scenario.define({stage:'example',title:'練習用　ポーズと間',actors:{hero:'悠介'},rigs:{hero:'hero'}},s=>{
-      s.cut('exampleStart','west','噴水広場',{hero:[430,360,170]});
-      s.pose('lookAround','hero','look',480);
-      s.pause('waitHere',1200);
-      s.pose('takePhone','hero','takeOut',700);
-    });
-  }
   const leads=['hero','akane','child','w1',...Array.from({length:28},(_,i)=>'w'+(i+3))];
   const players=leads.map((rig,i)=>i<3?['悠介','茜','麦'][i]:AttackData[Number(rig.slice(1))-1].actor);
   const extras=[
@@ -61,28 +52,6 @@ const ScenarioInspector=(()=>{
     'カニ怪人 魚怪人 ノコギリ怪人 首領 コウモリ怪人 タコ怪人 黄色い服の子 仮面の女',
     '少年 バットの少年 カブトムシ怪人 カニ変身 魚変身 イノシシ ヘビ 鎖の男'
   ].join(' ').split(' ');
-  function entrance(slot){
-    const rig=ScenarioMotion.supporting[slot],actor=extras[slot];
-    return Scenario.define({stage:'extra'+slot,title:'入退場　'+actor,actors:{actor},rigs:{actor:rig}},s=>{
-      s.cut('ready','play','遊び場',{actor:[1080,367,-181]});
-      s.walk('walkIn','actor',{to:[488,367],ms:2250});
-      s.pause('wait',2200);
-      s.run('runOut','actor',{to:[-126,367]});
-      s.exit('off','actor',120);
-    });
-  }
-  function basics(slot){
-    const rig=leads[slot];
-    return Scenario.define({stage:'poses'+slot,title:'基本動作　'+players[slot],
-      actors:{actor:players[slot]},rigs:{actor:rig}},s=>{
-      s.cut('ready','play','遊び場',{actor:[466,366,slot===2?165:221,rig]},[480,262,1.7]);
-      s.pose('idle','actor','idle',3200);
-      for(const [kind,ms] of Object.entries({crouch:1180,inspectGround:2290,takeOut:1240,
-        angry:1330,scared:1350,handsUp:1520})){
-        s.pose(kind,'actor',kind,ms,{hold:false});
-      }
-    });
-  }
   // Rehearsal only. Six actors, two of them in the same costume.
   function ensemble(){
     const actors={dad:'通行人',mugi:'麦',hero:'悠介',akane:'茜',grunt:'戦闘員Ａ',gruntB:'戦闘員Ｂ'};
@@ -120,70 +89,81 @@ const ScenarioInspector=(()=>{
     const time=ms-cut.start,duration=cut.beat.step.motion.duration;
     return {beat:cut.beat,time,p:duration?Math.min(1,time/duration):1};
   }
-  function practice(slot){
-    const actor=AttackData[slot?slot-1:31].actor;
-    return Scenario.define({stage:'practice',title:'共通動作　'+actor,
-      actors:{actor,foe:'戦闘員'},rigs:{actor:'w'+slot}},s=>{
-      s.cut('place','play','遊び場',{actor:[682,372,170],foe:[840,360,170,'grunt']},[427,258,1.42]);
-      s.face('aboutFace','actor','left',420);
-      s.walk('walkOn','actor',{to:[172,372]});
-      s.run('runUp','actor',{to:[172,253]});
-      s.face('turnFront','actor','down',420);
-      s.run('runForward','actor',{to:[172,372]});
-      // The second actor starts outside the practice close-up.
-      s.camera('showOpponent',[480,228,1],420);
-      s.run('runAcross','actor',{to:[473,372]});
-      s.stepBack('withdraw','actor',{to:[390,372]});
-      s.strike('contact','actor','foe',1200);
-    });
-  }
-  // This rehearsal is independent of the current manuscript. Even a brand
-  // new story with a single line can audition every public operation.
-  function catalogue(person){
-    const name=residents[person-1].name;
-    return Scenario.define({stage:'catalogue'+person,title:'全命令の用例　'+name,
-      actors:{hero:'悠介',heroine:name,guest:'係員'},rigs:{hero:'hero',heroine:'w'+person,guest:'worker'},
-      props:['pouch','envelope'],items:{pouch:{owner:'hero'},envelope:{inside:'pouch'}}},s=>{
-      s.cut('startHere','play','遊び場',{hero:[315,362,144],heroine:[655,362,-144]});
-      s.voice('call','guest','受付はこちらです。');
-      s.enter('arrive','guest',[875,316,-126,'worker',0,'left'],400);
-      s.walk('approach','heroine',{to:[520,362]});
-      s.stepBack('back','heroine',{to:[558,362]});
-      s.face('turn','heroine','up',360);
-      s.face('backToHero','heroine','left',360);
-      s.say('notice','hero','すみません。ちょっと待ってください。');
-      s.say('ask','heroine','あれ、何か落としました？');
-      s.emote('heroine','question');
-      s.pose('inspect','heroine','inspectGround',1200,{hold:false});
-      s.stage('parcel',320,{pouch:[346,308,36]});
-      s.offer('show','pouch','hero','heroine',450,{pouch:[402,308,36]});
-      s.receive('accept','pouch','hero','heroine',520,{pouch:[515,308,36]});
-      s.open('unpack','pouch','heroine',380,{envelope:[512,270,28]});
-      s.give('giveBack','envelope','heroine','hero',500,{envelope:[342,303,28]});
-      s.put('putDown','pouch','heroine',520,{pouch:[523,365,36]});
-      s.slide('slideBag','pouch',[422,365,36],720);
-      s.camera('closer',[460,280,1.18],540);
-      s.pause('hold',700);
-      s.camera('wideView',[480,228,1],540);
-      s.run('leave','guest',{to:[670,316]});
-      s.exit('gone','guest',400);
-      s.move(680,{move:[['hero',390,362],['pouch',null],['envelope',null]]});
-      s.act('ready','hero','brace',[390,362,144,'hero'],640);
-      s.enter('rival','guest',[732,361,-126,'worker',0,'left'],320);
-      s.strike('contact','heroine','guest',1100);
-      s.shot('踏み込み',.45);
-      s.battle('fight',{id:'practice',foes:[['worker','係員','guest']]});
-      s.screen({ms:520,flash:true});
-      s.field('悠介','ここで待ち合わせだ。',{map:'town',x:480,y:340,dir:0,remaining:1});
-      s.choice('先へ進みますか？',[['課題に進む','','accepted'],['玄関に戻る','end']]);
-      s.task('invitation');
-      s.record('checked');
-      s.jump('end','checked');
-      s.say('notChecked','hero','まだ確認していない。');
-      s.label('end');
-      s.visit('return','door');
-      s.cut('arrival','landing','玄関前',{hero:[340,362,144],heroine:[615,362,-144]});
-    });
+  // These strings only fill the editable field. There is no separate program
+  // for the menu, for the variant controls, or for the play button.
+  const placement='s.cut("start", "play", "遊び場", ';
+  const empty=placement+'{});';
+  const solo=placement+'{ heroine: [480, 362, -144] });';
+  const inputText={
+    cut:'s.cut("landing", "landing", "玄関前", {});',
+    stage:empty+'\ns.stage("placePair", 400, { hero: [353, 362, 144], heroine: [607, 362, -144] });',
+    camera:empty+'\ns.camera("closer", [460, 280, 1.3], 650);',
+    enter:empty+'\ns.enter("arrive", "guest", [480, 362, -126, "worker", 0, "left"], 400);',
+    exit:placement+'{ guest: [480, 362, -126, "worker", 0, "left"] });\ns.exit("gone", "guest", 400);',
+    walk:placement+'{ heroine: [655, 362, -144] });\ns.walk("approach", "heroine", { to: [520, 362] });',
+    run:placement+'{ heroine: [725, 362, -144] });\ns.run("runAcross", "heroine", { to: [235, 362] });',
+    stepBack:placement+'{ heroine: [450, 362, -144] });\ns.stepBack("back", "heroine", { to: [510, 362] });',
+    strike:placement+'{ heroine: [324, 362, 144], guest: [636, 362, -126, "worker", 0, "left"] });\ns.strike("contact", "heroine", "guest", 1100);',
+    say:solo+'\ns.say("notice", "heroine", "すみません。ちょっと待ってください。");',
+    voice:empty+'\ns.voice("call", "heroine", "受付はこちらです。");',
+    move:placement+'{ hero: [340, 362, 144] });\ns.move(680, { move: [["hero", 540, 362]] });',
+    pause:empty+'\ns.pause("hold", 1200);',
+    screen:empty+'\ns.screen({ ms: 520, flash: true });',
+    field:empty+'\ns.field("悠介", "ここで待ち合わせだ。", { map: "town", x: 480, y: 340, dir: 0, remaining: 1 });',
+    visit:empty+'\ns.visit("return", "door");',
+    shot:'s.cut("landing", "landing", "玄関前", {});\ns.shot("玄関前", 1);',
+    choice:empty+'\ns.choice("先へ進みますか？", [["はい", "", "accepted"], ["いいえ"]]);',
+    task:empty+'\ns.task("invitation");',
+    battle:placement+'{ hero: [305, 362, 144], guest: [655, 362, -126, "worker", 0, "left"] });\ns.battle("fight", { id: "practice", foes: [["worker", "係員", "guest"]] });',
+    label:empty+'\ns.label("end");',
+    jump:empty+'\ns.label("start");\ns.jump("start", "checked");',
+    record:empty+'\ns.record("checked");'
+  };
+  function fillText(person,op,kind,actor=op==='act'?'hero':'heroine'){
+    if(['walk','run'].includes(op)&&actor!=='heroine'){
+      const rig=actor==='child'?'child':actor==='hero'?'hero':ScenarioMotion.supporting[Number(actor.slice(5))];
+      const pos=op==='walk'?[655,362]:[725,362];
+      const cut=placement+'{ '+actor+': ['+pos.join(', ')+', '+(rig==='child'?-109:-144)+', "'+rig+'"] });';
+      return cut+'\n'+inputText[op].split('\n')[1].replace('"heroine"','"'+actor+'"');
+    }
+    if(Object.hasOwn(inputText,op))return inputText[op];
+    if(op==='act'){
+      kind??='brace';
+      const side=actor==='hero'?1:-1;
+      const x=480+side*({brace:0,lunge:46,recoil:-50}[kind]);
+      return placement+'{ '+actor+': [480, 362, '+144*side+'] });\n'+
+        code({op,args:['ready',actor,kind,[x,362,144*side],640]})+';';
+    }
+    if(op==='face'){
+      kind??='up';
+      const from={left:'right',right:'left',down:'up',up:'down'}[kind];
+      return placement+'{ heroine: [480, 362, '+(from==='left'?-144:144)+', "w'+person+'", 0, "'+from+'"] });\n'+
+        code({op,args:['turn','heroine',kind,360]})+';';
+    }
+    if(op==='emote')return solo+'\ns.say("ask", "heroine", "あれ？");\n'+code({op,args:['heroine',kind??'question']})+';';
+    if(op==='pose'){
+      kind??='inspectGround';
+      const rest={rise:'down',wake:'sleep'}[kind];
+      const ms=({sleep:2000,down:900,idle:2400})[kind]||ActorPoses.duration[kind]||1200;
+      const cut=actor==='heroine'?solo:actor==='hero'?placement+'{ hero: [480, 362, 144] });':
+        placement+'{ child: [480, 362, -109, "child"] });';
+      return cut+'\n'+(rest?code({op,args:['resting',actor,rest]})+';\n':'')+
+        code({op,args:['inspect',actor,kind,ms,{hold:false}]})+';';
+    }
+    // Ownership and container contents are part of the public scene header.
+    // Print the header too, so deleting or changing it changes the result.
+    const pair='{ hero: [353, 362, 144], heroine: [607, 362, -144], ';
+    const hand=pair+'pouch: [394, 308, 36] });\ns.offer("show", "pouch", "hero", "heroine", 450, { pouch: [476, 308, 36] });';
+    const bag='{ heroine: [480, 362, -144], pouch: [439, 308, 36] });';
+    const [props,items,body]={
+      slide:['"pouch"','{}','{ pouch: [610, 365, 36] });\ns.slide("slideBag", "pouch", [350, 365, 36], 720);'],
+      offer:['"pouch"','{ pouch: { owner: "hero" } }',hand],
+      receive:['"pouch"','{ pouch: { owner: "hero" } }',hand+'\ns.receive("accept", "pouch", "hero", "heroine", 520, { pouch: [566, 308, 36] });'],
+      give:['"envelope"','{ envelope: { owner: "heroine" } }',pair+'envelope: [566, 303, 28] });\ns.give("giveBack", "envelope", "heroine", "hero", 500, { envelope: [394, 303, 28] });'],
+      put:['"pouch"','{ pouch: { owner: "heroine" } }',bag+'\ns.put("putDown", "pouch", "heroine", 520, { pouch: [418, 365, 36] });'],
+      open:['"pouch", "envelope"','{ pouch: { owner: "heroine" }, envelope: { inside: "pouch" } }',bag+'\ns.open("unpack", "pouch", "heroine", 380, { envelope: [429, 267, 28] });']
+    }[op];
+    return 'Scenario.define({ stage: "api", title: "API", mode: "cues", person: '+person+', chapter: 1,\n  props: ['+props+'], items: '+items+' }, s => {\n'+placement+body+'\n});';
   }
   const combatLabels={brace:'構える',lunge:'踏み込む',recoil:'のけぞる'};
   const direction={up:'奥',down:'手前',left:'左',right:'右'};
@@ -234,23 +214,23 @@ const ScenarioInspector=(()=>{
       el.append(part);
     }
   }
-  // The board previews the encounter, without simulating turns or granting rewards.
+  // Inspect the visible calls without choosing an answer or finishing a
+  // task for the player. Interactive control is delegated to the game.
   function trace(scene,ch,reduced){
-    const states=new Map();
-    let before=null,flags={};
-    ScenarioPlayer.rehearse(scene,ch,reduced,(raw,beat,run)=>{
-      if(!states.has(raw))states.set(raw,{before,flags,beat});
-      const state=states.get(raw);
-      state.afterFlags={...run.flags};
-      flags=state.afterFlags;
+    const run=ScenarioPlayer.start(ch),states=[];
+    let before=null;
+    for(const [pos,step] of scene.steps.entries()){
+      run.pos=pos;
+      const flags={...run.flags};
+      const beat=step.visit?null:ScenarioPlayer.prepare(scene,run,reduced);
+      if(step.record)ScenarioPlayer.advance(scene,run,step);
+      states.push({before,beat,flags,afterFlags:{...run.flags},step});
       if(beat)before=beat;
-    });
+    }
     return Scenario.calls(scene).map(call=>{
-      const step=scene.steps[call.pos],state=states.get(step);
-      const next=states.get(scene.steps[call.pos+1]);
-      return {...state,...call,step,ch,scene,title:scene.title,
-        target:step.visit?next?.beat:step.to&&ScenarioPlayer.test(step.when,state.flags)?
-          states.get(scene.steps.find(s=>s.label===step.to))?.beat:null,
+      const state=states[call.pos],{step,flags}=state;
+      return {...state,...call,scene,
+        target:step.to&&ScenarioPlayer.test(step.when,flags)?states[scene.steps.findIndex(s=>s.label===step.to)]?.beat:null,
         photo:call.op==='shot'?step.shot:null};
     });
   }
@@ -258,7 +238,7 @@ const ScenarioInspector=(()=>{
   const angle=v=>v.a?'　回転 '+v.a:'';
   const pose=v=>v?xy(v)+'　'+v.k+(v.dir?'　'+direction[v.dir]:'')+'　高さ '+v.h+angle(v):'配置なし';
   function describe(row){
-    const {before,beat,step,op,photo,target,flags,afterFlags}=row;
+    const {before,beat,step,op,photo,flags,afterFlags}=row;
     const from=before?.frame,to=beat?.frame;
     const world=step.world,prior=from?.world||{names:{},items:{}};
     const name=id=>world.names[id]||items[id]||id;
@@ -290,7 +270,7 @@ const ScenarioInspector=(()=>{
       record:()=>row.args[0]+' をこの試演の進行に記録します。',
       label:()=>row.args[0]+' へジャンプしたときの再開位置です。',
       jump:()=> (step.when?'条件 '+step.when+' が成立すると、':'')+step.to+' へ移動します。',
-      cut:()=>step.place+'で人物と小物を配置し直します。',
+      cut:()=>step.place+'に場面を切り替えます。',
       enter:()=>name(row.args[1])+'を指定位置に配置します。画面外から歩かせるときは次の walk か run で動かします。',
       walk:route,run:route,stepBack:route,
       emote:()=>name(step.emotion.id)+'の吹き出しに「'+moods[step.emotion.kind]+'」を'+step.emotion.ms+' ミリ秒表示します。台詞の送り方は変わりません。',
@@ -312,8 +292,8 @@ const ScenarioInspector=(()=>{
       put:()=>name(step.owner)+'が'+obj+'を手放し、指定した場所に置きます。',
       open:()=>name(step.owner)+'が'+obj+'を開け、中身を取り出します。',
       choice:()=>'ボタンを押すまで進行を止めます。下の変化は決定後の状態です。',
-      visit:()=>'本編ではここで操作をプレイヤーに返します。「到着先」で次の場面の配置を確認できます。',
-      battle:()=>'現在の編成と装備で通常戦闘を開始します。勝利すると台本の続きに戻ります。',
+      visit:()=>'ここでフィールド操作に戻ります。',
+      battle:()=>'現在の編成と装備で通常戦闘を開始します。勝利後は入力欄の次の行に進みます。',
       shot:()=>'直前の '+step.cue+' を '+Math.round(photo.progress*100)+'% の時点で想定図にします。ゲームの進行は変わりません。'
     };
     let description=intro[op]();
@@ -360,7 +340,7 @@ const ScenarioInspector=(()=>{
       return {description,rows};
     }
     if(step.visit){
-      change('行き先',from?.place,target?.frame.place||step.visit);
+      change('行き先',from?.place,step.visit);
       return {description,rows};
     }
     if(step.actor){
@@ -397,7 +377,7 @@ const ScenarioInspector=(()=>{
     if(!rows.length)change('配置','現在の位置','変化なし');
     return {description,rows};
   }
-  // Each row runs against a complete scene with its actors, props and flags.
+  // The manuscript provides usage counts only.
   // The manuscript stays mounted behind the list and is never overwritten.
   function commandList(pane,host,viewer,person,calls,copy,reduced,choose){
     pane.innerHTML=`
@@ -408,19 +388,19 @@ const ScenarioInspector=(()=>{
       </div>
       <div id="api-list" aria-label="命令を選んで実行"></div>
       <div class="api-console">
-        <div class="api-line"><b id="api-selected"></b><select hidden id="api-actor" aria-label="戦闘動作の人物"></select><select hidden id="api-variant" aria-label="動作の種類"></select><span id="api-usage"></span></div>
+        <div class="api-line"><b id="api-selected"></b><select hidden id="api-actor" aria-label="動作する人物"></select><select hidden id="api-variant" aria-label="動作の種類"></select><span id="api-usage"></span></div>
         <label id="api-params" for="api-input"></label>
         <textarea id="api-input" rows="3" spellcheck="false" autocapitalize="off" aria-label="実行する命令と引数"></textarea>
         <div class="api-line">
           <button id="api-run" title="Ctrl / ⌘ + Enter">▶ 実行</button>
           <button id="api-copy">コピー</button>
-          <button id="api-reset">用例に戻す</button>
+          <button id="api-reset">初期入力に戻す</button>
           <span id="api-message" role="status"></span>
         </div>
       </div>`;
     const get=id=>pane.querySelector('#api-'+id),input=get('input'),items=get('list');
     const variant=get('variant'),actor=get('actor');
-    actor.replaceChildren(new Option('悠介','hero'),new Option(residents[person-1].name,'heroine'));
+    const roles=[['hero','悠介'],['heroine',residents[person-1].name],['child','麦']];
     const variants={
       face:[2,{left:'左',right:'右',up:'奥',down:'手前'}],
       emote:[1,moods],
@@ -428,26 +408,23 @@ const ScenarioInspector=(()=>{
       pose:[2,{...Object.fromEntries(Object.entries(ScenarioMotion.gestures).map(([k,v])=>[k,v.label])),...ActorPoses.labels}]
     };
     const msg=get('message'),buttons=new Map(),counts=new Map();
-    let selected,base,stopTrial;
+    let active,preset,stopTrial;
     const trial=document.createElement('div');
     trial.className='api-trial';trial.hidden=true;
-    trial.innerHTML='<button>← 用例に戻る</button><div class="api-frame"></div><p role="status"></p>';
+    trial.innerHTML='<button>← 入力欄に戻る</button><div class="api-frame"></div><p role="status"></p>';
     host.append(trial);
     function back(){
       stopTrial?.();stopTrial=null;trial.hidden=true;viewer.hidden=false;
     }
     trial.querySelector('button').onclick=back;
-    function start(r){
+    function start(scene){
       const status=trial.querySelector('p');
-      const source=ScenarioDraft.source(r.scene);
-      const doc=ScenarioDocument.compile(source,0);
-      const session=ScenarioTrial.prepare(doc,source,r.pos);
-      session.trial.person=person;
+      const session={text:window.ON_SCENARIO,trial:{person,ch:0,pos:0,api:scene}};
       viewer.hidden=true;trial.hidden=false;
       status.textContent='本編を準備しています…';
       stopTrial=ScenarioTrial.mount(trial.querySelector('.api-frame'),session,({kind})=>{
         status.textContent=kind==='battle'?'通常戦闘　A S D F でコマンド選択　／　勝利後は A で続行':
-          kind==='done'?'用例を終了しました。':'矢印で選択　／　A またはクリックで決定';
+          kind==='done'?'入力の最後まで実行しました。':'矢印で選択　／　A またはクリックで決定';
       },back,text=>{status.textContent=text});
     }
     const unused=get('unused'),find=get('find');
@@ -477,14 +454,9 @@ const ScenarioInspector=(()=>{
       b.dataset.op=op;
       const title=document.createElement('span'),id=document.createElement('code');
       title.textContent=labels[op];id.textContent='s.'+op;
-      b.title='s.'+op+' を試す'+(calls?'　／　'+(counts.get(op)||0)+' 件使用':'');
+      b.setAttribute('aria-label',labels[op]+' s.'+op);
       b.append(title,id);
-      b.onclick=()=>{
-        try{
-          choose({op},false);
-          execute(selected);
-        }catch(e){message(e.message,true)}
-      };
+      b.onclick=()=>op===active&&input.value!==preset?run():pick(op);
       items.append(b);buttons.set(op,b);
     }
     search();
@@ -492,107 +464,89 @@ const ScenarioInspector=(()=>{
       msg.textContent=text;msg.classList.toggle('error',error);
     }
     function show(r,args){
-      back();
-      selected=r;
-      if(!r.modified)base=r;
       for(const [op,b] of buttons)b.setAttribute('aria-pressed',String(r.op===op));
       get('selected').textContent='s.'+r.op+'　'+labels[r.op];
       get('usage').textContent=!calls?'':counts.has(r.op)?'台本で '+counts.get(r.op)+' 件使用':'この台本では未使用';
+      get('params').textContent=args;
       const options=variants[r.op];
-      variant.hidden=!options||r.ch!==-1;
-      actor.hidden=variant.hidden||r.op!=='act';
-      if(!actor.hidden)actor.value=r.args[1];
+      // Preset controls rewrite the field only while it is unmodified.
+      variant.hidden=!options||input.value!==preset||r.op!==active;
+      const travel=['walk','run'].includes(r.op);
+      actor.hidden=input.value!==preset||r.op!==active||(!travel&&!['act','pose'].includes(r.op));
+      if(!actor.hidden){
+        const names=r.op==='act'?roles.slice(0,2):travel?
+          roles.concat(extras.map((name,i)=>['extra'+i,name])):roles;
+        actor.replaceChildren(...names.map(([id,name])=>new Option(name,id)));
+        actor.value=r.args[1];
+        actor.onchange=()=>pick(r.op,true,undefined,actor.value);
+      }
       if(!variant.hidden){
         const [index,values]=options;
         variant.replaceChildren(...Object.entries(values).map(([key,title])=>new Option(title,key)));
         variant.value=r.args[index];
-        variant.onchange=()=>{
-          const args=r.args.slice();
-          args[index]=variant.value;
-          if(r.op==='act'){
-            const id=actor.value,unit=r.before.frame.cast[id];
-            const facing=ScenarioMotion.facing(unit)==='left'?-1:1;
-            const step={brace:0,lunge:46,recoil:-50}[variant.value];
-            args[1]=id;
-            args[3]=[unit.x+facing*step,unit.y,unit.h,unit.k];
-          }
-          if(r.op==='pose')args[3]=({sleep:2000,down:900,idle:2400})[variant.value]||
-            ActorPoses.duration[variant.value]||1200;
-          input.value=code({op:r.op,args})+';';
-          run();
-        };
+        actor.onchange=variant.onchange=()=>pick(r.op,true,variant.value,actor.hidden?undefined:actor.value);
       }
-      if(!actor.hidden)actor.onchange=variant.onchange;
-      get('params').textContent=args;
-      input.value=code(r)+';';
-      message('');
     }
-    function execute(r){
-      if(r.step.encounter||r.step.task||r.step.options)start(r);
-      else if(r.step.visit||r.step.to)viewer.querySelector('#si-after').click();
-      message('実行しました');
+    function clear(){
+      back();
+      choose([]);
+      input.style.height='0px';
+      input.style.height=(input.scrollHeight+2)+'px';
+      pane.classList.toggle('long-input',input.scrollHeight>95);
+      variant.hidden=actor.hidden=true;
     }
-    function run(){
+    function run(interact=true){
+      clear();
+      const text=input.value;
+      if(!text.trim())return message('実行する命令を入力してください。',true);
       try{
-        let r=selected;
-        const text=input.value.trim();
-        if(text!==code(r)+';'){
-          const src=Scenario.calls(base.scene);
-          let i=src.findIndex(c=>c.op===base.op&&c.pos===base.pos);
-          if(i<0)throw Error('用例を選び直してください。');
-          // Give each isolated trial its actual starting state. The pose
-          // after a fall is a prerequisite for rising. Never edit the book.
-          if(base.ch===-1&&(base.op==='face'||base.op==='pose')){
-            const {calls}=ScenarioDraft.read(text,Scenario.definition(base.scene));
-            if(calls.length!==1||calls[0].op!==base.op)throw Error('s.'+base.op+' の引数を編集してください。');
-            const [,id,kind]=calls[0].args;
-            if(base.op==='face'&&id==='heroine'){
-              src[i-1].args[2].face=({left:'right',right:'left',down:'up',up:'down'})[kind];
-            }
-            if(base.op==='pose'){
-              if(kind==='rise'||kind==='wake'){
-                src.splice(i,0,{op:'pose',args:['resting',id,kind==='rise'?'down':'sleep']});
-                i++;
-              }else if(ActorPoses.held[kind]){
-                src.splice(i+1,0,{op:'pose',args:['stand',id,kind==='sleep'?'wake':'rise']});
-              }
-            }
-          }
-          const source=src.map((c,j)=>j===i?text:code(c)+';').join('\n');
-          const parsed=ScenarioDraft.parse(source,Scenario.definition(base.scene),GameStory.settings);
-          if(parsed.calls.length!==src.length||parsed.calls[i].op!==base.op)
-            throw Error('s.'+base.op+' の引数を編集してください。');
-          r=trace(parsed.scene,base.ch,reduced)[i];
-          r.modified=true;
+        const spec={person,chapter:1,mode:'cues',stage:'api',title:'API'};
+        const {scene,calls:parsed}=ScenarioDraft.parse(text,spec,GameStory.settings,Scenario.fragment);
+        if(!scene.scripted)throw Error('API 欄では mode を "cues" にしてください。');
+        const rows=trace(scene,0,reduced);
+        for(const [i,r] of rows.entries()){
+          r.raw=text.slice(parsed[i].from,parsed[i].end);
+          r.line=text.slice(0,parsed[i].from).split('\n').length;
         }
-        choose(r,true);
-        execute(r);
-      }catch(e){message(e.message,true)}
+        const interactive=scene.steps.some(s=>s.encounter||s.task||s.options);
+        if(interact&&interactive)start(scene);
+        choose(rows,interact&&!interactive);
+        message('実行しました');
+      }catch(e){
+        clear();
+        const line=e.at==null?'':text.slice(0,e.at).split('\n').length+' 行目　';
+        message(line+e.message,true);
+      }
     }
-    get('run').onclick=run;
-    get('reset').onclick=()=>choose(base,true);
+    function pick(op,interact=true,kind,id){
+      active=op;
+      input.value=preset=fillText(person,op,kind,id);
+      run(interact);
+      input.scrollTop=input.scrollLeft=0;
+    }
+    get('run').onclick=()=>run();
+    get('reset').onclick=()=>pick(active,false);
     get('copy').onclick=async()=>message(await copy(input.value)?'コピーしました':'テキストを選択してコピーしてください');
-    input.oninput=()=>{variant.hidden=actor.hidden=true;message('編集中')};
+    input.oninput=()=>{clear();message('編集中')};
     input.onkeydown=e=>{
       if(!e.isComposing&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}
     };
-    return {show,run,destroy(){back();trial.remove();pane.replaceChildren()}};
+    return {show,run,pick,destroy(){back();trial.remove();pane.replaceChildren()}};
   }
   // A trial occupies the editor's left pane. The current document stays mounted.
   function open(ch,cue,onClose){
+    if(window.ON_INSPECT==='reunion'&&ch==null)return ScenarioEditor.open(AkanePrologue[0],'embrace',null,onClose);
     ScenarioEditor.open(AkanePrologue[ch??0],cue,null,onClose,{ch,cue});
   }
-  function mount(host,ch,cue,{close,edit,copy,chapters=AkanePrologue,person=2,operation,cataloguePane,calls}){
+  function mount(host,ch,cue,{close,copy,person=2,operation,cataloguePane,calls}){
     const dlg=document.createElement('section');
     dlg.id='scenarioApi';
     dlg.setAttribute('open','');
     dlg.setAttribute('aria-labelledby','si-title');
     dlg.innerHTML=`
       <div class="si-bar">
-        <strong id="si-title">API 用例</strong>
+        <strong id="si-title">API 実行</strong>
         <button id="si-switch" disabled>全員の待機・移動</button>
-        <button id="si-copy" disabled>命令をコピー</button>
-        <button id="si-edit" disabled>用例を編集</button>
         <button id="si-close" aria-label="確認を閉じて戻る">戻る　×</button>
       </div>
       <div id="si-loading" role="status">場面を準備しています…</div>
@@ -621,7 +575,7 @@ const ScenarioInspector=(()=>{
       <div id="si-body" hidden>
         <div class="si-filter">
           <select id="si-op" aria-label="API命令で絞り込む"></select>
-          <select id="si-cue" aria-label="台本の実行箇所"></select>
+          <select id="si-cue" aria-label="入力欄の命令"></select>
           <div class="si-steps">
             <button id="si-prev" aria-label="前の命令">←</button>
             <output id="si-count"></output>
@@ -638,7 +592,7 @@ const ScenarioInspector=(()=>{
             </div>
             <div class="si-meta"><span id="si-state"></span><span id="si-duration"></span></div>
         </div>
-        <div class="si-work" tabindex="0" aria-label="用例と引数">
+        <div class="si-work" tabindex="0" aria-label="実行内容と引数">
             <div id="si-motion" hidden>
               <div class="si-tools">
                 <button id="si-backframe" aria-label="1コマ戻す">−1コマ</button>
@@ -655,30 +609,15 @@ const ScenarioInspector=(()=>{
             <div id="si-args"></div>
             <pre id="si-code"></pre>
             <div id="si-diff"></div>
-            <section id="si-bubbles" aria-label="感情の吹き出し">
-              <div>感情の吹き出し<span>茜編の場面を再生</span></div>
-              <div id="si-moods"></div>
-            </section>
-            <section id="si-basics" aria-label="基本動作">
-              <label>基本動作<select id="si-cast" aria-label="基本動作の人物"></select></label>
-              <div id="si-poses"></div>
-            </section>
-            <div id="si-shared">
-              <select id="si-person" aria-label="共通動作の人物"></select>
-              <select id="si-action" aria-label="共通動作"></select>
-              <button id="si-test">試す</button>
-            </div>
-            <div id="si-picks" aria-label="動作を選ぶ"></div>
           </div>
         </div>
         <div class="si-bottom">
-          <button id="si-all">台本順に戻す</button>
           <span>← → 命令を送る　／　Space 再生・停止　／　Esc 戻る</span>
         </div>
       </div>`;
     const $=id=>dlg.querySelector('#si-'+id);
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let all=[],list=[],index=0,raf=0,progress=0,stageMs=0;
+    let list=[],index=0,raf=0,progress=0,stageMs=0;
     let menu;
     const row=()=>list[index];
     const stamp=()=>row().photo?.progress??1;
@@ -687,15 +626,21 @@ const ScenarioInspector=(()=>{
       cancelAnimationFrame(raf);raf=0;
       $('play').textContent=interactive(row()?.step)?'本編操作':'再生';
     }
-    const reel=ensemble(),meters=[];
+    let reel;
+    const meters=[];
     let position=0,running=false,last=null,loopId=0;
-    for(const [id,name] of Object.entries(reel.actors)){
-      const item=document.createElement('div'),label=document.createElement('span');
-      const meter=document.createElement('i'),period=document.createElement('small');
-      label.textContent=name;
-      period.textContent=(ScenarioMotion.idleProfile(id).period/1000).toFixed(2)+'秒';
-      item.append(label,meter,period);
-      $('cycles').append(item);meters.push({id,meter,item});
+    function loadGroup(){
+      if(reel)return;
+      reel=ensemble();
+      $('seek').max=reel.duration-1;
+      for(const [id,name] of Object.entries(reel.actors)){
+        const item=document.createElement('div'),label=document.createElement('span');
+        const meter=document.createElement('i'),period=document.createElement('small');
+        label.textContent=name;
+        period.textContent=(ScenarioMotion.idleProfile(id).period/1000).toFixed(2)+'秒';
+        item.append(label,meter,period);
+        $('cycles').append(item);meters.push({id,meter,item});
+      }
     }
     const picker=$('costume');
     const roster=['悠介',...AttackData.slice(0,30).map(a=>a.actor),'麦',...extras,
@@ -715,6 +660,7 @@ const ScenarioInspector=(()=>{
     };
     $('rear').onclick=()=>{rear=!rear;choose(0)};
     function choose(delta){
+      loadGroup();
       const n=picker.options.length;
       picker.selectedIndex=(picker.selectedIndex+delta+n)%n;
       const single=picker.value!=='';
@@ -789,9 +735,9 @@ const ScenarioInspector=(()=>{
       $('body').hidden=show;
       $('group').hidden=!show;
       $('switch').textContent=show?'命令一覧':'全員の待機・移動';
-      $('title').textContent=show?'人物':'API 用例';
+      $('title').textContent=show?'人物':'API 実行';
       dlg.scrollTop=0;
-      if(show)paintGroup();
+      if(show){loadGroup();paintGroup()}
       runGroup(show&&!reduced);
     }
     $('switch').onclick=()=>switchGroup($('group').hidden);
@@ -802,7 +748,6 @@ const ScenarioInspector=(()=>{
       position=cut.end%reel.duration;
       paintGroup();
     };
-    $('seek').max=reel.duration-1;
     $('seek').oninput=()=>{
       runGroup(false);
       position=stageMs=Number($('seek').value);
@@ -810,7 +755,8 @@ const ScenarioInspector=(()=>{
     };
     function render(beat,p,label){
       const screen=$('screen');
-      const height=beat?.step.ms?456:600;
+      const caption=beat&&(beat.step.options||ScenarioPlayer.dialogue(beat.step,Commands.heroName()));
+      const height=caption?600:456;
       if(screen.height!==height)screen.height=height;
       if(beat)paint(screen,beat,p,row().photo?undefined:stageMs);
       else{
@@ -867,10 +813,11 @@ const ScenarioInspector=(()=>{
       }else $('phase').textContent='';
       if(r.beat?.step.motion.duration)$('duration').textContent=Math.round(n*r.beat.step.motion.duration)+' / '+Math.round(r.beat.step.motion.duration)+' ms';
     }
-    function play(){
+    function play(sequence=false){
       if(raf)return stop();
-      const r=row(),ms=r.beat?.step.motion.duration;
-      if(interactive(r.step))return r.modified?menu.run():edit(r.scene,r.step.cue,true);
+      const r=row(),ms=r?.beat?.step.motion.duration;
+      if(!r)return;
+      if(interactive(r.step))return menu.run();
       if(!ms)return;
       if(progress>=1)progress=0;
       // An instantaneous change such as removing a track has no in-between
@@ -893,6 +840,11 @@ const ScenarioInspector=(()=>{
           raf=requestAnimationFrame(tick);return;
         }
         scrub(Math.max(0,Math.min(1,(t-start)/span)));
+        if(sequence&&progress===1&&index+1<list.length){
+          let next=index+1;
+          while(next+1<list.length&&list[next].pos===list[next+1].pos)next++;
+          return select(next,true,true);
+        }
         if(progress===1&&$('loop').getAttribute('aria-pressed')==='true'){
           if(t-start>=span+420){start=t+lead;progress=0;$('time').value=0;if(lead)$('duration').textContent=''}
           raf=requestAnimationFrame(tick);return;
@@ -902,7 +854,7 @@ const ScenarioInspector=(()=>{
       };
       raf=requestAnimationFrame(tick);
     }
-    function select(i,animate=true){
+    function select(i,animate=false,sequence=false){
       if(i<0||i>=list.length)return;
       stop();index=i;
       const r=row(),{step,op,beat}=r,ms=beat?.step.motion.duration||0;
@@ -910,24 +862,18 @@ const ScenarioInspector=(()=>{
       $('count').textContent=(i+1)+' / '+list.length;
       $('next').disabled=i===list.length-1;
       $('prev').disabled=i===0;
-      $('origin').textContent=r.title+'　/　'+step.cue;
-      if(r.ch===3)$('action').value=step.cue;
+      $('origin').textContent=r.line+' 行目　／　'+residents[person-1].name+'　／　'+step.cue;
       $('method').textContent='s.'+op;
-      $('label').textContent=step.gesture?ScenarioMotion.gestures[step.gesture.kind].label:labels[op];
-      if(r.ch>=4)$('cast').value=String(r.ch-4);
-      for(const button of $('poses').children)
-        button.setAttribute('aria-pressed',String(r.ch>=4&&r.step.cue===button.dataset.kind));
+      $('label').textContent=labels[op];
       const keyed=step.cue===r.args[0]&&!['shot','emote'].includes(op);
       const args=op==='choice'&&Array.isArray(r.args[1])?'見出し、選択肢［表示名・分岐先・フラグ］、設定':
         (keyed?'合図名、':'')+signature[op];
       $('args').textContent=args.split('、').slice(0,r.args.length).join(' ／ ');
-      highlight($('code'),code(r));
-      $('code').scrollTop=0;
+      highlight($('code'),r.raw);
       const {description,rows}=describe(r);
       $('summary').textContent=description;
-      menu?.show(r,args);
+      if(!sequence||index===list.length-1)menu.show(r,args);
       $('diff').replaceChildren();
-      $('diff').scrollTop=0;
       for(const [k,a,b] of rows){
         const line=document.createElement('div');
         for(const [tag,str] of [['b',k],['span',a],['i','→'],['strong',b]]){
@@ -936,51 +882,50 @@ const ScenarioInspector=(()=>{
         $('diff').append(line);
       }
       $('motion').hidden=!ms;
-      for(const button of $('moods').children)
-        button.setAttribute('aria-pressed',String(step.emotion?.kind===button.dataset.mood));
       $('phase').hidden=!step.emotion&&!step.gesture&&!step.reaction?.clip&&!step.action?.steps&&op!=='act'&&op!=='strike';
-      for(const b of $('picks').children)b.setAttribute('aria-pressed',String(b.dataset.cue===step.cue&&Number(b.dataset.chapter)===r.ch));
       $('time').disabled=!ms;
       $('play').disabled=!ms&&!interactive(step);
       $('play').textContent=interactive(step)?'本編操作':'再生';
-      $('duration').textContent=ms?'':step.encounter?'通常戦闘':step.visit?'フィールド移動':step.options?'決定待ち':'台詞送り';
-      $('after').textContent=step.visit?'到着先':r.photo?'指定時点':step.encounter?'開戦時':step.options?'決定後':'実行後';
-      $('before').textContent=r.photo?(ms?'開始時':'直前の場面'):'実行前';
-      if(animate&&ms&&!r.photo&&!reduced&&!interactive(step)){progress=0;play()}
+      $('duration').textContent=ms?'':step.encounter?'通常戦闘':step.visit?'フィールド移動':step.options?'決定待ち':'';
+      $('after').textContent=r.photo?'指定時点':step.encounter?'開戦時':'実行後';
+      if(animate&&ms&&!r.photo&&!reduced&&!interactive(step)){progress=0;play(sequence)}
       else scrub(stamp());
     }
-    function filter(op,keep){
-      list=op?all.filter(r=>r.op===op):all;
-      $('op').value=op;
-      $('all').disabled=!op;
+    function load(rows,animate){
+      stop();
+      if(!$('group').hidden)switchGroup(false);
+      list=rows;index=0;
       $('cue').replaceChildren();
-      let group;
-      for(const [i,r] of list.entries()){
-        if(!group||group.label!==r.title){
-          group=document.createElement('optgroup');group.label=r.title;$('cue').append(group);
-        }
-        const detail=(r.step.gesture?ScenarioMotion.gestures[r.step.gesture.kind].label+' ／ '+r.step.cue:null)||(r.op==='emote'?moods[r.step.emotion.kind]+' ／ '+r.step.cue:null)||r.photo?.title||r.step.body||r.step.place||
-          (r.step.action?.steps?(r.step.world.names[r.step.action.id]||'三人')+' ／ '+r.step.cue:r.step.cue);
-        group.append(new Option(String(r.pos+1).padStart(3,'0')+'  s.'+r.op+'　'+detail,String(i)));
+      $('motion').hidden=true;
+      for(const id of ['before','after','time','play','cue','next','prev'])$(id).disabled=!list.length;
+      if(!list.length){
+        for(const id of ['duration','origin','code','method','label','summary','diff','phase','args','count'])$(id).replaceChildren();
+        $('time').value=0;
+        render(null,0,'');
+        return;
       }
-      select(Math.max(0,list.indexOf(keep)));
+      for(const [i,r] of list.entries())$('cue').add(new Option(r.line+'　'+r.raw.replace(/\s+/g,' '),i));
+      $('op').value=list.at(-1).op;
+      dlg.scrollTop=dlg.querySelector('.si-work').scrollTop=0;
+      // A cut establishes the initial picture. A shot or bubble shares
+      // its preceding beat. Other visible motion lines play in input order.
+      const first=animate&&!reduced&&list.length>2?list.findIndex((r,i)=>
+        r.op!=='cut'&&!['down','sleep'].includes(r.step.posture?.kind)&&r.beat?.step.motion.duration&&r.pos!==list[i+1]?.pos):-1;
+      if(first>=0&&first!==list.length-1)select(list.length-1);
+      select(first>=0?first:list.length-1,animate,true);
     }
     $('close').onclick=close;
-    $('op').onchange=()=>{
-      const op=$('op').value;
-      filter(op,op&&person!==2?all.find(r=>r.ch===-1&&r.op===op):row());
-    };
-    $('cue').onchange=()=>select($('cue').selectedIndex);
-    $('all').onclick=()=>filter('',row());
-    $('prev').onclick=()=>select(index-1);
-    $('next').onclick=()=>select(index+1);
+    $('op').onchange=()=>menu.pick($('op').value,false);
+    $('cue').onchange=()=>select($('cue').selectedIndex,true);
+    $('prev').onclick=()=>select(index-1,true);
+    $('next').onclick=()=>select(index+1,true);
     $('time').oninput=()=>{
       stop();
       const n=Number($('time').value)/1000;
       stageMs=n*(row().beat?.step.motion.duration||0);
       scrub(n);
     };
-    $('play').onclick=play;
+    $('play').onclick=()=>play();
     $('rate').onchange=()=>{if(raf){stop();play()}};
     $('loop').onclick=()=>{
       const on=$('loop').getAttribute('aria-pressed')==='false';
@@ -988,7 +933,7 @@ const ScenarioInspector=(()=>{
       if(on&&!raf)play();
     };
     function frame(d){
-      const ms=row().beat?.step.motion.duration;
+      const ms=row()?.beat?.step.motion.duration;
       if(!ms)return;
       stop();
       const step=row().beat.step;
@@ -1014,10 +959,6 @@ const ScenarioInspector=(()=>{
       stop();
       const r=row();
       if(r.target)return render(r.target,1,r.op==='jump'?'移動先　'+r.step.to:'到着後の場面');
-      if(r.step.task||r.step.options){
-        const next=all.find(x=>x.ch===r.ch&&x.pos===r.pos+1);
-        if(next?.beat)return render(next.beat,1,'次の命令　'+next.step.cue);
-      }
       scrub(stamp());
     };
     // A filter or a navigation button can disable itself and drop focus.
@@ -1035,7 +976,7 @@ const ScenarioInspector=(()=>{
         if(e.key==='ArrowRight'&&!e.target.matches?.('input')){e.preventDefault();$('skip').click()}
         return;
       }
-      if(!all.length||e.metaKey||e.ctrlKey||e.altKey||e.target.matches?.('input,select'))return;
+      if(!list.length||e.metaKey||e.ctrlKey||e.altKey||e.target.matches?.('input,select'))return;
       if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
         e.preventDefault();select(index+(e.key==='ArrowLeft'?-1:1));
       }else if(e.key===' '&&!$('play').disabled){
@@ -1051,121 +992,20 @@ const ScenarioInspector=(()=>{
     dlg.tabIndex=-1;dlg.focus({preventScroll:true});
     Promise.all([AkaneArt.load(),document.fonts.load('23px Dot')]).then(()=>{
       if(!dlg.isConnected)return;
-      const authored=[...chapters,examples()].flatMap((scene,i)=>trace(scene,i,reduced));
-      // Keep the command list small. Only the selected costume's sample
-      // is appended, alongside the two complete scripts and movement test.
-      const group=(name,items,offset)=>{
-        const group=document.createElement('optgroup');
-        group.label=name;
-        items.forEach((name,i)=>group.append(new Option(name,i+offset)));
-        $('cast').append(group);
-      };
-      group('主人公・住人・麦',players,0);
-      group('モブ・敵・変身姿',extras,players.length);
-      const demos=trace(catalogue(person),-1,reduced);
-      menu=commandList(cataloguePane,host,dlg,person,calls,copy,reduced,(r,modified)=>{
-        if(!$('group').hidden)switchGroup(false);
-        if(modified){
-          list=list.slice();
-          list[index]=r;
-          select(index);
-        }else filter(r.op,demos.find(d=>d.op===r.op));
-        dlg.scrollTop=0;
-        dlg.querySelector('.si-work').scrollTop=0;
-
-      });
-      let poses;
-      function buildTrials(){
-        all=authored.concat(trace(practice(Number($('person').value)),3,reduced),poses,demos);
-        $('op').replaceChildren(new Option('全命令 · 台本順',''));
-        for(const op of Scenario.commands){
-          const label=labels[op];
-          const count=all.filter(r=>r.op===op).length;
-          $('op').add(new Option('s.'+op+'　'+label+' ('+count+')',op));
-        }
-      }
-      function chooseCast(animate){
-        const slot=Number($('cast').value),extra=slot>=players.length;
-        const scene=extra?entrance(slot-players.length):basics(slot);
-        const kind=row()?.step.cue;
-        poses=trace(scene,slot+4,reduced);
-        buildTrials();
-        const choices=extra?{walkIn:'入場',wait:'待機',runOut:'退場'}:
-          Object.fromEntries(Object.entries(ScenarioMotion.gestures).map(([k,v])=>[k,v.label]));
-        const trial=key=>filter('',poses.find(r=>r.step.cue===key));
-        $('poses').replaceChildren();
-        for(const [key,label] of Object.entries(choices)){
-          const b=document.createElement('button');
-          b.dataset.kind=key;b.textContent=label;
-          b.onclick=()=>trial(key);
-          $('poses').append(b);
-        }
-        if(animate)trial(Object.hasOwn(choices,kind)?kind:extra?'walkIn':'idle');
-      }
-      $('cast').onchange=()=>chooseCast(true);
-      for(let i=0;i<=30;i++)$('person').add(new Option(AttackData[i?i-1:31].actor,i));
-      for(const [key,label] of Object.entries({place:'配置',aboutFace:'左を向く',walkOn:'左へ歩く',runUp:'奥へ走る',turnFront:'手前を向く',
-        runForward:'手前へ走る',runAcross:'右へ走る',withdraw:'一歩下がる',contact:'攻撃して戻る'}))$('action').add(new Option(label,key));
-      $('action').value='walkOn';
-      function tryAction(){
-        const key=$('action').value;
-        buildTrials();
-        filter('',all.find(r=>r.ch===3&&r.step.cue===key));
-      }
-      $('test').onclick=$('action').onchange=$('person').onchange=tryAction;
-      chooseCast(false);
-      // A thumbnail and its in-game cue call the same glyph function.
-      for(const [kind,name] of Object.entries(moods)){
-        const sample=authored.find(r=>r.op==='emote'&&r.step.emotion.kind===kind);
-        if(!sample)continue;
-        const button=document.createElement('button'),icon=document.createElement('canvas');
-        button.type='button';button.dataset.mood=kind;
-        button.title=sample.step.world.names[sample.step.emotion.id]+'　'+sample.step.body;
-        icon.width=icon.height=56;icon.setAttribute('aria-hidden','true');
-        const pen=icon.getContext('2d');
-        pen.translate(28,28);ScenarioBubbles.glyph(pen,kind,.54);
-        button.append(icon,name);
-        button.onclick=()=>filter('emote',sample);
-        $('moods').append(button);
-      }
-      const current=all.find(r=>r.ch===ch&&r.step.cue===cue&&(!r.step.emotion||r.op==='emote'));
-      for(const [chapter,key,title] of [[0,'embrace','母娘の再会'],[0,'checkArms','麦のうなずき'],[0,'bow','茜のお辞儀'],[0,'disbelief','悠介の驚き'],[0,'flee','戦闘員の退場'],[3,'walkOn','歩く'],[0,'walkWest','広場の悠介'],[1,'help','麦の歩き'],[1,'clearDoor','茜の後退'],[0,'stop','悠介の走り'],[0,'reach','母親の走り'],
-        [0,'escapeLeft','麦の逃げ道'],[0,'blockWay','男が道をふさぐ'],[0,'stepAside','一歩下がる'],[0,'runToMother','麦の走り'],[0,'walkHome','三人で帰る'],[1,'runAway','男の逃走']]){
-        const b=document.createElement('button');
-        b.textContent=title;b.dataset.cue=key;b.dataset.chapter=chapter;
-        b.onclick=()=>filter('',all.find(r=>r.ch===chapter&&r.step.cue===key&&(!r.step.emotion||r.op==='emote')));
-        $('picks').append(b);
-      }
-      if(!current&&!reduced)$('loop').setAttribute('aria-pressed','true');
-      const first=window.ON_INSPECT==='reunion'?authored.find(r=>r.step.cue==='embrace'):
-        window.ON_INSPECT==='poses'?poses.find(r=>r.step.cue==='idle'):
-        all.find(r=>r.ch===3&&r.step.cue==='walkOn');
-      if(operation)filter(operation,demos.find(r=>r.op===operation));
-      else if(!current&&window.ON_INSPECT==='emotes'){
-        filter('emote',authored.find(r=>r.op==='emote'&&r.step.emotion.kind==='anger'));
-      }else filter('',current||(person===2?first:demos.find(r=>r.op==='walk')));
+      menu=commandList(cataloguePane,host,dlg,person,calls,copy,reduced,load);
+      for(const op of Scenario.commands)$('op').add(new Option('s.'+op+'　'+labels[op],op));
       $('loading').hidden=true;$('body').hidden=false;
       $('switch').disabled=false;
-      $('edit').disabled=$('copy').disabled=false;
-      const example=()=>$('group').hidden?row():{scene:reel.scene,step:ensembleAt(reel,position).beat.step};
-      $('copy').onclick=async()=>{
-        const r=example();
-        const call=r.args?r:Scenario.calls(r.scene).find(c=>c.pos===r.scene.steps.findIndex(s=>s.cue===r.step.cue));
-        if(!call)return;
-        if(await copy(code(call)+';')){
-          $('copy').textContent='コピーしました';
-          setTimeout(()=>$('copy').textContent='命令をコピー',1500);
-        }
-      };
-      $('edit').onclick=()=>{
-        const r=example();
-        edit(r.scene,r.step.cue);
-      };
-      if(!current&&window.ON_INSPECT==='posture'){
+      const mode=window.ON_INSPECT;
+      const focus=cue&&calls?.find(c=>c.page===ch&&c.args[0]===cue);
+      const op=operation||focus?.op||(mode==='emotes'?'emote':
+        mode==='poses'||mode===true||location.hash==='#api'?'pose':'walk');
+      menu.pick(op,!['choice','task','battle'].includes(op));
+      if(window.ON_INSPECT==='posture'){
         picker.value='0';posture=true;stageMs=0;choose(0);switchGroup(true);
       }
-      if(!current&&window.ON_INSPECT==='idle')switchGroup(true);
-      if(!current&&['gait','rear'].includes(window.ON_INSPECT)){
+      if(window.ON_INSPECT==='idle')switchGroup(true);
+      if(['gait','rear'].includes(window.ON_INSPECT)){
         rear=window.ON_INSPECT==='rear';
         picker.value=rear?'32':'0';compare=true;choose(0);switchGroup(true);
       }
@@ -1175,5 +1015,5 @@ const ScenarioInspector=(()=>{
     });
     return destroy;
   }
-  return {open,mount,paint,catalogue,basics,entrance,ensemble,ensembleAt,practice,labels};
+  return {open,mount,paint,ensemble,ensembleAt,labels};
 })();

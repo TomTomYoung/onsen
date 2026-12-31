@@ -11,7 +11,6 @@ const ScenarioEditor=(()=>{
       <select id="se-scene" aria-label="編集する場面"></select>
       <input hidden type="file" id="se-file" multiple accept=".txt,.js,.onsen,.scenario,.json,text/plain">
       <button id="se-open" title="UTF-8の台本を選ぶか、この画面にドロップ">台本を開く</button>
-      <button id="se-return" hidden>編集中の台本に戻る</button>
       <span class="se-hint">このタブでのみ編集</span>
       <button id="se-close" aria-label="エディターを閉じる">閉じる　×</button>
     </div>
@@ -101,15 +100,12 @@ const ScenarioEditor=(()=>{
     dlg.id='scenarioEditor';dlg.setAttribute('aria-label','台本エディター');
     dlg.innerHTML=layout;
     const $=id=>dlg.querySelector('#se-'+id),box=$('script'),ink=$('ink'),gutter=$('gutter');
-    const samples=[ScenarioInspector.practice(0),ScenarioInspector.basics(2),
-      ScenarioInspector.entrance(48),ScenarioInspector.ensemble().scene];
-    for(const s of samples)if(!trials.has(key(s)))trials.set(key(s),s);
     const initial=Scenario.definition(scene).person??(AkanePrologue.includes(scene)?2:0);
     if(!initial)trials.set(key(scene),scene);
     const pad=n=>String(n).padStart(2,'0');
     residents.forEach(({name},i)=>$('person').add(new Option(pad(i+1)+'　'+name,i+1)));
-    $('person').add(new Option('動作サンプル',0));
-    let person=initial,docKey,returnTo,detachApi=null,visible=[],lastPage=-1;
+    if(trials.size)$('person').add(new Option('読み込んだ場面',0));
+    let person=initial,docKey,detachApi=null,visible=[],lastPage=-1;
     const list=()=>person<0?imports:[...trials.values()];
     function registerBook(entry,index){
       $('person').add(new Option('読込 · '+entry.title,-2-index));
@@ -118,7 +114,6 @@ const ScenarioEditor=(()=>{
     function group(k){
       if(imports.length&&!$('person').querySelector('[value="-1"]'))$('person').add(new Option('読み込んだ台本',-1));
       person=k;$('person').value=String(k);
-      $('return').hidden=!returnTo||k!==0;
       $('scene').replaceChildren();
       const items=k>0?ScenarioPreview.scenes(k):k<-1?[]:list();
       items.forEach((s,i)=>$('scene').add(new Option((k>0?pad(i+1)+'　':'')+s.title,i)));
@@ -691,11 +686,9 @@ const ScenarioEditor=(()=>{
       $('mode').textContent='';
       $('live').setAttribute('aria-pressed','false');
       $('api').setAttribute('aria-pressed','true');
-      const edited=compiled?.person===2?compiled.pages.slice(0,2).map(p=>p.result.scene):[];
       detachApi=ScenarioInspector.mount($('examples'),ch,cue,{
         person:compiled?.person>0?compiled.person:person>0?person:2,operation,
         cataloguePane:$('catalogue'),calls:failed?null:compiled.calls,
-        chapters:edited.length===2&&edited.every(s=>s.scripted)?edited:undefined,
         close:()=>inspect?dlg.close():live(),
         copy:async text=>{
           try{await navigator.clipboard.writeText(text);return true}
@@ -707,27 +700,12 @@ const ScenarioEditor=(()=>{
             return ok;
           }
         },
-        edit:async(sample,id,run)=>{
-          const k=Scenario.definition(sample).person||0;
-          if(!k)trials.set(key(sample),sample);
-          if(person!==0&&!k)returnTo={person,scene};
-          if(k&&k===scene.owner)await selectPerson(person,scene,id,Scenario.definition(sample).chapter-1);
-          else await selectPerson(k,sample,id);
-          if(run)launch();
-        }
       });
     }
     $('live').onclick=()=>live();
     $('api').onclick=async()=>{
       if(delay)await update();
-      const row=compiled?.rows[current];
-      const ch=compiled?.person===2&&row&&row.page<2?row.page:undefined;
-      examples(ch,ch==null?undefined:row.step.cue);
-    };
-    $('return').onclick=()=>{
-      if(!returnTo)return;
-      const prev=returnTo;returnTo=null;selectPerson(prev.person,prev.scene);
-      $('live').focus({preventScroll:true});
+      examples();
     };
     box.onscroll=sync;
     box.onbeforeinput=e=>{pasteFrom=e.inputType==='insertFromPaste'?box.selectionStart:undefined};
