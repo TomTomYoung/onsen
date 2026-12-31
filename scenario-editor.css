@@ -21,16 +21,9 @@
 #scenarioEditor :is(button,select,input):focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 #scenarioEditor input{accent-color:var(--mint);cursor:pointer}
 #scenarioEditor :is(.se-top,.se-nav,.se-progress,.se-controls,.se-tools,.se-status,.se-sub){display:flex;align-items:center;gap:9px}
-#scenarioEditor .se-top{padding:13px 20px;gap:18px;border-bottom:1px solid var(--border);background:var(--paper)}
 #scenarioEditor h2{margin:0;display:flex;align-items:center;gap:10px;font:600 19px/1.3 'Yu Gothic',sans-serif;white-space:nowrap;letter-spacing:.04em}
 #scenarioEditor h2 svg,#se-info{color:var(--mint)}
 #scenarioEditor.se-drop{outline:3px solid var(--mint);outline-offset:-4px}
-#se-person{width:165px}
-#se-scene{width:min(26vw,292px)}
-#scenarioEditor .se-top button{white-space:nowrap}
-#scenarioEditor .se-hint{font-size:13px;color:var(--weak)}
-#se-close{margin-left:auto}
-#scenarioEditor .se-work{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);flex:1;min-height:540px}
 #scenarioEditor .se-preview,#scenarioEditor .se-panel{min-width:0;min-height:0;padding:16px 20px 18px}
 #scenarioEditor .se-preview{overflow:auto}
 #scenarioEditor .se-nav{gap:6px}
@@ -86,21 +79,12 @@
 #scenarioEditor .se-note{margin:10px 0 0;color:var(--weak);font-size:13px;line-height:1.7}
 @media(forced-colors:active){#se-ink{display:none}#scenarioEditor #se-script{color:CanvasText;caret-color:CanvasText}}
 @media(max-width:1080px){
-  #scenarioEditor .se-hint{display:none}
   #scenarioEditor :is(.se-panel,.se-preview){padding:13px}
   #scenarioEditor .se-tools button{padding:8px}
   #scenarioEditor :is(.se-top,.se-controls){gap:6px}
-  #scenarioEditor #se-scene{width:min(46vw,300px);margin-left:10px}
 }
 @media(max-width:850px){
   #scenarioEditor{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;font-size:13px}
-  #scenarioEditor .se-top{padding:8px 10px;gap:6px;display:grid;grid-template-columns:1fr auto auto}
-  #scenarioEditor #se-person{grid-area:2/1/3/2;min-width:0;width:100%}
-  #scenarioEditor #se-open{padding:7px 8px}
-  #scenarioEditor #se-close{grid-column:3}
-  #scenarioEditor h2{font-size:15px}
-  #scenarioEditor h2 svg,#se-title,#scenarioEditor .se-positions,#scenarioEditor .se-note{display:none}
-  #scenarioEditor #se-scene{grid-area:2/2/3/4;min-width:0;width:100%;margin-left:0}
   #scenarioEditor .se-work{display:flex;flex-direction:column;min-height:0}
   #scenarioEditor :is(.se-panel,.se-preview){padding:9px 11px}
   #scenarioEditor .se-preview{flex:none}
@@ -119,10 +103,6 @@
 
 /* Editor navigation and playback. */
 #scenarioEditor .se-left{min-width:0;min-height:0;display:flex;flex-direction:column}
-#scenarioEditor .se-tabs{display:flex;align-items:center;gap:5px;padding:10px 18px 0}
-#scenarioEditor .se-tabs button{font-size:14px;background:transparent;border-color:transparent;color:var(--weak);padding:7px 12px}
-#scenarioEditor .se-tabs button[aria-pressed=true]{background:#1d4143;border-color:#387173;color:#a1f7dc}
-#se-mode{margin-left:auto;color:var(--weak);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #se-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 88px;color:#dbe9f5;font-size:14px}
 #scenarioEditor .se-preview{padding-top:10px}
 #scenarioEditor .se-step{display:flex;align-items:center;gap:5px;margin-top:10px}
@@ -136,40 +116,13 @@
 #scenarioEditor .se-panel{padding:12px 14px}
 #scenarioEditor .se-tools{gap:5px;margin-bottom:10px}
 #scenarioEditor .se-tools button{padding:7px 9px;font-size:13px}
-#scenarioEditor #se-examples{min-height:0;flex:1;overflow:hidden}
-#scenarioEditor #scenarioApi{position:static;margin:0;width:100%;height:100%;max-height:none;border:0;background:transparent;box-shadow:none;border-radius:0;font:inherit;overflow:auto}
-#scenarioEditor #scenarioApi .si-safe{display:none}
-#scenarioEditor #scenarioApi .si-bar{display:flex;align-items:center;gap:6px;padding:9px 14px;background:transparent;position:static}
-#scenarioEditor #scenarioApi button,#scenarioEditor #scenarioApi select{padding:6px 8px;font-size:13px}
-#scenarioEditor #si-title{display:none}
-#scenarioEditor #scenarioApi #si-switch{margin-left:0;margin-right:auto}
-#scenarioEditor #scenarioApi #si-body,#scenarioEditor #scenarioApi #si-group{padding:10px 14px}
-#scenarioEditor #scenarioApi .si-filter{grid-template-columns:minmax(0,1fr) auto;gap:7px;margin-bottom:8px}
-#scenarioEditor #si-cue{grid-area:2/1/3/3;width:100%}
-#scenarioEditor #si-op{width:100%}
-#scenarioEditor #scenarioApi .si-work{display:flex;flex-direction:column;gap:10px;min-height:0;align-items:stretch}
-#scenarioEditor #scenarioApi .si-work>div{min-width:0}
-#scenarioEditor #si-moods{grid-template-columns:repeat(4,minmax(0,1fr))}
-#scenarioEditor #scenarioApi #si-moods button{font-size:12px;min-width:0;padding:4px 1px}
-#scenarioEditor #si-ensemble{max-width:100%}
-#scenarioEditor #si-group .si-roster{flex-wrap:wrap}
-#scenarioEditor #si-costume{min-width:135px}
-#scenarioEditor #si-shared{margin-top:9px}
-#scenarioEditor .se-top{gap:10px;padding:10px 16px}
 @media(max-width:1130px){
-  #scenarioEditor .se-hint{display:none}
-  #scenarioEditor .se-tabs{padding:9px 12px 0}
   #scenarioEditor .se-tools button{padding:6px;font-size:12px}
   #scenarioEditor .se-controls :is(button,select){padding:6px}
   #scenarioEditor .se-step button{padding:6px;font-size:12px}
-  #scenarioEditor #si-moods{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:850px){
   #scenarioEditor .se-left{flex:none}
-  #scenarioEditor .se-top{padding:7px 10px;gap:5px}
-  #scenarioEditor #se-examples{flex:0 0 min(61dvh,565px)}
-  #scenarioEditor .se-tabs{padding:5px 10px 0}
-  #scenarioEditor .se-tabs button{font-size:13px;padding:5px 8px}
   #scenarioEditor .se-preview{padding:6px 10px}
   #scenarioEditor #se-scope{max-width:28vw}
   #scenarioEditor .se-step{margin-top:5px}
@@ -179,25 +132,8 @@
   #scenarioEditor .se-tools{gap:3px;margin-bottom:6px}
   #scenarioEditor .se-tools button{padding:6px 4px;font-size:12px}
   #scenarioEditor .se-status{font-size:11px}
-  #scenarioEditor #se-return{grid-area:3/1/4/4}
-  #scenarioEditor #scenarioApi .si-bar{gap:4px;flex-wrap:wrap}
-  #scenarioEditor #scenarioApi .si-bar button{padding:6px 5px;font-size:12px}
-  #scenarioEditor #scenarioApi .si-work>div{display:block}
-}
-/* Keep the stage visible as the examples and arguments scroll. */
-@media(min-width:851px) and (min-height:640px){
-  #scenarioEditor #scenarioApi{display:flex;flex-direction:column;overflow:hidden}
-  #scenarioEditor #scenarioApi #si-body{min-height:0;flex:1;display:flex;flex-direction:column}
-  #scenarioEditor #scenarioApi #si-screen{max-height:min(38dvh,405px);object-fit:contain}
-  #scenarioEditor #scenarioApi .si-controls{margin:6px 0 3px}
-  #scenarioEditor #scenarioApi .si-work{flex:1;overflow-y:auto;scrollbar-gutter:stable;padding-right:4px}
-  #scenarioEditor #scenarioApi .si-bottom{padding-top:4px;margin-top:5px;gap:6px;font-size:12px}
-  #scenarioEditor #scenarioApi #si-group{overflow-y:auto}
-  #scenarioEditor #scenarioApi #si-shared{margin-top:5px}
-}
 
-#scenarioEditor #se-trial{color:#ffda94}
-#scenarioEditor #se-trial[aria-pressed=true]{background:#4c3921;border-color:#986b32}
+}
 #se-player{padding:10px 18px 16px;overflow:auto}
 #se-player .se-jump,#se-player .se-readout{display:flex;align-items:center;gap:8px;min-width:0}
 #se-player .se-jump button{white-space:nowrap}
@@ -214,114 +150,110 @@
   #se-player{padding:9px 10px}
   #se-player .se-jump{flex-wrap:wrap;gap:5px}
   #se-player #se-fights{flex-basis:100%}
-  #scenarioEditor .se-tabs button{white-space:nowrap;padding:5px 6px}
 }
 
-/* The API list replaces the manuscript visually while preserving its selection. */
-#scenarioEditor.se-inspecting .se-panel{visibility:hidden;grid-area:1/2;pointer-events:none}
-#scenarioEditor.se-inspecting .se-left{grid-area:1/1}
-#se-catalogue{
-  grid-area:1/2;display:flex;flex-direction:column;min-height:0;min-width:0;
-  background:#13202d;border-left:1px solid var(--border);padding:13px 16px;gap:10px
+/* One mode bar for the manuscript, the game and API playback. */
+#scenarioEditor .se-top{
+  flex:none;height:54px;gap:10px;padding:0 14px;background:var(--paper);border-bottom:1px solid var(--border)
 }
-#se-catalogue .api-heading,#se-catalogue .api-line{display:flex;gap:8px;align-items:center}
-#se-catalogue h2{font-size:17px;letter-spacing:0;margin-right:auto}
-#se-catalogue small,#api-usage,#api-message,#api-params{font:12px/1.45 'Yu Gothic',sans-serif;color:#afc4d7}
-#se-catalogue :is(input,textarea){font:inherit;padding:6px 10px;min-width:0;color:#eff5fa;border:1px solid #3e5669;border-radius:6px;background:#0c1621}
-#se-catalogue input{width:40%;cursor:text}
-#se-catalogue input::placeholder{color:#9fb3c4}
-#se-catalogue button{font-size:13px;padding:7px 10px}
-#api-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;align-content:stretch;grid-auto-rows:1fr;overflow-y:auto;flex:1;min-height:0;padding:2px 4px 2px 2px;scrollbar-width:thin}
-#api-list.empty::before{content:'該当する命令はありません';grid-column:1/-1;padding:15px;text-align:center;color:var(--weak)}
-#se-catalogue #api-list button{
-  display:flex;flex-direction:column;align-items:start;justify-content:center;text-align:left;
-  padding:1px 9px;background:#1a2b3b;border-color:#2b4052;border-radius:5px;min-height:clamp(36px,calc((96dvh - 369px) / 11),53px)
+#scenarioEditor .se-top h2{font-size:16px;gap:9px;padding-right:14px}
+#scenarioEditor .se-top svg{width:22px;height:22px}
+#scenarioEditor .se-top select,#scenarioEditor .se-top button{height:34px;padding:5px 10px;font-size:13px}
+#scenarioEditor .se-tabs{display:flex;align-items:stretch;height:100%;gap:2px;margin-right:0}
+#scenarioEditor .se-tabs button{
+  position:relative;border:0;border-radius:0;height:100%;padding:0 16px;background:transparent;color:var(--weak);font-size:14px
 }
-#api-list span{font-weight:600;line-height:1.35}
-#api-list code{color:#94b9d9;font:12px/1.3 ui-monospace,Consolas,monospace}
-#se-catalogue #api-list button:hover{background:#223e51;border-color:#6fcab8}
-#se-catalogue #api-list button[aria-pressed=true],#se-catalogue #api-unused[aria-pressed=true]{background:#16403f;border-color:var(--mint);color:white}
-#api-list button[aria-pressed=true] code,#api-selected,#api-message{color:var(--mint)}
-#api-usage{margin-left:auto}
-#se-catalogue .api-console{border-top:1px solid #355065;padding-top:8px}
-#se-catalogue #api-input{display:block;width:100%;padding:7px 10px;font:14px/1.5 ui-monospace,Consolas,monospace;resize:vertical;min-height:60px;max-height:32dvh;margin:5px 0 8px;color:#ffdbab;user-select:text}
-#api-input:focus-visible{outline:1px solid var(--mint)}
-#se-catalogue #api-run{background:var(--mint);border-color:var(--mint);color:#0b2726;min-width:94px}
-#se-catalogue #api-run:hover{background:#aeffdf}
-#api-message{max-height:52px;overflow:auto;overflow-wrap:anywhere}
-#api-message.error{color:#ffab98}
-#se-examples .api-trial{padding:16px;height:100%;overflow:auto}
-#se-examples .api-frame{position:relative;width:100%;aspect-ratio:8/5;margin:12px 0;background:#0c101d}
-#se-examples .api-trial p{font-size:14px;color:var(--amber)}
-#scenarioEditor #scenarioApi .si-work{gap:6px}
-#scenarioEditor #scenarioApi .si-detail{display:flex;flex-direction:column}
-#scenarioEditor #scenarioApi #si-shared{margin:0}
-#scenarioEditor #scenarioApi .si-detail h2,#scenarioEditor #scenarioApi #si-args,#scenarioEditor #scenarioApi #si-code{display:none}
-#scenarioEditor #si-summary{margin:4px 0;min-height:0}
-#scenarioEditor #scenarioApi :is(#si-bubbles,#si-basics){margin-top:18px}
-@media(min-width:851px) and (max-width:1010px){
-  #se-catalogue{padding:9px}
-  #se-catalogue #api-list button{font-size:12px;padding-inline:3px}
+#scenarioEditor .se-tabs button[aria-pressed=true]{color:var(--mint);background:#193535}
+#scenarioEditor .se-tabs button[aria-pressed=true]::after{
+  content:"";position:absolute;inset:auto 0 0;height:3px;background:var(--mint)
 }
-@media(max-width:850px){
-  #scenarioEditor.se-inspecting .se-panel{display:none}
-  #scenarioEditor.se-inspecting #se-examples{flex:0 0 min(38dvh,480px)}
-  #se-catalogue{border:0;border-top:1px solid var(--border);padding:8px;gap:6px;min-height:340px;flex:1}
-  #se-catalogue h2{font-size:15px;gap:6px}
-  #se-catalogue #api-list button{font-size:12px;padding:4px 5px;white-space:normal}
-  #se-catalogue #api-input{font-size:13px;margin:4px 0}
-  #se-catalogue :is(.api-line,.api-heading){gap:5px;flex-wrap:wrap}
-  #se-catalogue button{padding:5px 7px}
-  #se-catalogue #api-run{min-width:72px}
-  #se-catalogue #api-message{max-height:37px}
-  #scenarioEditor #scenarioApi .si-filter{margin-top:8px}
-  #scenarioEditor #scenarioApi #si-body{display:flex;flex-direction:column}
-  #scenarioEditor #scenarioApi .si-viewer{order:-1}
-  #scenarioEditor #scenarioApi #si-screen{max-height:27dvh;object-fit:contain}
-  #scenarioEditor #scenarioApi .si-bar{padding:4px 8px}
-  #scenarioEditor #scenarioApi #si-body{padding:4px 8px}
+#scenarioEditor #se-close{
+  display:grid;place-items:center;margin-left:auto;border-color:transparent;background:none;color:var(--weak);width:34px;padding:0
 }
-
-#scenarioEditor #scenarioApi:focus{outline:none}
-#scenarioEditor #scenarioApi .si-detail{font-size:14px}
-#scenarioEditor #scenarioApi .si-detail #si-origin{color:var(--amber)}
-#scenarioEditor #scenarioApi #si-diff{max-height:none}
-#scenarioEditor #scenarioApi #si-diff>div{padding-block:4px}
+#scenarioEditor #se-close svg{width:17px;height:17px}
+#scenarioEditor #se-close:hover{color:white;background:#2a4051}
+#se-person{width:158px}
+#se-scene{width:min(21vw,280px)}
+#se-mode{color:var(--weak);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#scenarioEditor.se-inspecting :is(#se-open,#se-scene){display:none}
+#scenarioEditor .se-step{flex-wrap:nowrap}
+#scenarioEditor .se-step #se-mode{margin-right:auto;flex:1 1 0}
+#scenarioEditor .se-step #se-method{flex:0 1 86px}
+#scenarioEditor .se-step button{flex:none}
+#scenarioEditor .se-step #se-method{margin-right:3px}
+#scenarioEditor .se-divider{touch-action:none;user-select:none;position:relative;outline:none;z-index:1}
+#scenarioEditor .se-divider::before,#scenarioEditor .se-divider::after{
+  content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:3px;pointer-events:none
+}
+#scenarioEditor .se-divider::before{background:var(--border)}
+#scenarioEditor .se-divider::after{background:#637788}
+#scenarioEditor .se-divider:is(:hover,:focus-visible,:active)::after{background:var(--mint)}
+#scenarioEditor .se-divider:is(:focus-visible,:active)::before{background:#5ea694}
+#se-split{grid-column:2;grid-row:1;cursor:col-resize}
+#se-split::before{width:1px;height:100%}
+#se-split::after{width:4px;height:48px}
+#api-split{cursor:row-resize}
+#api-split::before{height:1px;width:100%}
+#api-split::after{height:4px;width:48px}
 @media(min-width:851px){
-  #scenarioEditor #scenarioApi .si-filter{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) auto}
-  #scenarioEditor #si-cue{grid-area:auto}
-  #scenarioEditor #scenarioApi .si-steps{gap:4px}
-  #scenarioEditor #si-count{min-width:56px;font-size:12px}
-  #scenarioEditor #scenarioApi .si-work{padding-top:4px}
-  #scenarioEditor #scenarioApi #si-body{padding-top:6px}
-  #scenarioEditor #scenarioApi .si-bar{border:0;padding-bottom:1px}
-  #scenarioEditor #scenarioApi .si-meta{margin:4px 0}
+  #scenarioEditor .se-work{
+    display:grid;grid-template-columns:clamp(375px,calc(var(--se-left,51%) - 6px),calc(100% - 402px)) 12px minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr);flex:1;min-height:0
+  }
+  #scenarioEditor .se-left{grid-area:1/1}
+  #scenarioEditor .se-panel,#se-catalogue{grid-area:1/3;border:0}
+  #scenarioEditor.se-inspecting .se-panel{visibility:hidden;pointer-events:none}
+  #scenarioEditor .se-panel{padding-left:8px;overflow:auto}
+  #scenarioEditor .se-preview{padding-right:10px}
+  #scenarioEditor .se-tools{flex:none}
+  #scenarioEditor #se-restore{min-width:7.8em}
+  #scenarioEditor .se-panel{container-type:inline-size}
+  @container (max-width:530px){
+    #scenarioEditor .se-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+    #scenarioEditor #se-title{grid-column:1/-1}
+    #scenarioEditor .se-tools button{font-size:12px;padding-inline:4px}
+    #scenarioEditor #se-restore{min-width:0}
+  }
+  #scenarioEditor .se-caption{height:80px;overflow:auto}
+  #scenarioEditor .se-status{flex:none;height:35px;overflow:auto}
+  #scenarioEditor .se-note{margin-top:4px}
+  #scenarioEditor .se-nav{min-width:0}
+  #scenarioEditor .se-controls{justify-content:flex-start}
 }
-@media(min-width:1080px) and (max-height:805px){
-  #se-catalogue{padding-block:9px;gap:7px}
-  #se-catalogue #api-list button{flex-direction:row;align-items:center;justify-content:space-between;min-height:30px;padding-inline:6px}
-  #api-list span{font-size:12px}
-  #api-list code{font-size:11px}
+@media(min-width:851px) and (max-width:1070px){
+  #scenarioEditor .se-top{gap:6px;padding:0 10px}
+  #scenarioEditor .se-top h2{font-size:14px;padding-right:1px}
+  #scenarioEditor .se-tabs button{font-size:13px;padding-inline:10px}
+  #se-person{width:135px}
+  #se-scene{width:18vw}
 }
 @media(max-width:850px){
-  #scenarioEditor.se-inspecting #se-person{grid-area:2/1/3/4}
-  #scenarioEditor.se-inspecting #se-scene{display:none}
-  #se-catalogue #api-list button{min-height:42px}
-  #scenarioEditor .api-trial{padding:7px 10px}
-  #se-examples .api-trial .api-frame{margin:5px 0}
+  #se-split,#scenarioEditor .se-top h2,#scenarioEditor.se-inspecting .se-panel{display:none}
+  #scenarioEditor .se-top{height:auto;min-height:46px;display:grid;grid-template-columns:1fr auto auto;gap:3px;padding:0 6px}
+  #scenarioEditor .se-tabs{min-width:0;gap:0;height:44px}
+  #scenarioEditor .se-tabs button{font-size:13px;padding:0 9px}
+  #scenarioEditor #se-open{grid-area:1/2;padding-inline:6px}
+  #scenarioEditor #se-close{grid-area:1/3}
+  #scenarioEditor #se-person{grid-area:2/1;width:100%;margin-bottom:6px}
+  #scenarioEditor #se-scene{grid-area:2/2/3/4;width:100%;max-width:39vw;margin-bottom:6px}
+  #scenarioEditor.se-inspecting #se-person{grid-area:1/2;width:min(34vw,165px);margin:0;padding:3px 5px}
+  #scenarioEditor.se-inspecting .se-work{
+    display:grid;flex:1;min-height:505px;grid-template-columns:minmax(0,1fr);
+    grid-template-rows:clamp(195px,calc(var(--se-top,43%) - 6px),calc(100% - 285px)) 12px minmax(0,1fr)
+  }
+  #scenarioEditor.se-inspecting #se-split{display:block;grid-area:2/1;cursor:row-resize}
+  #se-split::before{height:1px;width:100%}
+  #se-split::after{height:4px;width:48px}
+  #scenarioEditor .se-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  #scenarioEditor #se-title{grid-column:1/-1}
+  #scenarioEditor .se-tools button{padding-inline:1px}
+  #scenarioEditor :is(.se-left,.se-panel){min-width:0}
+  #scenarioEditor #se-mode{display:none}
+  #scenarioEditor .se-caption{height:54px;overflow:auto}
 }
-#api-list.filtered{grid-auto-rows:46px;align-content:start}
-#se-catalogue :is(#api-actor,#api-variant){padding:1px 6px;font-size:13px;color:var(--amber)}
-#scenarioEditor #scenarioApi #si-shared{margin:12px 0}
-@media(max-width:600px){
-  #api-variant:not([hidden])+#api-usage{display:none}
-}
-
-#se-catalogue #api-actor:not([hidden])~#api-usage{display:none}
-#se-catalogue #api-actor{max-width:138px}
-
-@media(min-width:901px){
-  #se-catalogue.long-input #api-list button{flex-direction:row;align-items:center;justify-content:space-between;min-height:23px;padding:1px 6px}
-  #se-catalogue.long-input #api-list code{font-size:11px}
-  #se-catalogue #api-input{font-size:13px;line-height:1.45}
+@media(max-width:410px){
+  #scenarioEditor .se-tabs button{padding-inline:5px;font-size:12px}
+  #scenarioEditor.se-inspecting #se-person{width:30vw;font-size:12px}
+  #scenarioEditor #se-close{width:27px}
+  #scenarioEditor .se-tools button{font-size:11px}
 }

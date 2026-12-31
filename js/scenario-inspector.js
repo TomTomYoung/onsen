@@ -387,14 +387,15 @@ const ScenarioInspector=(()=>{
         <button id="api-unused" aria-pressed="false">未使用</button>
       </div>
       <div id="api-list" aria-label="命令を選んで実行"></div>
+      <div id="api-split" class="se-divider" role="separator" aria-label="一覧と入力欄の高さ" aria-orientation="horizontal" tabindex="0"></div>
       <div class="api-console">
-        <div class="api-line"><b id="api-selected"></b><select hidden id="api-actor" aria-label="動作する人物"></select><select hidden id="api-variant" aria-label="動作の種類"></select><span id="api-usage"></span></div>
+        <div class="api-line"><select id="si-op" aria-label="API 命令を選ぶ"></select><select hidden id="api-actor" aria-label="動作する人物"></select><select hidden id="api-variant" aria-label="動作の種類"></select><span id="api-usage"></span></div>
         <label id="api-params" for="api-input"></label>
         <textarea id="api-input" rows="3" spellcheck="false" autocapitalize="off" aria-label="実行する命令と引数"></textarea>
         <div class="api-line">
           <button id="api-run" title="Ctrl / ⌘ + Enter">▶ 実行</button>
-          <button id="api-copy">コピー</button>
-          <button id="api-reset">初期入力に戻す</button>
+          <button id="api-copy" title="入力欄の全文をコピー">コピー</button>
+          <button id="api-reset">初期値に戻す</button>
           <span id="api-message" role="status"></span>
         </div>
       </div>`;
@@ -465,7 +466,7 @@ const ScenarioInspector=(()=>{
     }
     function show(r,args){
       for(const [op,b] of buttons)b.setAttribute('aria-pressed',String(r.op===op));
-      get('selected').textContent='s.'+r.op+'　'+labels[r.op];
+      pane.querySelector('#si-op').value=r.op;
       get('usage').textContent=!calls?'':counts.has(r.op)?'台本で '+counts.get(r.op)+' 件使用':'この台本では未使用';
       get('params').textContent=args;
       const options=variants[r.op];
@@ -490,9 +491,6 @@ const ScenarioInspector=(()=>{
     function clear(){
       back();
       choose([]);
-      input.style.height='0px';
-      input.style.height=(input.scrollHeight+2)+'px';
-      pane.classList.toggle('long-input',input.scrollHeight>95);
       variant.hidden=actor.hidden=true;
     }
     function run(interact=true){
@@ -538,16 +536,22 @@ const ScenarioInspector=(()=>{
     if(window.ON_INSPECT==='reunion'&&ch==null)return ScenarioEditor.open(AkanePrologue[0],'embrace',null,onClose);
     ScenarioEditor.open(AkanePrologue[ch??0],cue,null,onClose,{ch,cue});
   }
-  function mount(host,ch,cue,{close,copy,person=2,operation,cataloguePane,calls}){
+  function mount(host,ch,cue,{close,copy,person=2,operation,cataloguePane,calls,divider}){
     const dlg=document.createElement('section');
     dlg.id='scenarioApi';
     dlg.setAttribute('open','');
-    dlg.setAttribute('aria-labelledby','si-title');
+    dlg.setAttribute('aria-label','API プレビュー');
     dlg.innerHTML=`
       <div class="si-bar">
-        <strong id="si-title">API 実行</strong>
-        <button id="si-switch" disabled>全員の待機・移動</button>
-        <button id="si-close" aria-label="確認を閉じて戻る">戻る　×</button>
+        <div class="si-filter">
+          <select id="si-cue" aria-label="入力欄の命令"></select>
+          <div class="si-steps">
+            <button id="si-prev" aria-label="前の命令">‹</button>
+            <output id="si-count"></output>
+            <button id="si-next" aria-label="次の命令">›</button>
+          </div>
+        </div>
+        <button id="si-switch" aria-pressed="false" disabled>全員の待機・移動</button>
       </div>
       <div id="si-loading" role="status">場面を準備しています…</div>
       <section id="si-group" hidden>
@@ -573,18 +577,15 @@ const ScenarioInspector=(()=>{
         <p id="si-meter-note">バーは待機アニメの進み具合、秒数は一周の長さです。「次へ」で台詞を送っても待機は続きます。</p>
       </section>
       <div id="si-body" hidden>
-        <div class="si-filter">
-          <select id="si-op" aria-label="API命令で絞り込む"></select>
-          <select id="si-cue" aria-label="入力欄の命令"></select>
-          <div class="si-steps">
-            <button id="si-prev" aria-label="前の命令">←</button>
-            <output id="si-count"></output>
-            <button id="si-next" aria-label="次の命令">→</button>
-          </div>
-        </div>
         <div class="si-viewer">
+          <div class="si-film">
             <canvas id="si-screen" width="960" height="600" aria-label="選択中の命令を本編の絵で再生"></canvas>
-            <div class="si-controls">
+            <div class="si-info">
+              <div id="si-origin"></div>
+              <p id="si-summary" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="si-controls">
               <button id="si-before">実行前</button>
               <button id="si-play">再生</button>
               <input id="si-time" aria-label="動作の進行率" type="range" min="0" max="1000">
@@ -592,8 +593,7 @@ const ScenarioInspector=(()=>{
             </div>
             <div class="si-meta"><span id="si-state"></span><span id="si-duration"></span></div>
         </div>
-        <div class="si-work" tabindex="0" aria-label="実行内容と引数">
-            <div id="si-motion" hidden>
+        <div id="si-motion">
               <div class="si-tools">
                 <button id="si-backframe" aria-label="1コマ戻す">−1コマ</button>
                 <button id="si-forwardframe" aria-label="1コマ進む">＋1コマ</button>
@@ -602,20 +602,16 @@ const ScenarioInspector=(()=>{
               </div>
               <output id="si-phase"></output>
             </div>
+        <div class="si-work" tabindex="0" aria-label="実行内容と引数">
           <div class="si-detail">
-            <div id="si-origin"></div>
             <h2><code id="si-method"></code><span id="si-label"></span></h2>
-            <p id="si-summary" aria-live="polite"></p>
             <div id="si-args"></div>
             <pre id="si-code"></pre>
             <div id="si-diff"></div>
           </div>
         </div>
-        <div class="si-bottom">
-          <span>← → 命令を送る　／　Space 再生・停止　／　Esc 戻る</span>
-        </div>
       </div>`;
-    const $=id=>dlg.querySelector('#si-'+id);
+    const $=id=>(id==='op'?cataloguePane:dlg).querySelector('#si-'+id);
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     let list=[],index=0,raf=0,progress=0,stageMs=0;
     let menu;
@@ -734,8 +730,9 @@ const ScenarioInspector=(()=>{
       stop();
       $('body').hidden=show;
       $('group').hidden=!show;
-      $('switch').textContent=show?'命令一覧':'全員の待機・移動';
-      $('title').textContent=show?'人物':'API 実行';
+      $('switch').textContent=show?'プレビューに戻る':'全員の待機・移動';
+      $('switch').setAttribute('aria-pressed',String(show));
+      dlg.querySelector('.si-filter').hidden=show;
       dlg.scrollTop=0;
       if(show){loadGroup();paintGroup()}
       runGroup(show&&!reduced);
@@ -756,6 +753,7 @@ const ScenarioInspector=(()=>{
     function render(beat,p,label){
       const screen=$('screen');
       const caption=beat&&(beat.step.options||ScenarioPlayer.dialogue(beat.step,Commands.heroName()));
+      dlg.querySelector('.si-info').hidden=!!caption;
       const height=caption?600:456;
       if(screen.height!==height)screen.height=height;
       if(beat)paint(screen,beat,p,row().photo?undefined:stageMs);
@@ -881,7 +879,7 @@ const ScenarioInspector=(()=>{
         }
         $('diff').append(line);
       }
-      $('motion').hidden=!ms;
+      for(const c of $('motion').querySelectorAll('button,select'))c.disabled=!ms;
       $('phase').hidden=!step.emotion&&!step.gesture&&!step.reaction?.clip&&!step.action?.steps&&op!=='act'&&op!=='strike';
       $('time').disabled=!ms;
       $('play').disabled=!ms&&!interactive(step);
@@ -896,7 +894,7 @@ const ScenarioInspector=(()=>{
       if(!$('group').hidden)switchGroup(false);
       list=rows;index=0;
       $('cue').replaceChildren();
-      $('motion').hidden=true;
+      for(const c of $('motion').querySelectorAll('button,select'))c.disabled=true;
       for(const id of ['before','after','time','play','cue','next','prev'])$(id).disabled=!list.length;
       if(!list.length){
         for(const id of ['duration','origin','code','method','label','summary','diff','phase','args','count'])$(id).replaceChildren();
@@ -904,7 +902,11 @@ const ScenarioInspector=(()=>{
         render(null,0,'');
         return;
       }
-      for(const [i,r] of list.entries())$('cue').add(new Option(r.line+'　'+r.raw.replace(/\s+/g,' '),i));
+      for(const [i,r] of list.entries()){
+        const option=new Option(r.line+' 行目　s.'+r.op+'　'+labels[r.op],i);
+        option.title=r.raw;
+        $('cue').add(option);
+      }
       $('op').value=list.at(-1).op;
       dlg.scrollTop=dlg.querySelector('.si-work').scrollTop=0;
       // A cut establishes the initial picture. A shot or bubble shares
@@ -914,8 +916,6 @@ const ScenarioInspector=(()=>{
       if(first>=0&&first!==list.length-1)select(list.length-1);
       select(first>=0?first:list.length-1,animate,true);
     }
-    $('close').onclick=close;
-    $('op').onchange=()=>menu.pick($('op').value,false);
     $('cue').onchange=()=>select($('cue').selectedIndex,true);
     $('prev').onclick=()=>select(index-1,true);
     $('next').onclick=()=>select(index+1,true);
@@ -976,7 +976,7 @@ const ScenarioInspector=(()=>{
         if(e.key==='ArrowRight'&&!e.target.matches?.('input')){e.preventDefault();$('skip').click()}
         return;
       }
-      if(!list.length||e.metaKey||e.ctrlKey||e.altKey||e.target.matches?.('input,select'))return;
+      if(!list.length||e.metaKey||e.ctrlKey||e.altKey||e.target.matches?.('input,select,button'))return;
       if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
         e.preventDefault();select(index+(e.key==='ArrowLeft'?-1:1));
       }else if(e.key===' '&&!$('play').disabled){
@@ -993,6 +993,8 @@ const ScenarioInspector=(()=>{
     Promise.all([AkaneArt.load(),document.fonts.load('23px Dot')]).then(()=>{
       if(!dlg.isConnected)return;
       menu=commandList(cataloguePane,host,dlg,person,calls,copy,reduced,load);
+      divider(cataloguePane.querySelector('#api-split'));
+      $('op').onchange=()=>menu.pick($('op').value,false);
       for(const op of Scenario.commands)$('op').add(new Option('s.'+op+'　'+labels[op],op));
       $('loading').hidden=true;$('body').hidden=false;
       $('switch').disabled=false;

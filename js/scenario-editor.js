@@ -7,21 +7,19 @@ const ScenarioEditor=(()=>{
   const layout=`
     <div class="se-top">
       <h2><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9h18v11H3zM3 9l-1-4 18-4 1 4zM7 4l3 3m3-4 3 3M10 12l5 2.5-5 2.5z"/></svg>台本エディター</h2>
+      <nav class="se-tabs" aria-label="作業モード">
+          <button id="se-live" aria-pressed="true">台本編集</button>
+          <button id="se-trial" aria-pressed="false" title="選択中の命令から本編と同じ操作で進める">本編操作</button>
+          <button id="se-api" aria-pressed="false">API 実行</button>
+      </nav>
       <select id="se-person" aria-label="シナリオを選ぶ"></select>
       <select id="se-scene" aria-label="編集する場面"></select>
       <input hidden type="file" id="se-file" multiple accept=".txt,.js,.onsen,.scenario,.json,text/plain">
       <button id="se-open" title="UTF-8の台本を選ぶか、この画面にドロップ">台本を開く</button>
-      <span class="se-hint">このタブでのみ編集</span>
-      <button id="se-close" aria-label="エディターを閉じる">閉じる　×</button>
+      <button id="se-close" title="閉じる（Esc）" aria-label="エディターを閉じる"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M4 16L16 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     </div>
     <div class="se-work">
       <section class="se-left" aria-label="動作プレビュー">
-        <div class="se-tabs">
-          <button id="se-live" aria-pressed="true">台本の再生</button>
-          <button id="se-trial" aria-pressed="false" title="選択中の命令から本編と同じ操作で進める">本編操作</button>
-          <button id="se-api" aria-pressed="false">API 一覧・実行</button>
-          <span id="se-mode"></span>
-        </div>
         <div id="se-examples" hidden></div>
         <div id="se-player" hidden>
           <div class="se-jump">
@@ -60,7 +58,7 @@ const ScenarioEditor=(()=>{
           <label><input id="se-loop" type="checkbox" checked> ループ</label>
         </div>
         <div class="se-step">
-          <code id="se-method"></code>
+          <code id="se-method"></code><span id="se-mode"></span>
           <button id="se-before">実行前</button>
           <button id="se-backframe" aria-label="1コマ戻る">−1コマ</button>
           <button id="se-forwardframe" aria-label="1コマ進む">＋1コマ</button>
@@ -72,6 +70,7 @@ const ScenarioEditor=(()=>{
         </div>
         </div>
       </section>
+      <div id="se-split" class="se-divider" role="separator" aria-label="左右のパネル幅" aria-orientation="vertical" tabindex="0"></div>
       <section id="se-catalogue" hidden aria-label="API 一覧"></section>
       <section class="se-panel" aria-label="台本の編集">
         <div class="se-tools">
@@ -94,6 +93,65 @@ const ScenarioEditor=(()=>{
         <p class="se-note">行を選ぶとその動作を再生します。複数行を選択するとまとめて再生できます。<br>Ctrl / ⌘ + Enter で再生　·　Ctrl / ⌘ + A で全文選択</p>
       </section>
     </div>`;
+  // Store the reader's split ratios on the editor, outside the API fragment.
+  // There is no write on input, on playback or when the cast changes.
+  function divider(bar,editor,outer){
+    const host=bar.parentElement;
+    const stacked=matchMedia('(max-width:850px)');
+    const lo=outer?32:25,hi=outer?68:76;
+    let drag=null,vertical,axis,prop;
+    function orient(){
+      drag=null;
+      vertical=outer&&!stacked.matches;
+      axis=vertical?'clientX':'clientY';
+      prop=vertical?'--se-left':outer?'--se-top':'--se-list';
+      bar.setAttribute('aria-orientation',vertical?'vertical':'horizontal');
+      if(outer)bar.setAttribute('aria-label',vertical?'左右のパネル幅':'プレビューと一覧の高さ');
+      describe();
+    }
+    function geometry(){
+      const rect=host.getBoundingClientRect(),edge=bar.getBoundingClientRect();
+      const size=vertical?rect.width:rect.height;
+      const offset=vertical?edge.left-rect.left+edge.width/2:edge.top-rect.top+edge.height/2;
+      return {size,percent:100*offset/size};
+    }
+    function describe(){
+      if(bar.offsetWidth)bar.setAttribute('aria-valuenow',Math.round(geometry().percent));
+    }
+    function change(value){
+      if(value==null)editor.style.removeProperty(prop);
+      else editor.style.setProperty(prop,Math.max(lo,Math.min(hi,value))+'%');
+      describe();
+    }
+    bar.setAttribute('aria-valuemin',lo);
+    bar.setAttribute('aria-valuemax',hi);
+    bar.title='ドラッグまたは矢印キーで調整　ダブルクリックで元の比率に戻す';
+    bar.onpointerdown=e=>{
+      if(e.button!==0||drag)return;
+      drag={...geometry(),at:e[axis],id:e.pointerId};
+      bar.setPointerCapture(e.pointerId);
+      bar.focus({preventScroll:true});
+    };
+    bar.onpointermove=e=>{
+      if(drag?.id!==e.pointerId)return;
+      change(drag.percent+100*(e[axis]-drag.at)/drag.size);
+    };
+    bar.onlostpointercapture=()=>{drag=null};
+    bar.ondblclick=()=>change(null);
+    bar.onkeydown=e=>{
+      const less=vertical?'ArrowLeft':'ArrowUp',more=vertical?'ArrowRight':'ArrowDown';
+      if(![less,more,'Home','End','Enter'].includes(e.key))return;
+      e.preventDefault();e.stopPropagation();
+      change(e.key==='Enter'?null:e.key==='Home'?lo:e.key==='End'?hi:
+        geometry().percent+(e.key===less?-2:2));
+    };
+    bar.onfocus=describe;
+    orient();
+    if(outer){
+      stacked.addEventListener('change',orient);
+      editor.addEventListener('close',()=>stacked.removeEventListener('change',orient),{once:true});
+    }
+  }
   function open(scene=AkanePrologue[0],cue,through,onClose,inspect){
     if(document.getElementById('scenarioEditor'))return;
     const dlg=document.createElement('dialog');
@@ -429,7 +487,9 @@ const ScenarioEditor=(()=>{
       return update(id!=null?{page:ch,cue:id}:draft??{page:ch});
     }
     function selectPerson(k,s,id,page){
-      remember();live(false);group(k);
+      remember();
+      if(!detachApi||k<=0)live(false);
+      group(k);
       return load(s??(k>0?ScenarioPreview.scenes(k)[0]:k<-1?books[-2-k]:list()[0]),id,page);
     }
     $('restore').onclick=()=>{
@@ -452,10 +512,14 @@ const ScenarioEditor=(()=>{
       if(testing)launch();
     };
     $('person').onchange=async e=>{
-      const op=detachApi&&$('catalogue').querySelector('[aria-pressed="true"][data-op]')?.dataset.op;
+      // Keep the current panes in place while the next cast loads.
+      const api=detachApi,op=$('catalogue').querySelector('#si-op')?.value;
       const target=Number(e.target.value);
       await selectPerson(target);
-      if(op&&target>0&&target===person&&dlg.open&&!failed)examples(undefined,undefined,op);
+      if(!api||api!==detachApi||target!==person||!dlg.open)return;
+      if(failed){live(false);return}
+      detachApi();detachApi=null;
+      examples(undefined,undefined,op);
     };
     async function read(files){
       if(!files.length)return;
@@ -688,8 +752,8 @@ const ScenarioEditor=(()=>{
       $('api').setAttribute('aria-pressed','true');
       detachApi=ScenarioInspector.mount($('examples'),ch,cue,{
         person:compiled?.person>0?compiled.person:person>0?person:2,operation,
-        cataloguePane:$('catalogue'),calls:failed?null:compiled.calls,
-        close:()=>inspect?dlg.close():live(),
+        divider:bar=>divider(bar,dlg,false),cataloguePane:$('catalogue'),calls:failed?null:compiled.calls,
+        close:()=>dlg.close(),
         copy:async text=>{
           try{await navigator.clipboard.writeText(text);return true}
           catch{
@@ -749,6 +813,7 @@ const ScenarioEditor=(()=>{
     };
     $('close').onclick=()=>dlg.close();
     document.body.append(dlg);dlg.showModal();
+    divider($('split'),dlg,true);
     resize.observe(box);
     load(scene,cue).then(()=>{
       if(inspect&&dlg.open)examples(inspect.ch,inspect.cue);

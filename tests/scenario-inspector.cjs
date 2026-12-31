@@ -97,7 +97,7 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
     assert.equal(await value('method'),'s.voice');
     assert.match(await value('code'),/s\.voice/);
     await filter('walk');await p.click('#si-prev');
-    await p.click('#si-close');await p.waitForSelector('#scenarioApi',{state:'detached'});
+    await p.click('#se-close');await p.waitForSelector('#scenarioApi',{state:'detached'});
     assert.equal(await p.locator('.ak-text').textContent(),'キャーッ！！');
     await p.keyboard.press('a');
     assert.equal(await p.locator('.ak-text').textContent(),'なんだ！？');
