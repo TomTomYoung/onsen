@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>台本エディター・想定図 ｜ 湯けむり団地</title>
+<script>
+// Keep old editor bookmarks out of the storyboard's loader.
+if(['#edit','#api','#posture','#gait','#rear','#idle','#emotes','#poses','#reunion'].includes(location.hash)){
+  document.documentElement.hidden=true;
+  location.replace('scenario-editor.html'+location.search+location.hash);
+}
+</script>
+<title>野中 茜　想定図 ｜ 湯けむり団地</title>
 <style>
 @font-face{font-family:Dot;src:url('vendor/font.woff2') format('woff2');font-display:swap}
 :root{color-scheme:dark;--ink:#f6f1de;--muted:#afbeca;--border:#3d4754;--red:#fb987f;--base:#121c29}
@@ -47,7 +54,7 @@ button:focus-visible{outline:3px solid #98e6db;outline-offset:2px}
 @media print{body{background:white;color:black}main{padding:0}header,.pager,.tools,#list,.legend{display:none}.work{display:block}}
 </style>
 <link rel="stylesheet" href="scenario-inspector.css?v=2676be0a5cac">
-<link rel="stylesheet" href="scenario-editor.css?v=36afacc39c12">
+<link rel="stylesheet" href="scenario-editor.css?v=3630b4fbe5c0">
 </head>
 <body>
 <main>
@@ -91,6 +98,7 @@ button:focus-visible{outline:3px solid #98e6db;outline-offset:2px}
   <label>フォルダーを選択　<input type="file" webkitdirectory multiple></label>
 </dialog>
 <template id="storyModules" data-source="scenarios/common.json">
+<script src="js/scenario-host.js?v=cf3c10c97025"></script>
 <script src="js/data.js?v=9fe17f04a882"></script>
 <script src="js/ridges.js?v=cf4c2cf0aa5e"></script>
 <script src="js/mountain.js?v=c7bcc92b0e40"></script>
@@ -125,11 +133,11 @@ button:focus-visible{outline:3px solid #98e6db;outline-offset:2px}
 <script src="js/episode-director.js?v=023ac1668d39"></script>
 <script src="js/mio-theatre.js?v=8d472e912c21"></script>
 <script src="js/scenario-preview.js?v=fe83510e1ddc"></script>
-<script src="js/scenario-inspector.js?v=52b11efe9c74"></script>
+<script src="js/scenario-inspector.js?v=75196e2c6a6c"></script>
 <script src="js/scenario-document.js?v=4a00576fbc67"></script>
 <script src="js/scenario-trial.js?v=ee5a76a5af67"></script>
-<script src="js/scenario-editor.js?v=f4888a947809"></script>
-<script src="js/scenario-board.js?v=7af2be656650"></script>
+<script src="js/scenario-editor.js?v=bca87e9e8bdb"></script>
+<script src="js/scenario-board.js?v=b984e2a4ac7a"></script>
 </template>
 <script src="js/scenario-load.js?v=c3d127a1886d"></script>
 </body>

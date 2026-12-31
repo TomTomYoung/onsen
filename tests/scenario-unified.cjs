@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
 const open=require('./open-game.cjs');
-const url=pathToFileURL(require.resolve('../scenario.html')).href+'#edit';
+const url=pathToFileURL(require.resolve('../scenario-editor.html')).href+'#edit';
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
   try{

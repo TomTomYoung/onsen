@@ -152,13 +152,23 @@ const ScenarioEditor=(()=>{
       editor.addEventListener('close',()=>stacked.removeEventListener('change',orient),{once:true});
     }
   }
-  function open(scene=AkanePrologue[0],cue,through,onClose,inspect){
+  // The standalone editor is the page. Only an explicit in-context action
+  // (in the game or storyboard) needs a dialog and a return callback.
+  function open(scene,cue,onClose,inspect){
+    mount({scene,cue,onClose,inspect});
+  }
+  function mount({scene,cue,onClose,inspect,page=false}){
     if(document.getElementById('scenarioEditor'))return;
-    const dlg=document.createElement('dialog');
+    const dlg=document.createElement(page?'main':'dialog');
+    const active=()=>dlg.isConnected&&(page||dlg.open);
+    function leave(){
+      if(!page)dlg.close();
+      else if(detachApi||stopGame){live();$('live').focus({preventScroll:true})}
+    }
     dlg.id='scenarioEditor';dlg.setAttribute('aria-label','台本エディター');
     dlg.innerHTML=layout;
     const $=id=>dlg.querySelector('#se-'+id),box=$('script'),ink=$('ink'),gutter=$('gutter');
-    const initial=Scenario.definition(scene).person??(AkanePrologue.includes(scene)?2:0);
+    const initial=Scenario.definition(scene).person??0;
     if(!initial)trials.set(key(scene),scene);
     const pad=n=>String(n).padStart(2,'0');
     residents.forEach(({name},i)=>$('person').add(new Option(pad(i+1)+'　'+name,i+1)));
@@ -439,12 +449,12 @@ const ScenarioEditor=(()=>{
       try{
         if((scene.owner||person)===1){
           await ScenarioPreview.load(1);
-          if(token!==revision||!dlg.open)return;
+          if(token!==revision||!active())return;
         }
         const result=ScenarioDocument.compile(box.value,scene.owner||person,scene.fallback||Scenario.definition(scene),compiled);
         failed=true;say('背景と人物を準備中…');
         await ScenarioPreview.load(result.pages[0].result.person||2);
-        if(token!==revision||!dlg.open)return;
+        if(token!==revision||!active())return;
         const op=$('filter').value;
         compiled=result;failed=false;lastPage=-1;
         if(stopGame)fights();
@@ -516,7 +526,7 @@ const ScenarioEditor=(()=>{
       const api=detachApi,op=$('catalogue').querySelector('#si-op')?.value;
       const target=Number(e.target.value);
       await selectPerson(target);
-      if(!api||api!==detachApi||target!==person||!dlg.open)return;
+      if(!api||api!==detachApi||target!==person||!active())return;
       if(failed){live(false);return}
       detachApi();detachApi=null;
       examples(undefined,undefined,op);
@@ -655,10 +665,10 @@ const ScenarioEditor=(()=>{
       const token=revision;
       let text;
       try{text=await navigator.clipboard.readText()}catch{
-        if(!dlg.open||token!==revision)return;
+        if(!active()||token!==revision)return;
         box.focus();box.select();say('全文を選択しました。Ctrl / ⌘ + V で貼り付けてください。',true);return;
       }
-      if(!dlg.open||token!==revision)return;
+      if(!active()||token!==revision)return;
       if(!text){say('クリップボードにテキストがありません。',true);return}
       // Inserting thousands of newlines one by one stalls some browsers.
       // Keep the replaced text for Undo when pasting via the toolbar.
@@ -701,7 +711,7 @@ const ScenarioEditor=(()=>{
     }
     async function launch(where){
       if(delay)await update();
-      if(!compiled||failed||!dlg.open)return;
+      if(!compiled||failed||!active())return;
       const doc=compiled;
       const at=where==='head'?doc.pages[doc.rows[current].page].first:
         Number.isInteger(where)?where:current;
@@ -753,7 +763,7 @@ const ScenarioEditor=(()=>{
       detachApi=ScenarioInspector.mount($('examples'),ch,cue,{
         person:compiled?.person>0?compiled.person:person>0?person:2,operation,
         divider:bar=>divider(bar,dlg,false),cataloguePane:$('catalogue'),calls:failed?null:compiled.calls,
-        close:()=>dlg.close(),
+        close:leave,
         copy:async text=>{
           try{await navigator.clipboard.writeText(text);return true}
           catch{
@@ -788,8 +798,12 @@ const ScenarioEditor=(()=>{
     box.onselect=()=>{if(document.activeElement===box)$('copy').textContent=box.selectionEnd>box.selectionStart?'選択をコピー':'命令をコピー'};
     dlg.onkeydown=e=>{
       e.stopPropagation();
-      if(e.isComposing||composing||$('catalogue').contains(e.target))return;
-      if(e.key==='Escape'){e.preventDefault();dlg.close();return}
+      if(e.isComposing||composing)return;
+      if(e.key==='Escape'){
+        if(e.target===$('catalogue').querySelector('input[type="search"]')&&e.target.value)return;
+        e.preventDefault();leave();return;
+      }
+      if($('catalogue').contains(e.target))return;
       if(e.target===box&&replacement&&(e.metaKey||e.ctrlKey)&&!e.altKey){
         const key=e.key.toLowerCase(),{before,after}=replacement;
         if(key==='z'&&!e.shiftKey&&box.value===after){
@@ -811,17 +825,19 @@ const ScenarioEditor=(()=>{
       stopGame?.();detachApi?.();resize.disconnect();remember();play(false);clearTimeout(delay);clearTimeout(toast);clearTimeout(resetTimer);
       dlg.remove();onClose?.();
     };
-    $('close').onclick=()=>dlg.close();
-    document.body.append(dlg);dlg.showModal();
+    if(page){
+      $('close').remove();
+      document.getElementById('editorLoading').replaceWith(dlg);
+    }else{
+      $('close').onclick=leave;
+      document.body.append(dlg);
+      dlg.showModal();
+    }
     divider($('split'),dlg,true);
     resize.observe(box);
-    load(scene,cue).then(()=>{
-      if(inspect&&dlg.open)examples(inspect.ch,inspect.cue);
-      if(through&&!failed&&compiled){
-        const end=compiled.rows.findIndex(r=>r.page===lastPage&&r.step.cue===through);
-        if(end>from)start(from,end,true,!reduced);
-      }
+    return load(scene,cue).then(()=>{
+      if(inspect&&active())examples(inspect.ch,inspect.cue);
     });
   }
-  return {open};
+  return {open,mount};
 })();

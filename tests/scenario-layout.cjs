@@ -12,7 +12,7 @@ const {chromium}=require('playwright');
     const errors=[];
     p.on('pageerror',e=>errors.push(e.message));
     p.setDefaultTimeout(15000);
-    const file=path.resolve(process.argv[2]||require.resolve('../scenario.html'));
+    const file=path.resolve(process.argv[2]||require.resolve('../scenario-editor.html'));
     await require('./open-game.cjs')(p,pathToFileURL(file).href+'#api');
     const ready=()=>p.waitForSelector('#api-list button');
     await ready();

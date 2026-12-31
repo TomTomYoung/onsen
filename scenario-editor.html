@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>台本エディター ｜ 湯けむり団地</title>
+<style>
+@font-face{font-family:Dot;src:url('vendor/font.woff2') format('woff2');font-display:swap}
+:root{color-scheme:dark;background:#101923;color:#e9f0f4;font:14px/1.55 "Yu Gothic",sans-serif}
+body{margin:0}
+*{box-sizing:border-box}
+#editorLoading{position:absolute;inset:0;display:grid;place-items:center;color:#acbecd;pointer-events:none}
+</style>
+<link rel="stylesheet" href="scenario-inspector.css?v=2676be0a5cac">
+<link rel="stylesheet" href="scenario-editor.css?v=3630b4fbe5c0">
+</head>
+<body>
+<div id="editorLoading" role="status">台本を読み込み中…</div>
+<script src="js/scenario-motion.js?v=0634ced6cf23"></script>
+<script src="js/scenario.js?v=41eb0ca74324"></script>
+<script src="js/scenario-draft.js?v=0c503135bdbc"></script>
+<script src="js/scenario-book.js?v=1784015096c6"></script>
+<dialog id="storyLoad" style="max-width:min(34em,94vw);padding:1.5em;background:#122033;color:#fff;border:1px solid #718298;border-radius:12px;line-height:1.7">
+  <strong>湯けむり団地　台本の読み込み</strong>
+  <p style="margin:1em 0"></p>
+  <label style="display:block;margin-bottom:1em">台本を選択　<input type="file" multiple accept=".json,.txt,.onsen,text/plain,application/json"></label>
+  <label>フォルダーを選択　<input type="file" webkitdirectory multiple></label>
+</dialog>
+<template id="storyModules" data-source="scenarios/common.json">
+<script src="js/scenario-host.js?v=cf3c10c97025"></script>
+<script src="js/data.js?v=9fe17f04a882"></script>
+<script src="js/ridges.js?v=cf4c2cf0aa5e"></script>
+<script src="js/mountain.js?v=c7bcc92b0e40"></script>
+<script src="js/mountain-art.js?v=87ee599995a3"></script>
+<script src="js/field-art.js?v=3882ee830974"></script>
+<script src="js/office.js?v=556e07726c0e"></script>
+<script src="js/bathhouse.js?v=7029440e0e42"></script>
+<script src="js/world.js?v=fb158ddd75c2"></script>
+<script src="js/art.js?v=81eb73772b66"></script>
+<script src="js/battle-art.js?v=b20f59300d9d"></script>
+<script src="js/mio-art.js?v=a6025a8ff69a"></script>
+<script src="js/attack-line.js?v=69206f35102f"></script>
+<script src="js/mio-spring-stage.js?v=247df450696d"></script>
+<script src="js/mio-scenes.js?v=6620ee0d2f6a"></script>
+<script src="js/mio-map-art.js?v=821f1cb9c5c9"></script>
+<script src="js/mio-lines.js?v=809db3e87057"></script>
+<script src="js/mio-field.js?v=9772c1263476"></script>
+<script src="js/mio.js?v=34b2af3c8064"></script>
+<script src="js/attack-data.js?v=0dfc883030e2"></script>
+<script src="js/episode-stage.js?v=7e533196e24e"></script>
+<script src="js/scenario-bubbles.js?v=25b14d4b1799"></script>
+<script src="js/scenario-gait.js?v=145119b89fa4"></script>
+<script src="js/akane-art.js?v=472570197d58"></script>
+<script src="js/episode-trials.js?v=1e6f127033de"></script>
+<script src="js/episode-games.js?v=2635607b99c3"></script>
+<script src="js/scenario-player.js?v=5de2af35c326"></script>
+<script src="js/akane-story.js?v=24eb15b840e0"></script>
+<script src="js/episode-art.js?v=1f62257feac3"></script>
+<script src="js/episodes.js?v=9ef76772495f"></script>
+<script src="js/episode-scenes.js?v=dc008581f647"></script>
+<script src="js/episode-director.js?v=023ac1668d39"></script>
+<script src="js/mio-theatre.js?v=8d472e912c21"></script>
+<script src="js/scenario-preview.js?v=fe83510e1ddc"></script>
+<script src="js/scenario-inspector.js?v=75196e2c6a6c"></script>
+<script src="js/scenario-document.js?v=4a00576fbc67"></script>
+<script src="js/scenario-trial.js?v=ee5a76a5af67"></script>
+<script src="js/scenario-editor.js?v=bca87e9e8bdb"></script>
+<script src="js/scenario-editor-page.js?v=58efd6b5c3d0"></script>
+</template>
+<script src="js/scenario-load.js?v=c3d127a1886d"></script>
+</body>
+</html>

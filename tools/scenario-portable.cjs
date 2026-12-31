@@ -58,8 +58,10 @@ async function build(){
       window.ON_ART[key]=URL.createObjectURL(new Blob([bytes],{type:'image/webp'}));
     }
   `;
-  const html=inline('scenario.html')
-    .replace('</head>',()=>'<script>window.ON_GAME_HTML='+JSON.stringify(game).replaceAll('<','\\u003c')+';window.ON_SCENARIO='+JSON.stringify(manuscript).replaceAll('<','\\u003c')+';window.ON_INSPECT='+JSON.stringify(process.argv.includes('--edit')?'edit':process.argv.includes('--posture')?'posture':process.argv.includes('--rear')?'rear':process.argv.includes('--gait')?'gait':process.argv.includes('--idle')?'idle':process.argv.includes('--emotes')?'emotes':process.argv.includes('--reunion')?'reunion':process.argv.includes('--poses')?'poses':process.argv.includes('--api'))+';window.ON_ART='+JSON.stringify(images)+';'+urls+'</script>\n</head>')
+  // Only an explicit board export needs the Akane storyboard.
+  const mode=['edit','api','posture','rear','gait','idle','emotes','reunion','poses'].find(name=>process.argv.includes('--'+name));
+  const html=inline(mode?'scenario-editor.html':'scenario.html')
+    .replace('</head>',()=>'<script>window.ON_GAME_HTML='+JSON.stringify(game).replaceAll('<','\\u003c')+';window.ON_SCENARIO='+JSON.stringify(manuscript).replaceAll('<','\\u003c')+';window.ON_EDITOR_MODE='+JSON.stringify(mode||null)+';window.ON_ART='+JSON.stringify(images)+';'+urls+'</script>\n</head>')
     .replace('</body>',()=>'<!--\n'+credits.replaceAll('--','—')+'\n-->\n</body>');
   if(/<script src=|url\('vendor/.test(html))throw Error('Unpacked dependency');
   fs.writeFileSync(target,html,{flag:'wx'});

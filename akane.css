@@ -95,6 +95,11 @@ body:has(#akane:not([hidden])) #tips {display:none}
 #phoneProof #prCheck {width:20px;height:20px;vertical-align:middle}
 @media(max-width:600px){#phoneProof .prItem{grid-template-columns:1fr;gap:4px}#phoneProof .prItem:first-child{display:none}#phoneProof .prItem span:nth-child(2)::before{content:'原稿　';color:#9ee0df}#phoneProof .prItem span:nth-child(3)::before{content:'ゲーム　';color:#d2c9ff}}
 
+#akane .ak-list header.ak-catalogue{gap:6px}
+#akane .ak-list header.ak-catalogue>*{flex:none}
+#akane .ak-list header.ak-catalogue>[data-cmd=manuscript]{margin:0}
+#akane .ak-list header.ak-catalogue>div:last-child{display:flex;gap:5px}
+#akane .ak-list header.ak-catalogue>.ak-motion{display:inline-flex;align-items:center;min-height:43px}
 /* Keep the API entry on the same line as the other review tools. */
 #akane .ak-list header:has([data-cmd="inspect"]) {white-space:nowrap}
 #akane .ak-list header:has([data-cmd="inspect"]) .ak-motion {font-size:16px;padding:4px 7px;margin-left:0}

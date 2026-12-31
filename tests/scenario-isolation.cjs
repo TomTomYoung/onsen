@@ -10,7 +10,7 @@ const assert=require('node:assert/strict');
   try{
     const p=await browser.newPage({viewport:{width:1590,height:865}}),errors=[];
     p.on('pageerror',e=>errors.push(e.message));
-    const url=pathToFileURL(resolve(process.argv[2]||require.resolve('../scenario.html'))).href;
+    const url=pathToFileURL(resolve(process.argv[2]||require.resolve('../scenario-editor.html'))).href;
     await require('./open-game.cjs')(p,url+'#api');
     await p.waitForSelector('#api-list button');
     const result=await p.evaluate(async()=>{
