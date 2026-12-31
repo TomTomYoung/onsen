@@ -52,11 +52,51 @@ const origin='http://localhost:8173';
         const profile=ScenarioMotion.idleProfile('actor'+row);
         periods.add(profile.period);fights.add(profile.fightPeriod);
       }
+      // Compare actual pixels with the original open-mouthed drawing at 1:1.
+      // Changing expressions must not select another body cel or affect a back.
+      function checkMouth(draw,closed){
+        const render=assets=>{
+          c.clearRect(0,0,144,144);
+          check(draw(assets),'mouth cel missing');
+          return new Uint32Array(c.getImageData(0,0,144,144).data.buffer);
+        };
+        const base=render({...art,quietMouth:null}),actual=render(art);
+        let changed=0;
+        for(let i=0;i<actual.length;i++)if(actual[i]!==base[i])changed++;
+        check(closed?changed>24&&changed<250:changed===0,'mouth pixels '+changed);
+      }
+      for(const [id,row] of [['second',resolve('shout',true)],['punk',resolve('punk')]]){
+        const times=[[],[]];
+        for(let t=0;t<60000;t+=10){
+          const idle=ScenarioMotion.idleAt(id,t);
+          times[Number(idle.mouthOpen)].push(t);
+        }
+        check(times[1].length>=160&&times[1].length<=240,'mouth cadence '+id);
+        const t=times[1][0],pose=ScenarioMotion.idleAt(id,t);
+        check(!ScenarioMotion.idleAt(id,t+200).mouthOpen&&ScenarioMotion.idleAt(id,t+190).mouthOpen,'mouth duration');
+        const same=times[0].find(ms=>source(row,ScenarioMotion.idleAt(id,ms)).col===source(row,pose).col);
+        check(idleKey(field,row,id,same,1)!==idleKey(field,row,id,t,1),'cached lips '+id);
+        for(const back of [false,true])for(const battle of [false,true]){
+          for(const phase of [0,.2,.32,.44,.5])for(const mouthOpen of [false,true]){
+            const idle={phase,fightPhase:phase,mouthOpen};
+            checkMouth(a=>IdleSprites.draw(c,a,row,idle,72,140,134,true,battle,back),!back&&!mouthOpen);
+          }
+          for(let col=0;col<8;col++){
+            checkMouth(a=>GaitSprites.draw(c,a,row,col,72,124,119,false,battle,back),!back);
+          }
+        }
+      }
       const postures=new Set();
       for(let page=0;page<ActorPoses.names.length;page++){
         const key=ActorPoses.names[page],image=art[key]||new Image();
         if(!art[key])await IdleSprites.loadSheet(image,asset(key));
         check(image.width===1440&&image.height===1152,'posture page '+key);
+        const man=resolve('shout',true);
+        if(key===ActorPoses.names[man>>3]){
+          for(const [kind,p] of [['bow',0],['bow',.2],['bow',.4],['fall',.2],['fall',.4],['fall',.6],['down',1],['sleep',1]]){
+            checkMouth(a=>ActorPoses.draw(c,{...a,[key]:image},man,kind,p,null,72,140,134,false),kind==='bow'||kind==='fall');
+          }
+        }
         for(let row=8*page;row<8*page+8&&row<142;row++){
           const cols=new Map();
           for(let i=0;i<48;i++){

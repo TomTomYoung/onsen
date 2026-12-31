@@ -78,7 +78,8 @@ const ScenarioMotion=(()=>{
       };
       idleProfiles.set(key,Object.freeze({breath:2250+next()*1500,blink:3150+next()*2860,
         shift:4130+next()*2400,chest:next(),eyes:next(),weight:next(),
-        period:1640+next()*590,fightPeriod:1060+next()*480}));
+        period:1640+next()*590,fightPeriod:1060+next()*480,
+        mouthPeriod:5000+next()*2000,mouthPhase:.1+next()*.8}));
     }
     return idleProfiles.get(key);
   }
@@ -97,6 +98,7 @@ const ScenarioMotion=(()=>{
     // never the breathing or weight track.
     const index=eye<194?(eye<52||eye>=142?3:2):breath>.48?1:0;
     return {index,breath,phase:(ms/a.period+a.chest)%1,
+      mouthOpen:(ms+a.mouthPeriod*a.mouthPhase)%a.mouthPeriod<200,
       fightPhase:(ms/a.fightPeriod+a.weight)%1,lean:Math.sin(2*Math.PI*(ms/a.shift+a.weight))};
   }
   const restCel=wait=>[24,25,27,26][wait];
@@ -357,7 +359,7 @@ const ScenarioMotion=(()=>{
 const IdleSprites=(()=>{
   const tile=144,feet=140,extent=134;
   const rear=Array.from({length:16},(_,i)=>'rearIdle'+i);
-  const names=Array.from({length:16},(_,i)=>'idleCast'+i).concat(rear);
+  const names=Array.from({length:16},(_,i)=>'idleCast'+i).concat(rear,'quietMouth');
   const enemyRows={normal:128,control:129,king:130,boss:130,shiro:131,invader:132,
     punk:133,tanuki:134,alien:135,drone:136,broken:137,little:138,pal:139,puddle:140,swollen:141};
   const enemyList=['normal','control','king',null,null,'shiro','invader','punk','tanuki','alien',
@@ -402,6 +404,17 @@ const IdleSprites=(()=>{
   }
   // Slots 142..144 were combined drawings. Never select those cells.
   const held={bow:145,phone:146};
+  // Only these front-facing cels have an open mouth in the base drawing.
+  // The patches share their column and transform, with a local origin of (52,32).
+  const mouthRows=new Map([
+    [resolve('shout'),{idle:0,walk:2,run:3,pose:6}],
+    [enemyRows.punk,{idle:1,walk:4,run:5}]
+  ]);
+  function closeMouth(g,assets,cell,mode,x,y){
+    const strip=mouthRows.get(cell.row)?.[mode];
+    if(strip==null||!assets.quietMouth||mode==='pose'&&cell.col>=6)return;
+    g.drawImage(assets.quietMouth,64*cell.col,80*strip,64,80,x+52,y+32,64,80);
+  }
   function source(row,idle,battle=false,back=false){
     if(!idle||!Number.isInteger(row)||row<0||row>146||row>=142&&row<=144)return;
     // The original 31 normal backs share space with the prop poses.
@@ -418,7 +431,8 @@ const IdleSprites=(()=>{
     const line=halfRow==null?row:142+(halfRow>>1);
     const fight=halfRow==null&&battle;
     const col=frame(idle,fight)+(halfRow==null?(fight?5:0):halfRow%2*5);
-    return {key:names[Math.floor(line/10)],x:col*tile,y:(line%10)*tile,col,row};
+    const mouthOpen=!!idle.mouthOpen&&mouthRows.has(row);
+    return {key:names[Math.floor(line/10)],x:col*tile,y:(line%10)*tile,col,row,mouthOpen};
   }
   function draw(g,assets,row,idle,x,y,h,left=false,battle=false,back=false,shadow=true){
     const cell=source(row,idle,battle,back);
@@ -434,10 +448,11 @@ const IdleSprites=(()=>{
     }
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     g.drawImage(assets[cell.key],cell.x,cell.y,tile,tile,-tile/2,-feet,tile,tile);
+    if(!back&&!cell.mouthOpen)closeMouth(g,assets,cell,'idle',-tile/2,-feet);
     g.restore();
     return true;
   }
-  return {names,held,loadSheet,sheetKeys,leadRow,enemyRows,resolve,canFace,frame,source,draw};
+  return {names,held,loadSheet,sheetKeys,leadRow,enemyRows,resolve,canFace,frame,source,draw,closeMouth};
 })();
 
 // Each costume keeps its IdleSprites number. Two strips per costume:
@@ -472,6 +487,7 @@ const GaitSprites=(()=>{
     }
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     g.drawImage(assets[cell.key],cell.x,cell.y,128,128,-64,-124,128,128);
+    if(!back)IdleSprites.closeMouth(g,assets,cell,running?'run':'walk',-64,-124);
     g.restore();
     return true;
   }
@@ -510,6 +526,7 @@ const ActorPoses=(()=>{
     g.ellipse(0,-1,cell.col>=6?59:cell.col>=4?40:31,6,0,0,Math.PI*2);g.fill();
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     g.drawImage(assets[cell.key],cell.x,cell.y,144,144,-72,-140,144,144);
+    IdleSprites.closeMouth(g,assets,cell,'pose',-72,-140);
     g.restore();
     return true;
   }
