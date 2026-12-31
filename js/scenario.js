@@ -50,7 +50,7 @@ const Scenario = (()=>{
       if(![x,y,h,angle??0].every(Number.isFinite)||!h||sprite!=null&&!valid(sprite))fail('invalid pose '+id);
       const key=sprite||cast[id]?.[3]||rigs[id]||id;
       if(/^w\d+$/.test(key)&&ScenarioMotion.castIndex(key)===null)fail('invalid cast slot '+key);
-      if(dir!=null&&(!ScenarioMotion.directions.includes(dir)||ScenarioMotion.castIndex(key)===null&&['up','down'].includes(dir)))fail('invalid direction '+id);
+      if(dir!=null&&(!ScenarioMotion.directions.includes(dir)||!IdleSprites.canFace(key)&&['up','down'].includes(dir)))fail('invalid direction '+id);
       const facing=dir||(!sprite&&ScenarioMotion.supporting.includes(key)?(h<0?'left':'right'):undefined);
       cast[id]=[x,y,h,key,angle??cast[id]?.[4]??0,facing];
       exited.delete(id);

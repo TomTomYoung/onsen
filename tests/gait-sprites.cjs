@@ -30,10 +30,10 @@ const origin='http://localhost:8173';
       check(actors.length===142,'roster');
       for(const [row,key] of actors.entries()){
         check(IdleSprites.resolve(key,true)===row,'identity '+key);
-        for(const back of row<=30?[false,true]:[false]){
+        for(const back of [false,true]){
           for(const run of [false,true])for(let frame=0;frame<8;frame++){
             const a=GaitSprites.source(row,frame,run,back);
-            check(a.row===row&&art[a.key]?.naturalWidth===1024,'sheet '+row);
+            check(a.row===row&&art[a.key]?.naturalWidth===1024&&art[a.key].naturalHeight===2048,'sheet '+row);
             const id=[a.key,a.x,a.y].join('/');
             check(!cells.has(id),'alias '+id);cells.add(id);
             c.clearRect(0,0,128,128);
@@ -59,12 +59,12 @@ const origin='http://localhost:8173';
       const watching=[],idleDraw=IdleSprites.draw,moveDraw=GaitSprites.draw;
       IdleSprites.draw=function(ctx,assets,row,idle,...args){
         const ok=idleDraw(ctx,assets,row,idle,...args);
-        if(ok)watching.push(['idle',row,idle.phase]);
+        if(ok)watching.push(['idle',row,idle.phase,args[5],args[4]]);
         return ok;
       };
       GaitSprites.draw=function(ctx,assets,row,tick,x,y,h,left,run,...args){
         const ok=moveDraw(ctx,assets,row,tick,x,y,h,left,run,...args);
-        if(ok)watching.push([run?'run':'walk',row,left]);
+        if(ok)watching.push([run?'run':'walk',row,left,args[0]]);
         return ok;
       };
       for(const [row,rig] of actors.entries()){
@@ -74,13 +74,29 @@ const origin='http://localhost:8173';
           s.walk('out','a',{to:[739,340]});
           s.run('back','a',{to:[162,340]});
           s.pause('stop',1000);
+          s.face('north','a','up');
+          s.pause('waitNorth',350);
+          s.walk('away','a',{to:[162,235]});
+          s.say('restNorth','a','ひと休み');
+          s.run('further','a',{to:[162,110]});
+          s.stage('hold',800,{},{music:'battle'});
+          s.face('turn','a','down');
         });
-        const [,still,out,back,stop]=ScenarioPlayer.rehearse(scene).beats;
+        const [,still,out,back,stop,north,wait,away,line,further,hold,turn]=ScenarioPlayer.rehearse(scene).beats;
         watching.length=0;
         for(const b of [still,out,back,stop])ScenarioPlayer.draw(c,b,.4,1234,0,5089);
         check(watching.length===4&&watching.every(a=>a[1]===row)&&
           watching.map(a=>a[0]).join()==='idle,walk,run,idle'&&watching[0][2]===watching[3][2]&&
           !watching[1][2]&&watching[2][2],'handoff '+rig+' '+JSON.stringify(watching));
+        watching.length=0;
+        for(const [beat,t] of [[north,1],[wait,.4],[away,0],[away,.55],[away,1],
+          [line,.2],[further,0],[further,.55],[further,1],[hold,.3],[turn,1]]){
+          ScenarioPlayer.draw(c,beat,t,1234,0,5089);
+        }
+        check(watching.length===11&&watching.every((a,i)=>a[1]===row&&!!a[3]===(i<10))&&
+          watching.map(a=>a[0]).join()==='idle,idle,idle,walk,idle,idle,idle,run,idle,idle,idle'&&
+          watching[9][4]&&watching[1][2]===watching[5][2],
+          'north '+rig+' '+JSON.stringify(watching));
       }
       IdleSprites.draw=idleDraw;GaitSprites.draw=moveDraw;
       S.area=0;S.x=720;S.y=342;S.buddy=0;S.followers=[1,2];S.mio.fused=true;S.wins[1]=2;
@@ -118,10 +134,26 @@ const origin='http://localhost:8173';
       Battle.key('Shift',true);
       for(let i=0;i<8;i++)Battle.tick(30);
       check(seen.has('0-false')&&seen.has('0-true'),'battle movement '+[...seen]);
+      // A northward sprint settles into the rear battle stance. Enemies
+      // below the hero use their own backs even while the hero is moving.
+      const ready=new Set();
+      IdleSprites.draw=function(ctx,assets,row,pose,x,y,h,left,battle,rear,...rest){
+        const ok=idleDraw(ctx,assets,row,pose,x,y,h,left,battle,rear,...rest);
+        if(ok&&battle&&rear&&ctx.canvas.closest?.('#combat'))ready.add(row);
+        return ok;
+      };
+      const hero=fight.units[0];
+      Object.assign(fight.enemy,{x:hero.x,y:hero.y+150});
+      Battle.key('ArrowRight',false);
+      Battle.key('ArrowUp',true);
+      for(let i=0;i<4;i++)Battle.tick(25);
+      Battle.key('ArrowUp',false);
+      for(let i=0;i<8;i++)Battle.tick(25);
+      check(ready.has(0)&&ready.has(133),'battle rear '+[...ready]);
       return {sheets:GaitSprites.names.length,cells:cells.size,pixels:pixels.size,stories:actors.length,party:party.length,frames:trace.length};
     });
     assert.deepEqual(errors,[]);
-    assert.equal(result.cells,2768);
+    assert.equal(result.cells,4544);
     console.log('Gait atlas, field transitions and combat OK',result);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

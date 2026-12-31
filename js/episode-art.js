@@ -223,7 +223,7 @@ function setPiece(s,d,shot,stride,acting){
  if(!s)return;let [t,...extra]=s.split('~');let [m,sx,sy,sh,sz]=t.split(','),x=+sx,y=+sy,h=+sh||98,z=+sz||0;
  if(m==='tag'||m==='panel'||m==='note'||m==='card'){let str=extra.join(' ').replace(/_/g,' ');if(m==='tag')label(str,x,y,'#ffdf92',Math.min(20,+sh||17));else if(m==='card')box(x,y,h,+sz||52,str);else notice(x,y,str,m==='note');return}
  let key=m.replace(/[-*!^?+]/g,'');key=spriteId(key,d.k);
- if(!stride&&d.k===5&&key==='dad'&&shot&&shot.stage!=='kaori.16')return drawKenji(x,y,h,m.includes('-'),shot.stage==='kaori.14',acting?.idle);
+ if(!stride&&!m.includes('+')&&d.k===5&&key==='dad'&&shot&&shot.stage!=='kaori.16')return drawKenji(x,y,h,m.includes('-'),shot.stage==='kaori.14',acting?.idle);
  const combat=acting?.battle||/^b\d+$/.test(key);
  const costume=ScenarioMotion.supportingSlot(key);
  const role=ScenarioMotion.poseSlot(key);
@@ -239,11 +239,11 @@ function setPiece(s,d,shot,stride,acting){
      return;
    }
  }
- if(acting?.idle&&!stride&&upright&&!acting.clip){
+ if((acting?.idle||m.includes('+'))&&!stride&&upright&&!acting?.clip){
    const row=IdleSprites.resolve(key),right=/^(?:[bw]\d+|dad|mother|boy|mugi|guest|matron)$/.test(key);
    const left=right?m.includes('-'):!m.includes('-');
    g.save();if(m.includes('?'))g.globalAlpha*=.45;
-   const done=IdleSprites.draw(g,assets,row,acting.idle,x,y,h*(row<31?.93:.96),left,combat,m.includes('+'));
+   const done=IdleSprites.draw(g,assets,row,acting?.idle||{phase:0,fightPhase:0},x,y,h*(row<31?.93:.96),left,combat,m.includes('+'));
    g.restore();
    if(done){
      if(m.includes('!'))pin(x,y-h-14);
@@ -259,7 +259,7 @@ function setPiece(s,d,shot,stride,acting){
    if(costume!==undefined){
      const right=['mother','mugi','dad','boy','guest','matron'].includes(key);
      ScenarioGait.support(g,assets,costume,{x,y,h,left:right?flip:!flip,idle:acting.idle,
-       transit:stride?.transit,running:stride?.running});
+       transit:stride?.transit,running:stride?.running,back:m.includes('+')});
    }else{
      const clip=acting.clip;
      const cel=clip?clip.frames[ScenarioMotion.gestureIndex(clip,acting.progress)].cel:

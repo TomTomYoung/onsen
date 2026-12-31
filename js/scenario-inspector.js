@@ -454,11 +454,10 @@ const ScenarioInspector=(()=>{
       const n=picker.options.length;
       picker.selectedIndex=(picker.selectedIndex+delta+n)%n;
       const single=picker.value!=='';
-      if(!single)compare=false;
-      if(!compare||Number(picker.value)>30)rear=false;
+      if(!single)compare=rear=false;
       $('gait').textContent=compare?'通常・戦闘待機':'歩行・走行';
       $('gait').setAttribute('aria-pressed',String(compare));
-      $('rear').hidden=!compare||Number(picker.value)>30;
+      $('rear').hidden=!single;
       $('rear').textContent=rear?'正面向き':'後ろ向き';
       $('rear').setAttribute('aria-pressed',String(rear));
       $('seek').max=(compare?8000:reel.duration)-1;
@@ -484,7 +483,7 @@ const ScenarioInspector=(()=>{
           AkaneArt.compareGait(ctx,i,stageMs,rear);
           return;
         }
-        AkaneArt.compareIdle(ctx,i,stageMs);
+        AkaneArt.compareIdle(ctx,i,stageMs,rear);
         $('speaker').textContent=roster[i];
         $('words').textContent='通常 '+(profile.period/1000).toFixed(2)+'秒　／　戦闘 '+(profile.fightPeriod/1000).toFixed(2)+'秒';
         return;
@@ -842,8 +841,9 @@ const ScenarioInspector=(()=>{
       $('loading').hidden=true;$('body').hidden=false;
       $('switch').disabled=false;
       if(!current&&window.ON_INSPECT==='idle')switchGroup(true);
-      if(!current&&window.ON_INSPECT==='gait'){
-        picker.value='0';compare=true;choose(0);switchGroup(true);
+      if(!current&&['gait','rear'].includes(window.ON_INSPECT)){
+        rear=window.ON_INSPECT==='rear';
+        picker.value=rear?'32':'0';compare=true;choose(0);switchGroup(true);
       }
     }).catch(err=>{
       $('loading').textContent='命令を読み込めませんでした。'+err.message;

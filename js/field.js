@@ -359,7 +359,7 @@ function worldScene() {
           continue;
         }
         const identity=f.key+'@'+f.x+','+f.y;
-        const texture=idleKey(this,IdleSprites.enemyRows[f.key],identity,time,f.x<S.x?1:3,96,80,74);
+        const texture=idleKey(this,IdleSprites.enemyRows[f.key],identity,time,S.y-f.y < -Math.abs(S.x-f.x)?2:f.x<S.x?1:3,96,80,74);
         if(texture)f.sprite.setTexture(texture);
         if(f.key==='alien'){
           f.sprite.y=f.y-6-Math.round(6*Math.sin(ScenarioMotion.costumeTime(identity,time)/270));

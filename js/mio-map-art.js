@@ -279,6 +279,7 @@ const RpgPaint = (() => {
             MountainArt.object(c,q,n,t,person);
             continue;
           }
+          const rear=q.y-n.y < -Math.abs(q.x-n.x);
           switch (n.kind) {
             case 'npc':
               if(n.id==='chain' && s==='lure' && q.talk.length){
@@ -291,7 +292,7 @@ const RpgPaint = (() => {
                 x,
                 y,
                 n.id === 'chain' && q.sawSpring ? 2 :
-                n.id === 'mio2' && s==='cover' ? 1 : n.id === 'father' ? 3 : n.id === 'double' ? 2 : n.id === 'mio' ? (q.x > n.x ? 1 : 3) : 0,
+                n.id === 'mio2' && s==='cover' ? 1 : n.id === 'father' ? 3 : n.id === 'double' ? 2 : rear ? 2 : n.id === 'mio' ? (q.x > n.x ? 1 : 3) : 0,
                 n.who === 'girl' ? 1.35 : 1.55,0,n.who===0?0:n.id,
               );
               break;
@@ -345,7 +346,7 @@ const RpgPaint = (() => {
               break;
             case 'robot':
               o(x, y, 20, 4, '#24172d70');
-              if(!IdleSprites.draw(c,art,136,ScenarioMotion.idleAt(n.id,t),x,y-6+hover(),54,n.x>q.x,false,false,false))
+              if(!IdleSprites.draw(c,art,136,ScenarioMotion.idleAt(n.id,t),x,y-6+hover(),54,n.x>q.x,false,rear,false))
                 BattleArt.draw(c,'drone',x,y-6+hover(),54);
               break;
             case 'well':
@@ -355,6 +356,7 @@ const RpgPaint = (() => {
             case 'giant':
               {
                 const west = s === 'rush' && q.route === 'call';
+                const heading=rear?2:3;
                 const calm = s === 'pool' || (q.after === 'fight' && cue(q)!=='control');
                 if (wet) {
                   // Sink the legs under the surface below the surface ripples.
@@ -363,9 +365,9 @@ const RpgPaint = (() => {
                   c.rect(x-72, y-142, 144, 133);
                   c.ellipse(x, y-10, 66, 9, 0, 0, Math.PI*2);
                   c.clip();
-                  giant(x, y+22, 1.32, calm ? 'normal' : 'control', t);
+                  giant(x, y+22, 1.32, calm ? 'normal' : 'control', t,false,0,heading);
                   c.restore();
-                } else giant(west ? 201 : x, y, 1.32, calm ? 'normal' : 'control', t);
+                } else giant(west ? 201 : x, y, 1.32, calm ? 'normal' : 'control', t,false,0,heading);
               }
               if (wet) {
                 o(x,y-6,51,7,'#249e9eb0');
@@ -376,7 +378,7 @@ const RpgPaint = (() => {
               fist(x, y - 6, 0.56,'savedHand');
               break;
             case 'alien':
-              if(!IdleSprites.draw(c,art,132,ScenarioMotion.idleAt(n.id,t),x,y-3+hover(),74,n.x>q.x,false,false,false))
+              if(!IdleSprites.draw(c,art,132,ScenarioMotion.idleAt(n.id,t),x,y-3+hover(),74,n.x>q.x,false,rear,false))
                 BattleArt.draw(c,'invader',x,y-3+hover(),74);
               break;
             case 'target':

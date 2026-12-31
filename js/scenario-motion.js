@@ -182,7 +182,7 @@ const ScenarioMotion=(()=>{
     if(!model.directions.includes(axis))fail('no '+axis+' animation for '+id);
     if(axis!=='side'&&4*Math.abs(bend)>Math.abs(dy))fail('route reverses direction '+id);
     if(face!==undefined&&(!directions.includes(face)||
-      (['up','down'].includes(face)&&castIndex(pose)===null)))fail('invalid facing '+id);
+      (['up','down'].includes(face)&&!IdleSprites.canFace(pose))))fail('invalid facing '+id);
     const left=face?face==='left':op==='stepBack'||!dx?from[2]<0:dx<0;
     const sign=dx<0?-1:1;
     // Invert arc length, so corners and detours do not change the cadence.
@@ -192,7 +192,7 @@ const ScenarioMotion=(()=>{
     const duration=ms??(op==='stepBack'?520:op==='run'?steps*176+135:steps*410+80);
     if(!Number.isFinite(duration)||duration<steps*80+60)fail('too little time for '+steps+' steps');
     const dir=face||(extraSlots.has(rig)&&axis==='side'?(left?'left':'right'):
-      axis!=='side'&&castIndex(pose)!==null&&op!=='stepBack'?axis:null);
+      axis!=='side'&&IdleSprites.canFace(pose)&&op!=='stepBack'?axis:null);
     return {pos:[x,y,left?-height:height,pose,0,dir],duration,
       action:{op,id,rig,axis,sign,steps,distance,bend,arc}};
   }
@@ -335,7 +335,7 @@ const ScenarioMotion=(()=>{
       return {x:unit.x,y:unit.y,p:u,unit,alpha:1,dx:b.x-a.x,walking:false,gait:null};
     }
     if(action.op==='face'){
-      const unit=castIndex(b.k)===null?(u<.5?a:b):{...b,dir:turn(facing(a),facing(b),u)};
+      const unit=!IdleSprites.canFace(b.k)?(u<.5?a:b):{...b,dir:turn(facing(a),facing(b),u)};
       return {unit,x:b.x,y:b.y,p:u,alpha:1,walking:false,dx:0};
     }
     const gait=action.steps?stride(track,u):null;
@@ -354,7 +354,8 @@ const ScenarioMotion=(()=>{
 // not a person. The clock/phase comes from the instance even for identical NPCs.
 const IdleSprites=(()=>{
   const tile=144,feet=140,extent=134;
-  const names=Array.from({length:16},(_,i)=>'idleCast'+i);
+  const rear=Array.from({length:16},(_,i)=>'rearIdle'+i);
+  const names=Array.from({length:16},(_,i)=>'idleCast'+i).concat(rear);
   const enemyRows={normal:128,control:129,king:130,boss:130,shiro:131,invader:132,
     punk:133,tanuki:134,alien:135,drone:136,broken:137,little:138,pal:139,puddle:140,swollen:141};
   const enemyList=['normal','control','king',null,null,'shiro','invader','punk','tanuki','alien',
@@ -388,6 +389,10 @@ const IdleSprites=(()=>{
     if(extra!==undefined)return 32+extra;
     return enemyRows[key];
   }
+  function canFace(key){
+    const row=resolve(key,true);
+    return Number.isInteger(row)&&row>=0&&row<142;
+  }
   function frame(idle,battle=false){
     const u=battle?idle.fightPhase:idle.phase;
     // Ease at the two ends without an extra duplicate cel on the return.
@@ -399,6 +404,16 @@ const IdleSprites=(()=>{
   const held={gripGirl:142,embrace:143,relieved:144,bow:145,phone:146};
   function source(row,idle,battle=false,back=false){
     if(!idle||!Number.isInteger(row)||row<0||row>146)return;
+    // The original 31 normal backs share space with the linked poses.
+    // Their new battle backs occupy two half-rows per line on pages 14–15.
+    // For the rest, each line holds normal and battle backs side by side.
+    if(back&&row<142&&(row>=31||battle)){
+      const original=row<31;
+      const line=original?row>>1:row-31;
+      const key=rear[(original?14:0)+(line>>3)];
+      const col=frame(idle,battle)+5*(original?row%2:Number(battle));
+      return {key,x:col*tile,y:(line%8)*tile,col,row};
+    }
     const halfRow=row>=142?31+row-142:back&&row<=30?row:null;
     const line=halfRow==null?row:142+(halfRow>>1);
     const fight=halfRow==null&&battle;
@@ -412,7 +427,7 @@ const IdleSprites=(()=>{
     g.save();
     g.translate(Math.round(x),Math.round(y));
     const nativeLeft=(row>=128&&row<=130)||(row>=137&&row<=139);
-    g.scale(!!left!==nativeLeft?-size:size,size);
+    g.scale(!back&&!!left!==nativeLeft?-size:size,size);
     if(shadow){
       g.fillStyle='#17112659';g.beginPath();
       g.ellipse(0,-1,battle?42:31,6,0,0,Math.PI*2);g.fill();
@@ -422,20 +437,22 @@ const IdleSprites=(()=>{
     g.restore();
     return true;
   }
-  return {names,held,loadSheet,sheetKeys,leadRow,enemyRows,resolve,frame,source,draw};
+  return {names,held,loadSheet,sheetKeys,leadRow,enemyRows,resolve,canFace,frame,source,draw};
 })();
 
 // Each costume keeps its IdleSprites number. Two strips per costume:
 // contact / load / pass / reach, followed by the opposite leg.
 const GaitSprites=(()=>{
-  const names=Array.from({length:22},(_,i)=>'gaitCast'+i);
+  const rear=Array.from({length:14},(_,i)=>'rearGait'+i);
+  const names=Array.from({length:22},(_,i)=>'gaitCast'+i).concat(rear);
   const stageScale=row=>row<31?.93:row===31?1:.96;
   const sheetKeys=()=>Object.fromEntries(names.map(name=>[name,name]));
   function source(row,tick,running=false,back=false){
     if(!Number.isInteger(row)||row<0||row>=142)return;
-    const line=back&&row<=30?142+row:row;
+    const extra=back&&row>=31;
+    const line=extra?row-31:back?142+row:row;
     const col=(Math.floor(tick)%8+8)%8;
-    return {key:names[line>>3],x:128*col,y:128*(2*(line%8)+Number(running)),col,row};
+    return {key:(extra?rear:names)[line>>3],x:128*col,y:128*(2*(line%8)+Number(running)),col,row};
   }
   // Fractional exposure is retained when Shift changes the stride length.
   function advance(tick,distance,height,running){
@@ -448,7 +465,7 @@ const GaitSprites=(()=>{
     const air=running&&cell.col%4===3;
     g.save();
     g.translate(Math.round(x),Math.round(y));
-    g.scale(left?-size:size,size);
+    g.scale(!back&&left?-size:size,size);
     if(shadow){
       g.fillStyle=air?'#17112640':'#17112659';
       g.beginPath();g.ellipse(0,-1,air?22:28,5,0,0,Math.PI*2);g.fill();

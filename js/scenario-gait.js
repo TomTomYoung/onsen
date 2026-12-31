@@ -95,12 +95,12 @@ const ScenarioGait=(()=>{
   // Keep the old sheet for static boards and incomplete asset bundles.
   // The art faces left. During transit the travel direction wins over
   // the authored facing, which is restored on the last planted foot.
-  function support(g,assets,slot,{x,y,h,left,idle,transit,running=false,battle=false}){
-    if(!transit&&IdleSprites.draw(g,assets,32+slot,idle,x,y,Math.abs(h)*.96,left,battle))return;
+  function support(g,assets,slot,{x,y,h,left,idle,transit,running=false,battle=false,back=false}){
+    if(!transit&&IdleSprites.draw(g,assets,32+slot,idle,x,y,Math.abs(h)*.96,left,battle,back))return;
     if(transit){
       ({x,y,h}=transit);
       if(transit.dir)left=transit.dir==='left';
-      if(GaitSprites.draw(g,assets,32+slot,Math.round(transit.n*4)+6,x,y,h*.96,left,running))return;
+      if(GaitSprites.draw(g,assets,32+slot,Math.round(transit.n*4)+6,x,y,h*.96,left,running,transit.dir==='up'))return;
     }
     const sheet=assets['storyCast'+Math.floor(slot/24)];
     const masked=[16,18,19,22,23,24,26,27,28,29,30,31,35,38,39,45,47,48,56,57,58,59,60,61,63,66,67,68,69,70].includes(slot);

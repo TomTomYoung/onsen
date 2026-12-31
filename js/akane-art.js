@@ -350,11 +350,17 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
         const group=k==='family'&&child?{mugi:child,hero:ScenarioMotion.idleAt('hero',idleMs),
           akane:ScenarioMotion.idleAt('akane',idleMs)}:null;
         if(reunion(frame,prev,step,id,k,p,idle,child)){g.restore();return}
+        // Keep the authored direction even on a still board, a cut or a reduced-motion frame.
+        if(!a&&!at.stride&&!clip&&!at.unit.stance&&at.unit.dir==='up'&&row<142&&
+          IdleSprites.draw(g,assets,row,idle||{phase:0,fightPhase:0},x,y,
+            Math.abs(h)*GaitSprites.stageScale(row),false,battle,true)){
+          g.restore();return;
+        }
         if(extra!==undefined&&!a&&pose===k&&!(p<1&&target&&(step.reply||step.counter))){
           const nativeRight=['dad','boy','mother','man','fishSeller','flee','tRun','kRun','run','rose','beetle'].includes(k);
           const left=at.unit.dir?at.unit.dir==='left':nativeRight?flip:!flip;
           ScenarioGait.support(g,assets,extra,{x,y,h,left,
-            idle,battle,transit:at.stride?.transit,running:at.stride?.running});
+            idle,battle,back:at.unit.dir==='up',transit:at.stride?.transit,running:at.stride?.running});
           g.restore();return;
         }
         const actor=clip?.slot??ScenarioMotion.poseSlot(k==='mugi'?'child':k==='emi'?'w10':k);
@@ -443,7 +449,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
       cast:pose(step.map?{}:prev.cast,step.cast)
     };
   }
-  function compareIdle(ctx,row,ms){
+  function compareIdle(ctx,row,ms,back=false){
     const pose=ScenarioMotion.idleAt('sample'+row,ms)||{phase:0,fightPhase:0};
     ctx.save();
     ctx.fillStyle='#25354a';ctx.fillRect(0,0,960,456);
@@ -453,8 +459,8 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
     for(const battle of [false,true]){
       const x=battle?720:240;
       ctx.fillStyle=battle?'#ffca85':'#86ecdb';
-      ctx.fillText(battle?'戦闘待機':'通常待機',x,57);
-      IdleSprites.draw(ctx,assets,row,pose,x,374,280,battle,battle);
+      ctx.fillText((battle?'戦闘待機':'通常待機')+(back?'・背面':''),x,57);
+      IdleSprites.draw(ctx,assets,row,pose,x,374,280,battle,battle,back);
       const frame=IdleSprites.frame(pose,battle);
       for(let i=0;i<5;i++){
         ctx.fillStyle=i===frame?(battle?'#ffca85':'#86ecdb'):'#546d82';
