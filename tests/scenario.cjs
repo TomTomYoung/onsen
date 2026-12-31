@@ -1,10 +1,6 @@
 'use strict';
-const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const files=['episode-stage','akane-art','scenario-motion','scenario','akane-prologue','scenario-player','akane-story','episode-games'];
-const {Scenario,player,story,motion}=vm.runInNewContext(
-  files.map(f=>fs.readFileSync(path.join(__dirname,'../js/'+f+'.js'),'utf8')).join('\n')+
-  '\n;({Scenario,player:ScenarioPlayer,story:AkaneStory,motion:ScenarioMotion})',
-  {structuredClone,matchMedia:()=>({matches:false})});
+const assert=require('node:assert/strict');
+const {Scenario,ScenarioPlayer:player,AkaneStory:story,ScenarioMotion:motion}=require('../tools/scenario-export.cjs').project();
 for(const [ch,pos,cue,next] of [[0,19,'focusMen','practical'],[0,21,'pullBack','transform'],
   [0,42,'hearVoice','motherCalls'],[0,69,'stand','bow'],[1,34,'hallway','stepBack'],[1,53,'wideHall','runAway']]){
   const scene=story[ch];

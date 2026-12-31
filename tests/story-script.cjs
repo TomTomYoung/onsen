@@ -1,9 +1,9 @@
-const fs=require('fs'),vm=require('vm'),path=require('path');
-const dir=path.resolve(__dirname,'..');
-const list=['data','mio-lines','mio','mio-theatre','scenario-motion','scenario','akane-prologue','akane-story','episodes','episode-trials','episode-games','episode-scenes','episode-visits','episode-director']
-let root=fs.readFileSync(dir+'/index.html','utf8')
-let files=[...root.matchAll(/src="js\/([\w-]+)\.js/g)].map(m=>m[1]).filter(n=>list.includes(n)||/^episode-/.test(n)&&n!=='episode-art')
-let {books,g,res,preview}=vm.runInNewContext(files.map(x=>fs.readFileSync(dir+'/js/'+x+'.js','utf8')).join('\n')+'\n;({books:{1:MioTheatre.prepare(true),2:AkaneStory,...Object.fromEntries(Object.values(EpisodeBooks).map(b=>[b.k,EpisodeDirector.prepare(b)]))},g:EpisodeGames,res:residents,preview:MioTheatre.prepare(false)})',{Office:{start:{x:0,y:0}},structuredClone,midnight:t=>Math.floor(t/1440)*1440});
+const fs=require('node:fs');
+const {EpisodeBooks,EpisodeDirector,EpisodeGames:g,residents:res,MioTheatre,
+  AkaneStory}=require('../tools/scenario-export.cjs').project();
+const books={1:MioTheatre.prepare(true),2:AkaneStory,...Object.fromEntries(
+  Object.values(EpisodeBooks).map(b=>[b.k,EpisodeDirector.prepare(b)]))};
+const preview=MioTheatre.prepare();
 // Read the exact dialogue from the same ordered scripts that the theatre loads.
 // Run the input handlers too. Keep one solution and other available commands
 // separately. Do not promote a sampled HUD value to a fixed line of dialogue.

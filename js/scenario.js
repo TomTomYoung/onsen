@@ -36,7 +36,11 @@ const Scenario = (()=>{
     };
     write(api);
     if(!steps.length)throw Error('空の場面です。');
-    const labels=new Set(steps.map(x=>x.label).filter(Boolean));
+    const labels=new Set();
+    for(const {label} of steps)if(label){
+      if(labels.has(label))throw Error('ラベルが重複しています。 '+label);
+      labels.add(label);
+    }
     for(const [i,step] of steps.entries()){
       if(step.q){
         const {remaining,...q}=step.q;
@@ -55,7 +59,7 @@ const Scenario = (()=>{
     return scene;
   }
   function define(spec,write){
-    if(spec.person!=null)return sequence(spec,write);
+    if(spec.person!=null&&spec.mode!=='cues')return sequence(spec,write);
     const {stage,title,actors,props=[],items={},rigs={},marks={}}=spec;
     const steps=[],keys=new Set(),names={...actors},objects=copy(items),exited=new Set();
     const known=id=>Object.hasOwn(actors,id);
@@ -355,7 +359,7 @@ const Scenario = (()=>{
         start(key);if(!body||!label)fail('missing choice');
         emit('choice',{body,options:[flag?[label,'',flag]:[label]]});
       },
-      battle(key,{id,foes}){
+      battle(key,{id,foes,...options}){
         start(key);
         if(!id||!foes?.length)fail('incomplete battle');
         const fighters=['hero'];
@@ -364,7 +368,7 @@ const Scenario = (()=>{
           if(!sprite||!name||fighters.includes(actor))fail('invalid foe');
           fighters.push(actor);
         }
-        emit('battle',{encounter:{id,foes:foes.map(([sprite,name])=>[sprite,name])},fighters});
+        emit('battle',{encounter:{id,...options,foes:foes.map(([sprite,name])=>[sprite,name])},fighters});
       },
       shot(title,progress=1){
         const step=steps.at(-1);
@@ -382,7 +386,8 @@ const Scenario = (()=>{
     if(steps[0]?.op!=='cut')fail('first command must be a cut');
     for(const [id,item] of Object.entries(objects))if(item.offered)fail('unresolved offer '+id);
     const scene={title,stage,scripted:true,version:2,steps};
-    calls.set(scene,{source,definition:copy({stage,title,actors,props,items,rigs,marks})});
+    if(spec.onFinish)scene.onFinish=spec.onFinish;
+    calls.set(scene,{source,definition:copy({...spec,stage,title,actors,props,items,rigs,marks})});
     return scene;
   }
   return {define,history:scene=>calls.get(scene)?.history,calls:scene=>copy(calls.get(scene)?.source||[]),

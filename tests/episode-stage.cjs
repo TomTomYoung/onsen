@@ -1,11 +1,8 @@
-// Audit the same cast, timing and camera as the theatre, including alternate
-// static cues. The separate branch/play tests operate the interactive boards.
-const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const files=['scenario-bubbles','episode-stage','akane-art','scenario-motion','scenario','akane-prologue','akane-story','episodes','episode-games','episode-trials','episode-scenes','episode-director','episode-art'];
-const [stage,festival,akane,books,director,art,games,bubbles,motionLibrary]=vm.runInNewContext(
-  files.map(f=>fs.readFileSync(path.join(__dirname,'../js/'+f+'.js'),'utf8')).join('\n')+
-  '\n;[EpisodeStage,AkaneArt,AkaneStory,EpisodeBooks,EpisodeDirector,EpisodeArt,EpisodeGames,ScenarioBubbles,ScenarioMotion]',
-  {structuredClone,matchMedia:()=>({matches:false})});
+// Audit the same cast, timing and camera as the theatre.
+const assert=require('node:assert/strict');
+const {EpisodeStage:stage,AkaneArt:festival,AkaneStory:akane,EpisodeBooks:books,
+  EpisodeDirector:director,EpisodeArt:art,EpisodeGames:games,ScenarioBubbles:bubbles,
+  ScenarioMotion:motionLibrary}=require('../tools/scenario-export.cjs').project();
 const counts={scenes:0,speakers:0,sequenced:0},rehearsal=new Map(),people=new Set();
 const visible=a=>a&&a.x>0&&a.x<960&&a.y>0&&a.y<480;
 const actors=/^(other|second|grunt|hero|mother|man|akane|mugi|boy|girl|dad|rose|kid|kRun|tRun|run|vendor|H|P|B|F|K|J|D|W|yaku|suit|cop|guy|teen|sword|lil|oldm|school|gran|mourning|gh|swat|robot|dog|nurse|gov|wres|oni|teddy|knight|ins|idol|demon|mer|ninja|red|gor|star|acto|thief|kappa|kid2|chef|wolf|vamp|tech|big|god|zom)$/;

@@ -34,7 +34,7 @@ const ScenarioDraft=(()=>{
     ['empty route','移動先と出発点が同じです。'],['too little time','移動時間を長くしてください。'],
     ['first command','最初の命令に s.cut が必要です。'],['invalid duration','時間は正のミリ秒で指定します。']
   ];
-  function compile(input,fallback,ch=0){
+  function parse(input,fallback){
     let t='',start=0,loc=0;
     const constants=new Map(Object.entries({adult:144,child:109,wide:[480,228,1],hall:[480,246,1]}));
     const fail=(message,at=start)=>{throw Object.assign(new Error(message),{at})};
@@ -57,11 +57,15 @@ const ScenarioDraft=(()=>{
     }
     function string(){
       const raw=t,at=start;
+      let decoded;
       next();
       try{
-        return JSON.parse(raw[0]==='"'?raw:'"'+raw.slice(1,-1).replace(/\\.|"/g,m=>
+        decoded=JSON.parse(raw[0]==='"'?raw:'"'+raw.slice(1,-1).replace(/\\.|"/g,m=>
           m==="\\'"?"'":m==='"'?'\\"':m)+'"');
       }catch{fail('引用符かエスケープ文字を確認してください。',at)}
+      if(/<[!/?a-z]/i.test(decoded))fail('文字列に HTML タグは使えません。',at);
+      if(['__proto__','prototype','constructor'].includes(decoded))fail('予約名は使えません。',at);
+      return decoded;
     }
     function list(close,depth){
       const items=[];
@@ -136,13 +140,22 @@ const ScenarioDraft=(()=>{
           api[c.op](...c.args);
         }
       });
-      if(spec.person){
+      return {scene,calls,spec};
+    }catch(e){
+      if(e.at!=null)throw e;
+      const msg=String(e.message),hint=advice.find(([text])=>msg.includes(text));
+      fail((hint?hint[1]+' ':'')+msg,msg.includes('first command')?calls[0].from:loc);
+    }
+  }
+  function compile(input,fallback,ch=0){
+      const {scene,calls,spec}=parse(input,fallback);
+      if(!scene.scripted){
         calls.forEach((c,i)=>c.pos=i);
         return {scene,calls,rows:ScenarioPreview.reel(scene,calls,spec),person:spec.person};
       }
       const steps=Scenario.calls(scene),beats=new Map();
       let last=null;
-      ScenarioPlayer.rehearse(scene,spec.stage==='2.intro1'?1:ch,false,(step,beat)=>{
+      ScenarioPlayer.rehearse(scene,spec.chapter?spec.chapter-1:ch,false,(step,beat)=>{
         if(beat)last=beat;
         beats.set(step,last);
       });
@@ -154,16 +167,11 @@ const ScenarioDraft=(()=>{
       for(const row of rows){
         const {step,beat}=row;
         const action=step.visit?0:beat.step.motion.duration;
-        if(!Number.isFinite(action)||action<0)fail('動作時間を確認してください。',row.from);
+        if(!Number.isFinite(action)||action<0)throw Object.assign(Error('動作時間を確認してください。'),{at:row.from});
         row.ms=Math.max(action,step.body?Math.min(6000,1050+step.body.length*85):
           step.visit||step.encounter?1250:action||700);
       }
       return {scene,calls,rows};
-    }catch(e){
-      if(e.at!=null)throw e;
-      const msg=String(e.message),hint=advice.find(([text])=>msg.includes(text));
-      fail((hint?hint[1]+' ':'')+msg,msg.includes('first command')?calls[0].from:loc);
-    }
   }
-  return {source,compile};
+  return {source,compile,parse};
 })();

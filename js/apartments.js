@@ -144,6 +144,7 @@ function renderApartment(scene, add, area) {
   add(scene.add.image(0, 0, key).setOrigin(0));
 }
 function roomText(id, k) {
+  const room=GameStory.settings.messages.room;
   const item = households[id],
     t = S.time % 1440;
   const plan = scheduleFor(id);
@@ -158,37 +159,37 @@ function roomText(id, k) {
     .filter((e) => e.at + e.duration <= t && ['stove', 'sink', 'table'].includes(e.k))
     .at(-1);
   const label = {
-    desk: completed('desk') ? item.result : item.object + 'が出してある。' +
+    desk: completed('desk') ? item.result : item.object + room.desk +
       (activities.some((e) => e.k === 'desk') ? '今日の仕事は「' + item.work + '」。' : ''),
     entry:
       present.area === id + 10
-        ? '棚には鍵を置く小皿と、今月の当番表。外履きがそろっている。'
-        : '鍵を置く小皿は空だ。家の人は出かけている。',
+        ? room.home
+        : room.away,
     laundry: busy
-      ? '洗濯槽の中でシャツが回っている。'
+      ? room.washing
       : completed('laundry')
-        ? '洗い終えたタオルが籠に重ねてある。'
-        : '洗濯籠には昨日の着替えが入っている。',
+        ? room.washed
+        : room.laundry,
     bed: busy
-      ? '寝息が小さく聞こえる。'
-      : '枕元の目覚ましは ' + fmt(nextWake(id)) + ' に合わせてある。',
+      ? room.sleep
+      : room.alarm + fmt(nextWake(id)) + room.alarmEnd,
     stove:
       active?.k === 'stove'
-        ? '鍋から湯気が上がる。いい匂いがする。'
-        : '献立のメモに「今夜は' + dinner + '」とある。',
+        ? room.stove
+        : room.dinner + dinner + room.dinnerEnd,
     table:
       active?.k === 'table'
-        ? '食卓に箸とお茶が出ている。'
-        : '湯のみの下に、きれいに洗ったコースターが敷いてある。',
+        ? room.table
+        : room.coaster,
     sink:
       active?.k === 'sink'
-        ? '洗った食器が水切り籠に並んでいる。'
-        : '流しの脇に、使い込んだまな板が立ててある。',
+        ? room.washedPlates
+        : room.sink,
     tub: busy
-      ? '湯を張っている。水面から湯気が立ち上る。'
+      ? room.water
       : completed('tub')
-        ? '浴室にせっけんの香りが残っている。'
-        : '縁に手おけとせっけんが置いてある。',
+        ? room.soap
+        : room.tub,
   };
   return state + label[k];
 }

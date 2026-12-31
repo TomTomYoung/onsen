@@ -14,7 +14,7 @@ const url = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'.
     const record=()=>p.evaluate(()=>[localStorage.getItem(saveKey),JSON.stringify(S)]);
     const key=k=>p.keyboard.press(k);
     const click=s=>p.click('#akane '+s);
-    await p.goto(url);
+    await require('./open-game.cjs')(p,url);
     await p.waitForSelector('.ak-entry');
     await p.evaluate(()=>document.fonts.ready);
     const before=await record();
@@ -270,7 +270,7 @@ const url = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'.
     assert.deepEqual(await record(),saved);
     await p.click('#restart [data-return]');
     assert.equal(await p.innerText('#q-msg'),line);
-    await p.goto(url+'?events=mio');
+    await require('./open-game.cjs')(p,url+'?events=mio');
     await p.waitForSelector('#akane .ak-list');
     assert.match(await p.innerText('.ak-list header'),/三浦 澪/);
     // The first row is solid. A tap on the actor or label should reach the
@@ -278,7 +278,7 @@ const url = pathToFileURL(path.resolve(process.argv[2] || path.join(__dirname,'.
     const seat=await browser.newPage({viewport:{width:1056,height:660}});
     seat.on('pageerror',e=>errors.push(e.message));
     seat.setDefaultTimeout(12000);
-    await seat.goto(url);
+    await require('./open-game.cjs')(seat,url);
     await seat.click('#q-begin');
     await seat.waitForFunction(()=>S.mio?.run?.talk?.length>0);
     for(const [x,y] of [[586,350],[500,350],[502,391],[408,311]]){

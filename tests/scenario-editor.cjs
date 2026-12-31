@@ -22,7 +22,7 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
       await page.keyboard.press('Escape');
       await page.waitForSelector('#scenarioEditor',{state:'detached'});
     };
-    await page.goto(process.argv[2]?local(process.argv[2]):local('scenario.html')+'#edit');
+    await require('./open-game.cjs')(page,process.argv[2]?local(process.argv[2]):local('scenario.html')+'#edit');
     await wait('原稿');
     const before=await saved();
     assert.equal(await get('person').inputValue(),'2');
@@ -129,7 +129,7 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
     await page.setViewportSize({width:1160,height:780});
     // This is a silent review. Only the main game requests the optional BGM.
     await page.addInitScript(()=>localStorage.setItem('onsen:music:volume','0'));
-    await page.goto(local('index.html'));
+    await require('./open-game.cjs')(page,local('index.html'));
     await page.click('.ak-entry');
     const savedGame=await saved();
     await page.click('[data-cmd=inspect]');

@@ -11,7 +11,7 @@ const {pathToFileURL}=require('node:url');
    const errors=[];
    p.on('pageerror',e=>{console.log(e.stack);errors.push(e.message)});
    await p.addInitScript(require('./regular-battle.cjs'));
-    await p.goto(pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../index.html'))).href);
+    await require('./open-game.cjs')(p,pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../index.html'))).href);
    await p.waitForSelector('.ak-entry');
    await p.evaluate(()=>document.querySelector('#q-begin').click());
    const times=[0,0,960,570,1200,840,930,660,420,870,690,990,990,900,630,780,1080,1020,540,390,600,810,810,1230,1110,1050,510,960,540,900,1200];

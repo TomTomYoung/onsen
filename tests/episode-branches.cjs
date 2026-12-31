@@ -1,9 +1,7 @@
-// Execute each chapter using the same compiled instructions as Akane.play.
-// Round-trip the game state through JSON between every pair of decisions.
-const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const files=['scenario','episodes','episode-trials','episode-scenes','episode-games','episode-director','episode-visits'];
-const {director,books,games,scenes,visits}=vm.runInNewContext(files.map(n=>fs.readFileSync(path.join(__dirname,'../js/'+n+'.js'),'utf8')).join('\n')+
-  '\n;({director:EpisodeDirector,books:EpisodeBooks,games:EpisodeGames,scenes:EpisodeScenes,visits:EpisodeVisits})',{structuredClone,midnight:t=>Math.floor(t/1440)*1440});
+// Run each chapter using the same external manuscript as Akane.play.
+const assert=require('node:assert/strict');
+const {EpisodeDirector:director,EpisodeBooks:books,EpisodeGames:games,EpisodeScenes:scenes,
+  EpisodeVisits:visits}=require('../tools/scenario-export.cjs').project();
 let dialogs=0;
 function chapter(k,n,flags={},choose=()=>{}){
  const chapter=director.prepare(books[k])[n-1],script=chapter.steps;

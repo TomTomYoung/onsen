@@ -28,7 +28,7 @@ const url='http://localhost:8173/';
     const p=await ctx.newPage();
     p.setDefaultTimeout(90000);
     await p.addInitScript(require('./regular-battle.cjs'));
-    await p.goto(url+'index.html');
+    await require('./open-game.cjs')(p,url+'index.html');
     await p.click('.ak-entry');
     await p.click('.ak-people [data-pick="1"]');
     assert.equal(await p.locator('a[href="scenario.html"]').count(),1);
@@ -54,7 +54,7 @@ const url='http://localhost:8173/';
     const saved=await p.evaluate(()=>JSON.stringify(localStorage));
     const board=await ctx.newPage();
     if(process.argv[2])await board.route(url+'scenario.html',r=>r.fulfill({path:path.resolve(process.argv[2])}));
-    await board.goto(url+'scenario.html');
+    await require('./open-game.cjs')(board,url+'scenario.html');
     await board.evaluate(()=>ScenarioBoard.ready.then(()=>true));
     if(await board.evaluate(()=>!!window.ON_INSPECT)){
       await board.click('#si-close');

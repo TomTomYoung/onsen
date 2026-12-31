@@ -52,21 +52,31 @@
 <script src="js/battle-sound.js?v=46b6672b9ebd"></script>
 <script src="js/music.js?v=1a827b6fd8f3"></script>
 <script src="vendor/phaser.min.js?v=e92ddef111ba"></script>
-<script src="js/data.js?v=23a5eb544b57"></script>
+<script src="js/scenario-motion.js?v=ac4414a66c40"></script>
+<script src="js/scenario.js?v=42b85c6b1b3a"></script>
+<script src="js/scenario-draft.js?v=2e811633bea4"></script>
+<script src="js/scenario-book.js?v=69aaed701070"></script>
+<dialog id="storyLoad" style="max-width:min(34em,94vw);padding:1.5em;background:#122033;color:#fff;border:1px solid #718298;border-radius:12px;line-height:1.7">
+  <strong>湯けむり団地　台本の読み込み</strong>
+  <p style="margin:1em 0"></p>
+  <label>全編の台本を開く　<input type="file" accept=".txt,.onsen,text/plain"></label>
+</dialog>
+<template id="storyModules" data-source="scenarios/Onsen-Scenarios.txt">
+<script src="js/data.js?v=9fe17f04a882"></script>
 <script src="js/landline.js?v=5a442e67232c"></script>
 <script src="js/ridges.js?v=cf4c2cf0aa5e"></script>
-<script src="js/mountain.js?v=e73b6b4d3bfe"></script>
+<script src="js/mountain.js?v=c7bcc92b0e40"></script>
 <script src="js/mountain-art.js?v=87ee599995a3"></script>
 <script src="js/mountain-combat.js?v=028119d6f12b"></script>
 <script src="js/field-art.js?v=3882ee830974"></script>
 <script src="js/office.js?v=556e07726c0e"></script>
 <script src="js/bathhouse.js?v=7029440e0e42"></script>
 <script src="js/world.js?v=fb158ddd75c2"></script>
-<script src="js/households.js?v=c2c77c3d5426"></script>
-<script src="js/apartments.js?v=d190ae14936d"></script>
-<script src="js/week.js?v=841110ab3551"></script>
+<script src="js/households.js?v=e178d07ae484"></script>
+<script src="js/apartments.js?v=b19db6dd559d"></script>
+<script src="js/week.js?v=15f1107b5252"></script>
 <script src="js/life.js?v=5da67f87c210"></script>
-<script src="js/life-ui.js?v=2a50e59d9169"></script>
+<script src="js/life-ui.js?v=510ffdbfdd39"></script>
 <script src="js/weapon-catalog.js?v=ff51feb40358"></script>
 <script src="js/weapon-rules.js?v=c2aa62a75d36"></script>
 <script src="js/weapon-motion.js?v=b3f3f0cc6c07"></script>
@@ -83,48 +93,47 @@
 <script src="js/mio-spring-stage.js?v=247df450696d"></script>
 <script src="js/mio-scenes.js?v=6620ee0d2f6a"></script>
 <script src="js/mio-map-art.js?v=821f1cb9c5c9"></script>
-<script src="js/mio-lines.js?v=34f978662872"></script>
-<script src="js/mio-field.js?v=19cf6e9b37eb"></script>
-<script src="js/mio.js?v=3e74c1b59aa4"></script>
+<script src="js/mio-lines.js?v=809db3e87057"></script>
+<script src="js/mio-field.js?v=175ff550e8a0"></script>
+<script src="js/mio.js?v=f806f6af35ce"></script>
 <script src="js/progression.js?v=78bc8f5020ec"></script>
 <script src="js/weapon-art.js?v=a6717de0c7fc"></script>
-<script src="js/ui.js?v=e96d873e7b87"></script>
+<script src="js/ui.js?v=d8efd0a1edcc"></script>
 <script src="js/commands.js?v=524ddf28f98c"></script>
 <script src="js/status.js?v=69e4561f40cd"></script>
 <script src="js/motion-effects.js?v=0afbbdd7c278"></script>
 <script src="js/combat-view.js?v=e4f4187a7609"></script>
-<script src="js/battle.js?v=f22fc4a5f27e"></script>
-<script src="js/episode-stage.js?v=af7744a9458c"></script>
+<script src="js/battle.js?v=9da6699476b6"></script>
+<script src="js/episode-stage.js?v=0406377d9c4e"></script>
 <script src="js/scenario-bubbles.js?v=25b14d4b1799"></script>
 <script src="js/scenario-gait.js?v=145119b89fa4"></script>
 <script src="js/akane-art.js?v=fe18da9ba939"></script>
-<script src="js/scenario-motion.js?v=ac4414a66c40"></script>
-<script src="js/scenario.js?v=723b5888f600"></script>
-<script src="js/akane-prologue.js?v=4e074d661d4e"></script>
+<script src="js/akane-prologue.js?v=ac458c5479e6"></script>
 <script src="js/scenario-player.js?v=2d37ac7312cd"></script>
-<script src="js/akane-story.js?v=ff760651f801"></script>
-<script src="js/episode-art.js?v=ff8771dace2e"></script>
-<script src="js/episodes.js?v=8857e21398ff"></script>
-<script src="js/episode-trials.js?v=ea65da746c0e"></script>
-<script src="js/episode-games.js?v=bac823784251"></script>
-<script src="js/episode-scenes.js?v=100b54fe1bac"></script>
-<script src="js/episode-visits.js?v=fd04b9c20b5a"></script>
+<script src="js/akane-story.js?v=24eb15b840e0"></script>
+<script src="js/episode-art.js?v=523d6cf58c79"></script>
+<script src="js/episodes.js?v=9ef76772495f"></script>
+<script src="js/episode-trials.js?v=98f252920362"></script>
+<script src="js/episode-games.js?v=3a2fb13de6e5"></script>
+<script src="js/episode-scenes.js?v=dc008581f647"></script>
+<script src="js/episode-visits.js?v=ca61a1b238c3"></script>
 <script src="js/episode-director.js?v=023ac1668d39"></script>
-<script src="js/mio-theatre.js?v=1ae241ffd45b"></script>
-<script src="js/event-play.js?v=5bfe780c29dc"></script>
+<script src="js/mio-theatre.js?v=15662b801480"></script>
+<script src="js/event-play.js?v=09124d3e12c6"></script>
 <script src="js/phone-proof.js?v=3983f57b47fc"></script>
 <script src="js/proof-stage.js?v=421afbd6ddf3"></script>
 <script src="js/proof-project.js?v=ff5a8358a483"></script>
 <script src="js/proof-diff.js?v=f69c62a9c2d4"></script>
 <script src="js/proof-ui.js?v=75972fbf6215"></script>
-<script src="js/scenario-preview.js?v=8bfef82a9013"></script>
+<script src="js/scenario-preview.js?v=9f8043189501"></script>
 <script src="js/scenario-inspector.js?v=3a086c9634f9"></script>
-<script src="js/scenario-draft.js?v=faeb1da35710"></script>
-<script src="js/scenario-editor.js?v=2f992e418825"></script>
-<script src="js/akane.js?v=7af5ba1c01c2"></script>
+<script src="js/scenario-editor.js?v=15d183f364a8"></script>
+<script src="js/akane.js?v=16535a50a0a4"></script>
 <script src="js/field-bank.js?v=023c4dbdd1fe"></script>
 <script src="js/field-audio.js?v=d06fbc5a8bec"></script>
 <script src="js/field-sound.js?v=94d3f2e62a4e"></script>
 <script src="js/start.js?v=3bd1fedc326b"></script>
+</template>
+<script src="js/scenario-load.js?v=a0d9add11b6e"></script>
 </body>
 </html>

@@ -44,67 +44,8 @@ const EpisodeStage=(()=>{
     if(!talk||!other||other.x<0||other.x>960||other.y<0||other.y>456)return code;
     return other.x<at.x?k+'-':k;
   }
-  // Only linked movement shares a beat. List the order when the original
-  // drawing order differs from the order the audience should see.
-  const together={
-    '4.6':[['lil','hand']], '4.10':[['card','card_2']],
-    '6.1':[['teen','bag']], '6.4':[['bike','F','H']], '10.3':[['gran','tag']],
-    '19.1':[['star','pic']], '20.10':[['robot','H']],
-    '29.16':[['kid2','camera']], '30.12':[['teen','bag']]
-  };
-  const entrances={
-    '3.5':{guy:[518,283]},'3.18':{yaku:[489,303]},
-    '6.1':{guy:[1040,341],teen:[1038,266],bag:[1072,267],school:[1036,373]},
-    '7.2':{guy:[683,351]},
-    '17.11':{dog:[534,296]},
-    'layout.23.9':{oldm:[-87,299]},
-    '9.2':{F:[584,635]},'17.1':{ins:[1032,335]},'27.9':{suit:[480,600]}
-  };
-  // A lateral pass uses the clear strip of floor above or below the other
-  // actor. The offset is zero at both marks. No change to the final hit area.
-  const lanes={
-    '3.1':{H:-113},'4.13':{H:-87},'6.1':{teen:-65,bag:-65},'layout.23.9':{oldm:-110},'6.4':{H:-122},
-    '10.3':{guy:-157},'14.1':{W:-41},'15.3':{swat:-181},
-    '15.4':{H:-174},'17.7':{thief:-109},
-    '18.6':{H:-105},'21.10':{H:-101},'28.10':{F:108},
-    '28.13':{wres_3:-123}
-  };
-  // A person leaves along a route. Props removed by a puzzle do not walk away.
-  const departures={'2.9':{sister:[-90,286]},'20.3':{J:[-70,341],robot_3:[1070,221]}};
-  const festival={
-    '2.intro2':{driver:[1040,389],okami:[-90,346],plate:[-32,350]},
-    '2.9':{sister:[-90,286]},
-    '2.1':{dad:[-90,319],police:[1060,272],cop:[1130,196],woman:[570,603],guest:[297,610],boy:[556,603],tray:[586,589]},
-    '2.2':{mother:[-70,301]},'2.7':{man:[671,589]},
-    '2.10':{father:[1040,322]},'2.11':{fish:[1090,409]},
-    '2.14':{man:[486,330],boy:[486,330],woman:[486,330]},
-    '2.15':{man:[470,285],child:[470,285],woman:[470,285]},
-    '2.16':{man:[-92,378]},'2.17':{mugi:[524,356]},
-    '2.23':{boy:[-62,391],girl:[-62,383],mugi:[-62,381],akane:[-62,352]}
-  };
-  function orderFor(id,step,ids){
-    if(step.order)return step.order;
-    if(id==='2.intro2'&&ids.includes('okami'))return ['hero','okami'];
-    if(id==='2.14'&&ids.includes('rose')&&ids.includes('hero'))return ['hero','rose'];
-    if(id==='2.15'&&ids.includes('child'))return ['woman','child','man'];
-    if(id==='2.14'&&ids.includes('woman'))return ['boy','man','woman'];
-    if(id==='2.23'&&step.cast?.startsWith('boy 115'))return ['akane','mugi','girl','boy','hero'];
-    if(id==='2.17'&&ids.includes('mugi'))return ['hero','rose','mugi'];
-    if(id==='2.22'&&ids.includes('dad'))return ['dad','mugi'];
-    return ids;
-  }
-  function stageGroups(id,step){
-    if(!id.startsWith('2.'))return together[id]||[];
-    const linked=[['okami','plate'],['hero','jar'],['mugi','plate'],['boy','tray'],['crab','face'],['saw','red'],['bat','red'],['oct','red'],
-      ['rose','ring','lamp'],['akane','ring'],['hero','core'],['dad','bandage']];
-    // At the bridge the attacker takes aim, the crab crosses the line of fire,
-    // then the shot is fired on its own cue. The final double kick is one hit.
-    if(id==='2.20'&&step.cast?.includes('yKick'))linked.push(['hero','rose']);
-    if(id==='2.19'&&step.cast?.includes('mugi'))linked.push(['hero','mugi']);
-    if(id==='2.3'&&step.cast?.includes('rider 476'))linked.push(['beetle','rider','red']);
-    return linked;
-  }
-  function plan(id,step,before,after,reduced=false){
+  // The game uses the chapter's staging. The editor can rehearse a modified copy.
+  function plan(id,step,before,after,reduced=false,staging=GameStory.staging(id)||{}){
     if(step.cue&&step.op)return ScenarioMotion.plan(step,before,after,reduced);
     const falling=Object.entries(after.cast).some(([id,v])=>v.code?.includes('^')&&
       before.cast[id]&&!before.cast[id].code?.includes('^'));
@@ -117,11 +58,11 @@ const EpisodeStage=(()=>{
     // Photographs, displays and board pieces are single image changes.
     if(step.task&&(!step.move?.length||['negative','photo','screen','mirrors'].includes(step.trial)))return normal;
     const camera=after.cam.some((x,i)=>x!==before.cam[i]);
-    const starts=festival[id]||entrances[id]||{},ends=departures[id]||{};
+    const starts=staging.enter||{},ends=staging.exit||{};
     const cast=after.cast,prev=before.cast;
     const listed=step.move?.map(a=>a[0])||step.cast?.split(',').map(a=>a.split(/[ :]/)[0])||[];
     const ids=[...new Set([...listed,...Object.keys(cast),...Object.keys(ends)])];
-    const festivalScene=id.startsWith('2.');
+    const festivalScene=!!staging.paired;
     const changed={},tracks={},beats=[];
     for(const k of ids){
       const v=cast[k],old=prev[k],from=starts[k],exit=ends[k];
@@ -130,14 +71,16 @@ const EpisodeStage=(()=>{
       const b=v||{...old,x:exit[0],y:exit[1]};
       const distance=Math.hypot(a.x-b.x,a.y-b.y);
       if(distance<2&&a.code===b.code&&a.h===b.h)continue;
-      const lane=step.lanes?.[k]??(distance>=125&&!step.task?lanes[id]?.[k]||0:0);
+      const lane=step.lanes?.[k]??(distance>=125&&!step.task?staging.lanes?.[k]||0:0);
       const extra=ScenarioMotion.supportingSlot(b.k,festivalScene);
       changed[k]={a,b,lane,extra,distance:Math.hypot(distance,2*lane),enter:!old,leave:!v};
     }
     if(reduced||!Object.keys(changed).length)return {duration:base||(camera?320:0)};
     if(step.task&&Object.keys(changed).length<2)return normal;
-    const groups=stageGroups(id,step);
-    for(const k of [...orderFor(id,step,ids),...ids]){
+    const groups=[...(staging.groups||[]),...(festivalScene?GameStory.settings.staging.paired:[]),
+      ...(step.together||[])];
+    const order=step.order||staging.order?.find(([actor])=>ids.includes(actor))?.[1]||[];
+    for(const k of [...order,...ids]){
       if(!changed[k]||tracks[k])continue;
       const group=groups.find(g=>g.includes(k)&&g.some(x=>x!==k&&changed[x]))||[k];
       const keys=group.filter(x=>changed[x]&&!tracks[x]);

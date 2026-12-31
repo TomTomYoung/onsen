@@ -1,5 +1,24 @@
 # シナリオスクリプトと想定図
 
+## 本編で使う台本
+
+[Onsen-Scenarios.txt](../scenarios/Onsen-Scenarios.txt) に全30人分のシナリオを収めています。本編、イベント確認、想定図、台本エディター、原稿照合が同じファイルを読みます。
+
+1. 台本を UTF-8 で開き、見出しで場面を探します。噴水広場で麦を助ける場面は `// @scene 02.01` です。
+2. エディターから一場面をコピーした場合は、見出しの下の `Scenario.define(...);` 全体と置き換えます。先頭の `// @project` とほかの場面は残してください。
+3. Web 版では `scenarios/Onsen-Scenarios.txt` を差し替えて再読み込みします。台本を変えるだけならビルドは不要です。テスト用に別の台本を使うときは [本編で選択](../index.html?scenario=local) または [エディターで選択](../scenario.html?scenario=local#edit) を開きます。
+4. HTML を直接開いた場合は、起動時に全編の台本を選んでください。読み込みに失敗したらエラーを確認し、修正したファイルを選び直せます。
+
+### 台本の構成
+
+- `// @project` の直後が共通設定の JSON です。`books` は登場人物順に章タイトル、開始条件、依頼、住戸の情報を持ちます。`field` は探索の進行や戦闘、待ち合わせ、`messages` は課題や街中、裏山で使う文章をまとめます。
+- `// @scene` 以下が場面ごとの本文です。`person` と `chapter` は 1 から始まる番号、`title` が画面に出る題名です。`stage` や合図の ID はほかの場面や保存済みの進行から参照するため、台詞だけを変えるときは維持してください。
+- `staging.enter` と `exit` が登場・退場の座標、`lanes` が歩く経路のずれ、`order` が動く順番、`groups` が同時に動く組です。一つの命令だけで同時に動かす場合は `together`、茜編の序１・序２では `alongside` を使います。
+- `s.battle` の `foes` に敵、`spectators` に見守る人物の位置、`excluded` に戦わない仲間の ID を指定します。課題の途中で戦闘が起きる場合は `s.task` の `encounterSpec` と `dest` で戦闘内容と移動先を指定します。
+- 澪編では `queue` が探索の会話名、`live.links` が選択肢と接続先です。茜編の序１・序２は `mode: 'cues'` で合図を指定します。
+
+台本で使える命令、戦闘処理、セーブデータの互換処理、各マップの当たり判定やミニゲームのルールはゲーム側が提供します。新しい動作の種類や新しい遊びを追加する場合は、対応する処理と素材が必要です。
+
 ## 全員の台本を編集する
 
 [台本エディター](../scenario.html#edit) を開き、上段で人物と場面を選びます。全30人・465場面が入っています。「イベント確認」の場面再生中は I キーか「台本を編集」でその場面を開けます。茜編の序１・序２では I キーで「シナリオAPI」を開いてから「台本を編集」を押します。
@@ -21,11 +40,11 @@ s.say('悠介', '通してあげてください', {
 });
 ```
 
-- [澪編](../js/mio-theatre.js) は探索中の会話原稿を共有し、`s.field` に場所・向き・会話の残り行数を渡します。同じ会話に行を足す場合は `remaining` を最後の行の 1 まで順に減らします。
-- [茜編の序３以降](../js/akane-story.js) と [直美編から円編](../js/episodes.js) は `s.cut` で場面を始め、`s.say` で台詞、`s.move` で動作、`s.battle` で通常戦闘、`s.task` で課題を指定します。分岐は `s.choice`、`s.label`、`s.jump`、`s.record` で記述します。人物ごとの座標や絵の指定は各編の形式を使います。
+- 澪編は探索中の会話原稿を共有し、`s.field` に場所・向き・会話の残り行数を渡します。同じ会話に行を足す場合は `remaining` を最後の行の 1 まで順に減らします。
+- 茜編の序３以降と直美編から円編は `s.cut` で場面を始め、`s.say` で台詞、`s.move` で動作、`s.battle` で通常戦闘、`s.task` で課題を指定します。分岐は `s.choice`、`s.label`、`s.jump`、`s.record` で記述します。人物ごとの座標や絵の指定は各編の形式を使います。
 - 茜編の序１・序２は下記の合図名を使う形式です。
 
-全編のテキストと、単体で開ける編集画面を作るには次を実行します。出力先には新しいファイル名を指定してください。
+全編の台本を検査して複製し、単体で開ける編集画面を作るには次を実行します。単体版には作成時点の台本と画像が入ります。その初期内容を更新するときは再作成してください。出力先には新しいファイル名を指定してください。
 
 ```sh
 node tools/scenario-export.cjs Onsen-Scenarios.txt
@@ -34,7 +53,7 @@ node tools/scenario-portable.cjs Onsen-Scenario-Editor.html --edit
 
 ## 茜編の想定図
 
-茜編の序１と序２は [akane-prologue.js](../js/akane-prologue.js) に書く。ゲームは同じ章を [AkaneStory](../js/akane-story.js) の冒頭に取り込み、[想定図](../scenario.html) はその章の指定された瞬間を描く。台詞、話者、立ち位置、カメラ、小物はここで一度だけ指定する。
+茜編の序１と序２は台本の `// @scene 02.01` と `// @scene 02.02` に書く。本編と [想定図](../scenario.html) は同じ合図と時刻を使う。台詞、話者、立ち位置、カメラ、小物はここで一度だけ指定する。
 
 ゲームの「イベント確認 → 野中 茜 → 想定図」から開く。左右キーでコマを送り、「全場面」でコマの間の動作や発話も確認できる。スライダーは動作の途中を表示する。「指定の瞬間へ」で原稿の指定に戻る。説明は見出しに表示し、無言のコマでは会話欄を空ける。戦闘には開始時のHPと操作欄が出る。
 
@@ -303,6 +322,9 @@ Scenario.define({stage:'entrance', title:'戦闘員の入退場',
 ```sh
 node tools/revision.cjs
 node tests/scenario.cjs
+node tests/scenario-book.cjs
+node tests/mio.cjs
+node tests/mio-theatre.cjs
 node tests/scenario-motion.cjs
 node tests/scenario-actors.cjs
 node tests/episode-stage.cjs

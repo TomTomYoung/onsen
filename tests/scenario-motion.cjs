@@ -13,7 +13,7 @@ const root=path.resolve(__dirname,'..');
       const file=path.resolve(root,'.'+new URL(route.request().url()).pathname);
       return file.startsWith(root+path.sep)&&fs.existsSync(file)?route.fulfill({path:file}):route.abort();
     });
-    await page.goto('http://test.local/scenario.html');
+    await require('./open-game.cjs')(page,'http://test.local/scenario.html');
     const checks=await page.evaluate(async()=>{
       const reels=await ScenarioBoard.ready;
       const results=[],canvas=document.createElement('canvas');
