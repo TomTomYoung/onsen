@@ -174,7 +174,7 @@ const ScenarioInspector=(()=>{
       s.battle('fight',{id:'practice',foes:[['worker','係員','guest']]});
       s.screen({ms:520,flash:true});
       s.field('悠介','ここで待ち合わせだ。',{map:'town',x:480,y:340,dir:0,remaining:1});
-      s.choice('decide','先へ進みますか？','進む','accepted');
+      s.choice('先へ進みますか？',[['課題に進む','','accepted'],['玄関に戻る','end']]);
       s.task('invitation');
       s.record('checked');
       s.jump('end','checked');
@@ -194,7 +194,7 @@ const ScenarioInspector=(()=>{
     pose:'ポーズを変える',stage:'複数の配置を変える',exit:'退場させる',camera:'カメラを動かす',
     pause:'そのまま待つ',say:'画面内で話す',voice:'画面外から話す',
     offer:'差し出す',receive:'受け取る',give:'手渡す',put:'置く',open:'開ける',
-    choice:'確認を待つ',visit:'フィールドへ戻す',battle:'戦闘を始める',shot:'想定図を指定する'
+    choice:'選択肢を出す',visit:'フィールドへ戻す',battle:'通常戦闘を始める',shot:'想定図を指定する'
   };
   const items={pouch:'集金袋',shooting:'射的の封筒',goldfish:'金魚すくいの封筒',cotton:'綿あめの封筒',box:'箱',paper:'魚屋のメモ',envelope:'封筒',envelopes:'封筒三通'};
   const hand='品物、渡す人、受け取る人、時間、配置、設定';
@@ -392,11 +392,161 @@ const ScenarioInspector=(()=>{
     if(!rows.length)change('配置','現在の位置','変化なし');
     return {description,rows};
   }
+  // Each row runs against a complete scene with its actors, props and flags.
+  // The manuscript stays mounted behind the list and is never overwritten.
+  function commandList(pane,host,viewer,person,calls,copy,reduced,choose){
+    pane.innerHTML=`
+      <div class="api-heading">
+        <h2>API 一覧 <small id="api-total"></small></h2>
+        <input type="search" id="api-find" aria-label="命令を検索" placeholder="命令名・動作で検索">
+        <button id="api-unused" aria-pressed="false">未使用</button>
+      </div>
+      <div id="api-list" aria-label="命令を選んで実行"></div>
+      <div class="api-console">
+        <div class="api-line"><b id="api-selected"></b><select hidden id="api-variant" aria-label="動作の種類"></select><span id="api-usage"></span></div>
+        <label id="api-params" for="api-input"></label>
+        <textarea id="api-input" rows="3" spellcheck="false" autocapitalize="off" aria-label="実行する命令と引数"></textarea>
+        <div class="api-line">
+          <button id="api-run" title="Ctrl / ⌘ + Enter">▶ 実行</button>
+          <button id="api-copy">コピー</button>
+          <button id="api-reset">用例に戻す</button>
+          <span id="api-message" role="status"></span>
+        </div>
+      </div>`;
+    const get=id=>pane.querySelector('#api-'+id),input=get('input'),items=get('list');
+    const variant=get('variant');
+    const variants={
+      face:[2,{left:'左',right:'右',up:'奥',down:'手前'}],
+      emote:[1,moods],
+      act:[2,{brace:'構える',lunge:'踏み込む',recoil:'のけぞる'}],
+      pose:[2,Object.fromEntries(Object.entries(ScenarioMotion.gestures).map(([k,v])=>[k,v.label]))]
+    };
+    const msg=get('message'),buttons=new Map(),counts=new Map();
+    let selected,base,stopTrial;
+    const trial=document.createElement('div');
+    trial.className='api-trial';trial.hidden=true;
+    trial.innerHTML='<button>← 用例に戻る</button><div class="api-frame"></div><p role="status"></p>';
+    host.append(trial);
+    function back(){
+      stopTrial?.();stopTrial=null;trial.hidden=true;viewer.hidden=false;
+    }
+    trial.querySelector('button').onclick=back;
+    function start(r){
+      const status=trial.querySelector('p');
+      const source=ScenarioDraft.source(r.scene);
+      const doc=ScenarioDocument.compile(source,0);
+      const session=ScenarioTrial.prepare(doc,source,r.pos);
+      session.trial.person=person;
+      viewer.hidden=true;trial.hidden=false;
+      status.textContent='本編を準備しています…';
+      stopTrial=ScenarioTrial.mount(trial.querySelector('.api-frame'),session,({kind})=>{
+        status.textContent=kind==='battle'?'通常戦闘　A S D F でコマンド選択　／　勝利後は A で続行':
+          kind==='done'?'用例を終了しました。':'矢印で選択　／　A またはクリックで決定';
+      },back,text=>{status.textContent=text});
+    }
+    const unused=get('unused'),find=get('find');
+    for(const {op} of calls||[])counts.set(op,(counts.get(op)||0)+1);
+    unused.disabled=!calls;
+    function search(){
+      const q=find.value.trim().toLowerCase();
+      let n=0;
+      for(const [op,b] of buttons){
+        b.hidden=!b.textContent.toLowerCase().includes(q)||
+          (unused.getAttribute('aria-pressed')==='true'&&counts.has(op));
+        if(!b.hidden)n++;
+      }
+      get('total').textContent=n===buttons.size?'全 '+n+' 件':n+' / '+buttons.size+' 件';
+      items.classList.toggle('empty',!n);
+      items.classList.toggle('filtered',n<buttons.size);
+      items.scrollTop=0;
+    }
+    find.oninput=search;
+    unused.onclick=()=>{
+      unused.setAttribute('aria-pressed',String(unused.getAttribute('aria-pressed')!=='true'));
+      search();
+    };
+    const order='cut stage camera enter exit face walk run stepBack act pose strike say voice emote offer receive give open put slide move pause screen field visit shot choice task battle label jump record'.split(' ');
+    for(const op of [...Scenario.commands].sort((a,b)=>order.indexOf(a)-order.indexOf(b))){
+      const b=document.createElement('button');
+      b.dataset.op=op;
+      const title=document.createElement('span'),id=document.createElement('code');
+      title.textContent=labels[op];id.textContent='s.'+op;
+      b.title='s.'+op+' を試す'+(calls?'　／　'+(counts.get(op)||0)+' 件使用':'');
+      b.append(title,id);
+      b.onclick=()=>{
+        try{
+          choose({op},false);
+          execute(selected);
+        }catch(e){message(e.message,true)}
+      };
+      items.append(b);buttons.set(op,b);
+    }
+    search();
+    function message(text,error=false){
+      msg.textContent=text;msg.classList.toggle('error',error);
+    }
+    function show(r,args){
+      back();
+      selected=r;
+      if(!r.modified)base=r;
+      for(const [op,b] of buttons)b.setAttribute('aria-pressed',String(r.op===op));
+      get('selected').textContent='s.'+r.op+'　'+labels[r.op];
+      get('usage').textContent=!calls?'':counts.has(r.op)?'台本で '+counts.get(r.op)+' 件使用':'この台本では未使用';
+      const options=variants[r.op];
+      variant.hidden=!options||r.ch!==-1;
+      if(!variant.hidden){
+        const [index,values]=options;
+        variant.replaceChildren(...Object.entries(values).map(([key,title])=>new Option(title,key)));
+        variant.value=r.args[index];
+        variant.onchange=()=>{
+          const args=r.args.slice();
+          args[index]=variant.value;
+          input.value=code({op:r.op,args})+';';
+          run();
+        };
+      }
+      get('params').textContent=args;
+      input.value=code(r)+';';
+      message('');
+    }
+    function execute(r){
+      if(r.step.encounter||r.step.task||r.step.options)start(r);
+      else if(r.step.visit||r.step.to)viewer.querySelector('#si-after').click();
+      message('実行しました');
+    }
+    function run(){
+      try{
+        let r=selected;
+        const text=input.value.trim();
+        if(text!==code(r)+';'){
+          const src=Scenario.calls(base.scene);
+          const i=src.findIndex(c=>c.op===base.op&&c.pos===base.pos);
+          if(i<0)throw Error('用例を選び直してください。');
+          const source=src.map((c,j)=>j===i?text:code(c)+';').join('\n');
+          const parsed=ScenarioDraft.parse(source,Scenario.definition(base.scene),GameStory.settings);
+          if(parsed.calls.length!==src.length||parsed.calls[i].op!==base.op)
+            throw Error('s.'+base.op+' の引数を編集してください。');
+          r=trace(parsed.scene,base.ch,reduced)[i];
+          r.modified=true;
+        }
+        choose(r,true);
+        execute(r);
+      }catch(e){message(e.message,true)}
+    }
+    get('run').onclick=run;
+    get('reset').onclick=()=>choose(base,true);
+    get('copy').onclick=async()=>message(await copy(input.value)?'コピーしました':'テキストを選択してコピーしてください');
+    input.oninput=()=>{variant.hidden=true;message('編集中')};
+    input.onkeydown=e=>{
+      if(!e.isComposing&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}
+    };
+    return {show,run,destroy(){back();trial.remove();pane.replaceChildren()}};
+  }
   // A trial occupies the editor's left pane. The current document stays mounted.
   function open(ch,cue,onClose){
     ScenarioEditor.open(AkanePrologue[ch??0],cue,null,onClose,{ch,cue});
   }
-  function mount(host,ch,cue,{close,edit,copy,chapters=AkanePrologue,person=2,operation}){
+  function mount(host,ch,cue,{close,edit,copy,chapters=AkanePrologue,person=2,operation,cataloguePane,calls}){
     const dlg=document.createElement('section');
     dlg.id='scenarioApi';
     dlg.setAttribute('open','');
@@ -453,7 +603,6 @@ const ScenarioInspector=(()=>{
             <div class="si-meta"><span id="si-state"></span><span id="si-duration"></span></div>
         </div>
         <div class="si-work" tabindex="0" aria-label="用例と引数">
-          <div>
             <div id="si-motion" hidden>
               <div class="si-tools">
                 <button id="si-backframe" aria-label="1コマ戻す">−1コマ</button>
@@ -463,14 +612,13 @@ const ScenarioInspector=(()=>{
               </div>
               <output id="si-phase"></output>
             </div>
-            <div id="si-shared">
-              <select id="si-person" aria-label="共通動作の人物"></select>
-              <select id="si-action" aria-label="共通動作"></select>
-              <button id="si-test">試す</button>
-            </div>
-            <div id="si-picks" aria-label="動作を選ぶ"></div>
-          </div>
           <div class="si-detail">
+            <div id="si-origin"></div>
+            <h2><code id="si-method"></code><span id="si-label"></span></h2>
+            <p id="si-summary" aria-live="polite"></p>
+            <div id="si-args"></div>
+            <pre id="si-code"></pre>
+            <div id="si-diff"></div>
             <section id="si-bubbles" aria-label="感情の吹き出し">
               <div>感情の吹き出し<span>茜編の場面を再生</span></div>
               <div id="si-moods"></div>
@@ -479,12 +627,12 @@ const ScenarioInspector=(()=>{
               <label>基本動作<select id="si-cast" aria-label="基本動作の人物"></select></label>
               <div id="si-poses"></div>
             </section>
-            <div id="si-origin"></div>
-            <h2><code id="si-method"></code><span id="si-label"></span></h2>
-            <p id="si-summary" aria-live="polite"></p>
-            <div id="si-args"></div>
-            <pre id="si-code"></pre>
-            <div id="si-diff"></div>
+            <div id="si-shared">
+              <select id="si-person" aria-label="共通動作の人物"></select>
+              <select id="si-action" aria-label="共通動作"></select>
+              <button id="si-test">試す</button>
+            </div>
+            <div id="si-picks" aria-label="動作を選ぶ"></div>
           </div>
         </div>
         <div class="si-bottom">
@@ -495,6 +643,7 @@ const ScenarioInspector=(()=>{
     const $=id=>dlg.querySelector('#si-'+id);
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     let all=[],list=[],index=0,raf=0,progress=0,stageMs=0;
+    let menu;
     const row=()=>list[index];
     const stamp=()=>row().photo?.progress??1;
     const interactive=step=>!!(step?.encounter||step?.options||step?.task);
@@ -682,7 +831,7 @@ const ScenarioInspector=(()=>{
     function play(){
       if(raf)return stop();
       const r=row(),ms=r.beat?.step.motion.duration;
-      if(interactive(r.step))return edit(r.scene,r.step.cue,true);
+      if(interactive(r.step))return r.modified?menu.run():edit(r.scene,r.step.cue,true);
       if(!ms)return;
       if(progress>=1)progress=0;
       const span=ms/Number($('rate').value);
@@ -717,12 +866,14 @@ const ScenarioInspector=(()=>{
       for(const button of $('poses').children)
         button.setAttribute('aria-pressed',String(r.ch>=4&&r.step.cue===button.dataset.kind));
       const keyed=step.cue===r.args[0]&&!['shot','emote'].includes(op);
-      const args=(keyed?'合図名、':'')+signature[op];
+      const args=op==='choice'&&Array.isArray(r.args[1])?'見出し、選択肢［表示名・分岐先・フラグ］、設定':
+        (keyed?'合図名、':'')+signature[op];
       $('args').textContent=args.split('、').slice(0,r.args.length).join(' ／ ');
       highlight($('code'),code(r));
       $('code').scrollTop=0;
       const {description,rows}=describe(r);
       $('summary').textContent=description;
+      menu?.show(r,args);
       $('diff').replaceChildren();
       $('diff').scrollTop=0;
       for(const [k,a,b] of rows){
@@ -841,7 +992,7 @@ const ScenarioInspector=(()=>{
     window.addEventListener('keydown',keydown,true);
     function destroy(){
       window.removeEventListener('keydown',keydown,true);
-      runGroup(false);stop();dlg.remove();
+      menu?.destroy();runGroup(false);stop();dlg.remove();
     }
     host.append(dlg);
     dlg.tabIndex=-1;dlg.focus({preventScroll:true});
@@ -859,6 +1010,17 @@ const ScenarioInspector=(()=>{
       group('主人公・住人・麦',players,0);
       group('モブ・敵・変身姿',extras,players.length);
       const demos=trace(catalogue(person),-1,reduced);
+      menu=commandList(cataloguePane,host,dlg,person,calls,copy,reduced,(r,modified)=>{
+        if(!$('group').hidden)switchGroup(false);
+        if(modified){
+          list=list.slice();
+          list[index]=r;
+          select(index);
+        }else filter(r.op,demos.find(d=>d.op===r.op));
+        dlg.scrollTop=0;
+        dlg.querySelector('.si-work').scrollTop=0;
+
+      });
       let poses;
       function buildTrials(){
         all=authored.concat(trace(practice(Number($('person').value)),3,reduced),poses,demos);

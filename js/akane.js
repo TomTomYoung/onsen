@@ -215,7 +215,7 @@ const Akane = (() => {
     root.innerHTML='<div class="ak-loading">' + sceneName() + '　　読み込み中…</div>';
     try{
       if(!isMio())await (book?EpisodeArt.load(book):AkaneArt.load());
-      if(chapters[ch]?.common||isMio()&&chapters[ch]?.steps.some(s=>s.encounter))await AkaneArt.load();
+      if(chapters[ch]?.scripted||chapters[ch]?.common||isMio()&&chapters[ch]?.steps.some(s=>s.encounter))await AkaneArt.load();
       if(seek&&!chapters[ch].scripted){
         const scene=chapters[ch];
         for(const raw of scene.steps.slice(0,run.pos)){
@@ -280,7 +280,7 @@ const Akane = (() => {
     root.hidden=true;
     el('restart').hidden=true;
     const map=run.frame.map||chapters[run.ch].map||'play';
-    const sharedMap=run.frame.shared&&!run.frame.native||isMio();
+    const sharedMap=chapters[run.ch].scripted||run.frame.shared&&!run.frame.native||isMio();
     const hero=run.frame.cast?.hero?.k;
     const form=field.transforms.includes(hero)?hero:null;
     Battle.episode({id,book:k,map,sharedMap,cam:[480,map==='landing'?246:228,1],idleMs:run.idleMs,
@@ -586,6 +586,12 @@ const Akane = (() => {
     play();
   }
   function draw(){
+    // A standalone cue sheet carries its own stage even when the selected
+    // heroine normally uses a map scene or an episode layout.
+    if(chapters[run.ch].scripted){
+      const duration=step.motion.duration;
+      return ScenarioPlayer.draw(ctx,{frame:run.frame,prev,step},duration?Math.min(1,clock/duration):1,clock,seconds,run.idleMs);
+    }
     if(run.frame.shared){
       const duration=step.motion.duration;
       return ScenarioPlayer.drawShared(ctx,chapters[run.ch],book?.k||2,{frame:run.frame,prev,step},
@@ -602,7 +608,6 @@ const Akane = (() => {
       EpisodeGames.draw(ctx,step);return;
     }
     const p=step.motion.duration?Math.min(1,clock/step.motion.duration):1;
-    if(chapters[run.ch].scripted)return ScenarioPlayer.draw(ctx,{frame:run.frame,prev,step},p,clock,seconds,run.idleMs);
     AkaneArt.draw(ctx,run.frame,prev,step,p,clock,seconds,run.idleMs);
     if(step.task)EpisodeGames.draw(ctx,step);
   }
