@@ -76,7 +76,7 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
     await page.waitForSelector('#scenarioEditor #scenarioApi[open] #si-body');
     await page.click('#api-list [data-op="pose"]');
     const program=await page.inputValue('#api-input');
-    assert.match(program,/^s\.cut\(.*heroine.*\ns\.pose\("inspect", "heroine", "inspectGround", 1200/);
+    assert.match(program,/^s\.cut\(.*heroine.*\ns\.pose\("inspect", "heroine", "inspectGround", 800/);
     await page.click('#api-copy');
     await page.waitForFunction(async s=>(await navigator.clipboard.readText())===s,program);
     assert.equal(await get('script').inputValue(),changed);

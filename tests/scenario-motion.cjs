@@ -36,7 +36,10 @@ const root=path.resolve(__dirname,'..');
         for(let a=3;a<px.length;a+=4)if(px[a]>180){
           const x=(a>>2)%210;l=Math.min(l,x);r=Math.max(r,x);
         }
-        return r-l;
+        if(r<=l)throw Error('missing legs');
+        let hash=0;
+        for(let a=3;a<px.length;a+=4)hash=Math.imul(hash,31)+px[a]|0;
+        return hash;
       }
       for(const reel of reels)for(const {step,frame,prev} of reel.beats)for(const action of step.actions||[step.action]){
         if(!action)continue;
@@ -68,7 +71,7 @@ const root=path.resolve(__dirname,'..');
         }
         if(clearance<3)throw Error('not enough headroom '+clearance);
         if(op==='walk'&&air||op==='run'&&!air)throw Error('invalid ground contact '+step.cue);
-        if(axis==='side'&&action.rig!=='grunt'&&poses.size<6)throw Error('stationary legs '+step.cue);
+        if(axis==='side'&&poses.size<Math.min(4,Math.floor(step.motion.duration/200)))throw Error('stationary legs '+step.cue);
         if(snapshot!==JSON.stringify(sample(.63)))throw Error('unstable seek');
         results.push([step.cue,op,poses.size,id]);
       }
@@ -82,26 +85,28 @@ const root=path.resolve(__dirname,'..');
         });
         for(const {step} of ScenarioPlayer.rehearse(scene).beats.slice(1)){
           const {action,motion}=step,track=motion.tracks.a;
-          let p=0;
-          for(let i=1;i<action.steps*4;i++){
-            p=ScenarioMotion.stepFrame(motion,action,p,1);
-            if(i%4===2)continue; // On heel strike both shoes can touch.
+          // Sample all four actual cels in both directions. The foot is
+          // registered to the live root, independent of the journey length.
+          const bounds=[];
+          for(let i=0;i<4;i++){
+            const p=(i+.5)*200/motion.duration;
             const m=ScenarioMotion.sample(track,p).gait;
-            const mark=track.a.x+Math.round(i/4)*(track.b.x-track.a.x)/action.steps;
+            const cell=ScenarioGait.exposure(m);
+            if(cell.col!==i)throw Error(rig+' incorrect stride '+i);
             ctx.clearRect(0,0,210,210);
-            ctx.save();ctx.translate(105-mark,180-m.y);
+            ctx.save();ctx.translate(105-m.x,180-m.y);
             draw(ctx,art,m);ctx.restore();
-            const px=ctx.getImageData(0,176,210,5).data;
-            // The next heel may be just above ground already. Follow
-            // only the connected flat sole crossing the planted mark.
-            const mask=new Uint8Array(210);
-            for(let j=3;j<px.length;j+=4)if(px[j]>185)mask[(j>>2)%210]=1;
-            let l=105,r=105;
-            while(mask[l-1])l--;
-            while(mask[r+1])r++;
-            if(r-l<15||Math.abs((l+r)/2-105)>6)
-              throw Error([rig,step.cue,i,l,r,'planted sole offset'].join(' '));
+            const px=ctx.getImageData(0,149,210,54).data;
+            let bottom=-1,l=210,r=-1;
+            for(let j=3;j<px.length;j+=4)if(px[j]>185){
+              const x=(j>>2)%210,y=149+Math.floor((j>>2)/210);
+              l=Math.min(l,x);r=Math.max(r,x);bottom=Math.max(bottom,y);
+            }
+            if(Math.abs(bottom-180)>6||l<1||r>208||r-l<12)
+              throw Error([rig,step.cue,i,l,r,bottom,'sole registration'].join(' '));
+            bounds.push(r-l);
           }
+          if(Math.max(...bounds)-Math.min(...bounds)<8)throw Error('no alternating feet '+rig);
         }
       }
       return results;

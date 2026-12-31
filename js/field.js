@@ -6,7 +6,7 @@ let field,
   lastNear = null,
   keys = {},
   stepCount = 0,
-  fieldGait = 2;
+  fieldGait = 0;
 let trail = [],
   look = 1;
 const clamp = (v, a, b) => Math.max(a, Math.min(v, b));
@@ -186,8 +186,7 @@ function walk(ms) {
   const moved = dist(before, S);
   if(moved>.1&&typeof Akane!=='undefined'&&Akane.plaza())return false;
   if (moved > 0.1) {
-    const height=77*(S.area===Bathhouse.menArea?Bathhouse.menScale:1);
-    fieldGait=GaitSprites.advance(stepCount?fieldGait:2,moved,height,!!keys.Shift);
+    fieldGait=GaitSprites.advance(stepCount?fieldGait:0,ms);
     stepCount += moved;
     globalThis.FieldSound?.walk(moved, !!keys.Shift);
     recordTrail(trail, S, look, before);

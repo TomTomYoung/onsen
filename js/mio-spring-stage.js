@@ -121,11 +121,11 @@ const SpringStage = (() => {
   function toStake(ms){
     const east=progress(ms,0,690), north=progress(ms,690,1050);
     return {x:320+132*east, y:321-37*east-133*north,
-      dir:north===1?3:east===1?2:1, frame:north===1?0:9+Math.floor(ms/55)%8};
+      dir:north===1?3:east===1?2:1, frame:north===1?0:9+GaitSprites.tick(ms)};
   }
   function actors(q,ms){
     const key=cue(q), move=(start,time)=>progress(ms,start,time);
-    const walk=u=>u<=0||u>=1?0:(1+Math.floor(ms/87)%8);
+    const walk=u=>u<=0||u>=1?0:(1+GaitSprites.tick(ms));
     const hero={x:268,y:330,dir:2},mio={x:304,y:330,dir:2};
     if(q.after==='fight'){
       if(key==='phone'){mio.dir=1;hero.dir=1;}
@@ -218,7 +218,7 @@ const SpringStage = (() => {
         if(p.duck){
           const slot=ScenarioMotion.poseSlot('w'+(id+1));
           ScenarioGait.lead(c,art,{x:0,y:0,h:26*1.62,dir:p.dir===3?'left':'right',stance:'crouch'},
-            slot,Math.round(p.duck*3),null);
+            slot,SpriteCycles.drawing(p.duck,false),null);
           return;
         }
         person(id,0,0,p.dir,1.62,p.frame||0);
@@ -262,7 +262,7 @@ const SpringStage = (() => {
         const step=lifting?move(220,520):0, lift=lifting?move(740,430):0;
         const walk=lifting?move(1170,750):0, lower=lifting?move(1920,360):0;
         const gx=400+63*step+106*walk, gy=257+52*step-3*Math.sin(3*Math.PI*(step+walk));
-        const gait=step>0&&step<1||walk>0&&walk<1?1+Math.floor((step*8+walk*12)%8):0;
+        const gait=step>0&&step<1||walk>0&&walk<1?1+GaitSprites.tick(t):0;
         giant(gx,gy,1.32,'pal',t,false,gait,1);
         const x=mix(mix(wreck.x,gx,lift),parked.x,lower),y=mix(mix(wreck.y,gy-32,lift),parked.y,lower);
         disk(x,y);
@@ -276,7 +276,7 @@ const SpringStage = (() => {
         const gx=569-113*u,gy=309-55*(key==='flow'?move(310,490):1)-3*Math.sin(3*Math.PI*u);
         // The giant steps clear of the open channel to look back at the phone.
         local(gx,gy,1,()=>{
-          const gait=u>0&&u<1?1+Math.floor(u*12)%8:0;
+          const gait=u>0&&u<1?1+GaitSprites.tick(t):0;
           giant(0,0,1.32,'pal',t,false,gait,u===1?1:3);
         });
       }

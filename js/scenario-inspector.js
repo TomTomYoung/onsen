@@ -107,7 +107,7 @@ const ScenarioInspector=(()=>{
     walk:placement+'{ heroine: [655, 362, -144] });\ns.walk("approach", "heroine", { to: [520, 362] });',
     run:placement+'{ heroine: [725, 362, -144] });\ns.run("runAcross", "heroine", { to: [235, 362] });',
     stepBack:placement+'{ heroine: [450, 362, -144] });\ns.stepBack("back", "heroine", { to: [510, 362] });',
-    strike:placement+'{ heroine: [324, 362, 144], guest: [636, 362, -126, "worker", 0, "left"] });\ns.strike("contact", "heroine", "guest", 1100);',
+    strike:placement+'{ heroine: [324, 362, 144], guest: [636, 362, -126, "worker", 0, "left"] });\ns.strike("contact", "heroine", "guest");',
     say:solo+'\ns.say("notice", "heroine", "すみません。ちょっと待ってください。");',
     voice:empty+'\ns.voice("call", "heroine", "受付はこちらです。");',
     move:placement+'{ hero: [340, 362, 144] });\ns.move(680, { move: [["hero", 540, 362]] });',
@@ -136,7 +136,7 @@ const ScenarioInspector=(()=>{
       const side=actor==='hero'?1:-1;
       const x=480+side*({brace:0,lunge:46,recoil:-50}[kind]);
       return placement+'{ '+actor+': [480, 362, '+144*side+'] });\n'+
-        code({op,args:['ready',actor,kind,[x,362,144*side],640]})+';';
+        code({op,args:['ready',actor,kind,[x,362,144*side],SpriteCycles.durationMs]})+';';
     }
     if(op==='face'){
       kind??='up';
@@ -147,7 +147,7 @@ const ScenarioInspector=(()=>{
     if(op==='pose'){
       kind??='inspectGround';
       const rest={rise:'down',wake:'sleep'}[kind];
-      const ms=({sleep:2000,down:900,idle:2400})[kind]||ActorPoses.duration[kind]||1200;
+      const ms=SpriteCycles.durationMs;
       const cut=actor==='heroine'?solo:actor==='hero'?placement+'{ hero: [480, 362, 144] });':
         placement+'{ child: [480, 362, -109, "child"] });';
       return cut+'\n'+(rest?code({op,args:['resting',actor,rest]})+';\n':'')+
@@ -194,11 +194,11 @@ const ScenarioInspector=(()=>{
     const cut=line('cut','start','play','遊び場',{[id]:pos});
     if(key==='idle'){
       const battle=kind==='battle'||kind==='battleBack';
-      const brace=battle?line('act','ready',id,'brace',pos,640)+'\n':'';
+      const brace=battle?line('act','ready',id,'brace',pos,SpriteCycles.durationMs)+'\n':'';
       return cut+'\n'+brace+line('pause','idle',4200);
     }
     if(key==='emotion'&&!kind.startsWith('say.'))
-      return cut+'\n'+line('pose','react',id,kind,1200,{hold:false});
+      return cut+'\n'+line('pose','react',id,kind,SpriteCycles.durationMs,{hold:false});
     const bubble=key==='emote';
     const words=bubble&&kind==='question'?'あれ？':'…';
     const body=cut+'\n'+(bubble?
@@ -728,6 +728,14 @@ const ScenarioInspector=(()=>{
           <output id="si-elapsed"></output>
           <button id="si-skip">次へ</button>
         </div>
+        <form id="si-timing" class="si-controls">
+          <label>コマ数 <input id="si-frames" type="number" min="1" max="64" required></label>
+          <label>総時間 <input id="si-ms" type="number" min="100" max="60000" required> ms</label>
+          <label><input id="si-individual" type="checkbox"> 待機の個人差</label>
+          <button type="submit">反映</button>
+          <button type="button" id="si-defaults">初期値</button>
+          <output id="si-frame-time" aria-live="polite"></output>
+        </form>
         <div id="si-cycles"></div>
         <p id="si-meter-note">バーは待機アニメの進み具合、秒数は一周の長さです。「次へ」で台詞を送っても待機は続きます。</p>
       </section>
@@ -793,6 +801,25 @@ const ScenarioInspector=(()=>{
         $('cycles').append(item);meters.push({id,meter,item});
       }
     }
+    const comparisonMs=()=>10*SpriteCycles.durationMs;
+    function syncTiming(){
+      $('frames').value=SpriteCycles.frameCount;
+      $('ms').value=SpriteCycles.durationMs;
+      $('individual').checked=SpriteCycles.settings.individual;
+      $('frame-time').textContent='1コマ '+Number(SpriteCycles.frameMs.toFixed(2))+' ms';
+    }
+    function updateTiming(settings){
+      SpriteCycles.configure(settings);
+      syncTiming();
+      for(const {id,item} of meters)item.lastChild.textContent=(ScenarioMotion.idleProfile(id).period/1000).toFixed(2)+'秒';
+      choose(0);
+    }
+    syncTiming();
+    $('timing').onsubmit=e=>{
+      e.preventDefault();
+      updateTiming({frameCount:$('frames').valueAsNumber,durationMs:$('ms').valueAsNumber,individual:$('individual').checked});
+    };
+    $('defaults').onclick=()=>updateTiming(SpriteCycles.defaults);
     const picker=$('costume');
     const roster=['悠介',...AttackData.slice(0,30).map(a=>a.actor),'麦',...extras,...enemies];
     roster.forEach((name,i)=>picker.add(new Option(String(i+1).padStart(3,'0')+'　'+name,String(i))));
@@ -821,7 +848,7 @@ const ScenarioInspector=(()=>{
       $('rear').hidden=!single||posture;
       $('rear').textContent=rear?'正面向き':'後ろ向き';
       $('rear').setAttribute('aria-pressed',String(rear));
-      $('seek').max=(compare||posture?8000:reel.duration)-1;
+      $('seek').max=(compare||posture?comparisonMs():reel.duration)-1;
       for(const key of ['cycles','skip','meter-note'])$(key).hidden=single;
       paintGroup();
     }
@@ -837,15 +864,15 @@ const ScenarioInspector=(()=>{
       if(picker.value!==''){
         const i=Number(picker.value),profile=ScenarioMotion.idleProfile('sample'+i);
         if(compare||posture){
-          $('seek').value=stageMs%8000;
-          $('elapsed').textContent=((stageMs%8000)/1000).toFixed(1)+' / 8.0 秒';
+          $('seek').value=stageMs%comparisonMs();
+          $('elapsed').textContent=((stageMs%comparisonMs())/1000).toFixed(1)+' / '+(comparisonMs()/1000).toFixed(1)+' 秒';
           $('speaker').textContent=roster[i];
           if(posture){
             $('words').textContent='一時停止してバーを動かすと、倒れ込む途中や起き上がる動作を確認できます。';
             AkaneArt.comparePoses(ctx,i,stageMs);
             return;
           }
-          $('words').textContent='左で待機から歩行、走行へ切り替わります。右の二つは各8コマの連続再生です。';
+          $('words').textContent='左で待機から歩行、走行へ切り替わります。右の二つは各'+SpriteCycles.frameCount+'コマの連続再生です。';
           AkaneArt.compareGait(ctx,i,stageMs,rear);
           return;
         }
@@ -934,10 +961,10 @@ const ScenarioInspector=(()=>{
       }else if(r.step.gesture||r.step.reaction?.clip){
         const clip=r.step.gesture||r.step.reaction.clip;
         const i=ScenarioMotion.gestureIndex(clip,reduced?1:n);
-        const cel=clip.frames[i].cel;
-        const part=cel>=24?['自然立ち','息を吸う','まぶたを下ろす','目を閉じる'][cel-24]:
+        const cel=ScenarioMotion.gestureCel(clip,reduced?1:n);
+        const part=cel>=24?'待機':
           Object.values(ScenarioMotion.gestures).find(g=>g.row===Math.floor(cel/4)).label;
-        $('phase').textContent=players[clip.slot]+'　'+part+'　'+(i+1)+' / '+clip.frames.length+' コマ';
+        $('phase').textContent=players[clip.slot]+'　'+part+'　'+(i+1)+' / '+SpriteCycles.frameCount+' コマ';
       }else if(action?.steps){
         const id=action.id;
         const at=EpisodeStage.sample(r.beat.step.motion,id,n,r.beat.prev.cast[id],r.beat.frame.cast[id],reduced);
@@ -946,8 +973,8 @@ const ScenarioInspector=(()=>{
         const cel=ScenarioGait.exposure(g);
         if(cel){
           if(cel.col===8)detail='直立';
-          else if(g.running)detail='走行原画 '+(cel.col+1)+' / 8　'+(cel.col%4===3?'空中':'接地');
-          else detail='原画 '+(cel.col+1)+' / 8　'+['接地','荷重','通過','振り出し'][cel.col%4];
+          else detail=(g.op==='stepBack'?'一歩下がる':g.running?'走行':'歩行')+'　'+
+            ((cel.index??SpriteCycles.index(n))+1)+' / '+SpriteCycles.frameCount+' コマ';
         }
         const foot=g?.drawing||at;
         const phase=g?Math.min(action.steps,1+Math.floor(g.n))+' / '+action.steps+' 歩　'+detail:at.p===0?'開始前':'停止';
@@ -960,7 +987,7 @@ const ScenarioInspector=(()=>{
         const cast=r.beat.frame.cast;
         const hit=ScenarioMotion.strike(slot,cast[id],cast[target],n);
         const label=n===0?'構え':n===1?'停止':n<hit.gate?'踏み込み':hit.impact>.01?'命中':'戻り';
-        $('phase').textContent=label+'　'+(hit.frame+1)+' / 25 コマ';
+        $('phase').textContent=label+'　'+(SpriteCycles.index(n)+1)+' / '+SpriteCycles.frameCount+' コマ';
       }else $('phase').textContent='';
       if(r.beat?.step.motion.duration)$('duration').textContent=Math.round(n*r.beat.step.motion.duration)+' / '+Math.round(r.beat.step.motion.duration)+' ms';
     }
@@ -1092,7 +1119,7 @@ const ScenarioInspector=(()=>{
       const step=row().beat.step;
       const clip=step.gesture||step.reaction?.clip;
       if(clip)return scrub(ScenarioMotion.gestureFrame(clip,progress,d));
-      if(step.op==='act')return scrub(ScenarioMotion.advanceCombat(step.action.op,progress,d));
+      if(step.op==='act'||step.op==='strike'||step.posture||step.reaction)return scrub(ScenarioMotion.advanceCombat(step.action?.op,progress,d));
       if(step.action?.steps){
         return scrub(ScenarioMotion.stepFrame(step.motion,step.action,progress,d));
       }

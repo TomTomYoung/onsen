@@ -54,38 +54,13 @@ const ScenarioGait=(()=>{
     g.restore();
     return true;
   }
-  function paintPose(g,sheet,unit,slot,cel,idle){
-    const size=Math.abs(unit.h)/200;
-    g.save();
-    g.translate(unit.x,unit.y);
-    g.scale(ScenarioMotion.facing(unit)==='left'?-size:size,size);
-    oval(g,0,-2,43,8,'#17112669');
-    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    g.drawImage(sheet,(slot*4+cel%4)*200,Math.floor(cel/4)*208,200,208,-100,-204,200,208);
-    g.restore();
-  }
-  // hero / akane / Mugi have the original four-column rows. Other leads
-  // share the same logical timeline. Their sheet stores the neutral cel
-  // and the bottom of the squat only once, plus dedicated in-betweens.
-  const leadCels=[
-    0,10,1,2, 2,11,11,3, 0,4,12,5, 0,13,14,6,
-    0,15,16,7, 0,17,18,8, 0,19,0,9
-  ];
   function lead(g,assets,unit,slot,cel,idle,battle=false){
+    const left=ScenarioMotion.facing(unit)==='left',row=IdleSprites.leadRow(slot);
+    const {x,y}=unit,h=Math.abs(unit.h);
     if(idle&&slot===0&&unit.stance==='takeOut'&&IdleSprites.draw(g,assets,IdleSprites.held.phone,
-      idle,unit.x,unit.y,Math.abs(unit.h),ScenarioMotion.facing(unit)==='left'))return;
-    if(!unit.stance&&IdleSprites.draw(g,assets,IdleSprites.leadRow(slot),idle,unit.x,unit.y,
-      Math.abs(unit.h),ScenarioMotion.facing(unit)==='left',battle,unit.dir==='up'))return;
-    if(slot<3)return paintPose(g,assets.storyPoses,unit,slot,cel,idle);
-    const row=slot-3;
-    const sheet=assets['storyLead'+Math.floor(row/5)];
-    const scale=Math.abs(unit.h)/132;
-    const sign=ScenarioMotion.facing(unit)==='left'?-1:1;
-    g.save();g.translate(unit.x,unit.y);g.scale(scale*sign,scale);
-    oval(g,0,-1,29,5,'#17112669');
-    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    g.drawImage(sheet,leadCels[cel]*144,row%5*144,144,144,-72,-141,144,144);
-    g.restore();
+      idle,x,y,h,left))return;
+    if(cel<24)return SpriteCycles.draw(g,assets,SpriteCycles.cell(row,SpriteCycles.keys[14+(cel>>2)],cel%4),x,y,h,left);
+    return IdleSprites.draw(g,assets,row,idle||{phase:(cel-24)/4,fightPhase:0},x,y,h,left,battle,unit.dir==='up');
   }
   // Keep the old sheet for static boards and incomplete asset bundles.
   // The art faces left. During transit the travel direction wins over
@@ -95,7 +70,7 @@ const ScenarioGait=(()=>{
     if(transit){
       ({x,y,h}=transit);
       if(transit.dir)left=transit.dir==='left';
-      if(GaitSprites.draw(g,assets,32+slot,Math.round(transit.n*4)+6,x,y,h,left,running,transit.dir==='up'))return;
+      if(GaitSprites.draw(g,assets,32+slot,transit.tick,x,y,h,left,running,transit.dir==='up'))return;
     }
     const sheet=assets['storyCast'+Math.floor(slot/24)];
     const masked=[16,18,19,22,23,24,26,27,28,29,30,31,35,38,39,45,47,48,56,57,58,59,60,61,63,66,67,68,69,70].includes(slot);
@@ -130,7 +105,10 @@ const ScenarioGait=(()=>{
     g.drawImage(sheet,frame*66,(slot*4+row)*84,66,84,Math.round(x-w/2),Math.round(y-h-lift),Math.round(w),Math.round(h));
     g.restore();
   }
-  function attack(g,sheet,m,weapon){
+  function attack(g,sheet,m,weapon,assets){
+    if(assets&&m.slot===0&&!weapon)
+      return SpriteCycles.draw(g,assets,SpriteCycles.cell(0,'strike',m.col),m.x,m.y,96*m.scale,m.sign<0);
+    if(assets&&!weapon&&m.col!=null)m={...m,frame:[2,6,14,21][m.col]};
     const {x,y,pose,frame,sign,scale}=m;
     g.save();
     g.translate(x,y);g.scale(sign*scale,scale);
@@ -154,21 +132,25 @@ const ScenarioGait=(()=>{
     if(!m?.drawing)return null;
     const {tick,rest}=m.drawing;
     const row=IdleSprites.resolve(m.rig,true);
-    const index=m.running?tick:6+(m.op==='stepBack'?-tick:tick);
+    if(!rest&&m.op==='stepBack'&&row===0&&m.axis==='side')
+      return SpriteCycles.cell(0,'stepBack',SpriteCycles.drawing(tick/4,false));
+    const index=m.op==='stepBack'?4-tick:tick;
     return rest?{row,col:8}:GaitSprites.source(row,index,m.running,walkDirection(m)==='up');
   }
   function transit(g,assets,row,stride){
     const t=stride?.transit;
     if(!t)return false;
-    return GaitSprites.draw(g,assets,row,Math.round(t.n*4)+(stride.running?0:6),t.x,t.y,t.h,
+    return GaitSprites.draw(g,assets,row,t.tick,t.x,t.y,t.h,
       stride.dir==='left',stride.running,stride.dir==='up');
   }
   function draw(g,assets,m,idle,battle=false){
     const dir=walkDirection(m);
-    const {row,col}=exposure(m),{x,y,h,rest}=m.drawing;
+    const c=exposure(m),{row}=c,{x,y,h,rest}=m.drawing;
     const left=dir==='left',back=dir==='up';
     if(rest&&IdleSprites.draw(g,assets,row,idle||{phase:0,fightPhase:0},x,y,h,left,battle,back))return;
-    if(!GaitSprites.draw(g,assets,row,col,x,y,h,left,m.running,back))throw Error('Missing gait for '+m.rig);
+    if(c.kind==='stepBack')return SpriteCycles.draw(g,assets,c,x,y,h,left);
+    const t=m.op==='stepBack'?4-m.drawing.tick:m.drawing.tick;
+    if(!GaitSprites.draw(g,assets,row,t,x,y,h,left,m.running,back))throw Error('Missing gait for '+m.rig);
   }
-  return {draw,transit,cast,attack,emotion,paintWalk,paintPose,exposure,lead,support,meeting};
+  return {draw,transit,cast,attack,emotion,paintWalk,exposure,lead,support,meeting};
 })();

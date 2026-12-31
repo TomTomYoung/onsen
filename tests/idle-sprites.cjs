@@ -26,15 +26,15 @@ const origin='http://localhost:8173';
       const c=canvas.getContext('2d',{willReadFrequently:true});
       const cells=new Set(),pixels=new Set(),periods=new Set(),fights=new Set();
       function sample(row,battle,back){
-        for(const phase of [0,.2,.32,.44,.5]){
+        for(const phase of [0,.25,.5,.75]){
           const cell=source(row,{phase,fightPhase:phase},battle,back);
           const mark=[cell.key,cell.x,cell.y].join('/');
           check(!cells.has(mark),'alias '+mark);
           cells.add(mark);
           const image=art[cell.key];
-          check(image?.width===1440&&image.height===(cell.key.startsWith('rearIdle')?1152:1440),'missing '+cell.key);
+          check(image?.width>=cell.x+cell.w&&image.height>=cell.y+cell.h,'missing '+cell.key);
           c.clearRect(0,0,144,144);
-          c.drawImage(image,cell.x,cell.y,144,144,0,0,144,144);
+          c.drawImage(art[cell.key]||image,cell.x,cell.y,cell.w,cell.h,0,0,144,144);
           const data=c.getImageData(0,0,144,144).data;
           let hash=0,count=0;
           for(const n of new Uint32Array(data.buffer)){
@@ -77,20 +77,20 @@ const origin='http://localhost:8173';
         const same=times[0].find(ms=>source(row,ScenarioMotion.idleAt(id,ms)).col===source(row,pose).col);
         check(idleKey(field,row,id,same,1)!==idleKey(field,row,id,t,1),'cached lips '+id);
         for(const back of [false,true])for(const battle of [false,true]){
-          for(const phase of [0,.2,.32,.44,.5])for(const mouthOpen of [false,true]){
+          for(const phase of [0,.25,.5,.75])for(const mouthOpen of [false,true]){
             const idle={phase,fightPhase:phase,mouthOpen};
             checkMouth(a=>IdleSprites.draw(c,a,row,idle,72,140,134,true,battle,back),!back&&!mouthOpen);
           }
-          for(let col=0;col<8;col++){
+          for(let col=0;col<4;col++){
             checkMouth(a=>GaitSprites.draw(c,a,row,col,72,124,119,false,battle,back),!back);
           }
         }
       }
       const postures=new Set();
-      for(let page=0;page<ActorPoses.names.length;page++){
+      for(let page=0;page<18;page++){
         const key=ActorPoses.names[page],image=art[key]||new Image();
         if(!art[key])await IdleSprites.loadSheet(image,asset(key));
-        check(image.width===1440&&image.height===1152,'posture page '+key);
+        check(image.width===1152&&image.height===3456,'posture page '+key);
         const man=resolve('shout',true);
         if(key===ActorPoses.names[man>>3]){
           for(const [kind,p] of [['bow',0],['bow',.2],['bow',.4],['fall',.2],['fall',.4],['fall',.6],['down',1],['sleep',1]]){
@@ -100,18 +100,18 @@ const origin='http://localhost:8173';
         for(let row=8*page;row<8*page+8&&row<142;row++){
           const cols=new Map();
           for(let i=0;i<48;i++){
-            for(const kind of ['bow','fall','wake','rise','sleep']){
+            for(const kind of ['nod','bow','fall','wake','rise','sleep']){
               const cell=ActorPoses.source(row,kind,i/48,{phase:i/48});
-              check(cell.key===key&&cell.y===(row%8)*144,'wrong actor '+row);
-              cols.set(cell.col,cell);
+              check(row===0?cell.key.startsWith('cycleHero'):cell.key===key&&Math.floor(cell.y/432)===row%8,'wrong actor '+row);
+              cols.set(kind+cell.col,cell);
             }
           }
-          check(cols.size===10,'unreachable posture '+row);
+          check(cols.size===24,'unreachable posture '+row);
           check(ActorPoses.source(row,'fall',1).col===ActorPoses.source(row,'down',0).col,'unstable hold '+row);
           check(!ActorPoses.source(row,'wake',1)&&!ActorPoses.source(row,'rise',1),'failed recovery '+row);
           for(const cell of cols.values()){
             c.clearRect(0,0,144,144);
-            c.drawImage(image,cell.x,cell.y,144,144,0,0,144,144);
+            c.drawImage(art[cell.key]||image,cell.x,cell.y,cell.w,cell.h,0,0,144,144);
             const px=new Uint32Array(c.getImageData(0,0,144,144).data.buffer);
             let count=0,hash=0;
             for(const n of px){
@@ -119,8 +119,9 @@ const origin='http://localhost:8173';
               hash=(Math.imul(hash,31)+n)>>>0;
             }
             check(count>500&&count<18000,'posture transparency '+row+'/'+cell.col);
-            check(!postures.has(hash),'duplicate posture '+row+'/'+cell.col);
-            postures.add(hash);
+            const address=[cell.key,cell.x,cell.y].join('/');
+            check(!postures.has(address),'duplicate posture '+address);
+            postures.add(address);
           }
         }
       }
@@ -130,7 +131,7 @@ const origin='http://localhost:8173';
         for(let ms=0;ms<2600;ms+=120){
           poseResident(field,n,ms);keys.add(n.sprite.texture.key);marks.add([n.sprite.x,n.sprite.y].join());
         }
-        check(keys.size===2&&marks.size===1,'sleep cycle '+id);
+        check(keys.size===4&&marks.size===1,'sleep cycle '+id);
       }
       for(const row of [142,143,144])check(!source(row,{phase:0}),'paired idle drawing '+row);
       for(const row of Object.values(IdleSprites.held))sample(row,false,false);
@@ -155,14 +156,14 @@ const origin='http://localhost:8173';
           tracks[i].add(sprite.texture.key);
         });
       }
-      check(tracks.every(t=>t.size===5),'field frames '+tracks.map(t=>t.size));
+      check(tracks.every(t=>t.size===4),'field frames '+tracks.map(t=>t.size));
       const native=IdleSprites.draw,streams=new Map(),during=new Set();
       IdleSprites.draw=function(ctx,assets,row,pose,x,y,h,left,battle,...rest){
         const ok=native(ctx,assets,row,pose,x,y,h,left,battle,...rest);
         if(ok&&ctx.canvas.closest('#combat')){
           const key=row===133?row+'@'+y:row;
           const cell=source(row,pose,battle);
-          check(battle&&cell.col>=5,'normal in combat');
+          check(battle&&cell.kind==='battle','normal in combat');
           if(!streams.has(key))streams.set(key,[]);
           streams.get(key).push(cell.col);
           if(fight.action&&row===133)during.add(cell.col);
@@ -175,15 +176,15 @@ const origin='http://localhost:8173';
         Battle.tick(80);
       }
       const enemies=[...streams].filter(([k])=>typeof k==='string').map(([,v])=>v);
-      check(enemies.length===3&&enemies.every(a=>new Set(a).size===5),'enemy clocks');
+      check(enemies.length===3&&enemies.every(a=>new Set(a).size===4),'enemy clocks');
       check(new Set(enemies.map(a=>a.join(''))).size===3,'synchronized escorts');
       check(during.size>=3,'stopped during action');
-      for(let i=0;i<4;i++)check(new Set(streams.get(i)).size===5,'party '+i);
+      for(let i=0;i<4;i++)check(new Set(streams.get(i)).size===4,'party '+i);
       return {sheets:names.length,cells:cells.size,postures:postures.size,field:tracks.length,battle:streams.size};
     });
     assert.deepEqual(errors,[]);
-    assert.equal(result.cells,2850);
-    assert.equal(result.postures,1420);
+    assert.equal(result.cells,2280);
+    assert.equal(result.postures,3408);
     console.log('Idle atlas, map and battle OK',result);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

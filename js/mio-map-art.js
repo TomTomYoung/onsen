@@ -401,7 +401,7 @@ const RpgPaint = (() => {
           c.beginPath();
           c.rect(340, 431 + Math.max(0, dt - 800) * .107, 100, 80);
           c.clip();
-          person(0, x, y, dt < 510 ? 3 : 2, 1.55, 1+Math.floor(dt/80)%8);
+          person(0, x, y, dt < 510 ? 3 : 2, 1.55, 1+GaitSprites.tick(dt));
           c.restore();
         }
         if (!q.duel) {
