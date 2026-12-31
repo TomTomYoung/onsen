@@ -44,7 +44,7 @@ const ScenarioPreview=(()=>{
         }
         const prev=step.cut||step.map?frame:previous;
         const motion=k===1?{duration:step.ms||MioTheatre.hold(step)}:
-          EpisodeStage.plan(scene.stage,step,prev,frame,false);
+          EpisodeStage.plan(scene.stage,step,prev,frame,false,scene.staging||{});
         const beat=meta&&last?last:{frame,prev,step:{...step,motion},scene,person:k};
         last=beat;
         const title=step.body||step.caption||step.label||step.to||step.record||step.trial||step.task||step.place||'';

@@ -256,43 +256,27 @@ const Battle = (() => {
       begin(prev, true);
       return;
     }
-    const slime = id === 'slime', boss = id === 'giant',
-      alien = id === 'invader';
+    const encounters=GameStory.settings.field.combats;
+    const spec=encounters[id]||encounters.default;
     const ridge=target?.species!=null;
-    const cam = ridge ? {x:clamp(target.x-480,0,Mountain.zones[q.map][0]-960),
-      y:clamp(target.y-218,0,Mountain.zones[q.map][1]-414),sx:1,sy:1} : slime ? { x:144, y:150, sx:1, sy:1 } : boss
-      ? { x: 0, y: 70, sx: 960 / 1344, sy: 414 / 800 }
-      : alien
-        ? { x: 324, y: 115, sx: 960 / 1020, sy: 414 / 520 }
-        : { x: clamp(target.x - 480, 0, 768), y: clamp(target.y - 197, 0, 930), sx: 1, sy: 1 };
+    const [x,y,sx,sy]=spec.cam||[];
+    const cam=ridge?{x:clamp(target.x-480,0,Mountain.zones[q.map][0]-960),
+      y:clamp(target.y-218,0,Mountain.zones[q.map][1]-414),sx:1,sy:1}:
+      spec.cam?{x,y,sx,sy}:{x:clamp(target.x-480,0,768),y:clamp(target.y-197,0,930),sx:1,sy:1};
     const loc = (n) => ({ x: (n.x - cam.x) * cam.sx, y: (n.y - cam.y) * cam.sy });
     const hero = loc(q),
       enemy = loc(target);
     const team = [human('hero', -1, Commands.heroName(), hero.x, hero.y, 0.75, q.hp, q.max, q.energy)];
-    if (!boss && !alien) Party.story(q).forEach((id,i) => {
+    if (!spec.solo) Party.story(q).forEach((id,i) => {
       team.push(human('friend', id, residents[id].first, hero.x - 53 - 45*i, hero.y + (i % 2 ? -52 : 52),
         0.38 - 0.06*i));
     });
-    const props = slime ? [] : boss
-      ? [
-          object('west', 'drain', '対岸の旗', '挑発', 139, 181, 74),
-          object('disk', 'drain', '輸送船', '輸送船を押す', SpringStage.battle.x, SpringStage.battle.y, 87),
-          object('bucket', 'throw', '湯桶', '桶を投げる', 336, 365),
-        ]
-      : alien
-        ? [
-            object('ext', 'stun', '消火器', '噴射する', 790, 142),
-            object('box', 'heal', '救急箱', '手当てする', 283, 343),
-          ]
-        : [object('rock', 'throw', '落石', '石を投げる', enemy.x + 52, enemy.y - 44)];
-    if (boss && q.dry) for (const o of props) if (o.type === 'drain') o.spent = true;
-    const d = {
-      story: true,
-      id,
-      name: slime ? '排水溝のスライム' : boss ? '裏山の巨人' : alien ? '誘拐犯の宇宙人' : '円盤の警備機',
-      hp: slime ? 30 : boss ? 100 : alien ? 68 : 20,
-      damage: slime ? 7 : boss ? 10 : alien ? 11 : 5,
-      move: slime ? '体当たり' : boss ? '鉄拳' : alien ? '怪光線' : '電撃',
+    const props=spec.props?spec.props.map(([key,type,name,label,x,y,range])=>
+      object(key,type,name,label,x==='diskX'?SpringStage.battle.x:x,y==='diskY'?SpringStage.battle.y:y,range)):
+      [object('rock','throw','落石','石を投げる',enemy.x+52,enemy.y-44)];
+    if(q.dry)for(const o of props)if(o.type==='drain')o.spent=true;
+    const d={
+      story:true,id,name:spec.name,hp:spec.hp,damage:spec.damage,move:spec.move,
       units: team,
       enemy,
       cam,
@@ -398,9 +382,8 @@ const Battle = (() => {
           ? '模擬戦　W / E で大王・タヌキ・湯桶を選択。Space で技を変更。'
           : d.id==='char' ? '水門を操作して水を抜くと、主の守りを崩せる。'
           : d.species===7 ? '正面は硬い甲羅に覆われている。背後に回るか、岩を使おう。'
-          : wet()
-            ? '澪「私が鎖を引くわ。悠介君、あの人の気を引いて！」'
-            : d.id === 'slime' ? '澪の足に巻きついたスライムを「たたかう」で攻撃！'
+          : wet()?GameStory.settings.field.combats[d.id].wetHint
+          : GameStory.settings.field.combats[d.id]?.hint?GameStory.settings.field.combats[d.id].hint
               : d.escorts.length ? '敵は'+(1+d.escorts.length)+'体。W / E で標的を選択。範囲攻撃でまとめて狙える。'
               : '矢印で近づく。敵も仕掛けも「たたかう」。W / E で対象変更。',
         3300,
@@ -723,7 +706,7 @@ const Battle = (() => {
         f.released = true;
         f.cast = f.period - 2800;
         f.aim = {slot:0, heavy:false, enemy:-1};
-        say('澪が離れた！　スライムが膨らんだ。' + (Commands.shortcut(source,'guard') ? Commands.shortcut(source,'guard') + ' で防御！' : 'Space で防御を装備！'), 2700);
+        say(GameStory.settings.field.combats.slime.released + (Commands.shortcut(source,'guard') ? Commands.shortcut(source,'guard') + ' で防御！' : 'Space で防御を装備！'), 2700);
       }
     }
   }
@@ -759,7 +742,7 @@ const Battle = (() => {
       BattleSound.enemy(f, -1, 'cry');
       f.aim = { x: u.x, y: u.y, r: 91, slot: 0, smash: true };
       view.change();
-      say('澪「抜けた！　拳が来るわよ、よけて！」', 2800);
+      say(GameStory.settings.field.combats.giant.drained, 2800);
     }
   }
 
@@ -1098,7 +1081,7 @@ const Battle = (() => {
       f.fx.push({ burst: true, x: a.x, y: a.y, r: a.r, born: f.time });
       const u = f.units[a.slot];
       if (dist(u, a) > a.r) {
-        say('澪「よけた！　もう傷が塞がってないわ！」', 2600);
+        say(GameStory.settings.field.combats.giant.evaded, 2600);
         fx(u, '回避', '#97fff2');
       } else {
         hurt(u, 12, false, true);
@@ -1179,10 +1162,7 @@ const Battle = (() => {
       : result === 'lost' ? '倒れてしまった。再挑戦すると体力が回復する。'
       : result === 'fled' ? '戦闘から離脱した。報酬はありません。'
       : d.episode ? (d.episode.summary || (d.escorts.length?'敵を全員退けた。':d.name+'を退けた。'))
-      : d.id === 'tanuki' ? '桜色の手ぬぐいを取り戻した。'
-      : d.id === 'giant' ? '巨人の動きが止まった。'
-      : d.id === 'invader' ? '男の子を襲った宇宙人を倒した。'
-      : d.id === 'slime' ? '澪を助け出した。　Space → 武器で、武器の購入と装備ができます。'
+      : GameStory.settings.field.combats[d.id]?.summary?GameStory.settings.field.combats[d.id].summary
       : d.ridge ? (d.escorts.length?'敵を全滅させた。':d.name+'を倒した。')+'　＋'+d.reward+'円'+(d.stolen?'　盗まれた小銭を取り戻した。':'')
       : '警備機を倒した。　＋30円';
     Music.result(won);
@@ -1464,6 +1444,6 @@ function victory(d) {
     '</b>' +
     (list.length ? '<br>報告できる相手　' + list.map((r) => r.first).join('、') : '') +
     (newBonds.length ? '<br>二人で過ごせる相手　' + newBonds.map(id => residents[id].first).join('・') : '') +
-    (!S.mio.hill && index !== 3 && allKeys() && !S.wins[3] ? '<br>道具がそろった。南のひなた湯へ向かおう。' : '');
-  townReport(d, 'won', (index === 3 ? '第一話　ひなた湯、営業再開！<br>' : '') + msg, opts);
+    (!S.mio.hill && index !== 3 && allKeys() && !S.wins[3] ? '<br>'+GameStory.settings.messages.town.ready : '');
+  townReport(d, 'won', (index === 3 ? GameStory.settings.messages.town.reopen+'<br>' : '') + msg, opts);
 }

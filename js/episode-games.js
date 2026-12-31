@@ -2,7 +2,8 @@
 // Interactive beats in resident stories. Only plain data lives in run. Each
 // render rebuilds the input handlers so saves, rewinds and previews are isolated.
 const EpisodeGames=(()=>{
-  const forts=['東・影御殿','西・二天島','南・十文字槍堂','北・安土城'];
+  const words=GameStory.settings.messages.games;
+  const forts=[words.common.forts,words.common.forts2,words.common.forts3,words.common.forts4];
   const count=x=>x.toString(2).split('1').length-1;
   function view(step,run){
     const f=run.flags, t=run.task??={phase:0}, p=t.phase;
@@ -18,7 +19,7 @@ const EpisodeGames=(()=>{
     function phase(i){t.phase=i;delete t.note}
     function sequence(list){
       const [title,label,alt,hint]=list[p];
-      ask(t.note||title,...list.map((row,i)=>(i<p?'済　':i===p?'▶　':'　')+row[1]));
+      ask(t.note||title,...list.map((row,i)=>(i<p?words.sequence.ask:i===p?'▶　':'　')+row[1]));
       const yes=()=>p+1===list.length?done():phase(p+1);
       if(alt&&p%2)opt(alt,()=>t.note=hint);
       opt(label,yes,true);
@@ -29,10 +30,10 @@ const EpisodeGames=(()=>{
         const seen=t.seen??=[];
         if(t.speaker!=null){
           const [who,body]=step.people[t.speaker];
-          v.who=who;v.body=body;v.options=[['次へ']];
+          v.who=who;v.body=body;v.options=[[words.witnesses.text]];
           doneTalking();
         }else{
-          ask('最後に覚えていることを聞く');
+          ask(words.witnesses.ask);
           step.people.forEach(([who],i)=>{
             if(!seen.includes(i))opt(who,()=>{t.speaker=i;seen.push(i)});
           });
@@ -43,112 +44,112 @@ const EpisodeGames=(()=>{
         break;
       }
       case 'invitation':
-        ask('朔が玄関で待っている。台所からだしの匂いがする。');
-        opt('お邪魔します',()=>{f.dinner=true;done()});opt('また今度',()=>{delete f.dinner;done()});break;
+        ask(words.invitation.ask);
+        opt(words.invitation.opt,()=>{f.dinner=true;done()});opt(words.invitation.opt2,()=>{delete f.dinner;done()});break;
       case 'homeSpell':
-        ask(t.note||'玲子「先に会っておきたい人がいる」','移動呪文　ルーラ');
-        opt('うち',done,true);opt('王都',()=>t.note='玲子「兵隊に見つかっちゃう」');
-        opt('魔王城',()=>t.note='玲子「その前に会わなきゃいけない奴がいる」');break;
+        ask(t.note||words.homeSpell.ask,words.homeSpell.ask2);
+        opt(words.homeSpell.opt,done,true);opt(words.homeSpell.opt2,()=>t.note=words.homeSpell.opt3);
+        opt(words.homeSpell.opt4,()=>t.note=words.homeSpell.opt5);break;
       case 'seats':{
         const left=3-(t.failed||0);
         const seats=[1,2,3,4];
-        ask(t.note||['通学帽をかぶった悠介の席は？','紫乃はどの席に座る？','この並びで撮影する？'][p],
-          ...seats.map(n=>n+'　'+(t.a===n?'悠介':t.b===n?'紫乃':'空席')));
+        ask(t.note||[words.seats.ask,words.seats.ask2,words.seats.ask3][p],
+          ...seats.map(n=>n+'　'+(t.a===n?'悠介':t.b===n?words.seats.ask4:words.seats.ask5)));
         v.ceiling=3-left;
         v.move=[['H',t.a?238+158*(t.a-1):118,t.a?390:440],['F',t.b?238+158*(t.b-1):826,t.b?390:441,'F-']];
-        v.detail=(t.sample?'見本　紫乃・空・悠介・空　時計　３ ← → ９':'いまの部屋　時計　９ ← → ３')+'　残り '+left+' 回';
+        v.detail=(t.sample?words.seats.text:words.seats.text2)+words.seats.text3+left+words.seats.text4;
         if(t.sample){
           v.move=[['F',238,390,'F-'],['H',554,390]];
-          ask('見本を確認中','１　紫乃','２　空席','３　悠介','４　空席');
-          opt('いまの部屋',()=>{t.sample=false});
+          ask(words.seats.ask6,words.seats.ask7,words.seats.ask8,words.seats.ask9,words.seats.ask10);
+          opt(words.seats.opt,()=>{t.sample=false});
           break;
         }
         if(p<2)for(const n of seats){
-          if(t.a!==n)opt('席 '+n,()=>{t[p?'b':'a']=n;phase(p+1)},n===(p?4:2));
+          if(t.a!==n)opt(words.seats.opt2+n,()=>{t[p?'b':'a']=n;phase(p+1)},n===(p?4:2));
         }
-        else opt('撮影',()=>{
+        else opt(words.seats.opt3,()=>{
           if(t.a===2&&t.b===4)return done();
           t.failed=(t.failed||0)+1;t.a=t.b=null;phase(0);
-          if(t.failed===3){t.failed=0;t.note='天井が落ちた。座席を選ぶ直前からやり直す。'}
-          else if(!t.hint){t.hint=true;t.note='紫乃「悠介君。そっちの写真、３はどっちにある？」'}
-          else t.note='✕　天井が一段下がった。';
+          if(t.failed===3){t.failed=0;t.note=words.seats.opt4}
+          else if(!t.hint){t.hint=true;t.note=words.seats.opt5}
+          else t.note=words.seats.opt6;
         });
-        opt('見本',()=>{t.sample=true});
-        if(p)opt('座り直す',()=>{phase(0);t.a=t.b=null});
+        opt(words.seats.opt7,()=>{t.sample=true});
+        if(p)opt(words.seats.opt8,()=>{phase(0);t.a=t.b=null});
         break;
       }
       case 'statues': sequence([
-        ['石像の肩に残った手形を数える','四つの像を追う','二つの像を追う','二人分の手が載っているのは、どっちだ？'],
-        ['糸が一本切れた。重くて走れない','香織に回り道を頼む','走って追う','足が地面を離れない。もう一方の道を塞ごう。'],
-        ['鬼が止まった。双子に背中を向ける','背を寄せる']
+        [words.statues.sequence,words.statues.sequence2,words.statues.sequence3,words.statues.sequence4],
+        [words.statues.sequence5,words.statues.sequence6,words.statues.sequence7,words.statues.sequence8],
+        [words.statues.sequence9,words.statues.sequence10]
       ]); break;
       case 'twins':sequence([
-        ['双子が手を伸ばしている','鬼に背を寄せる','正面に立つ','二人とも鬼の背中にいる。'],
-        ['手が届くところまで腰を落とす','しゃがむ','立ち上がる','背中が高すぎて、手が届かない。']
+        [words.twins.sequence,words.twins.sequence2,words.twins.sequence3,words.twins.sequence4],
+        [words.twins.sequence5,words.twins.sequence6,words.twins.sequence7,words.twins.sequence8]
       ]);break;
       case 'bus':{
         const hp=t.door??3;
-        ask(['前扉へ二人が同時に突っ込んでくる！','一人が窓に手をかけた！','狩野が扉に体をぶつける！'][p],
-          '扉　'+('■'.repeat(hp)+'□'.repeat(3-hp)),'吉乃　'+['乗車','座席へ','悠太を保護'][p]);
-        ['扉を押さえる','窓の手を払う'].forEach((s,i)=>opt(s,()=>{
+        ask([words.bus.ask,words.bus.ask2,words.bus.ask3][p],
+          words.bus.ask4+('■'.repeat(hp)+'□'.repeat(3-hp)),words.bus.ask5+[words.bus.ask6,words.bus.ask7,words.bus.ask8][p]);
+        [words.bus.text,words.bus.text2].forEach((s,i)=>opt(s,()=>{
           t.door=hp-(i===p%2?0:2);
-          if(t.door<=0){f.broken=true;go(7)}
-          else if(p===2){f.front=true;go(8)}
+          if(t.door<=0){f.broken=true;go(step.dest.broken)}
+          else if(p===2){f.front=true;go(step.dest.front)}
           else phase(p+1);
         },i===p%2));
         break;
       }
       case 'army':
-        ask('号令が出る。どちらの連携を崩す？','杏　号令','源　積み木','兵隊　待機');
-        opt('杏を止める',()=>{f.army='杏';phase(1)});
-        opt('源を止める',()=>{f.army='源';phase(1)});
+        ask(words.army.ask,words.army.ask2,words.army.ask3,words.army.ask4);
+        opt(words.army.opt,()=>{f.army='杏';phase(1)});
+        opt(words.army.opt2,()=>{f.army='源';phase(1)});
         if(p){
           answer.length=v.options.length=0;
           const shield=f.army==='源';
-          ask(shield?'積み木が倒れた。兵隊が一斉に撃ってくる！':'号令が途絶えた。兵隊が止まっている。',shield?'源　転倒':'杏　沈黙',shield?'積み木　使用可':'連携　解除');
-          opt(shield?'積み木を盾に進む':'録音を止める',done);
-          opt('狙いを変える',()=>phase(0));
+          ask(shield?words.army.ask5:words.army.ask6,shield?words.army.ask7:words.army.ask8,shield?words.army.ask9:words.army.ask10);
+          opt(shield?words.army.opt3:words.army.opt4,done);
+          opt(words.army.opt5,()=>phase(0));
         }
         break;
       case 'search':{
         // Use unscaled, active exploration time. No wall-clock deadline in a save.
         f.searchMs??=0;
-        const rooms=['居住棟','渡り廊下','別棟','階段','地下搬送機'];
+        const rooms=[words.search.rooms,words.search.rooms2,words.search.rooms3,words.search.rooms4,words.search.rooms5];
         const links=[[3,1],[0,2],[1],[4,0],[3]];
-        const clues=['足元に小さな箱が落ちている。','向こうにも建物がある。','どの部屋も空だ。','手すりの下に笑美の手提げがある。','搬送機の陰に人がいる。'];
+        const clues=[words.search.clues,words.search.clues2,words.search.clues3,words.search.clues4,words.search.clues5];
         v.move=[['H',[348,555,804,210,470][p],[390,332,400,320,378][p]]];
         v.place=rooms[p];
         ask(t.note||clues[p],...rooms.map((s,i)=>(i===p?'▶ ':'')+s));
-        if(p===4)opt('声を掛ける',()=>{f.late=f.searchMs>=60000;f.metEmi=true;done()});
-        for(const i of links[p])opt(rooms[i]+'へ',()=>phase(i));
-        if(p!==4)opt('調べる',()=>{t.note=['蓋の隅に卵焼きの焦げた端。階段へ急ごう。','奥から夕方の放送が聞こえる。','空の部屋に古い募集のビラが残っている。','持ち手の糸が地下へと続いている。'][p]});
+        if(p===4)opt(words.search.opt,()=>{f.late=f.searchMs>=60000;f.metEmi=true;done()});
+        for(const i of links[p])opt(rooms[i]+words.search.opt2,()=>phase(i));
+        if(p!==4)opt(words.search.opt3,()=>{t.note=[words.search.opt4,words.search.opt5,words.search.opt6,words.search.opt7][p]});
         break;
       }
       case 'orders':{
-        const jobs=['仕込み','飴','包装'],people=['菓子職人','老人','斉'];
-        ask(t.note||('注文票 '+(p+1)+'　'+jobs[p]+'を頼む相手は？'),...jobs.map((s,i)=>s+'　'+(i<p?people[i]:'未')));
-        ['老人','斉','菓子職人'].forEach(s=>opt(s,()=>{
-          if(people[p]!==s)t.note='その人の担当は'+jobs[people.indexOf(s)]+'だ。'+jobs[p]+'を頼み直す。';
+        const jobs=[words.orders.jobs,words.orders.jobs2,words.orders.jobs3],people=[words.orders.people,words.orders.people2,words.orders.people3];
+        ask(t.note||(words.orders.ask+(p+1)+'　'+jobs[p]+words.orders.ask2),...jobs.map((s,i)=>s+'　'+(i<p?people[i]:words.orders.ask3)));
+        [words.orders.people2,words.orders.people3,words.orders.people].forEach(s=>opt(s,()=>{
+          if(people[p]!==s)t.note=words.orders.opt+jobs[people.indexOf(s)]+words.orders.opt2+jobs[p]+words.orders.opt3;
           else if(p===2)done();else phase(p+1);
         },people[p]===s)); break;
       }
       case 'broadcast':{
         const turns=[
-          ['放送室','声明を読む','回答期限を読む'],
-          ['蘭　装甲兵が無線を取った','体当たり','持ち上げる'],
-          ['放送室','釈放要求を読む','中継を切る'],
-          ['蘭　無線の応答が途絶えた。奥に二十人','パネルに接近','階段へ戻る'],
-          ['蘭　閉じた展示パネル','持ち上げる','体当たり'],
-          ['蘭　非常階段に救護員がいる','二十人を誘導'],
-          ['蘭「もう少しだけ、延ばして！」　悠介「……要求は、次の通りであります」','同じ行を読み直す','回答期限を読む'],
-          ['蘭　車いすが通れない','展示台を動かす','パネルを戻す'],
-          ['蘭　通路がつながった','残り二十人を誘導']
+          [words.broadcast.turns,words.broadcast.turns2,words.broadcast.turns3],
+          [words.broadcast.turns4,words.broadcast.turns5,words.broadcast.turns6],
+          [words.broadcast.turns,words.broadcast.turns7,words.broadcast.turns8],
+          [words.broadcast.turns9,words.broadcast.turns10,words.broadcast.turns11],
+          [words.broadcast.turns12,words.broadcast.turns6,words.broadcast.turns5],
+          [words.broadcast.turns13,words.broadcast.turns14],
+          [words.broadcast.turns15,words.broadcast.turns16,words.broadcast.turns3],
+          [words.broadcast.turns17,words.broadcast.turns18,words.broadcast.turns19],
+          [words.broadcast.turns20,words.broadcast.turns21]
         ];
         const [q,right,wrong]=turns[p];
         v.move=[['swat',668,362,p>1?'swat^':'swat',112],['F',p<4?490:p<7?554:690,402,'F',103]];
-        v.place=[0,2,6].includes(p)?'放送室　悠介':'十二階・蘭';
-        ask(t.note||q,p===0||p===2||p===6?'悠介　放送中':'蘭　十二階','保護　'+(p<6?0:20)+' / 40','原稿　残り '+(p===0?3:p<3?2:1)+'枚',p<6?'電池　■■■':'電池　■');
-        const miss=()=>{t.note='避難が止まった。'+q};
+        v.place=[0,2,6].includes(p)?words.broadcast.text:words.broadcast.text2;
+        ask(t.note||q,p===0||p===2||p===6?words.broadcast.ask:words.broadcast.ask2,words.broadcast.ask3+(p<6?0:20)+' / 40',words.broadcast.ask4+(p===0?3:p<3?2:1)+words.broadcast.ask5,p<6?words.broadcast.ask6:words.broadcast.ask7);
+        const miss=()=>{t.note=words.broadcast.miss+q};
         if(wrong&&p%2)opt(wrong,miss);
         opt(right,()=>{if(p===8){f.saved=40;done()}else phase(p+1)},true);
         if(wrong&&p%2===0)opt(wrong,miss);
@@ -156,28 +157,28 @@ const EpisodeGames=(()=>{
       }
       case 'visits':{
         f.visits??=[];
-        ask(p?'室内の明かりを確かめてもらう':'連絡札が足りない。次はどちらの玄関へ？',
-          ...['階段側','廊下の奥'].map(s=>s+(f.visits.includes(s)?'　点灯':'　未確認')));
-        if(p)opt(t.home+'の呼び鈴',()=>{f.visits.push(t.home);if(f.visits.length===2)done();else phase(0)});
+        ask(p?words.visits.ask:words.visits.ask2,
+          ...['階段側','廊下の奥'].map(s=>s+(f.visits.includes(s)?words.visits.ask3:words.visits.ask4)));
+        if(p)opt(t.home+words.visits.opt,()=>{f.visits.push(t.home);if(f.visits.length===2)done();else phase(0)});
         else for(const s of ['階段側','廊下の奥'])if(!f.visits.includes(s))opt(s,()=>{t.home=s;phase(1)});
         break;
       }
       case 'stage':{
         const m=t.open||0,a=t.arrived||0;
-        ask(t.note||['みんな、舞台の上にいれば元に戻れるから！','七人がそろった。箱の外へ合図を送る。'][p],
-          ...[1,2].map(i=>(i===1?'左牢':'右牢')+'　'+(a&i?'空':m&i?'開':'閉')),'舞台　'+((t.koito?1:0)+3*count(a))+' / 7');
+        ask(t.note||[words.stage.ask,words.stage.ask2][p],
+          ...[1,2].map(i=>(i===1?words.stage.ask3:words.stage.ask4)+'　'+(a&i?words.stage.ask5:m&i?words.stage.ask6:words.stage.ask7)),words.stage.ask8+((t.koito?1:0)+3*count(a))+' / 7');
         v.move=['star','guy','school','acto','W','suit'].map((key,i)=>{
           const side=i<3?1:2;
           return [key,a&side?244+i*92:(side===1?130:805),a&side?315:275+i%3*65];
         });
         if(p&&!t.koito){
-          ask('六人が舞台に上がった。小糸が階段の下で待っている。');
-          opt('小糸に声を掛ける',()=>{t.koito=true;t.note='小糸「先生も来るよね？」　千景「すぐ後ろにいるよ」'});
+          ask(words.stage.ask9);
+          opt(words.stage.opt,()=>{t.koito=true;t.note=words.stage.opt2});
         }else if(p){
-          opt('拍手を二回',()=>t.note='返事がない。小糸がたたいたのは何回だった？');
-          opt('拍手を三回',done,true);
+          opt(words.stage.opt3,()=>t.note=words.stage.opt4);
+          opt(words.stage.opt5,done,true);
         }else [1,2].forEach(i=>{
-          if(!(a&i))opt((i===1?'左':'右')+(m&i?'の三人を誘導':'の牢を開ける'),()=>{
+          if(!(a&i))opt((i===1?words.stage.opt6:words.stage.opt7)+(m&i?words.stage.opt8:words.stage.opt9),()=>{
             if(m&i){t.arrived=a|i;if(t.arrived===3)phase(1)}else t.open=m|i;
           });
         });
@@ -185,63 +186,63 @@ const EpisodeGames=(()=>{
       }
       case 'seatsLive':
       case 'gates':{
-        const gates=step.task==='gates', names=gates?['左門','正門','右門']:['左の席','右の席'];
+        const gates=step.task==='gates', names=gates?[words.gates.names,words.gates.names2,words.gates.names3]:[words.gates.names4,words.gates.names5];
         const m=t.mask||0,all=count(m)===names.length;
-        ask(gates?(all?'増援が止まった。まだ兵がリサをかばっている。':'門が開いている限り、増援が来る！'):'栞が悪魔を引きつけている。客を出口へ！',
-          ...names.map((s,i)=>s+'　'+(m>>i&1?(gates?'閉鎖':'避難済'):(gates?'増援':'客'))));
-        names.forEach((s,i)=>{if(!(m>>i&1))opt(s+(gates?'を閉じる':'の椅子を引く'),()=>{
+        ask(gates?(all?words.gates.ask:words.gates.ask2):words.gates.ask3,
+          ...names.map((s,i)=>s+'　'+(m>>i&1?(gates?words.gates.ask4:words.gates.ask5):(gates?words.gates.ask6:words.gates.ask7))));
+        names.forEach((s,i)=>{if(!(m>>i&1))opt(s+(gates?words.gates.opt:words.gates.opt2),()=>{
           t.mask=m|1<<i;
           if(!gates&&count(t.mask)===2){f.guests=2;done()}
         })});
         if(gates)v.move=[['knight',m&1?142:386,412],['knight_2',m&4?880:762,397]];
         // Whichever chair the player pulled first, its occupant goes first.
         else if(m)v.move=m&1?[['guy',474,659]]:[['W',587,659]];
-        if(all)opt('元「退け」',()=>{f.gates=m;done()});
+        if(all)opt(words.gates.opt3,()=>{f.gates=m;done()});
         break;
       }
       case 'ring':
-        ask(p?(f.refused?'指輪が机に落ち、機械の手が拾った。':'右手が引っ込んだ。落ちた指輪を機械の手が拾った。'):'紬「取らないで。私、渡すつもりないから」',
-          '左　機械の手'+(p?'　◎':''),'右　紬の手'+(!p?'　◎':''));
-        opt('指輪を受け取る',()=>{if(p){f.ring=true;done()}else phase(1)});
-        if(!p){v.cancel=1;opt('Ｓ　断る',()=>{f.refused=true;phase(1)},true)}
+        ask(p?(f.refused?words.ring.ask:words.ring.ask2):words.ring.ask3,
+          words.ring.ask4+(p?'　◎':''),words.ring.ask5+(!p?'　◎':''));
+        opt(words.ring.opt,()=>{if(p){f.ring=true;done()}else phase(1)});
+        if(!p){v.cancel=1;opt(words.ring.opt2,()=>{f.refused=true;phase(1)},true)}
         break;
       case 'letters':{
         const y=t.year??1;
-        ask(t.note||('誕生日の便り　'+y+' 年目　／　十二年分を照合する'),
-          '詩集　'+y+'年目','封筒　'+y+'年目・未開封','便り　'+y+'年目');
-        v.detail=y===1?'階段を降りたら…　　封はそのまま　　誕生日の献立':'志津ちゃんへ　　同じ日の消印　　明るい近況';
-        opt('前年',()=>{t.year=y===1?12:y-1;delete t.note});
-        opt('翌年',()=>{t.year=y%12+1;delete t.note});
-        opt('三点を照合',()=>{if(y===1){f.letter=y;done()}else t.note=y+'年目にも封が。最初の誕生日の控えを見よう。'},y===1);
+        ask(t.note||(words.letters.ask+y+words.letters.ask2),
+          words.letters.ask3+y+words.letters.ask4,words.letters.ask5+y+words.letters.ask6,words.letters.ask7+y+words.letters.ask4);
+        v.detail=y===1?words.letters.text:words.letters.text2;
+        opt(words.letters.opt,()=>{t.year=y===1?12:y-1;delete t.note});
+        opt(words.letters.opt2,()=>{t.year=y%12+1;delete t.note});
+        opt(words.letters.opt3,()=>{if(y===1){f.letter=y;done()}else t.note=y+words.letters.opt4},y===1);
         break;
       }
       case 'camera':{
         const m=t.window||0,n=count(m);
         v.move=[['camera',p?400:360+(t.lens||0)*100,p?400:325]];
-        ask(t.note||'円盤の窓へカメラを向ける',...['左','中央','右'].map((s,i)=>s+'　'+(m>>i&1?'収録':'未収録')));
-        v.detail='出演料　家賃一年分 × '+(p?f.audience:n)+' 人';
-        if(p)opt('請求する',done);
+        ask(t.note||words.camera.ask,...[words.camera.ask2,words.camera.ask3,words.camera.ask4].map((s,i)=>s+'　'+(m>>i&1?words.camera.ask5:words.camera.ask6)));
+        v.detail=words.camera.text+(p?f.audience:n)+words.camera.text2;
+        if(p)opt(words.camera.opt,done);
         else{
-          ['左','中央','右'].forEach((s,i)=>opt(s+'の窓',()=>{
-            t.note=(m>>i&1)?'同じ顔だ。人数は増えない。':'新しい顔が映った。出演料が加算された。';
+          [words.camera.ask2,words.camera.ask3,words.camera.ask4].forEach((s,i)=>opt(s+words.camera.opt2,()=>{
+            t.note=(m>>i&1)?words.camera.opt3:words.camera.opt4;
             t.window=m|1<<i;t.lens=i;
           },n===i&&i<2));
-          if(n>=2)opt('カメラを引く',()=>{f.audience=n*1000;phase(1);t.note='何列もの窓が一度に映った！'},true);
+          if(n>=2)opt(words.camera.opt5,()=>{f.audience=n*1000;phase(1);t.note=words.camera.opt6},true);
         }
         break;
       }
       case 'forts':{
         const m=f.forts||0;
-        ask('番所　体力回復　／　次の行き先は？',...forts.map((s,i)=>s[0]+(m>>i&1?'　済':(f.paths>>i&1)?'　近道':'　未')));
-        if(m===15)opt('中庭へ戻る',()=>go(16));
-        else forts.forEach((s,i)=>{if(!(m>>i&1))opt(s,()=>go(12+i))});
+        ask(words.forts.ask,...forts.map((s,i)=>s[0]+(m>>i&1?words.forts.ask2:(f.paths>>i&1)?words.forts.ask3:words.forts.ask4)));
+        if(m===15)opt(words.forts.opt,()=>go(step.dest.complete));
+        else forts.forEach((s,i)=>{if(!(m>>i&1))opt(s,()=>go(step.dest.fort[i]))});
         break;
       }
       case 'fortEntry':{
-        const i=run.ch-11;
-        ask(forts[i]+'　番所への近道を開けた。', '撃破　'+count(f.forts||0)+' / 4');
-        opt('先へ進む',()=>{f.paths|=1<<i;done()});
-        opt('番所に戻る',()=>{f.paths|=1<<i;go(11)});
+        const i=run.ch+1-GameStory.settings.records.fort.first;
+        ask(forts[i]+words.fortEntry.ask, words.fortEntry.ask2+count(f.forts||0)+' / 4');
+        opt(words.fortEntry.opt,()=>{f.paths|=1<<i;done()});
+        opt(words.fortEntry.opt2,()=>{f.paths|=1<<i;go(step.dest.hall)});
         break;
       }
       case 'trial':
@@ -252,32 +253,32 @@ const EpisodeGames=(()=>{
         v.move=[['H',480,y,'H+',92]];
         if(p<2){
           t.remaining??=12000;
-          ask(p?'運搬台の縁が手に届く！':'車輪が溝にはまった。左右の列が開いた！','定刻まで','中央の通路');
-          opt(p?'飛び乗る':'中央を走る',()=>phase(p+1),true);
-          opt('飛び乗らずに待つ',()=>go(6));
+          ask(p?words.slope.ask:words.slope.ask2,words.slope.ask3,words.slope.ask4);
+          opt(p?words.slope.opt:words.slope.opt2,()=>phase(p+1),true);
+          opt(words.slope.opt3,()=>go(step.dest.retry));
           v.timer=t;v.timeoutIndex=1;
         }else{
-          ask('台が傾いて車輪が溝を抜けた。坂の下は空いた。誰に声を掛ける？','運搬台　乗車','澄子　999勝');
-          opt('三つ子を呼ぶ',()=>go(8));opt('役員に止めてもらう',()=>go(7));
+          ask(words.slope.ask5,words.slope.ask6,words.slope.ask7);
+          opt(words.slope.opt4,()=>go(step.dest.high));opt(words.slope.opt5,()=>go(step.dest.low));
         }
         break;
       }
       case 'sumo':
         v.move=[['H',p===1?668:762,p===1?302:397]];
-        ask(t.note||'重吉が軍配を返した。',p?'畳と俵の継ぎ目':'俵の外','取り直し　'+(t.resets||0));
+        ask(t.note||words.sumo.ask,p?words.sumo.ask2:words.sumo.ask3,words.sumo.ask4+(t.resets||0));
         if(p){
-          opt('澄子を呼ぶ',()=>{f.callMother=true;go(14)});
-          opt('見届ける',()=>go(13));
+          opt(words.sumo.opt,()=>{f.callMother=true;go(step.dest.mother)});
+          opt(words.sumo.opt2,()=>go(step.dest.ring));
         }else{
-          opt('継ぎ目へ',()=>phase(1));
-          opt('見届ける',()=>go(13));
-          opt('息子を呼ぶ',()=>phase(2));
+          opt(words.sumo.opt3,()=>phase(1));
+          opt(words.sumo.opt2,()=>go(step.dest.ring));
+          opt(words.sumo.opt4,()=>phase(2));
         }
         if(p===2){
           answer.length=v.options.length=0;
-          ask('誰に声を掛ける？');
-          ['花屋','消防団員','バレエ教師'].forEach(s=>opt(s,()=>{
-            phase(0);t.resets=(t.resets||0)+1;t.note=s+'が手を緩めた。澄子「手ぇ抜くんじゃないよ」　取り直し！';
+          ask(words.sumo.ask5);
+          [words.sumo.text,words.sumo.text2,words.sumo.text3].forEach(s=>opt(s,()=>{
+            phase(0);t.resets=(t.resets||0)+1;t.note=s+words.sumo.opt5;
           }));
         }
         break;
@@ -287,39 +288,39 @@ const EpisodeGames=(()=>{
         const i=60-d.left;
         const shown=d.sheet?i:d.last;
         v.move=[['reel',480,272,'reel',shown<50?1:shown===50?2:shown<59?3:4]];
-        const desc=i=>i===60?'誰もいない階段':i>=59?'父が枠を出た':i>50?'父が走っている':i===50?'初めて父の顔が見えた':i===49?'一階へ下りた':'箪笥で顔が見えない';
-        const title=d.sheet?'第'+i+'枚　'+desc(i):'焼き枠　'+(d.wide?'全景':'左右に覆い');
-        ask(!d.sheet&&d.left===1&&!d.wide?'残り1秒 → 0秒　この先は焼き直せません':!d.sheet&&i===30?'30秒 → 29秒　試し焼きでも一秒進みます':t.note||title,'残り '+d.left+' 秒',d.sheet||'未露光','渡した紙　'+d.last+' 枚目');
-        v.detail='母「'+(d.last>=51&&d.wide&&!f.sawRun?'あの人、こっちに走ってきたのね。':d.last>=50?'顔が見えたわ。':'もう、お父さんの顔、見えた？')+'」';
+        const desc=i=>i===60?words.wide.desc:i>=59?words.wide.desc2:i>50?words.wide.desc3:i===50?words.wide.desc4:i===49?words.wide.desc5:words.wide.desc6;
+        const title=d.sheet?words.wide.title+i+words.wide.title2+desc(i):words.wide.title3+(d.wide?words.wide.title4:words.wide.title5);
+        ask(!d.sheet&&d.left===1&&!d.wide?words.wide.ask:!d.sheet&&i===30?words.wide.ask2:t.note||title,words.wide.ask3+d.left+words.wide.ask4,d.sheet||words.wide.ask5,words.wide.ask6+d.last+words.wide.ask7);
+        v.detail=words.wide.text+(d.last>=51&&d.wide&&!f.sawRun?words.wide.text2:d.last>=50?words.wide.text3:words.wide.text4)+'」';
         if(d.wide&&d.last>=51&&!f.sawRun){
-          ask('母「あの人、こっちに走ってきたのね」','残り '+d.left+' 秒','渡した紙　'+d.last+' 枚目');
-          opt('母とうなずき合う',()=>{f.sawRun=true;delete t.note});
+          ask(words.wide.ask8,words.wide.ask3+d.left+words.wide.ask4,words.wide.ask6+d.last+words.wide.ask7);
+          opt(words.wide.opt,()=>{f.sawRun=true;delete t.note});
           break;
         }
         if(d.last>31&&d.last<49)v.detail='';
-        if(d.last===49)v.detail='暗室の外　母「……まだ？」';
-        if(d.sheet==='露光済み')opt('乾かす',()=>{d.sheet='乾燥済み';delete t.note});
-        else if(d.sheet==='乾燥済み')opt('手渡す',()=>{
+        if(d.last===49)v.detail=words.wide.text5;
+        if(d.sheet==='露光済み')opt(words.wide.opt2,()=>{d.sheet=words.wide.opt3;delete t.note});
+        else if(d.sheet==='乾燥済み')opt(words.wide.opt4,()=>{
           d.last=i;delete d.sheet;
           if(i>=50)f.fifty=true;
-          if(!d.left)return go(9);
-          t.note=i+'枚目を母に渡した。'+desc(i)+'。';
+          if(!d.left)return go(step.dest.timeout);
+          t.note=i+words.wide.opt5+desc(i)+'。';
         });
         else{
-          if(wide&&d.left===1)opt('最後の一枚を母へ',()=>{d.mother=true;done()});
-          else opt('この枠で焼く',()=>{
+          if(wide&&d.left===1)opt(words.wide.opt6,()=>{d.mother=true;done()});
+          else opt(words.wide.opt7,()=>{
             d.left--;
-            if(i===30){d.sheet='露光済み';delete t.note;return}
+            if(i===30){d.sheet=words.wide.opt8;delete t.note;return}
             d.last=i+1;
             if(d.last>=50)f.fifty=true;
-            if(!d.left)return go(9);
-            t.note=d.last+'枚目　乾燥して母に渡した。'+desc(d.last)+'。';
+            if(!d.left)return go(step.dest.timeout);
+            t.note=d.last+words.wide.opt9+desc(d.last)+'。';
           });
           if(!wide){
-            opt('覆いを外してネガを見る',()=>{d.wide=true;go(11)},i===50);
-            opt('母に残りを預ける',()=>go(7));
-          }else opt('誕生日に続きを焼く',()=>{d.later=f.later=true;go(7)});
-          opt('写真の確認',()=>t.note='第'+d.last+'枚　'+desc(d.last)+'。');
+            opt(words.wide.opt10,()=>{d.wide=true;go(step.dest.wide)},i===50);
+            opt(words.wide.opt11,()=>go(step.dest.later));
+          }else opt(words.wide.opt12,()=>{d.later=f.later=true;go(step.dest.later)});
+          opt(words.wide.opt13,()=>t.note=words.wide.title+d.last+words.wide.title2+desc(d.last)+'。');
         }
         break;
       }
@@ -350,7 +351,7 @@ const EpisodeGames=(()=>{
     const w=Math.min(265,900/badges.length);
     badges.forEach((s,i)=>label(484+w*(i-badges.length/2),74,w-8,s,/済|点灯|閉鎖|▶|◎/.test(s)?'#79f4cf':'#fff1c8'));
     if(detail)label(150,119,660,detail,'#b9e9ff');
-    if(step.timer)label(330,119,300,'残り '+Math.ceil(step.timer.remaining/1000)+' 秒','#fdd890');
+    if(step.timer)label(330,119,300,words.draw.label+Math.ceil(step.timer.remaining/1000)+words.draw.label2,'#fdd890');
     ctx.restore();
   }
   return {view,draw};

@@ -6,6 +6,10 @@
 
 **[澪編のマップと攻略・再現試験](docs/mio-trial.md)** に分岐、失敗時の扱い、保存と再開、チャートから判断できなかった項目をまとめました。結末に触れます。
 
+## シナリオを編集する
+
+全30人・465場面の [台本](scenarios/Onsen-Scenarios.txt) を本編と [エディター](scenario.html#edit) が共通で読み込みます。Web 版では台本だけを差し替え、再読み込みすれば反映されます。別の台本を [本編で試す](index.html?scenario=local) こともできます。[台本の構成と編集手順](docs/scenario.md) を参照してください。
+
 ## 戦闘アニメ図鑑
 
 [澪が攻撃を弾く](https://tomtomyoung.github.io/onsen/motion.html#01/cover)　／　[悠介の貫通砲](https://tomtomyoung.github.io/onsen/motion.html#00/cannon)　／　[裏山の巨人の地点攻撃](https://tomtomyoung.github.io/onsen/motion.html#e06/smash)
@@ -107,7 +111,7 @@
 
 **[湯けむり団地をブラウザで遊ぶ](https://tomtomyoung.github.io/onsen/?v=walkcast31)**
 
-リポジトリをダウンロードして展開し、直下の `index.html` を Chrome または Edge で開きます。HTML、JavaScript、Phaser 3.90.0 で動作します。画像、フォント、ゲームエンジンを同梱しているので、実行時のインストールや外部通信は不要です。
+リポジトリをダウンロードして展開し、直下の `index.html` を Chrome または Edge で開きます。ファイルの選択画面で `scenarios` フォルダーの `Onsen-Scenarios.txt` を選んでください。HTML、JavaScript、Phaser 3.90.0 で動作します。画像、フォント、ゲームエンジンを同梱しているので、実行時のインストールや外部通信は不要です。
 
 **最初から・つづきから**　初回はタイトルの「最初から」で勤務初日の朝が始まります。記録があれば、再読み込み時も「つづきから」と「最初から」を選べます。ゲーム中は「メニュー」→「タイトルへ」、または Space →「持ち物・記録」→「タイトルへ」。Ｎで直接やり直しの確認に進めます。「記録を上書きして開始」を選ぶまでは進行が残ります。Ｓで戻れます。
 

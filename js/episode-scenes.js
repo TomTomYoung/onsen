@@ -1,15 +1,16 @@
 'use strict';
-// State changes requested by s.record in the episode scripts.
+// Apply declarative s.record effects to this playthrough, never to the book.
 const EpisodeScenes=(()=>{
   function record(key,run){
-    const f=run.flags;
-    if(key==='ministerSafe')f.saved=41;
-    else if(key==='lastDog'){f.hounds=0;f.lastDog=true}
-    else if(key==='fort')f.forts|=1<<(run.ch-11);
-    else if(key==='narrow51')f.darkroom={left:10,last:50,wide:false};
-    else if(key==='uncover')(f.darkroom??={left:30,last:30}).wide=true;
-    else if(key==='lastPrint')f.darkroom={left:0,last:60,wide:true,mother:true};
-    else f[key]=true;
+    const rule=GameStory.settings.records[key],f=run.flags;
+    if(!rule){f[key]=true;return}
+    if(rule.set)Object.assign(f,structuredClone(rule.set));
+    if(rule.bit)f[rule.bit]|=1<<(run.ch+1-rule.first);
+    for(const [id,changes] of Object.entries(rule.merge||{})){
+      const old=f[id]||rule.defaults?.[id]||{};
+      f[id]={...old,...changes};
+    }
+    return rule.remember;
   }
   return {record};
 })();

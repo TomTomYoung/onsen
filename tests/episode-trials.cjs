@@ -9,7 +9,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
   p.on('pageerror',e=>{console.log(e.stack);errors.push(e.message)});
   p.setDefaultTimeout(12000);
   await p.addInitScript(require('./regular-battle.cjs'));
-  await p.goto(pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../index.html'))).href);
+  await require('./open-game.cjs')(p,pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../index.html'))).href);
   await p.waitForSelector('.ak-entry');
   await p.evaluate(()=>{document.querySelector('#q-begin').click();S.mio=Mio.fresh(true);S.mio.morning=true;S.rate=0});
   const pick=async(...labels)=>{

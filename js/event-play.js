@@ -2,60 +2,20 @@
 // Run playable previews in a separate game instance. The title can be covering
 // a live fight or a partially read conversation, so never swap out its S.
 const EventPlay = (() => {
-  const early = {level:1, weapon:'stick', milk:3};
-  const hill = {level:5, weapon:'pipe', milk:5};
-  const later = {level:6, weapon:'bat', milk:5};
-  const point = (key,title,loadout,map,step,x,y,dir=2,extra={}) =>
-    ({key,title,loadout,at:{map,step,x,y,dir,ridgeVersion:1,...extra}});
-  const family=(key,event)=>({key,title:'澪の話 → '+event,loadout:later,hub:true});
-  const [ask,park,report,,date]=residentPoints(residents[0]);
-  const maps = [
-    point('phone','管理室の電話',early,'office','ring',Office.start.x,Office.start.y,2,{introduced:true}),
-    point('meet','ひなた湯の前',early,'town','meet',703,965,1),
-    point('men','番台から男湯へ',early,'bandai','tap',297,325),
-    point('women','番台から女湯へ',early,'bandai','scream',650,325),
-    point('report','澪と裏山へ',hill,'town','report',709,965,1),
-    ...Mountain.maps.map(map=>point(map,Ridges[map].title,hill,map,'climb',...Mountain.arrival(map),2,{ally:true})),
-    point('summit','地獄谷の石段から源泉へ',hill,'vents','climb',2350,305,2,{ally:true}),
-    point('spring','露天風呂の巨人',hill,'spring','pool',536,660,2,{sawSpring:true}),
-    point('cover','澪と黒い警備機の間へ',hill,'spring','cover',636,665,1,{dry:true}),
-    point('hut','源泉小屋の前',hill,'spring','cabin',232,336,2,{dry:true}),
-    point('home','ひなた湯に戻る',later,'town','downhill',665,966,1,{dry:true,ally:true}),
-    ask,{...park,key:'park',title:'遊び場のタヌキ'},report,
-    family('morning','翌朝まで休む'),
-    family('outing','史郎の外出'),
-    point('stage','１号棟の集会室へ',later,'town','theatre',391,350,3,{ally:true}),
-    point('hall','舞台袖から廊下へ',later,'stage','foyer',1034,540,1,{found:'wing'}),
-    point('rope','幕の紐を引く直前',later,'hall','split',1100,478,3),
-    point('photo','客席に戻って家族写真',later,'hall','seat',280,514,3),
-    date,family('couple','夫婦の事情'),
-  ];
-  const battles = [
-    {...point('slime','女湯のスライム',early,'women','slime',893,313,1),ch:3},
-    {...point('giant','裏山の巨人',hill,'spring','lure',536,660,2,{sawSpring:true}),ch:7},
-    {...park,key:'tanuki',title:'遊び場のタヌキ',ch:12},
-    {...point('invader','廊下の宇宙人',later,'hall','duel',1006,526,3),ch:18},
-  ];
-  // Each resident's own request and story are reached through the normal town
-  // interactions. Only the story field above has separate walkable scene maps.
-  const approaches={
-    tanuki:[418,526],punk:[1158,606],alien:[1015,594],bench:[523,401],
-    slide:[312,529],bike:[1213,548],flower:[1048,606],vend:[1033,528],bath:[655,964],
-  };
+  const previews=GameStory.settings.previews;
+  const {early,hill,later,approaches}=previews;
+  const point=({loadout,...rest})=>({...rest,loadout:previews[loadout]});
+  const maps=previews.maps.map(point),battles=previews.battles.map(point);
   function residentPoints({id,first,target}) {
     const entry=(tag,title,stage)=>({key:tag+id,title,loadout:later,id,stage});
-    if(id===1)return [
-      entry('ask','噴水広場の西口へ',0),
-      entry('phone','管理室の電話に出る',0),
-      entry('door','一号棟の野中家へ',0),
-      entry('story','茜の物語を始める',3),
-      {...entry('date','茜と二人で過ごす',3),date:true}
-    ];
+    const {entry:setup}=GameStory.book(id+1);
+    if(setup.checkpoints)return setup.checkpoints.map(([tag,title,stage,date])=>
+      ({...entry(tag,title,stage),...(date?{date:true}:{})}));
     const points=[
       entry('ask',first+'の依頼を聞く',0),
       entry('target',landmarks[target][0]+'で依頼を進める',1),
       entry('report',first+'に報告する',2),
-      id===18?entry('story','砂場で栞の募集を見る',0):entry('story',first+'の物語を始める',3),
+      setup.board?entry('story',setup.boardLabel,0):entry('story',first+'の物語を始める',3),
       {...entry('date',first+'と二人で過ごす',3),date:true},
     ];
     const enemy=foes.findIndex(f=>f.key===target);
@@ -109,7 +69,8 @@ const EventPlay = (() => {
     S.track=id;
     S.stage[id]=stage;
     S.done=stage===3?3:2;
-    if(id===18&&current.key!=='story18')S.episodes={19:{met:true}};
+    const {entry}=GameStory.book(id+1);
+    if(entry.board&&current.key!=='story'+id)S.episodes={[id+1]:{met:true}};
     if(date)S.bonds[id]=1;
     S.rate=0;
     if(id===1&&stage===0){
@@ -124,7 +85,7 @@ const EventPlay = (() => {
         Object.assign(S,door?{x:480,y:432}:Office.start);
         look=2;
       }
-    }else if(id===18&&current.key==='story18'){
+    }else if(entry.board&&current.key==='story'+id){
       S.area=0;
       [S.x,S.y]=approaches.slide;
       look=3;
@@ -148,18 +109,17 @@ const EventPlay = (() => {
   function boot(){
     document.body.classList.add('event-preview');
     const {at,loadout,key}=current;
-    const show=['theatre','foyer','split','duel','seat'].includes(at?.step);
+    const show=!!current.show;
     const quest=current.id!=null;
     const joined=loadout===later;
-    Object.assign(S.mio,{at:null,fused:joined||at?.step==='cabin',joined,
+    Object.assign(S.mio,{at:null,fused:joined||!!current.fused,joined,
       joinDate:0,morning:show||quest,separated:show});
     if(show||quest) S.time+=1440;
     provision(loadout);
     if(current.hub){
-      const couple=key==='couple';
-      S.time=key==='morning'?1080:couple?1440*2+1200:1440+560;
-      S.mio.morning=key!=='morning';
-      if(couple){
+      S.time=current.time;
+      S.mio.morning=current.morning;
+      if(current.date){
         S.dates=[0];
         S.bonds[0]=1;
         S.stage[0]=3;
@@ -216,7 +176,12 @@ const EventPlay = (() => {
     restart();
   }
   addEventListener('message',e=>{
-    if(!frame||e.source!==frame.contentWindow||e.data?.type!=='event-play')return;
+    if(!frame||e.source!==frame.contentWindow)return;
+    if(e.data?.type==='request-local-scenario'&&window.ON_SCENARIO){
+      frame.contentWindow.postMessage({type:'local-scenario',text:window.ON_SCENARIO},'*');
+      return;
+    }
+    if(e.data?.type!=='event-play')return;
     const action=e.data.action;
     if(action==='ready'&&document.activeElement!==frame) frame.focus();
     if(action==='retry') layer.querySelector('[data-restart]').click();

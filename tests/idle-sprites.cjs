@@ -14,7 +14,7 @@ const origin='http://localhost:8173';
       if(u.origin!==origin||!file.startsWith(root+path.sep)||!fs.existsSync(file))return route.abort();
       return route.fulfill({path:file});
     });
-    await p.goto(origin+'/index.html');
+    await require('./open-game.cjs')(p,origin+'/index.html');
     await p.waitForSelector('.ak-entry');
     const result=await p.evaluate(async()=>{
       const check=(ok,why)=>{if(!ok)throw Error(why)};

@@ -11,7 +11,7 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
    const errors=[];
    p.on('pageerror',e=>{if(!errors.length)console.error(e);errors.push(e.message)});
    await p.addInitScript(require('./regular-battle.cjs'));
-    await p.goto(url);
+    await require('./open-game.cjs')(p,url);
    await p.click('#q-begin');
    const run=async(list)=>p.evaluate(async list=>{
      const $=s=>document.querySelector('#akane '+s);

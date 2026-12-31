@@ -10,7 +10,7 @@ async function tests(browser){
   const page=await browser.newPage({viewport:{width:1366,height:850}});
   const errors=[];
   page.on('pageerror',err=>errors.push(err.message));
-  await page.goto(url);
+  await require('./open-game.cjs')(page,url);
   await page.waitForSelector('.ak-entry',{timeout:60000});
   const counts=await page.evaluate(()=>{
     const check=(ok,msg)=>{if(!ok)throw Error(msg)};

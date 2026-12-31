@@ -12,7 +12,7 @@ const url=pathToFileURL(require.resolve('../index.html')).href;
     const errors=[];
     p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
     await p.addInitScript(require('./regular-battle.cjs'));
-    await p.goto(url);
+    await require('./open-game.cjs')(p,url);
     await p.waitForSelector('.ak-entry');
     await p.evaluate(()=>{
       document.querySelector('#q-begin').click();

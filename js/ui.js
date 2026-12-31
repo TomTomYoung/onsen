@@ -1,4 +1,5 @@
 'use strict';
+const townStory=GameStory.settings.messages.town;
 const el = (id) => document.getElementById(id);
 const saveKey = 'onsen:hinata:office:6';
 let continued = false;
@@ -240,7 +241,7 @@ function follow(id) {
 function talk(id) {
   if(id===1&&S.stage[1]===0)return Akane.option()[1]();
   if(id===18&&!S.stage[id]&&!S.episodes?.[19]?.met&&!S.episodes?.[19]?.done)
-    return dialog('４号棟の玄関','玄関に「写真を撮ってくれる人、募集」のビラが貼ってある。',[Akane.episodeOption(19),['戻る',closePanel]]);
+    return dialog('４号棟の玄関',townStory.flyer,[Akane.episodeOption(19),['戻る',closePanel]]);
   if (!id && S.mio.hill) return Mio.hub();
   const r = residents[id],
     s = S.stage[id],
@@ -332,7 +333,7 @@ function toast(msg, duration = 4300) {
   timer = setTimeout(() => (t.hidden = true), duration);
 }
 function date(id) {
-  if (id===9 && S.episodes?.[10]?.missed) return dialog('平松 笑美','今、ちょっと手が離せなくて。',null,id);
+  if (id===9 && S.episodes?.[10]?.missed) return dialog('平松 笑美',townStory.busy,null,id);
   const r = residents[id];
   function intimate(title, body, opts) {
     panel(
@@ -371,7 +372,7 @@ function date(id) {
         refresh();
         intimate(
           r.first + 'と二人で',
-          id===0 ? MioLines.friends() : '友人として、これからも一緒に歩いていきたいと伝えた。二人は日が傾くまで団地の話をした。',
+          id===0 ? MioLines.friends() : townStory.friends,
           [['戻る', closePanel]],
         );
       },
@@ -383,7 +384,7 @@ function profile(id, fromList = true) {
     s = S.stage[id],
     back = fromList ? () => book(id) : closePanel;
   if (id === 0 && S.mio.hill)
-    return dialog(r.name, 'ひなた湯の源泉を調べるため、東の石段で合流する約束をしている。<br>' + lifeHint(id),
+    return dialog(r.name, townStory.meet+'<br>' + lifeHint(id),
       [['澪と裏山へ',Mio.hub,'primary'],['週間予定',()=>agenda(id,()=>profile(id,fromList))],['自宅へ',()=>toApartment(id)],['戻る',back]],0,back);
   const info = job(id),
     buddy = Party.has(id);
@@ -402,7 +403,7 @@ function profile(id, fromList = true) {
   if(id===1&&s===0){
     txt=S.akane?.pending?objective().sub:S.akane?.run?S.akane.run.frame.place:'平日の放課後　噴水広場の西口';
   }else if(id===18&&s===0&&!S.episodes?.[19]?.met&&!S.episodes?.[19]?.done){
-    txt='砂場の掲示板　／　写真を撮ってくれる人、募集<br>すべり台のそばで栞のビラを調べよう。';
+    txt=townStory.poster+'<br>'+townStory.slide;
   }else if (s < 3) {
     txt +=
       '<br>' +
@@ -631,7 +632,7 @@ function act(n) {
     if (!S.mio.hill) return dialog('裏山の石段','わんぱくの森、轟ヶ渓谷、地獄谷を今の仲間と探索できます。',
       [['裏山を歩く',()=>MioField.climb(),'primary'], ...express, ['戻る',closePanel]]);
     const msg = !Party.full() || Party.has(0)
-      ? '澪「ここを上って、沢に沿って行くと源泉よ」'
+      ? townStory.stairs
       : '澪と合流するために、交代する人を選びます。';
     return dialog('裏山の石段',msg+'<br>山道の南の石段から団地に戻れます。',
       [['澪と裏山へ',()=>MioField.climb(),'primary'],...express,['あとで',closePanel]],0);
@@ -641,10 +642,10 @@ function act(n) {
   if (n.key === 'underground') return Akane.underground();
   if ((n.key==='phone'||n.key==='lobby')&&Akane.arrive(n.key))return;
   if (n.key==='phone'&&S.akane?.pending==='phone')return Akane.option()[1]();
-  if (n.key === 'phone') return dialog('管理室の電話', '今は鳴っていない。', [['戻る', closePanel]]);
+  if (n.key === 'phone') return dialog('管理室の電話', townStory.phone, [['戻る', closePanel]]);
   if (n.key === 'lobby') return directory(S.area);
   if (n.key === 'blue') return moveArea(Bathhouse.menArea);
-  if (n.key === 'red') return dialog('女湯', '営業中だ。こちらからは入れない。', [['戻る', closePanel]]);
+  if (n.key === 'red') return dialog('女湯', townStory.closed, [['戻る', closePanel]]);
   if (n.key === 'exit' && S.area === Bathhouse.menArea) return moveArea(6);
   if (n.key === 'exit') return moveArea(isFlat(S.area) ? blockFor(S.area) : 0);
   if (n.key === 'd6' && need('bath').length) return act(places.find((p) => p.key === 'bath'));
@@ -693,12 +694,7 @@ function act(n) {
       closePanel,
     );
   }
-  const scenes = {
-    bike: '赤い自転車の前籠に、片方だけ指の短い軍手が見える。',
-    bench: '木陰のベンチだ。少し腰かけていこう。HPと気合が全快した。',
-    slide: 'すべり台の赤い塗料が日にまぶしい。',
-    flower: '朝顔の蔓が柵に絡みついている。',
-  };
+  const scenes = townStory.inspect;
   if (n.key === 'bench') {
     S.hp = maxHP();
     S.mp = 6;
@@ -708,13 +704,13 @@ function act(n) {
 }
 function enter(id) {
   if (id !== 6 || S.wins[3]) return moveArea(id);
-  if (S.mio.hill) return dialog('ひなた湯　臨時休業','湯口からはまだ一滴も出ていない。源泉は裏山の上だ。',
+  if (S.mio.hill) return dialog('ひなた湯　臨時休業',townStory.spring,
     [['裏山の石段へ案内',()=>go(hillGate),'primary'],['戻る',closePanel]]);
   if (!allKeys()) {
     const i = S.wins.findIndex((w) => !w);
     return dialog(
       'ひなた湯　臨時休業',
-      '宇宙から来た湯だこ大王が、戻ったお湯を独り占めしている！　３種類の敵から道具を取り戻せば中へ入れる。<br><b>まだ必要なもの　</b>' +
+      townStory.occupied+'<br><b>まだ必要なもの　</b>' +
         foes
           .slice(0, 3)
           .filter((_, j) => !S.wins[j])
@@ -728,9 +724,9 @@ function enter(id) {
   }
   dialog(
     '湯だこ大王',
-    '「お湯はぜんぶ、わしの星に持って帰るたこ！」<br>リモコンで母船を下ろし、鍵と蛇口でボイラーを再始動。あとは大王を追い出すだけだ。',
+    townStory.shout+'<br>'+townStory.restart,
     [
-      ['大王に挑む', () => battle(3), 'primary'],
+      [townStory.challenge, () => battle(3), 'primary'],
       ['準備する', closePanel],
     ],
   );

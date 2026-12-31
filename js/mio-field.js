@@ -2,6 +2,8 @@
 // Early morning and the school performance share the same field controller.
 // Interaction is resolved from world coordinates, including after click-to-walk.
 const MioField = (() => {
+  const words=GameStory.settings.messages.explore;
+  const script=GameStory.settings.field;
   const zones = {
     office: [960, 536, '２号棟１階 ・ 管理室'],
     town: [1536, 1024, 'ひなた団地'],
@@ -220,7 +222,7 @@ const MioField = (() => {
         q.after = 'scream';
       } else {
         q.step = 'report';
-        q.talk = [['＠', '男湯も、一滴も出ていませんでした。']];
+        q.talk = [['＠', words.resume.text]];
         q.after = '';
       }
     }
@@ -275,7 +277,7 @@ const MioField = (() => {
     const q = Q();
     if (stageIs('ring') && !q.introduced && !q.talk.length) {
       q.introduced = true;
-      speak(MioLines.intro(), 'ring');
+      queue('intro');
       sync();
     } else Landline.ring(stageIs('ring'));
   }
@@ -303,8 +305,8 @@ const MioField = (() => {
     look = returning ? 3 : 1;
     leave('town');
     save();
-    toast(returning && !previous ? '山道の続きを調べるときは、東の石段へ。'
-      : '自由行動　住人のお願いを聞けます。裏山へは地図から「裏山の石段」を選択。', 6200);
+    toast(returning && !previous ? words.roam.toast
+      : words.roam.toast2, 6200);
   }
   function climb(express=false) {
     const q = S.mio.hill || (S.mio.joined && {kind:'hike',taken:[],beaten:[],duel:null,dry:true,gloves:S.mio.gloves});
@@ -325,7 +327,7 @@ const MioField = (() => {
       hp:S.hp,max,energy:S.mp,talk:[],after:'',menu:null,ignore:null});
     resume();
     save();
-    notify(direct?'山頂駅に到着。北西の石段を上ると源泉です。':'Ｍで登山地図を開き、目的地を押すと自動で歩きます。',4700);
+    notify(direct?words.climb.notify:words.climb.notify2,4700);
   }
   function descend(){
     const q=Q();
@@ -392,6 +394,10 @@ const MioField = (() => {
     q.after = after;
     save();
   }
+  function queue(key){
+    const {q}=GameStory.lines.get(key);
+    speak(GameStory.line(key),q.after);
+  }
   function say(who, text, after = '') {
     speak([[who, text]], after);
   }
@@ -413,106 +419,63 @@ const MioField = (() => {
   }
   function continueEvent(name) {
     const q = Q();
-    if (!name || name === 'springIntro') return;
-    if (name === 'walkIn') {
-      q.enterMs = 0;
-      return instant('walkIn');
+    if(!name)return;
+    const action=script.steps[name];
+    if(!action)return instant(name);
+    if(action.init)Object.assign(q,action.init);
+    if(action.climb){
+      if(EventPlay.current)EventPlay.climb(q);
+      else if(!Mio.replaying())return roam();
+      q.ally=true;
+      tail=[];
     }
-    if (name === 'climb') {
-      if (EventPlay.current) EventPlay.climb(q);
-      else if (!Mio.replaying()) return roam();
-      q.ally = true;
-      tail = [];
-    }
-    if (name === 'finish') return leave('morning');
-
-    if (name === 'ring') Landline.arm();
-    if (name === 'slimeFight') return battle('slime');
-    if (name === 'outside') {
-      q.step = 'report';
-      go('town', 764, 965, 1);
-      return use(objects().find(n=>n.id==='mio'));
-    }
-    if (name === 'fight') return battle('giant');
-    if (name === 'rescue') return battle('invader');
-
-    if (name === 'saveLife') {
-      S.mio.fused = true;
+    if(action.leave)return leave(action.leave);
+    if(action.ring)Landline.arm();
+    if(action.battle)return battle(action.battle);
+    if(action.set)q.step=action.set;
+    if(action.travel)go(...action.travel);
+    if(action.use)return use(objects().find(n=>n.id===action.use));
+    if(action.fuse){
+      S.mio.fused=true;
       delete q.coverFrom;
-      q.step = 'cabin';
       Music.field();
-      return speak(MioLines.pulse(),'cabin');
     }
-    if (name === 'join') {
-      S.mio.joined = true;
-      S.mio.joinDate = midnight(S.time);
-      S.mio.gloves = !!q.gloves;
-      q.ally = true;
-      q.hp = q.max = maxHP();
-      S.hp = q.hp;
-      S.mp = 6;
-      instant('downhill');
-      return notify('巨人が仲間になった！　今日は'+Commands.heroName()+'をかばってくれる。', 5000);
+    if(action.join){
+      S.mio.joined=true;
+      S.mio.joinDate=midnight(S.time);
+      S.mio.gloves=!!q.gloves;
+      q.ally=true;
+      q.hp=q.max=maxHP();
+      S.hp=q.hp;
+      S.mp=6;
+      instant(q.step);
+      return notify(words.continueEvent.notify+Commands.heroName()+words.continueEvent.notify2,5000);
     }
-    if (name === 'transform') {
-      q.step = 'foyer';
-      q.ally = false;
-      return speak(MioLines.transform());
-    }
-    instant(name);
+    if(action.queue)return queue(action.byChoice?.[q.found]||action.queue);
+    if(!action.hold)instant(name);
   }
-  const texts = {
-    ring: '机の電話が鳴っている',
-    walkIn: '澪がひなた湯に戻る',
-    scream: '下の出口から番台へ戻る',
-    slime: '右奥で襲われている澪を助ける',
-    meet: 'ひなた湯の前で澪と話す',
-    bath: 'ひなた湯に入って男湯を調べる',
-    tap: '湯船を回って奥の湯口を調べる',
-    report: 'ひなた湯の前で澪と合流する',
-    climb: '東の路地から裏山に向かう',
-    pool: '巨人に話しかける　推奨 Lv.5',
-    lure: '巨人の気を引き、澪に鎖を引いてもらう',
-    rush: '赤い範囲の外へ走って拳をよける',
-    dry: '湯が引いた。操られた巨人を止める',
-    cover: '澪の東へ回り込み、黒い警備機のビームからかばう',
-    cabin: '北西の源泉小屋に入る',
-    soak: '源泉小屋の湯に浸かる',
-    give: '窓のそばの澪と話す',
-    downhill: 'ひなた湯に戻って湯を確かめる',
-    plaza: '噴水の前にいる澪に会う',
-    theatre: '１号棟の集会室に向かう',
-    find: '客席の澪を追うか、舞台袖へ回る',
-    foyer: '東の廊下で鈴を守る',
-    kid: '鈴と迎えの男の間に入る',
-    shoes: '男の足元を調べる',
-    talk: '男の子に声をかけるか、背後へ回る',
-    rope: '鈴から幕の紐を受け取る',
-    split: '男の背中に回って紐を引く',
-    duel: '男の子から離れた敵を倒す',
-    seat: '客席に戻り、家族三人の写真を撮る',
-  };
+  const texts=script.guides;
   function task() {
     const q = Q();
     if (q.map === 'office' && q.step !== 'ring')
-      return stageIs('meet') ? '↓ で出口まで歩き、ひなた湯へ向かう' : '管理室を出て団地に戻る';
+      return stageIs('meet') ? words.task.text : words.task.text2;
     if (q.map === 'town' && stageIs('meet') && q.y < 943)
       return q.y <= 620
-        ? (q.x < 768 ? '噴水の左の階段を下りて、ひなた湯へ' : '噴水の右の階段を下りて、ひなた湯へ')
-        : '階段を下りて、ひなた湯の前で澪と話す';
+        ? (q.x < 768 ? words.task.text3 : words.task.text4)
+        : words.task.text5;
     if (Mountain.has(q.map)) return Mountain.task(q);
-    if (q.kind==='hike') return '南の出口から地獄谷へ';
-    if (q.map === 'town' && stageIs('tap', 'bath')) return 'ひなた湯に入る';
+    if (q.kind==='hike') return words.task.text6;
+    if (q.map === 'town' && stageIs('tap', 'bath')) return words.task.text7;
     if (q.map === 'bandai') {
-      if (q.step === 'scream') return '右の赤い暖簾から女湯へ！';
-      if (q.step === 'report') return '下の玄関から外へ出る';
-      return '左の青い暖簾から男湯へ';
+      if (q.step === 'scream') return words.task.text8;
+      if (q.step === 'report') return words.task.text9;
+      return words.task.text10;
     }
-    if (q.map === 'bath' && q.step === 'report') return '南の出口から澪の所へ戻る';
-    if (q.map === 'spring' && stageIs('soak', 'give')) return '北西の源泉小屋へ戻る';
-    if (q.map === 'hall' && stageIs('seat')) return '西の扉から客席へ戻る';
-    if (q.map === 'town' && stageIs('find')) return '１号棟の集会室に戻る';
-    return texts[q.step] || '周囲を調べる';
+    if (q.map === 'bath' && q.step === 'report') return words.task.text11;
+    if (q.map === 'spring' && stageIs('soak', 'give')) return words.task.text12;
+    if (q.map === 'hall' && stageIs('seat')) return words.task.text13;
+    if (q.map === 'town' && stageIs('find')) return words.task.text14;
+    return texts[q.step] || words.task.text15;
   }
   function objects(q = Q()) {
     const list = [], s = q.step;
@@ -521,11 +484,11 @@ const MioField = (() => {
       list.push({ id, x, y, label, kind, main, r, who, stairs });
     }
     if (q.map === 'office') {
-      if (stageIs('ring')) add('phone', Office.phone.x, Office.phone.y, '電話に出る', 'phone', true, 117);
+      if (stageIs('ring')) add('phone', Office.phone.x, Office.phone.y, words.objects.add, 'phone', true, 117);
       add('exit', Office.exit.x, Office.exit.y, '外へ出る', 'exit', !stageIs('ring'), 56);
     }
     if (q.map === 'town') {
-      add('office', Office.door.x, Office.door.y, '管理室に入る', 'door', false, 66);
+      add('office', Office.door.x, Office.door.y, words.objects.add2, 'door', false, 66);
       if (q.kind === 'main') {
         if (stageIs('walkIn')) return [];
         if (stageIs('meet', 'report')) add('mio', 837, 956, '澪と話す', 'npc', true, 82, 0);
@@ -539,9 +502,9 @@ const MioField = (() => {
           stageIs('bath', 'tap', 'downhill'),
         );
         add('hill', hillGate.x, hillGate.y, hillGate.name, 'stairs', stageIs('climb'), hillGate.r, null, hillGate.stairs);
-        add('vend', 1150, 524, '牛乳を買う', 'sign');
+        add('vend', 1150, 524, words.objects.add3, 'sign');
         add('pipe', 497, 603, '案内板', 'sign', false, 60);
-      } else add('stage', 277, 342, '集会室に入る', 'door', true, 90);
+      } else add('stage', 277, 342, words.objects.add4, 'door', true, 90);
     }
     if (q.map === 'bandai') {
       for (const door of Bathhouse.doors) {
@@ -550,24 +513,24 @@ const MioField = (() => {
       add('exit', 480, 500, '外へ出る', 'exit', s === 'report', 63);
     }
     if (q.map === 'bath' || q.map === 'women') {
-      add('exit', 624, 596, '番台へ戻る', 'exit', stageIs('scream', 'report'), 38);
-      if (q.map === 'women') add('slime', 959, 313, '澪を助ける', 'slime', s === 'slime', 125);
+      add('exit', 624, 596, words.objects.add5, 'exit', stageIs('scream', 'report'), 38);
+      if (q.map === 'women') add('slime', 959, 313, words.objects.add6, 'slime', s === 'slime', 125);
     }
     if (q.map === 'bath' || q.map === 'hut') {
       const hot = q.map === 'hut';
       if (hot) add('exit', 615, 584, '外へ出る', 'exit', s === 'downhill', 63);
-      add('tap', ...Bathhouse.tap(q.map), hot ? '湯に浸かる' : '湯口を調べる',
+      add('tap', ...Bathhouse.tap(q.map), hot ? words.objects.add7 : words.objects.add8,
         'spout', hot ? s === 'soak' : s === 'tap', hot ? 112 : 134);
       if (hot && s!=='explore') add('heal', 926, 347, '澪と話す', 'npc', s === 'give', 83, 0);
-      else if (!hot) add('bucket', 955, 412, '桶を調べる', 'bucket', false, 64);
-      if (!q.taken.includes('kit')) add('kit', hot ? 220 : 258, 350, '救急箱を開ける', 'chest');
+      else if (!hot) add('bucket', 955, 412, words.objects.add9, 'bucket', false, 64);
+      if (!q.taken.includes('kit')) add('kit', hot ? 220 : 258, 350, words.objects.add10, 'chest');
     }
     if (Mountain.has(q.map)) return Mountain.objects(q);
     if (q.map === 'spring') {
       const first = stageIs('pool', 'lure');
-      if (stageIs('pool', 'lure', 'downhill','explore')) add('south', 611, 817, '山道へ戻る', 'exit', stageIs('downhill'), 72, null,
+      if (stageIs('pool', 'lure', 'downhill','explore')) add('south', 611, 817, words.objects.add11, 'exit', stageIs('downhill'), 72, null,
         {width:138, height:136, bottom:916});
-      if (stageIs('downhill')) add('cut', 1165, 809, '近道で下山', 'stairs', true, 72, null,
+      if (stageIs('downhill')) add('cut', 1165, 809, words.objects.add12, 'stairs', true, 72, null,
         {width:120, height:116, bottom:902});
       add('hut', 221, 214, '源泉小屋', 'door', stageIs('cabin', 'soak', 'give'), 80);
       if (first || stageIs('rush', 'dry'))
@@ -575,14 +538,14 @@ const MioField = (() => {
           'giant',
           first ? 570 : stageIs('dry') ? SpringStage.dryGiant.x : 785,
           first ? 475 : stageIs('dry') ? SpringStage.dryGiant.y : 565,
-          s === 'pool' ? '巨人に話しかける' : '巨人を止める',
+          s === 'pool' ? words.objects.add13 : words.objects.add14,
           'giant',
           stageIs('pool', 'dry'),
           first ? 228 : 124,
         );
       if (first) {
-        add('disk', SpringStage.wreck.x*2, SpringStage.wreck.y*2, '輸送船を押す', 'disk', stageIs('lure'), 124);
-        add('west', 194, 420, '対岸から呼ぶ', 'flag', stageIs('lure'), 87);
+        add('disk', SpringStage.wreck.x*2, SpringStage.wreck.y*2, words.objects.add15, 'disk', stageIs('lure'), 124);
+        add('west', 194, 420, words.objects.add16, 'flag', stageIs('lure'), 87);
         const beside = q.sawSpring && (s === 'pool' || q.after === 'fight');
         add('chain', beside ? 608 : 906, beside ? 660 : 239, '澪と話す', 'npc', false, 78, 0);
       }
@@ -593,32 +556,32 @@ const MioField = (() => {
     }
     if (q.map === 'stage') {
       if (stageIs('find')) {
-        add('double', 586, 350, '客席の澪を追う', 'npc', true, 71, 0);
-        add('wing', 1100, 265, '袖から回り込む', 'flag', true, 80);
-        add('exit', 610, 790, '広場に戻る', 'exit', false, 52);
+        add('double', 586, 350, words.objects.add17, 'npc', true, 71, 0);
+        add('wing', 1100, 265, words.objects.add18, 'flag', true, 80);
+        add('exit', 610, 790, words.objects.add19, 'exit', false, 52);
       }
       if (stageIs('foyer', 'seat')) add('hall', 1152, 540, '廊下へ', 'door', stageIs('foyer'));
-      if (stageIs('seat')) add('photo', 595, 350, '写真を撮る', 'camera', true, 82);
+      if (stageIs('seat')) add('photo', 595, 350, words.objects.add20, 'camera', true, 82);
     }
     if (q.map === 'hall') {
       if (stageIs('seat')) add('exit', 122, 514, '客席へ', 'exit', true);
       else {
         add('suzu', 299, 336, '鈴に話す', 'npc', stageIs('rope'), 76, 'girl');
         add('mom', stageIs('rope','split')?784:430, stageIs('rope','split')?496:279, '澪に話す', 'npc', false, 72, 0);
-        if (stageIs('kid')) add('shield', 486, 507, '鈴をかばう', 'target', true, 64);
+        if (stageIs('kid')) add('shield', 486, 507, words.objects.add21, 'target', true, 64);
         if (!stageIs('duel')) {
           add(
             'father',
             882,
             480,
-            stageIs('shoes') ? '上履きを調べる' : '声をかける',
+            stageIs('shoes') ? words.objects.add22 : words.objects.add23,
             'npc',
             stageIs('shoes', 'talk'),
             88,
             'dad',
           );
           if (stageIs('talk', 'split'))
-            add('back', 997, 477, stageIs('talk') ? '背中を押さえる' : '紐を引く', 'target', true, 65);
+            add('back', 997, 477, stageIs('talk') ? words.objects.add24 : '紐を引く', 'target', true, 65);
         } else add('alien', 957, 470, '敵と戦う', 'alien', true, 98);
       }
     }
@@ -641,54 +604,54 @@ const MioField = (() => {
       globalThis.FieldSound?.action('chest');
       q.taken.push(id);
       S.drinks++;
-      return say('持ち物', '回復用の牛乳を１本手に入れた。');
+      return say(words.use.say, words.use.say2);
     }
     switch (id) {
       case 'office':
         return go('office', Office.inside.x, Office.inside.y);
       case 'phone':
         Landline.ring(false);
-        return speak(MioLines.phone(), 'meet');
+        return queue('phone');
       case 'mio':
-        if (s === 'meet') return speak(MioLines.meet(), 'walkIn');
-        return speak(MioLines.report(), 'climb');
+        if (s === 'meet') return queue('meet');
+        return queue('report');
       case 'bath':
-        if (s === 'meet') return say('＠', '先に大家さんに話を聞こう。');
+        if (s === 'meet') return say('＠', words.bath.say);
         if (s === 'downhill')
-          return speak(MioLines.returnHome(), 'plaza');
-        if (!stageIs('bath', 'tap', 'report')) return say('ひなた湯', '臨時休業中。');
+          return queue('returnHome');
+        if (!stageIs('bath', 'tap', 'report')) return say(words.bath.say2, words.bath.say3);
         if (s === 'bath') q.step = 'tap';
         return go('bandai', 480, 420);
       case 'plaza':
-        return speak(MioLines.plaza(), 'finish');
+        return queue('plaza');
       case 'vend':
-        if (S.coins < 50) return say('自動販売機', '牛乳は１本50円。お金が足りない。');
+        if (S.coins < 50) return say(words.vend.say, words.vend.say2);
         return menu('milk');
       case 'pipe':
-        return say('団地の案内板', '北は噴水広場。裏山へは、ひなた湯の東側の路地を通ってください。');
+        return say(words.pipe.say, words.pipe.say2);
       case 'tap':
         if (q.map === 'hut') {
           globalThis.FieldSound?.action('soak');
           q.hp = q.max;
           return stageIs('soak')
-            ? speak(MioLines.soak(), 'give')
-            : say('源泉', '湯に浸かった。体力が全快した。');
+            ? queue('soak')
+            : say(words.tap.say, words.tap.say2);
         }
-        if (s === 'tap') return speak(MioLines.tap(), 'scream');
-        return say('湯口', '湯は止まったままだ。');
+        if (s === 'tap') return queue('tap');
+        return say(words.tap.say3, words.tap.say4);
       case 'blue':
         return go('bath', ...Bathhouse.arrival('bath'));
       case 'red':
-        if (s !== 'scream') return say('＠', '女湯は澪さんが見てくれてる。僕は男湯だ。');
+        if (s !== 'scream') return say('＠', words.red.say);
         q.step = 'slime';
         return go('women', ...Bathhouse.arrival('women'));
       case 'slime':
-        return speak(MioLines.slime(), 'slimeFight');
+        return queue('slime');
       case 'bucket':
-        return say('桶', '湯船の横に、木の桶が置いてある。');
+        return say(words.bucket.say, words.bucket.say2);
       case 'exit':
         if (q.map === 'office') {
-          if (s === 'ring') return say('＠', '電話に出てからにしよう。');
+          if (s === 'ring') return say('＠', words.exit.say);
           return go('town', Office.street.x, Office.street.y, 0);
         }
         if (q.map === 'bath' || q.map === 'women') {
@@ -697,17 +660,17 @@ const MioField = (() => {
           return go('bandai', door.x, door.y + 82, 0);
         }
         if (q.map === 'bandai') {
-          if (s === 'scream') return say('＠', '澪さんの声、女湯からだ！');
+          if (s === 'scream') return say('＠', words.exit.say2);
           return go('town', 743, 966, 0);
         }
         if (q.map === 'hut') return go('spring', 231, 259, 0);
         if (q.map === 'hall') return go('stage', 1100, 526, 3);
         return go('town', 270, 379, 0);
       case 'hill':
-        if (s !== 'climb') return say('裏山への道', 'ひなた湯の様子を確かめてからにしよう。');
+        if (s !== 'climb') return say(words.hill.say, words.hill.say2);
         q.ally = true;
         go('woods',...Mountain.arrival('woods'));
-        return notify('澪が同行中。Ｍで登山地図を開けます。');
+        return notify(words.hill.notify);
       case 'south':
         if (q.map === 'spring') {
           if (s === 'pool' || s === 'lure') {
@@ -732,68 +695,68 @@ const MioField = (() => {
       case 'chain':
         return s === 'pool'
           ? reveal()
-          : speak(MioLines.plug());
+          : queue('plug');
       case 'west':
       case 'disk':
         if (s === 'pool') return reveal();
         return battle('giant');
       case 'mio2':
-        return say('澪', s === 'cabin' ? 'あの小屋に湯船があります。急ぎましょう。' : '＠君、危ない！');
+        return say('澪', s === 'cabin' ? words.mio2.say : words.mio2.say2);
       case 'cover':
         q.coverFrom={x:q.x,y:q.y};
         Object.assign(q,{x:869,y:659,dir:1});
         field.cameras.main.shake(230, 0.012);
-        return speak(MioLines.wound(), 'saveLife');
+        return queue('wound');
       case 'hut':
         if (!stageIs('cabin', 'soak', 'give', 'downhill','explore'))
-          return say('源泉小屋', '扉には鍵が掛かっている。澪が鍵を持っている。');
+          return say(words.hut.say, words.hut.say2);
         if (s === 'cabin') q.step = 'soak';
         return go('hut', ...Bathhouse.arrival('hut'));
       case 'heal':
         if (s !== 'give')
-          return say('澪', s === 'downhill' ? 'そろそろ戻りましょう。' : 'あなたもお湯に浸かって。早く。');
-        return speak(MioLines.heal(), 'join');
+          return say('澪', s === 'downhill' ? words.heal.say : words.heal.say2);
+        return queue('heal');
       case 'cut':
         return go('town', 1046, 614, 0);
       case 'stage':
         q.step = 'find';
         go('stage', 605, 712);
-        return speak(MioLines.stage());
+        return queue('stage');
       case 'double':
       case 'wing':
         q.found = id;
-        return speak(MioLines.discover(id), 'transform');
+        return queue('discover.'+id);
       case 'hall':
         go('hall', 188, 503, 1);
         if (s === 'foyer') {
           q.step = 'kid';
-          return speak(MioLines.hall());
+          return queue('hall');
         }
         return;
       case 'shield':
-        return speak(MioLines.shield(), 'shoes');
+        return queue('shield');
       case 'father':
-        if (s === 'kid') return say('＠', '先に鈴ちゃんを守らないと。');
+        if (s === 'kid') return say('＠', words.father.say);
         if (s === 'shoes')
-          return speak(MioLines.shoes(), 'talk');
+          return queue('shoes');
         if (s === 'talk'){
           q.held=false;
-          return speak(MioLines.callBoy(), 'rope');
+          return queue('callBoy');
         }
-        return say('＠', '中の子に当たる。殴れない。');
+        return say('＠', words.father.say2);
       case 'back':
         if (s === 'talk'){
           q.held=true;
-          return speak(MioLines.holdBack(), 'rope');
+          return queue('holdBack');
         }
         q.step = 'duel';
-        return speak(MioLines.split(), 'rescue');
+        return queue('split');
       case 'suzu':
         return s === 'rope'
-          ? speak(MioLines.rope(), 'split')
-          : say('鈴', 'お父さんはお母さんの手に乗ってるよ。');
+          ? queue('rope')
+          : say(words.suzu.say, words.suzu.say2);
       case 'mom':
-        return say('澪', '鈴は私が見てます。＠君、お願いします。');
+        return say('澪', words.mom.say);
       case 'alien':
         return battle('invader');
       case 'photo':
@@ -803,7 +766,7 @@ const MioField = (() => {
   function reveal() {
     // Start both actors on the south bank, including approaches from the far bank.
     Object.assign(Q(),{step:'lure',x:536,y:660,dir:2});
-    speak(MioLines.giant(), 'fight');
+    queue('giant');
   }
   function rush(d) {
     const q = Q();
@@ -816,14 +779,14 @@ const MioField = (() => {
       q.rush = 0;
       q.aim = dot(q.x, q.y);
       if (!q.hp) return down();
-      notify('直撃！ HP −12　赤い円の外へ走ろう。');
+      notify(words.rush.notify);
       return;
     }
     q.step = 'dry';
     q.dry = true;
     q.aim = null;
     clearWalk();
-    speak(MioLines.dried());
+    queue('dried');
   }
 
   let cursor = 0,
@@ -835,7 +798,7 @@ const MioField = (() => {
     pop = null;
     cursor = 0;
     layout = '';
-    const target = objects().find((n) => n.id === (id === 'invader' ? 'alien' : id));
+    const target = objects().find((n) => n.id === (script.combats[id]?.target||id));
     Battle.story(id, target, prev);
   }
   function combatBase() {
@@ -853,7 +816,7 @@ const MioField = (() => {
     if (outcome === 'fled') {
       q.ignore = d.id;
       save();
-      notify(d.name+'から離れた。');
+      notify(d.name+words.combatEnd.notify);
     } else {
       Growth.award(Growth.plan(d.units.map(u=>u.id), Growth.reward(d)));
       finishBattle(q, d);
@@ -892,48 +855,42 @@ const MioField = (() => {
       q.step = 'duel';
       go('hall', 400, 515, 1);
     } else go(q.map,...Mountain.arrival(q.map));
-    notify('体力が回復した。もう一度挑もう。');
+    notify(words.respawn.notify);
   }
   function finishBattle(q, d) {
     field.cameras.main.flash(160, 247, 202, 112);
-    if (d.id === 'slime') {
-      q.step = 'rescued';
-      return speak(MioLines.rescued(),'outside');
-    }
-    if (d.id === 'giant') {
-      q.step = 'cover';
-      Object.assign(q,{x:635,y:665,dir:1});
-      q.ally = false;
-      return speak(MioLines.fall());
-    }
-    if (d.id === 'invader') {
-      q.step = 'seat';
-      return speak(MioLines.rescuedBoy());
+    const result=script.combats[d.id];
+    if(result?.next){
+      const source=GameStory.lines.get(result.next).q;
+      q.step=source.step;
+      if(result.place)Object.assign(q,{x:source.x,y:source.y,dir:source.dir});
+      if(result.ally!=null)q.ally=result.ally;
+      return queue(result.next);
     }
     if(d.ridge)return Mountain.win(q,d,notify,say);
     q.beaten.push(d.id);
     S.coins += 30;
     q.ignore = null;
-    return notify('警備機を倒した！　＋30円');
+    return notify(words.finishBattle.notify);
   }
   function commands() {
     const q = Q();
-    if (q.menu === 'defeat') return [['retry', 'もう一度挑む']];
-    if (q.menu === 'cable') return [['descend','団地まで下りる'],['woods','森の駅まで下りる'],['close','やめる']];
+    if (q.menu === 'defeat') return [['retry', words.commands.text]];
+    if (q.menu === 'cable') return [['descend',words.commands.text2],['woods',words.commands.text3],['close','やめる']];
     if (q.menu === 'camp') return [['rest','休憩'],['morning','朝まで'],['day','昼まで'],['night','夜まで'],['close','戻る']];
     if (q.menu === 'milk')
       return [
-        ['buy', '牛乳を１本買う　50円'],
+        ['buy', words.commands.text4],
         ['close', 'やめる'],
       ];
-    if (q.menu === 'map') return [['close', '地図を閉じる']];
+    if (q.menu === 'map') return [['close', words.commands.text5]];
     if (q.menu === 'bag') {
       const {gain,reason} = Milk.field();
       const a = [
-        ['drink', '牛乳を飲む　'+(gain ? 'HP＋'+gain : reason), !gain],
+        ['drink', words.commands.a+(gain ? 'HP＋'+gain : reason), !gain],
         ['close', '戻る'],
       ];
-      if (Mio.replaying()) a.push(['leave', '回想を終える']);
+      if (Mio.replaying()) a.push(['leave', words.commands.text6]);
       return a;
     }
     return [];
@@ -958,19 +915,19 @@ const MioField = (() => {
           q.beaten=[];
           q.ignore=null;
         }
-        notify('体力と気合が全快した。'+(S.time>=Mio.nextInterrupt()?'　団地へ戻ろう。':''));
+        notify(words.select.notify+(S.time>=Mio.nextInterrupt()?words.select.notify2:''));
       }
       if (action === 'leave') return leave('return');
       if (action === 'retry') respawn();
       if (action === 'drink') {
         const gain = Milk.drink();
-        if (gain) notify('牛乳を飲んだ。HP＋'+gain+'　残り'+S.drinks+'本');
+        if (gain) notify(words.select.notify3+gain+words.select.notify4+S.drinks+words.select.notify5);
       }
       if (action === 'buy' && S.coins >= 50) {
         S.coins -= 50;
         globalThis.FieldSound?.action('buy');
         S.drinks++;
-        notify('牛乳を１本買った');
+        notify(words.select.notify6);
       }
     }
     save();
@@ -1016,7 +973,7 @@ const MioField = (() => {
     else {
       const n = nearby();
       if (n) use(n);
-      else notify('話す・調べるには相手のそばへ。地図は M。', 1900);
+      else notify(words.interact.notify, 1900);
     }
     if (active()) {
       save();
@@ -1120,7 +1077,7 @@ const MioField = (() => {
     path = routeTo(o || dest, o ? o.r - 10 : 6);
     if (!path.length) {
       aim = null;
-      notify('その位置には歩いて行けない。', 1250);
+      notify(words.click.notify, 1250);
     }
   }
   function key(k, down, repeat = false) {
@@ -1229,7 +1186,7 @@ const MioField = (() => {
       if (n && canUse(q, n)) {
         use(n);
         save();
-      } else notify('別の方向から近づこう。');
+      } else notify(words.move.notify);
     }
   }
 
@@ -1262,11 +1219,11 @@ const MioField = (() => {
     el('quest').classList.toggle('spring-shot', !!pan || q.after === 'springIntro' || SpringStage.active(q) || !!MioScenes.scene(q));
     el('quest').classList.toggle('panning', !!pan);
     elQ('drill').hidden = !stageIs('ring', 'meet') || (!!line && q.after !== 'ring') || open;
-    elQ('region').textContent = stageIs('ring') ? '勤務初日　２号棟１階・管理室' : here()[2];
+    elQ('region').textContent = stageIs('ring') ? words.sync.text : here()[2];
     for (const id of ['act','bag','map']) elQ(id).disabled = stageIs('walkIn');
     elQ('quest').textContent = task();
     elQ('hp').innerHTML = 'Lv.' + level() + '　HP ' + q.hp + '/' + q.max + meter(q.hp, q.max, q.hp < 12);
-    elQ('act').textContent = n ? 'A　' + n.label : 'A　調べる';
+    elQ('act').textContent = n ? 'A　' + n.label : words.sync.text2;
     elQ('act').classList.toggle('gold', !!n);
     elQ('notice').hidden = !status || !!line || open;
     elQ('notice').textContent = status;
@@ -1294,16 +1251,16 @@ const MioField = (() => {
     } else if(q.menu==='camp') info='<b>キャンプ場</b><p>休憩すると体力と気合が全快します。時間を進めると敵も戻ります。</p>'+dayLabel(S.time)+'　'+fmt(S.time);
     else if(q.menu==='cable') info='<b>山頂駅</b><p>赤いゴンドラが停まっている。</p>';
     else if (q.menu === 'bag')
-      info = `<b>用務員　HP ${q.hp} / ${q.max}　　${S.coins}円</b><p>牛乳 × ${S.drinks}　　${q.gloves ? '作業用の革手袋　攻撃＋４' : ''}</p><p>${task()}</p><p>矢印で歩く　Shift で走る　A 決定　S 戻る　Space ステータス<br>地面を押すと移動。相手を押すとそばまで歩いて調べます。</p><p>${storageOK ? '進行は自動保存されます。' : 'この環境では保存できません。'}</p>`;
+      info = `<b>用務員　HP ${q.hp} / ${q.max}　　${S.coins}円</b><p>牛乳 × ${S.drinks}　　${q.gloves ? words.sync.text3 : ''}</p><p>${task()}</p><p>矢印で歩く　Shift で走る　A 決定　S 戻る　Space ステータス<br>地面を押すと移動。相手を押すとそばまで歩いて調べます。</p><p>${storageOK ? words.sync.text4 : words.sync.text5}</p>`;
     else if (q.menu === 'defeat')
       info =
         '<b>力尽きた……</b><p>' +
         (q.map === 'spring'
-          ? '湯に浸かっている間は傷が治る。澪と力を合わせて栓を抜こう。'
-          : q.map === 'women' ? '女湯の入口からやり直します。スライムが膨らんだら防御を。'
+          ? words.sync.text6
+          : q.map === 'women' ? words.sync.text7
           : q.map === 'hall'
-            ? '子供たちは無事だ。敵の大技に合わせて防御しよう。'
-            : '手に入れた物はそのまま。山道の入口から再開できます。') +
+            ? words.sync.text8
+            : words.sync.text9) +
         '</p>';
     else info = '<b>牛乳　１本 50円</b><p>HPを最大30回復。持ち物から飲めます。　所持金 ' + S.coins + '円</p>';
     elQ('card').innerHTML =

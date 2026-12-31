@@ -247,7 +247,7 @@ function visitOptions(id) {
           save();
           dialog(
             r.name,
-            '「もう一人分くらいあるわよ。よかったら座って」<br>' +
+            GameStory.settings.messages.room.meal+'<br>' +
               r.first +
               'と' +
               meal +

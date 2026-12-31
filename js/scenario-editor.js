@@ -336,14 +336,14 @@ const ScenarioEditor=(()=>{
         for(const file of files){
           if(file.size>8000000)throw Error('台本は1ファイル8 MBまでです。');
           const text=(await file.text()).replace(/\r\n?/g,'\n');
-          const chunks=text.split(/^\/\/ @scene[ \t]+(.+)$/gm);
+          const {pages}=ScenarioBook.split(text);
           const add=(title,input)=>{
             if(!input.trim())throw Error('台本が空です。');
             entries.push({title,stage:'file'+(imports.length+entries.length),input:input.trim(),
               fallback:scene.fallback||Scenario.definition(scene)});
           };
-          if(chunks.length===1)add(file.name,text);
-          else for(let i=1;i<chunks.length;i+=2)add(chunks[i],chunks[i+1]);
+          if(!pages.length)add(file.name,text);
+          else for(const page of pages)add(page.name,page.text);
         }
         remember();imports.push(...entries);group(-1);await load(entries[0]);
         if(!failed)say(entries.length+' 場面を読み込みました',true);

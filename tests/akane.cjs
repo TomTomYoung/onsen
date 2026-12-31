@@ -13,7 +13,7 @@ const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'../in
   p.setDefaultTimeout(12000);
   try{
     await p.addInitScript(require('./regular-battle.cjs'));
-    await p.goto(url);
+    await require('./open-game.cjs')(p,url);
     const saved=()=>p.evaluate(()=>localStorage.getItem(saveKey));
     await p.waitForSelector('.ak-entry');
     const original=await saved();

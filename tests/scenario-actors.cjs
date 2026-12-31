@@ -13,7 +13,7 @@ const path=require('node:path'),fs=require('node:fs');
     page.on('pageerror',e=>errors.push(e.message));
     // file:// images taint the canvas in Chrome. Give the local board and
     // its sheets a single origin when testing without a portable HTML file.
-    if(process.argv[2])await page.goto(pathToFileURL(path.resolve(process.argv[2])).href);
+    if(process.argv[2])await require('./open-game.cjs')(page,pathToFileURL(path.resolve(process.argv[2])).href);
     else{
       const root=path.resolve(__dirname,'..'),origin='http://localhost:8173';
       await page.route('**/*',route=>{
@@ -21,7 +21,7 @@ const path=require('node:path'),fs=require('node:fs');
         if(u.origin!==origin||!file.startsWith(root+path.sep)||!fs.existsSync(file))return route.abort();
         return route.fulfill({path:file});
       });
-      await page.goto(origin+'/scenario.html');
+      await require('./open-game.cjs')(page,origin+'/scenario.html');
     }
     const result=await page.evaluate(async()=>{
       const reels=await ScenarioBoard.ready,saved=JSON.stringify(localStorage);

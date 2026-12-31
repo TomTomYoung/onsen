@@ -55,7 +55,7 @@ async function run(browser, alt) {
     assert.equal(await p.evaluate(() => JSON.stringify(S.mio)), a);
   }
   try {
-    await p.goto(game);
+    await require('./open-game.cjs')(p,game);
     const read = () => p.evaluate(() => S.mio.run);
     async function check(fn, arg) {
       await p.waitForFunction(fn, arg, { timeout: 9000 });
