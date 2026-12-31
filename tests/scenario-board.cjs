@@ -57,7 +57,7 @@ const url='http://localhost:8173/';
     await require('./open-game.cjs')(board,url+'scenario.html');
     await board.evaluate(()=>ScenarioBoard.ready.then(()=>true));
     if(await board.evaluate(()=>!!window.ON_INSPECT)){
-      await board.click('#si-close');
+      await board.click('#se-close');
       await board.waitForSelector('#scenarioApi',{state:'detached'});
     }
     for(const ch of [0,1]){
