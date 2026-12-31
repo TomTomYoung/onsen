@@ -62,6 +62,7 @@ const url=pathToFileURL(require.resolve('../index.html')).href;
         if(ok&&c.canvas.closest('#combat')){
           if(row===31){
             if(battle)throw Error('Mugi took a combat stance');
+            if(left)throw Error('Mugi turned away from the battle');
             frames.add(IdleSprites.frame(pose,battle));
           }
           if(row===80&&!battle)throw Error('Enemy without a stance');

@@ -38,6 +38,11 @@ assert.throws(()=>test(s=>s.pause('begin',200)),/duplicate cue/);
 assert.throws(()=>test(s=>s.stage('merge',400,{},{group:{kid:'hero'}})),/individual position/);
 assert.throws(()=>test(s=>s.walk('grow','hero',{to:[390,300,125]})),/actor height changed/);
 assert.throws(()=>test(s=>s.run('grow','hero',{to:[390,300,125]})),/actor height changed/);
+const hitTogether=alongside=>test(s=>s.act('hit','hero','recoil',[375,300],360,{alongside}));
+assert.throws(()=>hitTogether({hero:[355,300]}),/invalid recoil partner/);
+assert.throws(()=>hitTogether({mom:[520,300]}),/offstage actor/);
+assert.throws(()=>hitTogether({kid:[600,300]}),/combat action out of range/);
+assert.throws(()=>hitTogether({kid:[520,300,110]}),/actor height changed/);
 assert.throws(()=>test(s=>s.pose('shrink','hero','look',300,{height:90})),/actor height changed/);
 assert.throws(()=>test(s=>s.cut('next','west','広場',{hero:[200,290,150]})),/actor height changed/);
 assert.throws(()=>test(s=>{s.exit('leave','hero',300);s.enter('return','hero',[90,250,80],400)}),/actor height changed/);
@@ -198,6 +203,36 @@ for(const reduced of [false,true]){
   });
   assert.equal(first.scream.step.who,'');
   assert.equal(first.letGo.step.who,'女の子');
+  const cues=Object.keys(first);
+  for(const key of cues.slice(cues.indexOf('takeCover'),cues.indexOf('safe')+1)){
+    const {frame,step}=first[key];
+    assert.equal(motion.facing(frame.cast.mugi),'right',key);
+    assert.equal(frame.cast.mugi.k,'child',key);
+    assert.ok(!step.fighters?.includes('mugi'),key);
+  }
+  const pair=['grunt','other'];
+  for(const id of pair){
+    const hit=first.recoil.frame.cast[id];
+    assert.equal(hit.k,'recoil');
+    for(const beat of [first.retreat,first.threat]){
+      const standing=beat.frame.cast[id];
+      assert.equal(standing.k,'grunt');
+      assert.equal(motion.facing(standing),'left');
+      assert.deepEqual([standing.x,standing.y],[hit.x,hit.y]);
+    }
+  }
+  if(!reduced){
+    const {tracks,beats}=first.recoil.step.motion;
+    assert.equal(beats.length,1);
+    assert.deepEqual(Array.from(beats[0].keys),pair);
+    for(const id of pair){
+      const track=tracks[id];
+      assert.equal(track.beat,beats[0]);
+      assert.equal(track.action.op,'recoil');
+      assert.ok(track.b.x>track.a.x);
+      for(const p of [.01,.5,.99,1])assert.equal(motion.sample(track,p).unit.k,'recoil');
+    }
+  }
   assert.equal(first.mom.step.who,'麦');
   assert.equal(first.introduce.step.who,'女の人');
   assert.equal(first.prompt.step.who,'茜');

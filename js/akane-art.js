@@ -323,7 +323,8 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
         const gesture=step.gesture?.id===id?step.gesture:null;
         const clip=gesture&&(!live||(p<1&&gesture.kind!=='idle'))?
           gesture:line?.id===id&&p<1?line.clip:null;
-        const acting=clip||a||at.stride||walking||((!live||p<1)&&step.action?.id===id)||
+        const inAction=step.action?.id===id||step.actions?.some(action=>action.id===id);
+        const acting=clip||a||at.stride||walking||((!live||p<1)&&inAction)||
           (strike&&id===step.action.target);
         const idle=acting||reduced.matches||['down','fallen','bike','van','crest'].includes(k)?
           null:ScenarioMotion.idleAt(id,idleMs);
@@ -363,7 +364,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
           g.restore();return;
         }
         if(!a&&!at.stride&&!clip&&!at.unit.stance&&
-          row<142&&(step.action?.id===id||idle||!directory[k])&&IdleSprites.draw(g,assets,row,idle||{phase:0,fightPhase:0},
+          row<142&&(inAction||idle||!directory[k])&&IdleSprites.draw(g,assets,row,idle||{phase:0,fightPhase:0},
           x,y,Math.abs(h),ScenarioMotion.facing(at.unit)==='left',battle,at.unit.dir==='up')){
           g.restore();return;
         }

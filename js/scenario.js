@@ -192,14 +192,23 @@ const Scenario = (()=>{
         if(!cast[id]||known(id))fail('expected visible prop '+id);
         stageChange('slide',ms,{[id]:to},opts);
       },
-      act(key,id,kind,pos,ms,opts){
+      act(key,id,kind,pos,ms,{alongside,...opts}={}){
         start(key);
-        actor(id);
-        const from=cast[id];
-        if(!from||!['brace','lunge','recoil'].includes(kind))fail('invalid combat action '+id);
-        if(Math.hypot(pos[0]-from[0],pos[1]-from[1])>Math.abs(from[2])*.66)
-          fail('combat action out of range '+id);
-        stageChange('act',ms,{[id]:pos},opts).action={id,op:kind};
+        if(!['brace','lunge','recoil'].includes(kind))fail('invalid combat action '+id);
+        if(alongside!==undefined&&(kind!=='recoil'||!alongside||typeof alongside!=='object'||
+          Array.isArray(alongside)||Object.hasOwn(alongside,id)))fail('invalid recoil partner');
+        const positions={[id]:pos,...alongside},actions=[];
+        for(const [who,to] of Object.entries(positions)){
+          present(who);
+          const from=cast[who];
+          if(opts.remove?.includes(who)||from[7]||!Array.isArray(to))fail('invalid combat action '+who);
+          if(Math.hypot(to[0]-from[0],to[1]-from[1])>Math.abs(from[2])*.66)
+            fail('combat action out of range '+who);
+          actions.push({id:who,op:kind});
+        }
+        const step=stageChange('act',ms,positions,opts);
+        step.action=actions[0];
+        if(actions.length>1)step.actions=actions;
       },
       face(key,id,direction,ms=180){
         start(key);actor(id);

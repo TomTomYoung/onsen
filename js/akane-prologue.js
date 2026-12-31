@@ -49,15 +49,19 @@ return [
       hero:[306,329,adult,'hero'],grunt:[440,331,adult,'grunt'],other:[795,319,adult,'grunt']
     },{remove:['man','second'],sound:'metal',fx:['flash',613,254]});
     s.shot('戦闘員の正体');
-    s.run('takeCover','mugi',{to:'behindHero',bend:87});
+    s.run('takeCover','mugi',{to:'behindHero',bend:87,face:'right'});
     s.walk('regroup','grunt',{to:[610,361],face:'left',ms:740});
     s.act('guard','hero','brace',[345,379,adult,'pro'],370);
     s.act('rush','other','lunge',[790,322,adult,'rush'],300);
     s.battle('rescue',{id:'2.rescue',foes:[['grunt','戦闘員Ａ','grunt'],['grunt','戦闘員Ｂ','other']]});
     s.shot('戦闘員二人との戦闘');
-    s.stage('lowerWrench',300,{hero:[345,379,adult,'hero'],other:[790,322,adult,'grunt']},{music:'town'});
-    s.act('recoil','grunt','recoil',[678,368,adult,'recoil'],360);
-    s.act('retreat','other','recoil',[843,322,adult],290);
+    s.stage('lowerWrench',300,{hero:[345,379,adult,'hero'],other:[790,322,-adult,'grunt',0,'left']},{music:'town'});
+    s.act('recoil','grunt','recoil',[678,368,adult,'recoil',0,'left'],360,{
+      alongside:{other:[843,322,adult,'recoil',0,'left']}
+    });
+    s.stage('retreat',290,{
+      grunt:[678,368,-adult,'grunt',0,'left'],other:[843,322,-adult,'grunt',0,'left']
+    });
     s.say('threat','other','くっ、覚えてやがれ！');
     s.shot('捨て台詞');
     s.run('flee','other',{to:[914,320]});
