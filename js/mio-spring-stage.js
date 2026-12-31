@@ -125,7 +125,7 @@ const SpringStage = (() => {
   }
   function actors(q,ms){
     const key=cue(q), move=(start,time)=>progress(ms,start,time);
-    const walk=u=>u<=0||u>=1?0:Math.floor(ms/87)%4;
+    const walk=u=>u<=0||u>=1?0:(Math.floor(ms/87)%4||4);
     const hero={x:268,y:330,dir:2},mio={x:304,y:330,dir:2};
     if(q.after==='fight'){
       if(key==='phone'){mio.dir=1;hero.dir=1;}

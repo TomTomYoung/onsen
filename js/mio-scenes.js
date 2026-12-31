@@ -52,7 +52,7 @@ const MioScenes=(()=>{
     const k=scene(q),left=q.talk.length,ms=still.matches?0:age;
     const move=(a,d)=>beat(age,a,d);
     const {rect,oval,line,person,silver,giant,local,text,shoe}=paint;
-    const walk=u=>u>0&&u<1?Math.floor(ms/95)%4:0;
+    const walk=u=>u>0&&u<1?(Math.floor(ms/95)%4||4):0;
     const [speaker,,cue]=q.talk[0];
     const voice=(x,y)=>{
       if(speaker!=='史郎'&&speaker!=='史郎と巨人')return;
@@ -259,7 +259,8 @@ const MioScenes=(()=>{
       const wind=left===2?move(100,630):1;
       const x=451+39*split;
       if(wind>0){
-        if(split>0)BattleArt.draw(c,'invader',x,231,74*split);
+        if(split>0&&!IdleSprites.draw(c,art,132,ScenarioMotion.idleAt('invader',paint.idleMs),
+          x,231,74*split,true,true))BattleArt.draw(c,'invader',x,231,74*split);
         for(let j=0;j<Math.floor(3*wind);j++)line(x-20,207+j*6,x+21,202+j*6,3,'#ffde90');
         silver(x+41*Math.cos(wind*6.28),190+14*Math.sin(wind*6.28),.71);
       }

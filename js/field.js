@@ -326,18 +326,13 @@ function worldScene() {
       );
       const stride = art.walkCast ? (S.area === Bathhouse.menArea ? 16 : 21) : 13;
       const frame = walking ? Math.floor(stepCount / stride) % 4 : 0;
-      const breathe = (sprite,id) => {
-        const idle=walking?null:ScenarioMotion.idleAt(id,time);
-        sprite.scaleY=sprite.scaleX*(1+.013*(idle?.breath||0));
-      };
       const place = (actor, p, id, dir) => {
         const x = Math.round(p.x),
           y = Math.round(p.y);
         actor.sprite
           .setPosition(x, y)
           .setDepth(y + 1)
-          .setTexture(actorKey(this, id, dir, frame));
-        breathe(actor.sprite,id);
+          .setTexture((!walking&&idleKey(this,id+1,id,time,dir))||actorKey(this,id,dir,frame));
         actor.shadow.setPosition(x, y);
       };
       place(this.player, S, -1, look);
@@ -350,16 +345,18 @@ function worldScene() {
         member.sprite.setAlpha(dist(S,p) < 23 ? .4 : 1);
       });
       MioArt.follow(this.giant, positions[this.partners.length]);
-      if(this.giant)breathe(this.giant,-2);
+      if(this.giant)this.giant.setTexture((!walking&&idleKey(this,139,-2,time,1,132,108,97))||'giantPal-pal');
       for (const f of this.figures) {
         if (f.id != null) {
           poseResident(this, f, time);
           continue;
         }
-        const idle=ScenarioMotion.idleAt(f.key,time);
+        const identity=f.key+'@'+f.x+','+f.y;
+        const texture=idleKey(this,IdleSprites.enemyRows[f.key],identity,time,f.x<S.x?1:3,96,80,74);
+        if(texture)f.sprite.setTexture(texture);
         if(f.key==='alien'){
-          f.sprite.y=f.y-6-Math.round(6*Math.sin(ScenarioMotion.costumeTime(f.key,time)/270));
-        }else f.sprite.scaleY=f.sprite.scaleX*(1+.015*(idle?.breath||0));
+          f.sprite.y=f.y-6-Math.round(6*Math.sin(ScenarioMotion.costumeTime(identity,time)/270));
+        }
       }
       const near = nearest(),
         g = objective().to;

@@ -234,13 +234,13 @@ function poseResident(scene, n, time) {
     dir = direction(other.x - x, other.y - y);
   }
   const step = a.moving ? Math.floor(S.time * 7) % 4 : 0;
-  const tilt = a.moving ? 0 : Math.round(Math.sin(phase) * (flat ? 2 : 1));
   const working = flat && !a.moving && ['stove','sink','laundry','desk','project','table'].includes(a.k);
   if (working) {
     const hand = flats[n.id].spots.desk.prop.x < x ? 3 : 1;
     dir = a.k === 'desk' || a.k === 'project' ? hand : a.k === 'laundry' && x % 320 > 160 ? 3 : 1;
   }
-  sprite.setTexture(actorKey(scene, n.id, dir, step)).setPosition(x, y + tilt);
+  const idle=!a.moving&&!working&&idleKey(scene,n.id+1,n.id,time,dir);
+  sprite.setTexture(idle||actorKey(scene,n.id,dir,step)).setPosition(x,y);
   if (working && (dir === 1 || dir === 3)) {
     const beat = Math.round((1 + Math.sin(phase * 3)) * 2);
     const key = 'task-' + a.k + '-' + beat;
@@ -250,7 +250,7 @@ function poseResident(scene, n, time) {
       scene.layer.add(n.task);
     }
     n.task.setTexture(key).setFlipX(dir === 3).setVisible(true)
-      .setPosition(x + (dir === 3 ? -25 : 25), y - 29 + tilt).setDepth(y + 0.1);
+      .setPosition(x + (dir === 3 ? -25 : 25), y - 29).setDepth(y + 0.1);
   }
 }
 function homeEffects(g, t) {

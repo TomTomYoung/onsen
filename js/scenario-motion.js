@@ -59,7 +59,7 @@ const ScenarioMotion=(()=>{
     const names={};
     for(let i=0;i<6;i++)names['storyLead'+i]='storyLead'+i;
     for(let i=0;i<3;i++)names['storyCast'+i]='storyCast'+i;
-    return {...names,storyRun:'storyRun'};
+    return {...names,storyRun:'storyRun',...IdleSprites.sheetKeys()};
   }
   // Identity belongs to the actor, even when two actors share a costume.
   // All tracks sample the same playthrough clock. No cue or roster state.
@@ -77,7 +77,8 @@ const ScenarioMotion=(()=>{
         return ((v^(v>>>15))>>>0)/4294967296;
       };
       idleProfiles.set(key,Object.freeze({breath:2250+next()*1500,blink:3150+next()*2860,
-        shift:4130+next()*2400,chest:next(),eyes:next(),weight:next()}));
+        shift:4130+next()*2400,chest:next(),eyes:next(),weight:next(),
+        period:1640+next()*590,fightPeriod:1060+next()*480}));
     }
     return idleProfiles.get(key);
   }
@@ -95,15 +96,8 @@ const ScenarioMotion=(()=>{
     // The blink can overlap an inhale. It only takes over the drawing,
     // never the breathing or weight track.
     const index=eye<194?(eye<52||eye>=142?3:2):breath>.48?1:0;
-    return {index,breath,lean:Math.sin(2*Math.PI*(ms/a.shift+a.weight))};
-  }
-  // Applied in local coordinates about the planted sole, after the shadow.
-  // Full rest drawings carry the expression. Keep the motion small enough
-  // for a held prop or a paired drawing to stay in register.
-  function breathe(g,idle,sole=0){
-    if(!idle)return;
-    const shear=idle.lean*.006,rise=idle.breath*.009;
-    g.transform(1,0,shear,1+rise,-sole*shear,-sole*rise);
+    return {index,breath,phase:(ms/a.period+a.chest)%1,
+      fightPhase:(ms/a.fightPeriod+a.weight)%1,lean:Math.sin(2*Math.PI*(ms/a.shift+a.weight))};
   }
   const restCel=wait=>[24,25,27,26][wait];
   function sequence(kind){
@@ -359,6 +353,81 @@ const ScenarioMotion=(()=>{
     return {x:pos.x,y:pos.y,p:u,unit:b,alpha:1,dx:b.x-a.x,
       walking:!!gait,gait};
   }
-  return {emotions,emotion,supporting,supportingSlot,sheets,idleProfile,idleAt,costumeTime,breathe,gestures,poseSlot,gesture,gestureIndex,gestureFrame,restCel,
+  return {emotions,emotion,supporting,supportingSlot,sheets,idleProfile,idleAt,costumeTime,gestures,poseSlot,gesture,gestureIndex,gestureFrame,restCel,
     compile,plan,sample,stepFrame,castIndex,directions,facing,turn,stepsFor,sheetStride,strike};
+})();
+
+// Registered, image-generated whole cels. The sheet index describes a costume,
+// not a person. The clock/phase comes from the instance even for identical NPCs.
+const IdleSprites=(()=>{
+  const tile=144,feet=140,extent=134;
+  const names=Array.from({length:16},(_,i)=>'idleCast'+i);
+  const enemyRows={normal:128,control:129,king:130,boss:130,shiro:131,invader:132,
+    punk:133,tanuki:134,alien:135,drone:136,broken:137,little:138,pal:139,puddle:140,swollen:141};
+  const enemyList=['normal','control','king',null,null,'shiro','invader','punk','tanuki','alien',
+    'drone','broken','little','pal',null,null,null,'puddle','swollen'];
+  const sequence=[0,1,2,3,4,3,2,1];
+  const leadRow=slot=>[0,2,31,1][slot]??slot-1;
+  // Avoid requesting a simultaneous full-resolution decode for every atlas.
+  // The browser can then evict and reload an unused sheet on small devices.
+  function loadSheet(img,url){
+    if(!img.addEventListener){img.src=url;return img.decode()}
+    return new Promise((resolve,reject)=>{
+      img.onload=resolve;
+      img.onerror=()=>reject(Error('Sprite load failed: '+url.slice(0,100)));
+      img.src=url;
+    });
+  }
+  function sheetKeys(){
+    return Object.fromEntries(names.map(key=>[key,key]));
+  }
+  function resolve(key,festival=false){
+    if(['hero','pro','guard','look','question','westStep'].includes(key))return 0;
+    if(key==='gripGirl')return 142;
+    if(key==='cell'||key==='handset')return 146;
+    if(key==='akane')return 2;
+    if(key==='emi')return 10;
+    if(key==='child'||(festival&&key==='mugi'))return 31;
+    if(/^([bw])([0-9]|[12]\d|30)$/.test(key))return Number(key.slice(1));
+    if(/^e\d+$/.test(key))return enemyRows[enemyList[Number(key.slice(1))]];
+    if(/^q(\d|1\d|2[0-3])$/.test(key))return 104+Number(key.slice(1));
+    const extra=ScenarioMotion.supportingSlot(key,festival);
+    if(extra!==undefined)return 32+extra;
+    return enemyRows[key];
+  }
+  function frame(idle,battle=false){
+    const u=battle?idle.fightPhase:idle.phase;
+    // Ease at the two ends without an extra duplicate cel on the return.
+    const half=u<.5?0:4,t=u*2%1;
+    return sequence[half+(t<.31?0:t<.56?1:t<.77?2:3)];
+  }
+  // 142 full rows (5 idle + 5 ready), then 31 rear and 5 linked/prop
+  // sequences in half rows. Two hands in contact share a complete drawing.
+  const held={gripGirl:142,embrace:143,relieved:144,bow:145,phone:146};
+  function source(row,idle,battle=false,back=false){
+    if(!idle||!Number.isInteger(row)||row<0||row>146)return;
+    const halfRow=row>=142?31+row-142:back&&row<=30?row:null;
+    const line=halfRow==null?row:142+(halfRow>>1);
+    const fight=halfRow==null&&battle;
+    const col=frame(idle,fight)+(halfRow==null?(fight?5:0):halfRow%2*5);
+    return {key:names[Math.floor(line/10)],x:col*tile,y:(line%10)*tile,col,row};
+  }
+  function draw(g,assets,row,idle,x,y,h,left=false,battle=false,back=false,shadow=true){
+    const cell=source(row,idle,battle,back);
+    if(!cell||!assets[cell.key])return false;
+    const size=Math.abs(h)/extent;
+    g.save();
+    g.translate(Math.round(x),Math.round(y));
+    const nativeLeft=(row>=128&&row<=130)||(row>=137&&row<=139);
+    g.scale(!!left!==nativeLeft?-size:size,size);
+    if(shadow){
+      g.fillStyle='#17112659';g.beginPath();
+      g.ellipse(0,-1,battle?42:31,6,0,0,Math.PI*2);g.fill();
+    }
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.drawImage(assets[cell.key],cell.x,cell.y,tile,tile,-tile/2,-feet,tile,tile);
+    g.restore();
+    return true;
+  }
+  return {names,held,loadSheet,sheetKeys,leadRow,enemyRows,resolve,frame,source,draw};
 })();

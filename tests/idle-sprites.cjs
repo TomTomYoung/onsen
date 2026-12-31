@@ -1,0 +1,107 @@
+'use strict';
+// All reads are on one local origin so we can inspect the *decoded* WebP cells.
+const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
+const {chromium}=require('playwright');
+const root=path.resolve(__dirname,'..');
+const origin='http://localhost:8173';
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
+  try{
+    const p=await browser.newPage(),errors=[];
+    p.on('pageerror',e=>errors.push(e.message));
+    await p.route('**/*',route=>{
+      const u=new URL(route.request().url()),file=path.resolve(root,'.'+u.pathname);
+      if(u.origin!==origin||!file.startsWith(root+path.sep)||!fs.existsSync(file))return route.abort();
+      return route.fulfill({path:file});
+    });
+    await p.goto(origin+'/index.html');
+    await p.waitForSelector('.ak-entry');
+    const result=await p.evaluate(()=>{
+      const check=(ok,why)=>{if(!ok)throw Error(why)};
+      field.game.loop.sleep();
+      el('restart').hidden=true;
+      const {source,resolve,names}=IdleSprites;
+      const canvas=document.createElement('canvas');
+      canvas.width=canvas.height=144;
+      const c=canvas.getContext('2d',{willReadFrequently:true});
+      const cells=new Set(),pixels=new Set(),periods=new Set(),fights=new Set();
+      function sample(row,battle,back){
+        for(const phase of [0,.2,.32,.44,.5]){
+          const cell=source(row,{phase,fightPhase:phase},battle,back);
+          const mark=[cell.key,cell.x,cell.y].join('/');
+          check(!cells.has(mark),'alias '+mark);
+          cells.add(mark);
+          const image=art[cell.key];
+          check(image?.width===1440&&image.height===1440,'missing '+cell.key);
+          c.clearRect(0,0,144,144);
+          c.drawImage(image,cell.x,cell.y,144,144,0,0,144,144);
+          const data=c.getImageData(0,0,144,144).data;
+          let hash=0,count=0;
+          for(const n of new Uint32Array(data.buffer)){
+            hash=(Math.imul(hash,31)+n)>>>0;
+            if(n>>>24>128)count++;
+          }
+          check(count>700&&count<18000,'bad transparency '+mark);
+          check(!pixels.has(hash),'repeated pixels '+mark);
+          pixels.add(hash);
+        }
+      }
+      for(let row=0;row<142;row++){
+        sample(row,false,false);sample(row,true,false);
+        if(row<=30)sample(row,false,true);
+        const profile=ScenarioMotion.idleProfile('actor'+row);
+        periods.add(profile.period);fights.add(profile.fightPeriod);
+      }
+      for(const row of Object.values(IdleSprites.held))sample(row,false,false);
+      check(periods.size===142&&fights.size===142,'clock collision');
+      for(let i=0;i<=30;i++){
+        check(resolve('w'+i)===i&&resolve('b'+i)===i,'lead '+i);
+        check(IdleSprites.leadRow(ScenarioMotion.poseSlot('w'+i))===i,'pose '+i);
+      }
+      ScenarioMotion.supporting.forEach((k,i)=>check(resolve(k,true)===32+i,'extra '+k));
+      for(let i=0;i<24;i++)check(resolve('q'+i)===104+i,'ridge '+i);
+      for(const k of ['e3','e4','e14','e15','e16','e19'])check(resolve(k)==null,'prop '+k);
+      check(ScenarioMotion.idleAt('paused',null)===null,'still image');
+      // Use a real map and a town encounter with two identically dressed escorts.
+      S.area=0;S.x=720;S.y=426;S.buddy=0;S.followers=[1,2];S.mio.fused=true;S.wins[1]=2;
+      field.populate();
+      const actors=[field.player,...field.partners,...field.figures.filter(f=>f.id==null)];
+      const tracks=actors.map(()=>new Set());
+      for(let ms=0;ms<2700;ms+=70){
+        field.tick(ms,0);
+        actors.forEach(({sprite},i)=>{
+          check(sprite.scaleX===sprite.scaleY,'stretched field sprite');
+          tracks[i].add(sprite.texture.key);
+        });
+      }
+      check(tracks.every(t=>t.size===5),'field frames '+tracks.map(t=>t.size));
+      const native=IdleSprites.draw,streams=new Map(),during=new Set();
+      IdleSprites.draw=function(ctx,assets,row,pose,x,y,h,left,battle,...rest){
+        const ok=native(ctx,assets,row,pose,x,y,h,left,battle,...rest);
+        if(ok&&ctx.canvas.closest('#combat')){
+          const key=row===133?row+'@'+y:row;
+          const cell=source(row,pose,battle);
+          check(battle&&cell.col>=5,'normal in combat');
+          if(!streams.has(key))streams.set(key,[]);
+          streams.get(key).push(cell.col);
+          if(fight.action&&row===133)during.add(cell.col);
+        }
+        return ok;
+      };
+      Battle.town(1);
+      for(let i=0;i<70;i++){
+        if(i===18)Battle.input('a');
+        Battle.tick(80);
+      }
+      const enemies=[...streams].filter(([k])=>typeof k==='string').map(([,v])=>v);
+      check(enemies.length===3&&enemies.every(a=>new Set(a).size===5),'enemy clocks');
+      check(new Set(enemies.map(a=>a.join(''))).size===3,'synchronized escorts');
+      check(during.size>=3,'stopped during action');
+      for(let i=0;i<4;i++)check(new Set(streams.get(i)).size===5,'party '+i);
+      return {sheets:names.length,cells:cells.size,field:tracks.length,battle:streams.size};
+    });
+    assert.deepEqual(errors,[]);
+    assert.equal(result.cells,1600);
+    console.log('Idle atlas, map and battle OK',result);
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

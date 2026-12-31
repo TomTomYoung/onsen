@@ -10,12 +10,6 @@ const MioArt = (() => {
     idleMs=ms;
     try{return draw()}finally{idleMs=previous}
   }
-  function atRest(id,y,draw){
-    if(!Number.isFinite(idleMs))return draw();
-    c.save();
-    ScenarioMotion.breathe(c,ScenarioMotion.idleAt(id,idleMs),y);
-    try{return draw()}finally{c.restore()}
-  }
   function observe(render, record) {
     const old = sample, context = c, state = seed;
     sample = (id,x,y) => {
@@ -79,6 +73,11 @@ const MioArt = (() => {
   }
   function person(n, x, y, d = 0, z = 2, frame = 0, actor = n) {
     sample?.(n,x,y);
+    const row=typeof n==='number'?n+1:{girl:86,boy:85,dad:84,parent:83}[n];
+    if(!frame&&Number.isFinite(idleMs)&&IdleSprites.draw(c,art,row,ScenarioMotion.idleAt(actor,idleMs),
+        x,y,26*z,d===3,false,d===2))return;
+    // Four denotes the first walk cel while in transit. Zero denotes rest.
+    if(frame===4)frame=0;
     let id = typeof n === 'number' ? n : { dad: 2, girl: 0, boy: -1, parent: 5 }[n];
     const k = actorDensity();
     const chip = cache('p' + n + d + frame, 22*k, 28*k, () => {
@@ -124,8 +123,7 @@ const MioArt = (() => {
       }
     });
     oval(x, y - 1, z * 8, z * 1.8, '#21133556');
-    const show=()=>c.drawImage(chip, Math.round(x - z * 11), Math.round(y - z * 28), Math.round(22 * z), Math.round(28 * z));
-    if(frame)show();else atRest(actor,y,show);
+    c.drawImage(chip, Math.round(x - z * 11), Math.round(y - z * 28), Math.round(22 * z), Math.round(28 * z));
   }
   function core(x,y,strength){
     if(strength<=0)return;
@@ -141,15 +139,18 @@ const MioArt = (() => {
   }
   function silver(x, y, z = 1) {
     sample?.('史郎',x,y);
+    if(Number.isFinite(idleMs)&&IdleSprites.draw(c,art,131,ScenarioMotion.idleAt('shiro',idleMs),x,y,34*z,true))return;
     BattleArt.shadow(c, x, y-1, z*10);
-    atRest('shiro',y,()=>BattleArt.draw(c, 'shiro', x, y, 24*z));
+    BattleArt.draw(c, 'shiro', x, y, 24*z);
   }
   function fist(x, y, scale = 1, mode = 'fist') {
     const width = {fist:29,reach:52,savedHand:36}[mode] * scale;
     BattleArt.draw(c, mode, x, y + Math.round(scale * (mode === 'savedHand' ? 15 : 25)), width);
   }
-  function giant(x, y, z = 1, mode = 'normal', t = 0) {
+  function giant(x, y, z = 1, mode = 'normal', t = 0, acting = false) {
     sample?.('巨人',x,y);
+    if(!acting&&Number.isFinite(idleMs)&&IdleSprites.draw(c,art,IdleSprites.enemyRows[mode],
+      ScenarioMotion.idleAt('giant',idleMs),x,y,96*z,true,mode==='control'))return;
     const bob = Math.round(Math.sin(t/320)*1.3*z);
     if (z > .3) BattleArt.shadow(c,x,y-2,39*z);
     BattleArt.draw(c,mode,x,y+bob,98*z);
@@ -370,7 +371,7 @@ const MioArt = (() => {
         text('史郎の外出メモ', 93, 63, 11, '#ffdf91');
         text(v === 'earth' ? '9:20 − 9:40' : '13:00 − 13:30', 93, 83, 12, 'white');
       }
-      const walker=(who,x,y,d,u)=>person(who,x,y,d,2,u>0&&u<1?Math.floor(t/110)%4:0);
+      const walker=(who,x,y,d,u)=>person(who,x,y,d,2,u>0&&u<1?(Math.floor(t/110)%4||4):0);
       if(v==='shift'){
         const come=id==='shift'?move(0,850):1;
         walker('dad',285,254-79*come,come===1?3:2,come);
@@ -416,6 +417,7 @@ const MioArt = (() => {
     seed = 91;
     try {
       fn({
+        idleMs,
         rect,
         oval,
         text,
