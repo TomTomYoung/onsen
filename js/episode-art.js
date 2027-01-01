@@ -60,6 +60,7 @@ async function load(book){
   for(let i=4;i<18;i++)sheets.delete('cycleAct'+i);
   const views=Object.values(layouts).filter(view=>view.n===book.k);
   if(book.k===3||book.k===23)sheets.add('residence');
+  if(book.k===3){sheets.add('naomiGate');sheets.add('naomiCarry')}
   for(const shot of [...book.shots,...views]){
     if(!shot.map&&shot.common)continue;
     const key=shot.map.split('.')[0];
@@ -72,6 +73,7 @@ async function load(book){
   await Promise.all([...sheets].map(loadImage));
 }
 function background(d,combat){
+ if(d.map==='naomiGate'){g.drawImage(assets.naomiGate,0,8,960,536);return}
  let [name,fx]=d.map.split('.');let top=combat?-15:0,h=combat?548:536;if(!locals[name]){if(!/^[ABC][0-3]$|^G$/.test(name))throw Error('unknown map '+name);map(name,0,top,960,h)}
  else{let [a,c,r,i,z]=locals[name],pic=assets[a],w=pic.width,b=pic.height,x=0,y=0;
  if(z){x=c;y=r;w=i;b=z}else if(c){w/=c;b/=r;x=i%c*w;y=Math.floor(i/c)*b}
@@ -364,13 +366,23 @@ function frame(shot,prev,step,views=layouts){
       v.code=v.code.replaceAll('^','');
     }
   }
+  // Bow together, hold through a player-paced greeting, then straighten together.
+  if(step.bow)for(const [id,actor] of Object.entries(cast)){
+    if(step.bow.includes(id))actor.bowing=true;
+    else delete actor.bowing;
+  }
   const carry=step.cut?{}:prev;
-  return {cast,cam,layout,cue:step.decor??(step.layout||step.cut?undefined:prev.cue),map:view?.map||shot.map,place:step.place||(!step.layout&&carry.place)||view?.head||shot.loc,music:step.music||prev.music||'town',
+  const map=step.backdrop||view?.map||carry.map||shot.map;
+  return {cast,cam,layout,cue:step.decor??(step.layout||step.cut?undefined:prev.cue),map,place:step.place||(!step.layout&&carry.place)||view?.head||shot.loc,music:step.music||prev.music||'town',
     hideInk:step.hideInk??carry.hideInk,shutter:step.shutter??carry.shutter,eggs:step.eggs??carry.eggs};
 }
 function actingAt(at,step,id,p,idleMs,previous,busy=false){
   const clip=step.reaction?.id===id&&p<1?step.reaction.clip:null;
   const unit=at.unit;
+  if(unit.bowing||previous?.bowing){
+    const progress=unit.bowing?(previous?.bowing||reduced.matches ? .58 : .12+.46*p):.58+.42*p;
+    if(progress<1)return {posture:'bow',progress};
+  }
   if(reduced.matches)idleMs=null;
   const cue=step.perform?.[id];
   const wasDown=previous?.code.includes('^');
@@ -390,6 +402,32 @@ function actingAt(at,step,id,p,idleMs,previous,busy=false){
   const idle=busy||clip||at.stride||at.walking||isProp(unit.k)?null:ScenarioMotion.idleAt(id,idleMs);
   return {idle,idleMs,clip,posture,waiting:!!cue&&!posture,progress:reduced.matches?1:progress};
 }
+// The sprained ankle and the lift share a sheet. Keep both speaker tracks
+// for bubbles, but paint the couple only once, anchored at the carrier's feet.
+function naomiPose(col,x,y,h,left){
+  const [footX,footY,extent]=[[305,573,540],[303,573,540],[305,574,540],[315,545,408]][col];
+  SpriteCycles.draw(g,assets,{key:'naomiCarry',x:(col%2)*627,y:(col>>1)*627,
+    w:627,h:627,feet:footY,extent,offset:footX-313.5},x,y,h,left,col===3?22:30);
+}
+function drawNaomi(id,at,current,step,p){
+  if(id!=='H'&&id!=='F')return false;
+  const {x,y,unit}=at;
+  const lifting=step.lift&&!reduced.matches&&p<.53;
+  if(current.cue==='ankle'||lifting){
+    if(id==='F')naomiPose(3,x,y,98,true);
+    else if(lifting)SpriteCycles.draw(g,assets,SpriteCycles.cell(0,'crouch',SpriteCycles.drawing(p/.53,false)),x,y,unit.h,true);
+    else return false;
+    return true;
+  }
+  if(current.cue!=='carry')return false;
+  if(id==='H'){
+    const back=unit.code.includes('+');
+    const stride=at.stride?.transit;
+    const stepOut=stride&&Math.floor(stride.tick)%2===1;
+    naomiPose(back?1:stepOut?2:0,x,y-(stepOut&&!back?2:0),unit.h,unit.code.includes('-'));
+  }
+  return true;
+}
 function draw(ctx,book,shot,current,prev,step,p,time,stats,idleMs=time,views=layouts){
   g=ctx;
   if(current.layout)return drawLayout(ctx,current,prev,step,p,idleMs,views);
@@ -407,7 +445,7 @@ function draw(ctx,book,shot,current,prev,step,p,time,stats,idleMs=time,views=lay
   g.translate(480,228);
   g.scale(z,z);
   g.translate(-clamp(cx,480/z,960-480/z),-clamp(cy,228/z,536-228/z));
-  background(current.cue==='resting'?{map:'r2'}:shot,false);
+  background(current.cue==='resting'?{map:'r2'}:current,false);
   if(current.cue==='resting'){
     // Use the actual apartment futon. Keep the sleeper and bedding independent.
     g.save();g.translate(540,353);g.rotate(-Math.PI/2);
@@ -419,6 +457,7 @@ function draw(ctx,book,shot,current,prev,step,p,time,stats,idleMs=time,views=lay
     const at=EpisodeStage.sample(step.motion,id,p,prev.cast[id],cast[id],reduced.matches);
     if(!at)continue;
     const {unit}=at,{k,h,z,extra}=unit;
+    if(book.k===3&&drawNaomi(id,at,current,step,p))continue;
     if(['resting','hall'].includes(current.cue)&&['panel','o21'].includes(k))continue;
     const code=EpisodeStage.facing(at,cast,false);
     let {x,y}=at;
@@ -434,9 +473,13 @@ function draw(ctx,book,shot,current,prev,step,p,time,stats,idleMs=time,views=lay
     if(step.attack&&unit===to)x+=Math.sign(to.x-from.x)*pulse*17;
     const token=[code,x,y,h,z].join(',')+(extra?'~'+extra:'');
     if(k==='ink'&&current.hideInk)continue;
+    // When entering, pass under the lintel, never in front of its crest.
+    const underGate=current.map==='naomiGate'&&k==='suit'&&at.walking;
+    if(underGate){g.save();g.beginPath();g.rect(0,213,960,323);g.clip()}
     if(k==='ink'&&prev.hideInk){g.save();g.globalAlpha=step.effectMs?clamp((p-.32)/.68,0,1):eased;setPiece(token,book,undefined,at.stride);g.restore()}
     else if(at.alpha<1){g.save();g.globalAlpha=at.alpha;setPiece(token,book,undefined,at.stride,acting);g.restore()}
     else setPiece(token,book,undefined,at.stride,acting);
+    if(underGate)g.restore();
     if(k==='reel'&&(current.shutter||prev.shutter)){
       const closed=current.shutter?1:1-eased;
       for(const side of [-1,1]){
@@ -480,7 +523,8 @@ function resources(map,cast,k){
   const names=Object.values(cast).map(a=>{
     return directory[spriteId(a.k,k)]?.[0]||({screen:'A',reel:'exhibit',ministage:'g5'})[a.k];
   });
-  return {background:sheet(locals[key]?.[0]||key[0]),actors:[...new Set(names.filter(Boolean).map(sheet))]};
+  if(k===3&&key==='naomiGate')names.push('naomiCarry');
+  return {background:sheet(key==='naomiGate'?key:locals[key]?.[0]||key[0]),actors:[...new Set(names.filter(Boolean).map(sheet))]};
 }
 // Dedicated compositions for the investigation, projection booth and close-ups.
 // Reuse the live cast and camera tracks. Dialogue stays in the event runner.

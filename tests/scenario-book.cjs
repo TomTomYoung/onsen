@@ -17,8 +17,8 @@ const change=text=>text
   .replace('キャーッ！！','差し替え確認・広場')
   .replace("sprite: 'child',\n        x: 80,","sprite: 'child',\n        x: 106,")
   .replace("['grunt', '戦闘員Ｂ', 'other']","['grunt', '隊員乙', 'other']")
-  .replace("s.say('悠介', '通してあげてください'","s.say('悠介', '差し替え確認・店先'")
-  .replace("move: [['H', 393, 395]]","move: [['H', 352, 395]]");
+  .replace("s.say('悠介', 'ちょっと！　何やってるんですか！'","s.say('悠介', '差し替え確認・店先'")
+  .replace("move: [['H', 407, 269, 'H']]","move: [['H', 352, 269, 'H']]");
 const revised=Object.fromEntries(Object.entries(original).map(([name,text])=>[name,change(text)]));
 const {GameStory,ScenarioBook,MioLines,MioTheatre,EpisodeBooks,EpisodeStage}=project(revised);
 assert.deepEqual(Object.keys(original),[common,...names]);
@@ -45,9 +45,11 @@ for(const play of [true,false])
   assert.ok(MioTheatre.prepare(play)[0].steps.some(s=>s.body==='差し替え確認・電話'));
 const shop=EpisodeBooks[3].shots[0];
 const step=shop.steps.find(s=>s.body==='差し替え確認・店先');
-assert.equal(EpisodeStage.direct(shop.stage,step).move[0][1],352);
+assert.ok(step);
+const arrival=shop.steps[shop.steps.indexOf(step)-1];
+assert.equal(EpisodeStage.direct(shop.stage,arrival).move[0][1],352);
 const all=GameStory.settings.books.flatMap((_,i)=>GameStory.scenes(i+1)).flatMap(s=>s.steps);
-assert.equal(all.length,7290);
+assert.equal(all.length,7326);
 assert.equal(all.filter(s=>s.battleTrial&&s.encounterSpec?.foes.length).length,14);
 assert.equal(all.filter(s=>s.encounter).length,55);
 assert.throws(()=>ScenarioBook.read(edited.replace('s.field(','window.run(')),/01\.01.*行/);
