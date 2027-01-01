@@ -306,7 +306,7 @@ const path=require('node:path'),fs=require('node:fs');
       verify(JSON.stringify(localStorage)===saved,'save changed');
       return {directions,hits,moods};
     });
-    assert.deepEqual(result,{directions:124,hits:31,moods:['surprise','rays','confusion','joy','question','sweat','fear','anger','exasperation','heart','idea','blush','sadness']});
+    assert.deepEqual(result,{directions:124,hits:31,moods:['surprise','rays','rays','confusion','joy','question','sweat','fear','anger','exasperation','heart','idea','blush','sadness']});
     assert.deepEqual(errors,[]);
     console.log(result);
   }finally{await browser.close()}

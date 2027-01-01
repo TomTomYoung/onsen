@@ -217,6 +217,13 @@ const ScenarioPlayer=(()=>{
     }
     return {beats,shots:beats.filter(b=>b.step.shot),run};
   }
+  // Only the prepared beat carries a phase offset. The next line keeps its
+  // own dialogue timer and the source script stays unchanged on replay.
+  function continueLoop(previous,step,elapsed){
+    const a=previous?.reaction,b=step.reaction;
+    if(a?.loop&&b?.loop&&a.id===b.id&&a.kind===b.kind)
+      step.loopOffset=((previous.loopOffset||0)+elapsed)%b.ms;
+  }
   function dialogue(step,hero){
     if(step.ms||step.options||step.visit||step.encounter||step.body==null||step.film)return null;
     const named=s=>(s??'').replaceAll('悠介',hero).replaceAll('＠',hero);
@@ -230,5 +237,5 @@ const ScenarioPlayer=(()=>{
     AkaneArt.draw(ctx,frame,prev,step,progress,time??0,seconds,idleMs);
     if(step.task)EpisodeGames.draw(ctx,step);
   }
-  return {start,compose,drawShared,prepare,test,advance,snapshot,upgradeAkane,resume,rehearse,dialogue,draw};
+  return {start,compose,drawShared,prepare,test,advance,snapshot,upgradeAkane,resume,rehearse,continueLoop,dialogue,draw};
 })();

@@ -53,7 +53,7 @@ const url=pathToFileURL(require.resolve('../index.html')).href;
     assert.deepEqual(await p.evaluate(()=>EventPlay.mapsFor(1).map(p=>p.key)),
       ['ask1','phone1','door1','story1','date1']);
     const first=await play('battle');
-    assert.match(first,/キャーッ！！[\s\S]*そこ、どいて！！[\s\S]*現実的な対応/);
+    assert.match(first,/キャーッ！！[\s\S]*そこ、どいて！！[\s\S]*殺されるー！[\s\S]*深刻なアザ[\s\S]*あらぬ誤解[\s\S]*児相に電話[\s\S]*現実的な対応/);
     const snapshot=await p.evaluate(()=>{
       const d=fight;
       const draw=IdleSprites.draw, frames=new Set();
@@ -134,7 +134,7 @@ const url=pathToFileURL(require.resolve('../index.html')).href;
       const old=S.akane.run;
       return [old.ch,old.version,old.flags.away,old.frame.map];
     });
-    assert.deepEqual(migrated,[1,10,true,'receiver']);
+    assert.deepEqual(migrated,[1,11,true,'receiver']);
     assert.deepEqual(errors,[]);
     console.log('OK: plaza, two enemies, reload, weekday call, landing, three refunds, Tsukiji');
   }finally{await browser.close()}

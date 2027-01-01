@@ -276,7 +276,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
     // Live dialogue can outlast its first cycle. The API scrubber supplies only progress.
     const line=step.reaction,mark=step.emotion;
     const elapsed=Math.max(time||0,p*(step.motion?.duration||0));
-    const phase=effect=>effect.loop?(elapsed%effect.ms)/effect.ms:Math.min(1,elapsed/effect.ms);
+    const phase=effect=>effect.loop?((elapsed+(step.loopOffset||0))%effect.ms)/effect.ms:Math.min(1,elapsed/effect.ms);
     const reactionP=line&&(line.loop||mark)?phase(line):p;
     const u=p*p*(3-2*p),pan=EpisodeStage.view(step.motion,p);
     const lerp=(a,b)=>a+(b-a)*pan*pan*(3-2*pan);

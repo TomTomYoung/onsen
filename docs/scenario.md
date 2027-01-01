@@ -241,7 +241,7 @@ s.emote('heroine', 'question');
 | `exit(id,ms)` | 退場を確定する。歩いて去る場合は直前に画面外へ動かす。 |
 | `stage(ms,poses,opts)` | 変身と配置の一括変更。各人物に別々のIDと足元の座標を指定する。 |
 | `camera(cam,ms)` / `pause(ms)` | 注目点を移す、または無言で待つ。 |
-| `say(id,body,opts)` / `voice(id,body,opts)` | 画面内の台詞と、画面外の声や電話。声は `as:''` で名前を伏せられる。`reveal` で台詞中に出た名前を次の発話から使う。 |
+| `say(id,body,opts)` / `voice(id,body,opts)` | 画面内の台詞と、画面外の声や電話。`as` でその行だけ表示名を変えられる。`as:''` で名前を伏せられる。`reveal` で台詞中に出た名前を次の発話から使う。 |
 | `offer(item,from,to,ms,poses,opts)` / `receive(...)` | 差し出しても所有者は変わらない。指定した相手が受け取った時点で移る。 |
 | `give(item,from,to,ms,poses,opts)` / `put(item,owner,ms,poses,opts)` | 一動作の手渡しと設置。 |
 | `open(item,owner,ms,poses,{afterExit})` | 容器を開ける。中身の所有者を確定する。指定した人物の退場前ならエラー。 |
@@ -311,10 +311,12 @@ s.emote('heroine', 'question');
 
 `rays`、`puff`、`dismay`、`flame`、`shock`、`thumbsUp`、`impact`、`shootingStar` は頭上に記号だけを出します。吹き出し内の強調には `notice` を使います。
 
-茜編の遊び場で麦が助けを求める行は次の指定です。麦専用の `cryOut` は両手を上げた1コマ目から始まります。記号の時間を省略すると、同じ4コマ・0.8秒の周期で台詞を送るまで繰り返します。周期を変えると記号も追従します。第3引数で表示時間を指定すると、記号だけが指定時間で消えます。
+茜編の遊び場で麦が助けを求める行は次の指定です。麦専用の `cryOut` は両手を上げた1コマ目から始まります。記号の時間を省略すると、同じ4コマ・0.8秒の周期で台詞を送るまで繰り返します。同じ人物の叫びが連続するときは、台詞を送っても動作と強調線の続きから再生します。周期を変えると記号も追従します。第3引数で表示時間を指定すると、記号だけが指定時間で消えます。
 
 ```js
 s.say('help', 'mugi', 'いやー！　助けて！　殺されるー！', {reaction: 'cryOut'});
+s.emote('mugi', 'rays');
+s.say('bruises', 'mugi', '服の下とかに深刻なアザとかつくられるー！！', {reaction: 'cryOut'});
 s.emote('mugi', 'rays');
 ```
 

@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {Scenario,ScenarioPlayer:player,AkaneStory:story,ScenarioMotion:motion}=require('../tools/scenario-export.cjs').project();
+const {Scenario,ScenarioDraft,ScenarioPlayer:player,AkaneStory:story,ScenarioMotion:motion}=require('../tools/scenario-export.cjs').project();
 for(const [ch,pos,cue,next] of [[0,19,'focusMen','practical'],[0,21,'pullBack','transform'],
   [0,42,'hearVoice','motherCalls'],[0,69,'stand','bow'],[1,34,'hallway','stepBack'],[1,53,'wideHall','runAway']]){
   const scene=story[ch];
@@ -8,9 +8,9 @@ for(const [ch,pos,cue,next] of [[0,19,'focusMen','practical'],[0,21,'pullBack','
   for(const data of [saved,{...saved,cursor:{stage:scene.stage,cue}}]){
     const old=player.upgradeAkane(scene,data);
     assert.equal(old.version,8);
-    const run=player.resume(scene,story.resumeV9(story.resumeV8(old)));
+    const run=player.resume(scene,story.resumeV10(story.resumeV9(story.resumeV8(old))));
     assert.equal(scene.steps[run.pos].cue,next);
-    assert.equal(run.version,10);
+    assert.equal(run.version,11);
     assert.equal(run.idleMs,902);
     assert.ok(run.flags.paid);
   }
@@ -21,7 +21,7 @@ for(const [pos,cue,next] of [[29,'threat','threat'],[30,'flee','flee'],[31,'runO
   [32,'follow','gone'],[33,'gone','gone'],[34,'puzzled','puzzled'],[38,'safe','safe']]){
   const scene=story[0],saved={version:9,ch:0,pos,idleMs:1600,flags:{prior:true}};
   for(const data of [saved,{...saved,cursor:{stage:scene.stage,cue}}]){
-    const run=player.resume(scene,story.resumeV9(data));
+    const run=player.resume(scene,story.resumeV10(story.resumeV9(data)));
     const {step,frame}=player.prepare(scene,run);
     assert.equal(step.cue,next);
     assert.equal(run.idleMs,1600);
@@ -29,6 +29,18 @@ for(const [pos,cue,next] of [[29,'threat','threat'],[30,'flee','flee'],[31,'runO
     if(pos>30)assert.ok(!frame.cast.grunt&&!frame.cast.other);
   }
 }
+// Saves made before the extra two replies keep the next action, by cue or by position.
+for(const [pos,cue] of [[16,'help'],[17,'phone'],[18,'call'],[19,'practical'],[25,'rescue'],[31,'gone']]){
+  const scene=story[0],saved={version:10,ch:0,pos,flags:{prior:true},idleMs:4500};
+  for(const data of [saved,{...saved,cursor:{stage:scene.stage,cue}}]){
+    const run=player.resume(scene,story.resumeV10(data));
+    assert.equal(scene.steps[run.pos].cue,cue);
+    assert.equal(run.version,11);
+    assert.equal(run.idleMs,4500);
+    assert.ok(run.flags.prior);
+  }
+}
+assert.equal(story.resumeV10({ch:1,pos:17,version:10}).pos,17);
 // Later chapters use numeric positions and keep the cast from the checkpoint.
 const prior={ch:13,pos:19,version:7,frame:{cam:[620,290,1.7],cast:{hero:{x:240}}}};
 const migrated=player.upgradeAkane(story[13],prior);
@@ -89,6 +101,12 @@ const pair=test(s=>{s.say('line','hero','！',{reaction:'scared'});s.emote('hero
 assert.equal(pair.steps.length,2);
 assert.equal(player.rehearse(pair).beats[1].step.motion.duration,1060);
 assert.throws(()=>test(s=>s.say('line','hero','！',{reaction:'cryOut'})),/invalid reaction/);
+const rows=ScenarioDraft.compile(ScenarioDraft.source(story[0])).rows;
+const firstCry=rows.find(row=>row.step.cue==='help');
+const secondCry=rows.find(row=>row.step.cue==='bruises');
+assert.equal(secondCry.beat.step.loopOffset,firstCry.ms%firstCry.step.reaction.ms);
+assert.equal(secondCry.step.loopOffset,undefined);
+assert.equal(rows.find(row=>row.step.cue==='protest').beat.step.loopOffset,undefined);
 const help=story[0].steps.find(s=>s.cue==='help');
 assert.equal(help.reaction.kind,'cryOut');
 assert.equal(help.reaction.id,'mugi');
@@ -212,7 +230,7 @@ for(const reduced of [false,true]){
     const before=JSON.stringify(scene),reel=player.rehearse(scene,ch,reduced);
     assert.equal(JSON.stringify(scene),before);
     assert.equal(reel.shots.length,ch===0?16:8);
-    assert.equal(reel.beats.length,ch===0?78:127);
+    assert.equal(reel.beats.length,ch===0?80:127);
     assert.equal(reel.run.pos,scene.steps.length);
     for(const beat of reel.beats){
       const {step,frame}=beat;
@@ -231,6 +249,26 @@ for(const reduced of [false,true]){
   assert.equal(first.scream.step.who,'');
   assert.equal(first.letGo.step.who,'女の子');
   const cues=Object.keys(first);
+  assert.deepEqual(cues.slice(cues.indexOf('help'),cues.indexOf('practical')+1),
+    ['help','bruises','protest','phone','call','practical']);
+  for(const [cue,id,who,body] of [
+    ['help','mugi','女の子','いやー！　助けて！　殺されるー！'],
+    ['bruises','mugi','女の子','服の下とかに深刻なアザとかつくられるー！！'],
+    ['protest','man','チンピラ','こ、このやろう！　あらぬ誤解を生むようなことを……！！'],
+    ['call','hero','悠介','こんな状況で放っておけるか！　児相に電話するからちょっと待ってろ！'],
+    ['practical','second','男Ｂ','くっ、現実的な対応をとるんじゃねぇ、この野郎！']
+  ]){
+    const {step,frame}=first[cue];
+    assert.equal(step.actor,id);
+    assert.equal(step.who,who);
+    assert.equal(step.body,body);
+    assert.deepEqual(frame.cam,first.help.frame.cam);
+    assert.equal(frame.world.names.man,'男Ａ');
+  }
+  assert.deepEqual(first.bruises.step.reaction,first.help.step.reaction);
+  assert.deepEqual(first.bruises.step.emotion,first.help.step.emotion);
+  assert.equal(first.phone.step.gesture.kind,'takeOut');
+  assert.equal(first.phone.step.gesture.id,'hero');
   for(const key of cues.slice(cues.indexOf('takeCover'),cues.indexOf('safe')+1)){
     const {frame,step}=first[key];
     assert.equal(motion.facing(frame.cast.mugi),'right',key);
@@ -292,4 +330,4 @@ for(const reduced of [false,true]){
   assert.equal(items('returnCandy').cotton.owner,'candy');
   assert.equal(items('promise').paper.owner,'hero');
 }
-console.log('Scenario API, stable saves, item ownership, all 205 visual cues and reduced motion OK');
+console.log('Scenario API, stable saves, item ownership, all 207 visual cues and reduced motion OK');
