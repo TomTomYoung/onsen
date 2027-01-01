@@ -31,5 +31,20 @@ const AkaneStory = (() => {
     if(state.ch===0&&!state.cursor&&state.pos>=17)run.pos+=2;
     return run;
   };
+  // v11 saves in the edited dialogue keep the next surviving line.
+  chapters.resumeV11=state=>{
+    const run={...state,version:12};
+    if(state.ch===0){
+      const next={remember:'administration',nod:'blunt',startledMother:'explain'};
+      if(state.cursor){
+        const cue=state.cursor.cue;
+        if(Object.hasOwn(next,cue))run.cursor={...state.cursor,cue:next[cue]};
+      }else if(state.pos>=53){
+        const lines=['administration','administration','blunt','blunt','admit','explain'];
+        run.pos=state.pos<59?chapters[0].steps.findIndex(s=>s.cue===lines[state.pos-53]):state.pos-2;
+      }
+    }
+    return run;
+  };
   return chapters;
 })();

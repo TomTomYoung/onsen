@@ -93,7 +93,7 @@ const url=pathToFileURL(require.resolve('../index.html')).href;
     },snapshot);
     assert.deepEqual(victory,['2.rescue',false,36]);
     const reunion=await play();
-    assert.match(reunion,/覚えてやがれ[\s\S]*麦！[\s\S]*行政の力[\s\S]*改造人間[\s\S]*野中茜です/);
+    assert.match(reunion,/覚えてやがれ[\s\S]*麦！[\s\S]*怪我とかしてない[\s\S]*行政を介入[\s\S]*改造人間[\s\S]*野中茜です/);
     await travel('phone',7);
     await ready('02');
     const phone=await play();
@@ -134,7 +134,7 @@ const url=pathToFileURL(require.resolve('../index.html')).href;
       const old=S.akane.run;
       return [old.ch,old.version,old.flags.away,old.frame.map];
     });
-    assert.deepEqual(migrated,[1,11,true,'receiver']);
+    assert.deepEqual(migrated,[1,12,true,'receiver']);
     assert.deepEqual(errors,[]);
     console.log('OK: plaza, two enemies, reload, weekday call, landing, three refunds, Tsukiji');
   }finally{await browser.close()}

@@ -2,7 +2,7 @@
 const ScenarioEditor=(()=>{
   // One draft per heroine. All navigation uses offsets into that same textarea.
   const drafts=new Map(),imports=[],books=[],trials=new Map();
-  const label=op=>ScenarioInspector.labels[op]||op;
+  const label=(op,step)=>step?.embrace?'麦を抱きしめて離れる':ScenarioInspector.labels[op]||op;
   const key=scene=>scene.stage+' '+scene.title;
   const layout=`
     <div class="se-top">
@@ -157,7 +157,7 @@ const ScenarioEditor=(()=>{
   function open(scene,cue,onClose,inspect){
     mount({scene,cue,onClose,inspect});
   }
-  function mount({scene,cue,onClose,inspect,page=false}){
+  function mount({scene,cue,through,onClose,inspect,page=false}){
     if(document.getElementById('scenarioEditor'))return;
     const dlg=document.createElement(page?'main':'dialog');
     const active=()=>dlg.isConnected&&(page||dlg.open);
@@ -344,8 +344,8 @@ const ScenarioEditor=(()=>{
         $('cue').value=String(i);
         $('prev').disabled=i===visible[0];$('next').disabled=i===visible.at(-1);
         $('method').textContent='s.'+step.op;
-        $('method').title=label(step.op);
-        if(!stopGame)$('mode').textContent=label(step.op);
+        $('method').title=label(step.op,step);
+        if(!stopGame)$('mode').textContent=label(step.op,step);
         mark(row.from,row.end);
         if(document.activeElement!==box&&first!==last){
           const y=tops[lineAt(row.from)];
@@ -354,7 +354,7 @@ const ScenarioEditor=(()=>{
         $('speaker').textContent=step.who||beat.frame.place||compiled.pages[row.page].title;
         $('line').textContent=step.visit?'フィールド移動を省略':step.encounter||step.duelKey?'「本編操作」でこの戦闘を開始できます。':
           step.options?[step.body,...step.options.map(o=>o[0])].join('　／　'):
-          step.body||step.shot?.title||row.title||ScenarioInspector.labels[step.op]||step.op;
+          step.body||step.shot?.title||row.title||label(step.op,step);
         dlg.querySelector('.se-positions').hidden=beat.person===1;
         $('cast').replaceChildren();
         for(const id of Object.keys(beat.frame.cast)){
@@ -366,7 +366,9 @@ const ScenarioEditor=(()=>{
       }
       for(const v of $('cast').querySelectorAll('code')){
         const id=v.dataset.actor;
-        const at=EpisodeStage.sample(beat.step.motion,id,p,beat.prev.cast[id],beat.frame.cast[id],reduced);
+        const pair=beat.step.embrace,cast=beat.frame.cast;
+        const at=!reduced&&p<1&&pair?.partner===id?AkaneArt.embraceAt(cast[pair.id],cast[id],p):
+          EpisodeStage.sample(beat.step.motion,id,p,beat.prev.cast[id],cast[id],reduced);
         const pos=at?Math.round(at.x)+', '+Math.round(at.y):'—';
         if(v.textContent!==pos)v.textContent=pos;
       }
@@ -430,7 +432,7 @@ const ScenarioEditor=(()=>{
           page=c.page;group=document.createElement('optgroup');
           group.label=pad(page+1)+'　'+compiled.pages[page].title;frag.append(group);
         }
-        const text=step.shot?.title||title||step.body||step.place||label(c.op);
+        const text=step.shot?.title||title||step.body||step.place||label(c.op,step);
         group.append(new Option(step.cue+'　'+text,c.pos));
         visible.push(c.pos);
       }
@@ -628,6 +630,7 @@ const ScenarioEditor=(()=>{
       const {step}=row.beat;
       const clip=step.gesture||step.reaction?.clip,p=Math.min(1,t/duration);
       const n=where==='after'?1:clip?ScenarioMotion.gestureFrame(clip,p,where):
+        step.embrace?(Math.floor(p*2*SpriteCycles.frameCount+1e-6)+where+.5)/(2*SpriteCycles.frameCount):
         step.op==='act'?ScenarioMotion.advanceCombat(step.action.op,p,where):
         step.action?.steps?ScenarioMotion.stepFrame(step.motion,step.action,p,where):p+where*1000/(30*duration);
       time=Math.max(0,Math.min(1,n))*duration;
@@ -839,6 +842,10 @@ const ScenarioEditor=(()=>{
     divider($('split'),dlg,true);
     resize.observe(box);
     return load(scene,cue).then(()=>{
+      if(through&&active()&&!failed&&compiled){
+        const end=atTarget({page:compiled.rows[current].page,cue:through});
+        if(end>current)start(current,end,true,!reduced);
+      }
       if(inspect&&active())examples(inspect.ch,inspect.cue);
     });
   }

@@ -10,8 +10,8 @@
   const scenes=ScenarioPreview.scenes(person);
   const index=Number(query.get('scene'))-1;
   const ch=!reunion&&Number.isInteger(index)&&scenes[index]?index:0;
-  const cue=reunion?'embrace':query.get('cue')||undefined;
+  const cue=reunion?'motherCalls':query.get('cue')||undefined;
   const api=['api','posture','rear','gait','idle','emotes','poses'].includes(mode);
   if(api)window.ON_INSPECT=mode;
-  ScenarioEditor.mount({page:true,scene:scenes[ch],cue,inspect:api?{ch,cue}:null});
+  ScenarioEditor.mount({page:true,scene:scenes[ch],cue,through:reunion?'lure':null,inspect:api?{ch,cue}:null});
 })();
