@@ -5,7 +5,7 @@ const AkaneArt = (() => {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let loading;
   const sheets={
-      storyWalk:'storyWalk',attacks:'partyAttacks',intro:'akPrologue',exit:'akRetreat',landing:'ksService',stalls:'akStalls',people:'walkCast',
+      storyWalk:'storyWalk',attacks:'partyAttacks',intro:'akPrologue',reunion:'akReunion',exit:'akRetreat',landing:'ksService',stalls:'akStalls',people:'walkCast',
       town:'town',office:'office',grunt:'centipede',market:'episode-g0',play:'episode-g2',
       G:'akBridge', A:'akA', B:'akB', C:'akC', D:'akD', pink:'akRose',
       old:'akKids', P:'akHero', F:'akF', extra:'castExtras', battle:'battleCast', station:'akStation'
@@ -271,6 +271,38 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
       return IdleSprites.draw(g,assets,row,{...rest,fightPhase:op==='brace'?p:.5},x,y,h,false,true,true);
     return GaitSprites.draw(g,assets,row,4*p,x,y,h,false,op==='lunge',true);
   }
+  // Each column has three separately registered layers: Akane, Mugi,
+  // then Akane's near arm. Only the child steps in from her own mark.
+  function embraceAt(mother,child,p){
+    const closing=p<.5;
+    const t=closing?2*p:2*p-1;
+    const col=SpriteCycles.drawing(closing?t:1-t,false);
+    const scale=Math.abs(mother.h)/144;
+    const reach=Math.min(1,(closing?t:1-t)*4);
+    const x=col?mother.x-[0,49,36,37][col]*scale:child.x+(mother.x-68*scale-child.x)*reach;
+    const y=col?mother.y+8*scale:child.y;
+    return {x,y,scale,col,reach,stepBack:!closing&&!col};
+  }
+  function embrace(mother,child,p){
+    const {x,y,scale,col,reach,stepBack}=embraceAt(mother,child,p);
+    const size=.278*scale;
+    g.save();
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    ell(mother.x,mother.y+3*scale,36*scale,6*scale,'#17112655');
+    if(!stepBack)ell(x,y-scale,20*scale,4.5*scale,'#17112655');
+    function part(row,left,top){
+      // Leave a transparent gutter for the downsampling filter.
+      const pad=row?56:6;
+      g.drawImage(assets.reunion,448*col+6,496*row+pad,436,496-pad,
+        left-214*size,top-(480-pad)*size,436*size,(496-pad)*size);
+    }
+    part(0,mother.x,mother.y);
+    if(stepBack){
+      SpriteCycles.draw(g,assets,SpriteCycles.cell(31,'stepBack',2),x,y,child.h,false,22);
+    }else part(1,x,mother.y+(col?0:(y-mother.y-3*scale)*reach));
+    if(col)part(2,mother.x,mother.y);
+    g.restore();
+  }
   function draw(ctx,frame,prev,step,p,time,seconds,idleMs=time,overlay=false){
     g=ctx;
     // Live dialogue can outlast its first cycle. The API scrubber supplies only progress.
@@ -290,11 +322,17 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
     g.translate(-clamp(cx,480/z,960-480/z),-clamp(cy,228/z,536-228/z));
     if(!overlay)backdrop(frame.map);
     const layers=[];
+    const pair=!reduced.matches&&p<1&&step.embrace;
+    if(pair){
+      const mother=frame.cast[pair.id],child=frame.cast[pair.partner];
+      layers.push({depth:Math.max(mother.y,child.y),paint:()=>embrace(mother,child,p)});
+    }
     const strike=step.op==='strike'&&!reduced.matches&&p>0&&p<1?
       ScenarioMotion.strike(step.action.slot,frame.cast[step.action.id],frame.cast[step.action.target],p):null;
     // A departing actor remains drawable until the last exposure outside
     // the frame even when its logical slot has already been removed.
     for(const id of new Set([...Object.keys(frame.cast),...Object.keys(step.motion?.tracks||{})])){
+      if(pair&&(id===pair.id||id===pair.partner))continue;
       const obj=frame.cast[id];
       const at=EpisodeStage.sample(step.motion,id,p,prev.cast[id],obj,reduced.matches);
       if(!at)continue;
@@ -540,5 +578,5 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
     });
     ctx.restore();
   }
-  return {battleBackground,resources,frame,load,pose,draw,battlePose,compareIdle,compareGait,comparePoses};
+  return {battleBackground,resources,frame,load,pose,draw,embraceAt,battlePose,compareIdle,compareGait,comparePoses};
 })();

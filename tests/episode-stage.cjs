@@ -170,7 +170,7 @@ assert.deepEqual(Array.from(rescue.step.fighters),['hero','grunt','other']);
 assert.equal(rescue.frame.cast.grunt.k,'grunt');
 assert.equal(rescue.frame.cast.other.k,'rush');
 assert.equal(intro.find(row=>row.step.body==='麦！').frame.cast.akane,undefined);
-const family=intro.find(row=>row.step.body?.includes('行政の力')).frame.cast;
+const family=intro.find(row=>row.step.body?.includes('行政を介入')).frame.cast;
 assert.equal(family.akane.k,'akane');assert.equal(family.mugi.k,'child');
 const cue=key=>intro.find(row=>row.step.cue===key);
 assert.equal(cue('blockWay').frame.cast.man.h,144);

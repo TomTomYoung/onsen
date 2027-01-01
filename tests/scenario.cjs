@@ -8,9 +8,9 @@ for(const [ch,pos,cue,next] of [[0,19,'focusMen','practical'],[0,21,'pullBack','
   for(const data of [saved,{...saved,cursor:{stage:scene.stage,cue}}]){
     const old=player.upgradeAkane(scene,data);
     assert.equal(old.version,8);
-    const run=player.resume(scene,story.resumeV10(story.resumeV9(story.resumeV8(old))));
+    const run=player.resume(scene,story.resumeV11(story.resumeV10(story.resumeV9(story.resumeV8(old)))));
     assert.equal(scene.steps[run.pos].cue,next);
-    assert.equal(run.version,11);
+    assert.equal(run.version,12);
     assert.equal(run.idleMs,902);
     assert.ok(run.flags.paid);
   }
@@ -41,6 +41,20 @@ for(const [pos,cue] of [[16,'help'],[17,'phone'],[18,'call'],[19,'practical'],[2
   }
 }
 assert.equal(story.resumeV10({ch:1,pos:17,version:10}).pos,17);
+// The reunion changed three replies and split one long line. No old
+// checkpoint should repeat the rescue, the hug, or reset the idle clock.
+for(const [pos,cue,next] of [[47,'embrace'],[48,'worried'],[53,'remember','administration'],
+    [54,'administration'],[55,'nod','blunt'],[56,'blunt'],[57,'admit'],[58,'startledMother','explain'],
+    [59,'explain'],[60,'unbelievable'],[61,'checkArms'],[66,'bow'],[79,'walkHome'],[80,null]]){
+  const scene=story[0],save={version:11,ch:0,pos,flags:{rescued:true},idleMs:3512};
+  for(const data of [save,{...save,cursor:{stage:scene.stage,cue}}]){
+    const run=player.resume(scene,story.resumeV11(data));
+    assert.equal(run.version,12);
+    assert.equal(scene.steps[run.pos]?.cue??null,next??cue);
+    assert.ok(run.flags.rescued);
+    assert.equal(run.idleMs,3512);
+  }
+}
 // Later chapters use numeric positions and keep the cast from the checkpoint.
 const prior={ch:13,pos:19,version:7,frame:{cam:[620,290,1.7],cast:{hero:{x:240}}}};
 const migrated=player.upgradeAkane(story[13],prior);
@@ -230,7 +244,7 @@ for(const reduced of [false,true]){
     const before=JSON.stringify(scene),reel=player.rehearse(scene,ch,reduced);
     assert.equal(JSON.stringify(scene),before);
     assert.equal(reel.shots.length,ch===0?16:8);
-    assert.equal(reel.beats.length,ch===0?80:127);
+    assert.equal(reel.beats.length,ch===0?78:127);
     assert.equal(reel.run.pos,scene.steps.length);
     for(const beat of reel.beats){
       const {step,frame}=beat;
@@ -311,6 +325,19 @@ for(const reduced of [false,true]){
       for(const p of [.01,.5,.99,1])assert.equal(motion.sample(track,p).unit.k,'recoil');
     }
   }
+  assert.deepEqual(cues.slice(cues.indexOf('arrive'),cues.indexOf('administration')+1),
+    ['arrive','mom','reach','stepAside','runToMother','embrace','worried','lure','what','violence','objection','administration']);
+  assert.equal(first.embrace.step.embrace.id,'akane');
+  assert.equal(first.embrace.step.embrace.partner,'mugi');
+  assert.equal(first.embrace.step.ms,1600);
+  assert.equal(first.embrace.step.body,undefined);
+  assert.deepEqual(first.embrace.frame.cast,first.runToMother.frame.cast);
+  assert.deepEqual(first.worried.frame.cast,first.runToMother.frame.cast);
+  assert.equal(first.worried.step.who,'女の人');
+  assert.equal(first.lure.step.body,'ごめんね、お母さん。おもちゃにつられて悪い大人にかどわかされそうになっちゃった');
+  assert.equal(first.what.step.body,'大丈夫？　怪我とかしてない？');
+  assert.equal(first.objection.step.emotion.id,'hero');
+  assert.equal(first.objection.step.emotion.kind,'surprise');
   assert.equal(first.mom.step.who,'麦');
   assert.equal(first.introduce.step.who,'女の人');
   assert.equal(first.prompt.step.who,'茜');
@@ -330,4 +357,4 @@ for(const reduced of [false,true]){
   assert.equal(items('returnCandy').cotton.owner,'candy');
   assert.equal(items('promise').paper.owner,'hero');
 }
-console.log('Scenario API, stable saves, item ownership, all 207 visual cues and reduced motion OK');
+console.log('Scenario API, stable saves, item ownership, all 205 visual cues and reduced motion OK');

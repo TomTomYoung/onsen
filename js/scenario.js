@@ -318,6 +318,24 @@ const Scenario = (()=>{
         start(key);const pos=cast[id];
         if(!pos)fail('cannot pose '+id);
         const {height=pos[2],angle=0}=opts??{};
+        // One timed gesture, two independent cast slots. Neither actor holds
+        // the contact pose into the next line or changes their saved mark.
+        if(sprite==='embrace'){
+          const partner=opts?.partner;
+          visible(id);visible(partner);
+          const child=cast[partner];
+          if(pos[3]!=='akane'||child[3]!=='child'||pos[2]>=0||child[2]<=0||
+             [pos,child].some(v=>v[4]||v[6]||v[7]||v[5]&&v[5]!==(v[2]<0?'left':'right'))||
+             opts?.remove?.length||opts?.hold||angle||height!==pos[2])
+            fail('embrace needs Akane facing Mugi');
+          const scale=Math.abs(pos[2])/144;
+          if(Math.abs(child[2]-109*scale)>1||Math.abs(pos[0]-child[0]-92*scale)>14*scale||
+              Math.abs(child[1]-pos[1]-9*scale)>8*scale)
+            fail('move Mugi beside Akane before embrace');
+          const step=stageChange('pose',ms??2*SpriteCycles.durationMs,{},opts);
+          step.embrace={id,partner};
+          return;
+        }
         // Akane has separate four-cel sequences to enter, hold and leave the bow.
         const sustained=sprite==='bow'&&pos[3]==='akane'&&opts?.hold===true;
         if(Object.hasOwn(ActorPoses.duration,sprite)&&!sustained){

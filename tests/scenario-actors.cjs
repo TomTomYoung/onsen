@@ -70,6 +70,7 @@ const path=require('node:path'),fs=require('node:fs');
           else if(kind===24)calls.push(['attack',sx,sy]);
         }
         if(img.width===3200&&img.height===3920)calls.push(['attack',...args]);
+        if(id==='akReunion')calls.push(['embrace',Math.floor(sx/448),Math.floor(sy/496)]);
         if(id==='cycleHeld'){
           cels.push({type:'Held',row:sy/144,col:sx/144});
           if(sy===144||sy===432)calls.push(['rest',sy/144,sx/144,m.e,m.f,Math.sign(m.a)]);
@@ -252,10 +253,20 @@ const path=require('node:path'),fs=require('node:fs');
         verify(!off.frame.cast.actor,'actor still present '+i);
       }
       verify(residents.size===4&&costumes.size===9,'reused atlas');
-      for(const cue of ['letGo','quiet','worried','administration','relieved','homeward']){
+      const hug=reels[0].beats.find(b=>b.step.cue==='embrace');
+      for(const [i,col] of [0,1,2,3,3,2,1,0].entries()){
+        render(hug,(i+.5)/8,100*i);
+        const parts=calls.filter(([name])=>name==='embrace');
+        verify(parts.length===(i===7?1:col?3:2),'wrong layer count '+i);
+        verify(parts.every(([,c,r],j)=>c===col&&r===j),'wrong layer order '+i);
+        verify(calls.filter(([name])=>name==='rest').length===1,'duplicate actors '+i);
+        if(i===7)verify(cels.some(c=>c.kind===21&&c.row===31),'Mugi must step back');
+      }
+      for(const cue of ['letGo','quiet','embrace','worried','lure','what','violence','administration','relieved','homeward']){
         const beat=reels[0].beats.find(b=>b.step.cue===cue);
         render(beat,1,1280);
         verify(calls.filter(([name])=>name==='rest').length===3,'expected three solo drawings '+cue);
+        verify(!calls.some(([name])=>name==='embrace'),'pose held into dialogue '+cue);
         verify(!cels.some(a=>a.width===1728&&a.row<2),'combined drawing '+cue);
       }
       const home=reels[0].beats.find(b=>b.step.cue==='walkHome');
@@ -306,7 +317,7 @@ const path=require('node:path'),fs=require('node:fs');
       verify(JSON.stringify(localStorage)===saved,'save changed');
       return {directions,hits,moods};
     });
-    assert.deepEqual(result,{directions:124,hits:31,moods:['surprise','rays','rays','confusion','joy','question','sweat','fear','anger','exasperation','heart','idea','blush','sadness']});
+    assert.deepEqual(result,{directions:124,hits:31,moods:['surprise','rays','rays','confusion','joy','surprise','question','sweat','fear','anger','exasperation','heart','idea','blush','sadness']});
     assert.deepEqual(errors,[]);
     console.log(result);
   }finally{await browser.close()}

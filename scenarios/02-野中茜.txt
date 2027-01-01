@@ -380,18 +380,17 @@ Scenario.define({
     pose: 'look'
   });
   s.run('runToMother', 'mugi', {to: 'besideMother', bend: 38});
-  s.pose('embrace', 'akane', 'crouch', 1050, {hold: false});
+  s.pose('embrace', 'akane', 'embrace', 1600, {partner: 'mugi'});
   s.say('worried', 'akane', '麦ぃ……。探したよ、急にいなくなっちゃうから……');
-  s.say('lure', 'mugi', 'ごめんね、お母さん。あたしね、おもちゃにつられて悪の組織にかどわかされそうになっちゃった');
-  s.say('what', 'akane', 'えっ');
-  s.say('violence', 'mugi', 'そしたらね、このお兄ちゃんが暴力で解決してくれたの！');
-  s.say('objection', 'hero', '（ちょっと待ってくれ！　説明の最初と最後がいろいろとおかしい！）');
-  s.say('remember', 'mugi', 'あっ、そうだった');
-  s.say('administration', 'mugi', '最初は児童相談所に電話して行政の力で解決しようとしてくれたんだよ');
-  s.say('nod', 'akane', 'うんうん', {reaction: 'nod'});
-  s.say('blunt', 'mugi', 'そしたら男の人が二人とも戦闘員になっちゃったから、仕方なく鈍器で頭をぶん殴ったの！');
-  s.say('admit', 'hero', '……たしかにその通りなんだけど！', {reaction: 'handsUp'});
-  s.say('startledMother', 'akane', 'そ、そう……');
+  s.say('lure', 'mugi', 'ごめんね、お母さん。おもちゃにつられて悪い大人にかどわかされそうになっちゃった');
+  s.say('what', 'akane', '大丈夫？　怪我とかしてない？');
+  s.say('violence', 'mugi', '大丈夫だよ。そこのお兄ちゃんが暴力で解決してくれたから');
+  s.say('objection', 'hero', 'いやいや、あらぬ誤解を生むようなことを……');
+  s.emote('hero', 'surprise');
+  s.say('administration', 'mugi', 'ちゃんとお兄ちゃんは行政を介入させようとしてたんだよ');
+  s.say('blunt', 'mugi', 'でも途中から相手が戦闘員になっちゃったからしかたなく鈍器で頭を殴っていったの。');
+  s.say('reason', 'mugi', '仕方ないよね、相手も暴力を生業としている悪の組織なのだから');
+  s.say('admit', 'hero', '（うう……っ、全部事実なのに伝わる気がしない）');
   s.say('explain', 'hero', 'いや、あの、いきなり悪の組織だの戦闘員だの言われても、');
   s.say('unbelievable', 'hero', '信じてもらえないとは思うんですけど……');
   s.pose('checkArms', 'mugi', 'nod', 450);
@@ -410,7 +409,7 @@ Scenario.define({
   s.say('answerName', 'hero', '悠介。ここの団地の用務員だよ');
   s.say('childThanks', 'mugi', '悠介お兄ちゃん、ありがとう');
   s.say('welcome', 'hero', 'どういたしまして');
-  s.say('holdHands', 'akane', 'さ、帰ろうか。麦は真ん中ね');
+  s.say('holdHands', 'akane', 'さ、帰ろうか。手、つないで帰ろ');
   s.walk('turnHome', 'mugi', {to: [425, 366]});
   s.say('escort', 'hero', '……じゃあ、一号棟まで');
   s.cut('homeward', 'homeward', '一号棟前', {
