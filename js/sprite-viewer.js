@@ -11,17 +11,18 @@
     walk:'歩行',run:'走行',walkBack:'背面歩行',runBack:'背面走行',
     ...ActorPoses.labels,...Object.fromEntries(Object.entries(ScenarioMotion.gestures).map(([k,v])=>[k,v.label])),
     startled:'驚く',stepBack:'一歩下がる',brace:'身構える',lunge:'踏み込む',strike:'攻撃',recoil:'のけぞる',
-    phone:'電話を持つ',deepBow:'深く礼をする',holdBow:'礼を保つ',endBow:'顔を上げる',shout:'口開け・通常',shoutBattle:'口開け・戦闘'
+    cryOut:'叫ぶ',phone:'電話を持つ',deepBow:'深く礼をする',holdBow:'礼を保つ',endBow:'顔を上げる',shout:'口開け・通常',shoutBattle:'口開け・戦闘'
   };
   const special=['deepBow','holdBow','endBow','phone'];
   const sections=[['待機',0,4],['移動',4,8],['姿勢',8,14],['しぐさ・感情',14,20],['反応・戦闘',20,26]]
     .map(([name,a,b])=>[name,SpriteCycles.keys.slice(a,b)]);
-  sections.push(['専用差分',[...special,'shout','shoutBattle']]);
+  sections.push(['専用差分',[...special,'shout','shoutBattle','cryOut']]);
   // Keep inspection at the approved cadence even if the user changed the game clock.
   const baseline=()=>SpriteCycles.configure({frameCount:4,durationMs:800,individual:false},false);
   baseline();
   window.addEventListener('storage',baseline);
   function cell(row,key,col){
+    if(key==='cryOut')return row===31?IdleSprites.cryCell(col):null;
     if(key==='shout'||key==='shoutBattle'){
       const c=IdleSprites.source(row,{phase:col/4,fightPhase:col/4,mouthOpen:true},key==='shoutBattle');
       return c?.mouthOpen?c:null;

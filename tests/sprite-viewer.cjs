@@ -93,7 +93,7 @@ const url=pathToFileURL(resolve(portable||__dirname+'/../sprites.html')).href;
         $('who').value=row;
         $('who').dispatchEvent(new Event('change'));
         const buttons=[...document.querySelectorAll('#motion button')];
-        const extra={0:1,2:3,82:2,133:2}[row]||0;
+        const extra={0:1,2:3,31:1,82:2,133:2}[row]||0;
         if(buttons.length!==(row<32?26:20)+extra)throw Error('actions '+row);
         for(const b of buttons){
           b.click();
@@ -109,7 +109,7 @@ const url=pathToFileURL(resolve(portable||__dirname+'/../sprites.html')).href;
             const [x,y,w,h]=args;
             const main=SpriteCycles.cell(row,key,i);
             const line=['deepBow','holdBow','endBow','phone'].indexOf(key);
-            const c=main||(line>=0?IdleSprites.heldCell(line,i):{
+            const c=main||(key==='cryOut'?IdleSprites.cryCell(i):line>=0?IdleSprites.heldCell(line,i):{
               key:'cycleShout',x:144*(i+(key==='shoutBattle'?4:0)),y:row===82?0:144,w:144,h:144
             });
             if(x!==c.x||y!==c.y||w!==c.w||h!==c.h||x+w>image.naturalWidth||y+h>image.naturalHeight)
@@ -126,9 +126,9 @@ const url=pathToFileURL(resolve(portable||__dirname+'/../sprites.html')).href;
       }
       return [images.size,actions,addresses.size];
     });
-    assert.deepEqual(result,[85,3040,12160]);
+    assert.deepEqual(result,[86,3041,12164]);
     if(portable)assert.deepEqual(external,[]);
     assert.deepEqual(errors,[]);
-    console.log('142 cast entries, 85 sheets, 3040 actions, 12160 frames OK',portable?'(standalone, offline)':'(game files)');
+    console.log('142 cast entries, 86 sheets, 3041 actions, 12164 frames OK',portable?'(standalone, offline)':'(game files)');
   }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

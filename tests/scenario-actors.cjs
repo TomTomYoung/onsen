@@ -291,11 +291,11 @@ const path=require('node:path'),fs=require('node:fs');
         verify(symbol(name,.55)===pose,'unstable seek '+name);
         verify(symbol(name,0,true)===symbol(name,1,true)&&symbol(name,0,true),'reduced '+name);
       }
-      verify(symbols.size===12,'duplicate mood');
+      verify(symbols.size===46,'duplicate mood');
       const original=ScenarioGait.emotion,moods=[];
-      ScenarioGait.emotion=(g,a,name,p,reduced,cast)=>{
+      ScenarioGait.emotion=(g,a,name,p,reduced,cast,loop)=>{
         moods.push(name);
-        const box=original(g,a,name,p,reduced,cast);
+        const box=original(g,a,name,p,reduced,cast,loop);
         verify(box&&box.cost<100&&box.y>90&&box.y<420,'placement '+name);
       };
       for(const reel of reels)for(const beat of reel.beats.filter(b=>b.step.emotion)){
@@ -306,7 +306,7 @@ const path=require('node:path'),fs=require('node:fs');
       verify(JSON.stringify(localStorage)===saved,'save changed');
       return {directions,hits,moods};
     });
-    assert.deepEqual(result,{directions:124,hits:31,moods:['surprise','confusion','joy','question','sweat','fear','anger','exasperation','heart','idea','blush','sadness']});
+    assert.deepEqual(result,{directions:124,hits:31,moods:['surprise','rays','confusion','joy','question','sweat','fear','anger','exasperation','heart','idea','blush','sadness']});
     assert.deepEqual(errors,[]);
     console.log(result);
   }finally{await browser.close()}

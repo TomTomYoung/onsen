@@ -168,6 +168,8 @@ const Scenario = (()=>{
         if(reaction==='nod'||reaction==='bow'){
           step.posture={id,kind:reaction};
           step.reaction={id,kind:reaction,ms:ActorPoses.duration[reaction]};
+        }else if(reaction==='cryOut'&&rig==='child'&&v[3]==='child'){
+          step.reaction={id,kind:reaction,ms:SpriteCycles.durationMs,loop:true};
         }else if(reaction==='startled'&&rig==='hero'&&v[2]>0){
           step.reaction={id,kind:reaction,ms:SpriteCycles.durationMs};
         }else{
@@ -300,11 +302,14 @@ const Scenario = (()=>{
       // or save slot. The icon never supplies a speaker name.
       emote(id,kind,ms){
         const step=steps.at(-1);
-        if(!(step&&('who' in step||['say','voice'].includes(step.op)))||step.emotion||step.reaction)fail('one reaction per line');
+        if(!(step&&('who' in step||['say','voice'].includes(step.op)))||step.emotion||
+          (step.reaction&&step.reaction.id!==id))fail('one reaction per line');
         visible(id);
         if(!cast[id])fail('reaction needs a single actor '+id);
         const mood=ScenarioMotion.emotion(id,kind,ms);
         if(!mood)fail('invalid reaction');
+        // A mark on a sustained reaction may follow its clock until the line advances.
+        if(step.reaction?.loop&&ms===undefined)Object.assign(mood,{loop:true,ms:step.reaction.ms});
         step.emotion=mood;
       },
       pose(key,id,sprite,ms,opts){

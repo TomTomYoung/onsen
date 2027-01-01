@@ -114,7 +114,7 @@ const {resolve}=require('node:path');
           btn.click();set('si-time',500,'input');
           moods.add(pixels(346,0,270,208));
         }
-        check(moods.size===12,'indistinguishable bubbles '+moods.size);
+        check(moods.size===46,'indistinguishable bubbles '+moods.size);
         for(const op of ['face','pose']){
           choose(op);
           for(const opt of [...el('api-variant').options]){

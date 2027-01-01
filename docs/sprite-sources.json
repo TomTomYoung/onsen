@@ -1901,6 +1901,13 @@
     "cut": 128,
     "edge": 0
   },
+  "cry": {
+    "file": "cry.png",
+    "sha256": "0f23aa033f9b6391a564d6db7f5a45f7f2ad1cb3cd12bf131cc0a1e9ec286d3e",
+    "width": 1254,
+    "height": 1254,
+    "cels": 4
+  },
   "outputs": {
     "cycleIdle0": "1042c2a8a3cb8708883a67eaf6b976196858f12156988f50f136e93ac929c2bb",
     "cycleGait0": "3e54490c53de19c31aeaee46ae0a13cf493dbc75aa83aced2959faff4a1d780e",
@@ -1979,6 +1986,7 @@
     "cycleAct15": "632888e67b54cf8b65e90b451bc90e6b19028fd0cac12c0c456d909b57e9025d",
     "cycleAct16": "17575876fb0d527f5ee6575bffa164a1e84848796394396e60ab9f2e513b5112",
     "cycleAct17": "03d6c5fbde38b533b1e1a3c50e4d54b1cb312e90bc9d704b44a042ab880ecd10",
-    "cycleHeld": "6376d84bb24bdeff1b50d7fbb9b22d0fa4a3b715832f5287ef355ea69a741c29"
+    "cycleHeld": "6376d84bb24bdeff1b50d7fbb9b22d0fa4a3b715832f5287ef355ea69a741c29",
+    "cycleCry": "9d707bfaeb9aabcc0dc0200af824f145e7f42f67423fe3eed659851498746b6a"
   }
 }

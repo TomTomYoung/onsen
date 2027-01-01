@@ -40,7 +40,9 @@ checkFile(sources.shout,'shout.png',16);
 frames.set('cycleShout',Array.from({length:16},(_,i)=>({x:144*(i%8),y:144*(i>>3),w:144,h:144})));
 checkFile(sources.held,'held.png',16);
 frames.set('cycleHeld',Array.from({length:16},(_,i)=>({x:144*(i%4),y:144*(i>>2),w:144,h:144})));
-assert.equal(frames.size,78);
+checkFile(sources.cry,'cry.png',4);
+frames.set('cycleCry',Array.from({length:4},(_,i)=>({x:627*(i%2),y:627*(i>>1),w:627,h:627})));
+assert.equal(frames.size,79);
 assert.deepEqual([...frames.keys()].sort(),Object.keys(sources.outputs).sort());
 (async()=>{
   for(const [key,cells] of frames){
@@ -66,6 +68,6 @@ assert.deepEqual([...frames.keys()].sort(),Object.keys(sources.outputs).sort());
       rasters.add(digest);
     }
   }
-  assert.equal(rasters.size,8640+3384+32);
+  assert.equal(rasters.size,8640+3384+32+4);
   console.log(pngs.size+' source hashes, '+frames.size+' atlases, '+rasters.size+' distinct decoded cels');
 })().catch(err=>{console.error(err);process.exitCode=1});

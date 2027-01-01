@@ -81,7 +81,15 @@ const ScenarioMotion=(()=>{
     surprise:['驚き',900],question:['疑問',1120],sweat:['焦り',1060],
     anger:['怒り',1080],joy:['喜び',1220],sadness:['悲しみ',1480],
     confusion:['困惑',1260],exasperation:['呆れ',1460],blush:['照れ',1260],
-    fear:['恐怖',1100],idea:['ひらめき',1100],heart:['ハート',1320]
+    fear:['恐怖',1100],idea:['ひらめき',1100],heart:['ハート',1320],
+    rays:['強調線',800],note:['音符',1120],interrobang:['驚きと疑問',1060],
+    notice:['気づき',900],sparkle:['きらめき',1100],brokenHeart:['失恋',1320],
+    up:['上向き',960],down:['下向き',960],splashes:['飛び汗',900],gloom:['青ざめ',1200],
+    skull:['ドクロ',1280],stars:['星二つ',1100],circle:['マル',960],cross:['バツ',960],
+    puff:['鼻息',900],dismay:['もやもや',1240],flame:['炎',1160],shock:['電撃',800],
+    thumbsUp:['いいね',1040],impact:['衝撃',760],shootingStar:['流れ星',960],
+    speech:['吹き出し',1100],thought:['考え中',1260],burst:['叫び枠',900],
+    ...Object.fromEntries(Array.from({length:10},(_,i)=>['number'+(i+1),['数字 '+(i+1),1000]]))
   };
   function emotion(id,kind,ms){
     if(typeof kind!=='string'||!Object.hasOwn(emotions,kind))return null;
@@ -374,7 +382,7 @@ const ScenarioMotion=(()=>{
   // Only a compiled action moves an actor. A stage or pose change is a new
   // drawing at a fixed mark. Item transfers interpolate only the prop.
   function plan(step,before,after,reduced){
-    const duration=Math.max(step.ms||step.reaction?.ms||step.emotion?.ms||0,step.effectMs||0);
+    const duration=Math.max(step.ms||0,step.reaction?.ms||0,step.emotion?.ms||0,step.effectMs||0);
     if(reduced||!step.action)return {duration,fixed:true};
     const actions=step.actions||[step.action],tracks={};
     const beat={keys:actions.map(a=>a.id),start:0,end:duration};
@@ -434,7 +442,7 @@ const IdleSprites=(()=>{
   const enemies=[...'野良犬 凶暴カラス ニホンザル スズメバチの群れ イノシシ 不良中学生 不法投棄業者 巨大サワガニ ヤマビル 毒マムシ オオサンショウウオ ツキノワグマ 密漁団 円盤の偵察機 温泉ザル 大ムカデ 硫黄スライム 暴走した猿 円盤の警備機 円盤の修理機 円盤の重警備機 山の大将 滝壺の主 半グレ'.split(' '),
     ...'巨人 操られた巨人 大王 史郎 宇宙人 チンピラ 手ぬぐいタヌキ 円盤 偵察機 巨人・負傷 巨人・小型 巨人・仲間 スライム スライム・膨張'.split(' ')];
   const names=Array.from({length:18},(_,i)=>'cycleIdle'+i)
-    .concat(Array.from({length:7},(_,i)=>'cycleHero'+i),'cycleHeld','cycleShout');
+    .concat(Array.from({length:7},(_,i)=>'cycleHero'+i),'cycleHeld','cycleShout','cycleCry');
   const enemyRows={normal:128,control:129,king:130,boss:130,shiro:131,invader:132,
     punk:133,tanuki:134,alien:135,drone:136,broken:137,little:138,pal:139,puddle:140,swollen:141};
   const enemyList=['normal','control','king',null,null,'shiro','invader','punk','tanuki','alien',
@@ -498,6 +506,11 @@ const IdleSprites=(()=>{
   // Separate four-frame actions for a sustained bow and a phone in hand.
   const held={bow:145,phone:146};
   const heldExtents=[122.01,134];
+  // The raised hands, flexing knees and shoulders belong to the same four full-body drawings.
+  function cryCell(col){
+    return {row:31,kind:'cryOut',key:'cycleCry',col,x:(col%2)*627,y:(col>>1)*627,
+      w:627,h:627,feet:604,extent:577,offset:0};
+  }
   function heldCell(line,col){
     return {key:'cycleHeld',row:line===3?held.phone:held.bow,col,
       x:144*col,y:144*line,w:144,h:144,feet:140,extent:heldExtents[line===3?1:0],offset:0};
@@ -519,7 +532,7 @@ const IdleSprites=(()=>{
     return SpriteCycles.draw(g,assets,source(row,idle,battle,back),x,y,h,
       !back&&left,shadow&&(battle?42:31));
   }
-  return {names,extras,enemies,held,heldCell,loadSheet,request,sheetKeys,leadRow,enemyRows,resolve,canFace,frame,source,draw};
+  return {names,extras,enemies,held,heldCell,cryCell,loadSheet,request,sheetKeys,leadRow,enemyRows,resolve,canFace,frame,source,draw};
 })();
 
 // Continuous tick in [0,4) is a phase, never a drawing index stored on an actor.

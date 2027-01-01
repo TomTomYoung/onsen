@@ -273,6 +273,11 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
   }
   function draw(ctx,frame,prev,step,p,time,seconds,idleMs=time,overlay=false){
     g=ctx;
+    // Live dialogue can outlast its first cycle. The API scrubber supplies only progress.
+    const line=step.reaction,mark=step.emotion;
+    const elapsed=Math.max(time||0,p*(step.motion?.duration||0));
+    const phase=effect=>effect.loop?(elapsed%effect.ms)/effect.ms:Math.min(1,elapsed/effect.ms);
+    const reactionP=line&&(line.loop||mark)?phase(line):p;
     const u=p*p*(3-2*p),pan=EpisodeStage.view(step.motion,p);
     const lerp=(a,b)=>a+(b-a)*pan*pan*(3-2*pan);
     const [cx,cy,z]=frame.cam.map((v,i)=>reduced.matches?v:lerp(prev.cam[i],v));
@@ -337,22 +342,26 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
         if(!a&&ScenarioGait.transit(g,assets,row,at.stride)){
           g.restore();return;
         }
-        const line=step.reaction;
+        if(line?.id===id&&line.kind==='cryOut'){
+          const col=SpriteCycles.drawing(reduced.matches?0:reactionP);
+          SpriteCycles.draw(g,assets,IdleSprites.cryCell(col),x,y,h,ScenarioMotion.facing(at.unit)==='left');
+          g.restore();return;
+        }
         const live=Number.isFinite(idleMs)&&!reduced.matches;
         const gesture=step.gesture?.id===id?step.gesture:null;
         const clip=gesture&&p<1?
-          gesture:line?.id===id&&p<1?line.clip:null;
+          gesture:line?.id===id&&reactionP<1?line.clip:null;
         const inAction=step.action?.id===id||step.actions?.some(action=>action.id===id);
         const acting=clip||a||at.stride||walking||((!live||p<1)&&inAction)||
           (strike&&id===step.action.target);
         const idle=acting||reduced.matches||['down','fallen','bike','van','crest'].includes(k)?
           null:ScenarioMotion.idleAt(id,idleMs);
         const posture=step.posture?.id===id?step.posture.kind:at.unit.posture;
-        if(posture&&ActorPoses.draw(g,assets,row,posture,reduced.matches?1:p,idle,x,y,
+        if(posture&&ActorPoses.draw(g,assets,row,posture,reduced.matches?1:reactionP,idle,x,y,
           Math.abs(h),ScenarioMotion.facing(at.unit)==='left')){
           g.restore();return;
         }
-        if(soloAction(frame,prev,step,id,k,p,idle)){g.restore();return}
+        if(soloAction(frame,prev,step,id,k,reactionP,idle)){g.restore();return}
         // Keep the authored direction even on a still board, a cut or a reduced-motion frame.
         if(!a&&!at.stride&&!clip&&!at.unit.stance&&at.unit.dir==='up'&&row<142&&
           IdleSprites.draw(g,assets,row,idle||{phase:0,fightPhase:0},x,y,
@@ -371,7 +380,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
         if(actor!==undefined&&(side||idle)&&!a&&!at.stride&&(clip||at.unit.stance||!acting)){
           let cel;
           if(clip){
-            cel=ScenarioMotion.gestureCel(clip,reduced.matches?1:p);
+            cel=ScenarioMotion.gestureCel(clip,reduced.matches?1:reactionP);
           }else if(at.unit.stance){
             cel=4*ScenarioMotion.gestures[at.unit.stance].row+3;
           }else{
@@ -404,7 +413,7 @@ function griddle(x,y){rect(x-128,y-36,256,100,'#33242e');round(x-131,y-49,262,10
       const target=frame.cast[step.action.target];
       spark(target.x-strike.sign*Math.abs(target.h)*.16,target.y-Math.abs(target.h)*.5,45*strike.impact);
     }
-    if(step.emotion)ScenarioGait.emotion(g,frame.cast[step.emotion.id],step.emotion.kind,p,reduced.matches,frame.cast);
+    if(mark)ScenarioGait.emotion(g,frame.cast[mark.id],mark.kind,line?phase(mark):p,reduced.matches,frame.cast,mark.loop);
     if(fx==='speed')for(let j=0;j<10;j++){
       const r=frame.cast.rider;
       path([[r.x-265,r.y-12*j],[r.x-65,r.y-12*j]],'#ffe59aad',3);
