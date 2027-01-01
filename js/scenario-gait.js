@@ -108,8 +108,8 @@ const ScenarioGait=(()=>{
     else g.drawImage(sheet,pose%5*640+frame%5*128,Math.floor(pose/5)*560+Math.floor(frame/5)*112,128,112,-61,-104,128,112);
     g.restore();
   }
-  function emotion(g,unit,kind,p,reduced,cast){
-    return ScenarioBubbles.draw(g,unit,kind,p,reduced,cast);
+  function emotion(g,unit,kind,p,reduced,cast,loop=false){
+    return ScenarioBubbles.draw(g,unit,kind,p,reduced,cast,loop);
   }
   const opposite={up:'down',down:'up',left:'right',right:'left'};
   function walkDirection(m){

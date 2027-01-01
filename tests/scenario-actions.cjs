@@ -18,8 +18,8 @@ const {chromium}=require('playwright');
     assert.deepEqual(await quick.locator('span').allTextContents(),['待機モーション','感情動作','フキダシ']);
     const button=(key,kind)=>p.locator('#api-list button[data-effect="'+key+'"][data-kind="'+kind+'"]');
     const kinds=p.locator('#api-list button[data-kind]:visible');
-    assert.equal(await kinds.count(),26);
-    for(const [word,key,n] of [['背面','idle',2],['おびえる','emotion',2],['ふきだし','emote',12],['s.emote','emote',12],['照れ','emote',1]]){
+    assert.equal(await kinds.count(),60);
+    for(const [word,key,n] of [['背面','idle',2],['おびえる','emotion',2],['ふきだし','emote',46],['s.emote','emote',46],['照れ','emote',1]]){
       await p.fill('#api-find',word);
       assert.equal(await p.locator('#api-list [data-action]:visible').getAttribute('data-action'),key);
       assert.equal(await kinds.count(),n,word);
@@ -130,11 +130,11 @@ const {chromium}=require('playwright');
           for(const id of k===1?values('api-actor'):['heroine']){
             change('api-actor',id);
             const kinds=buttons('emotion').map(b=>b.dataset.kind);
-            check(kinds.length===(id==='hero'?11:10),'missing gestures '+id);
+            check(kinds.length===(id==='heroine'?10:11),'missing gestures '+id);
             for(const kind of kinds)sample('emotion',id,kind,k,kind.startsWith('say.')?'cut say':'cut pose');
           }
           click('emote');
-          check(buttons('emote').length===12,'missing bubbles');
+          check(buttons('emote').length===46,'missing bubbles');
           for(const id of subjects){
             change('api-actor',id);
             for(const kind of Object.keys(ScenarioMotion.emotions))sample('emote',id,kind,k,'cut say emote');
@@ -147,7 +147,7 @@ const {chromium}=require('playwright');
       }
       return result;
     });
-    assert.deepEqual(counts,{idle:568,emotion:321,emote:1704});
+    assert.deepEqual(counts,{idle:568,emotion:322,emote:6532});
     console.log(counts);
     await p.click('#api-list [data-action=emote]');
     await p.selectOption('#api-actor','child');

@@ -84,7 +84,19 @@ const mob=write=>Scenario.define({stage:'crowd',title:'脇役',actors:{x:'組員
 });
 assert.throws(()=>mob(s=>s.pose('bad','x','scared')),/no pose sheet/);
 assert.throws(()=>mob(s=>s.say('bad','x','！',{reaction:'angry'})),/no reaction/);
-assert.throws(()=>test(s=>{s.say('line','hero','！',{reaction:'scared'});s.emote('hero','sweat')}),/one reaction/);
+assert.throws(()=>test(s=>{s.say('line','hero','！',{reaction:'scared'});s.emote('kid','sweat')}),/one reaction/);
+const pair=test(s=>{s.say('line','hero','！',{reaction:'scared'});s.emote('hero','sweat')});
+assert.equal(pair.steps.length,2);
+assert.equal(player.rehearse(pair).beats[1].step.motion.duration,1060);
+assert.throws(()=>test(s=>s.say('line','hero','！',{reaction:'cryOut'})),/invalid reaction/);
+const help=story[0].steps.find(s=>s.cue==='help');
+assert.equal(help.reaction.kind,'cryOut');
+assert.equal(help.reaction.id,'mugi');
+assert.equal(help.emotion.kind,'rays');
+assert.equal(help.emotion.id,'mugi');
+assert.equal(help.emotion.ms,help.reaction.ms);
+assert.ok(help.reaction.loop&&help.emotion.loop&&!help.ms);
+assert.equal(Object.keys(motion.emotions).length,46);
 // A speaker change, a new arrival or a second copy of a costume must
 // never move another character to a new phase.
 const ids=['hero','akane','child','dad','grunt','grunt_2'];

@@ -283,7 +283,8 @@ Scenario.define({
   s.say('clickTongue', 'second', 'ちっ');
   s.walk('approach', 'hero', {to: 'front'});
   s.say('excuse', 'man', 'いやー、なんでもありませんよ。ちょっとウチの娘が反抗期でね');
-  s.say('help', 'mugi', 'いやー！　助けて！　殺されるー！');
+  s.say('help', 'mugi', 'いやー！　助けて！　殺されるー！', {reaction: 'cryOut'});
+  s.emote('mugi', 'rays');
   s.pose('phone', 'hero', 'takeOut', 700);
   s.say('call', 'hero', 'こんな状況で放っておけるか！　児相に電話するからちょっと待ってろ！');
   s.shot('児童相談所');

@@ -184,7 +184,15 @@ async function build(dir,out){
   const bow=scaleFor(held.imgs.slice(0,12)),phone=scaleFor(held.imgs.slice(12));
   held.imgs.forEach((c,i)=>draw(ctx,c,32+i,i<12?bow:phone,(i%4)*144,(i>>2)*144,144));
   outputs.cycleHeld=await save(out,'cycleHeld',prop);
-  const manifest={actors:records,actions:acts.records,shout:record,held:held.record,outputs};
+  // Mugi's four full-size exposures already have aligned feet in a 2x2 grid.
+  const png=fs.readFileSync(path.join(dir,'cry.png'));
+  const {width,height,hasAlpha}=await sharp(png).metadata();
+  assert(width===1254&&height===1254&&hasAlpha,'Expected transparent 2x2 cry.png');
+  const cry={file:'cry.png',sha256:sha(png),width,height,cels:4};
+  const bytes=await sharp(png).webp({lossless:true,effort:5}).toBuffer();
+  fs.writeFileSync(path.join(out,'cycleCry.webp'),bytes);
+  outputs.cycleCry=sha(bytes);
+  const manifest={actors:records,actions:acts.records,shout:record,held:held.record,cry,outputs};
   fs.writeFileSync(path.join(out,'sprite-sources.json'),JSON.stringify(manifest,null,2)+'\n');
   return {heights,actHeights:acts.extents,heldHeights:[bow.extent,phone.extent]};
 }
@@ -209,7 +217,7 @@ async function packHero(dir,out){
 }
 if(require.main===module)(async()=>{
   const dir=process.argv[2];
-  assert(dir,'Supply the original generated PNG directory including act0..46 and shout');
+  assert(dir,'Supply the original generated PNG directory including act0..46, shout, held and cry');
   const out=fs.mkdtempSync(path.join(root,'.sprites-'));
   try{
     if(process.argv[3])await packHero(process.argv[3],out);

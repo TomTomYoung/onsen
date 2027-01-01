@@ -161,7 +161,7 @@ const ScenarioInspector=(()=>{
   const idleKinds={normal:'通常待機',battle:'戦闘待機',back:'通常待機・背面',battleBack:'戦闘待機・背面'};
   const movements=Object.fromEntries(['angry','scared','handsUp','nod','bow'].map(key=>
     [key,ScenarioMotion.gestures[key]?.label||ActorPoses.labels[key]]));
-  const reactions={...movements,startled:'驚いてのけぞる'};
+  const reactions={...movements,startled:'驚いてのけぞる',cryOut:'叫ぶ'};
   const moods=Object.fromEntries(Object.entries(ScenarioMotion.emotions).map(([k,[name]])=>[k,name]));
   // These buttons write ordinary, editable calls. Run and copy always use
   // the entire visible field, including the setup and any preceding speech.
@@ -169,7 +169,9 @@ const ScenarioInspector=(()=>{
   function actionKinds(key,id){
     if(key==='idle')return idleKinds;
     if(key==='emote')return moods;
-    const lines=id==='hero'?reactions:movements;
+    const lines={...movements};
+    if(id==='hero')lines.startled=reactions.startled;
+    if(id==='child')lines.cryOut=reactions.cryOut;
     return {...movements,...Object.fromEntries(Object.entries(lines).map(([k,v])=>['say.'+k,'台詞中・'+v]))};
   }
   function actionText(person,key,kind,[id,name,rig]){
@@ -314,7 +316,8 @@ const ScenarioInspector=(()=>{
       cut:()=>step.place+'に場面を切り替えます。',
       enter:()=>name(row.args[1])+'を指定位置に配置します。画面外から歩かせるときは次の walk か run で動かします。',
       walk:route,run:route,stepBack:route,
-      emote:()=>name(step.emotion.id)+'の吹き出しに「'+moods[step.emotion.kind]+'」を'+step.emotion.ms+' ミリ秒表示します。台詞の送り方は変わりません。',
+      emote:()=>name(step.emotion.id)+'に「'+moods[step.emotion.kind]+'」を'+
+        (step.emotion.loop?'台詞を送るまで表示します。':step.emotion.ms+' ミリ秒表示します。'),
       strike:()=>name(step.action.id)+'が'+name(step.action.target)+'に踏み込み、攻撃後に元の位置へ戻ります。HPと所持品は変わりません。',
       slide:()=>name(row.args[1])+'だけを指定した位置まで動かします。',
       act:()=>step.actions?'指定した'+step.actions.length+'人が反動で同時に後ろに下がります。':
@@ -367,9 +370,9 @@ const ScenarioInspector=(()=>{
     }
     if(op==='say'&&step.reaction&&!step.posture){
       const kind=step.reaction.kind;
-      const action=kind==='startled'?'驚いてのけぞる':ScenarioMotion.gestures[kind].label;
+      const action=reactions[kind];
       description+=' 台詞と一緒に「'+action+'」を再生します。';
-      change('演技',action,'立ち姿に戻る');
+      change('演技',action,step.reaction.loop?'台詞を送るまで繰り返す':'立ち姿に戻る');
     }
     if(op==='emote')change(name(step.emotion.id)+'の反応','なし',moods[step.emotion.kind]);
     if(op==='strike'){
@@ -476,7 +479,7 @@ const ScenarioInspector=(()=>{
     unused.disabled=!calls;
     const commands=document.createElement('div');
     commands.className='api-commands';
-    let heroAvailable=false;
+    let selectedActor='heroine';
     function search(reset=true){
       const q=find.value.trim().toLowerCase(),onlyUnused=unused.getAttribute('aria-pressed')==='true';
       let n=0;
@@ -486,7 +489,7 @@ const ScenarioInspector=(()=>{
         const unavailable=onlyUnused&&(!b.dataset.op||counts.has(key));
         const group=groups.get(key);
         if(group){
-          const allowed=actionKinds(key,heroAvailable?'hero':'heroine');
+          const allowed=actionKinds(key,selectedActor);
           for(const btn of group.querySelectorAll('[data-kind]')){
             const kind=btn.dataset.kind;
             btn.hidden=unavailable||!allowed[kind]||!(match||btn.textContent.includes(q)||allowed[kind].includes(q)||kind.toLowerCase().includes(q));
@@ -532,6 +535,14 @@ const ScenarioInspector=(()=>{
           const btn=document.createElement('button');
           btn.dataset.effect=key;btn.dataset.kind=kind;
           btn.textContent=kind==='say.startled'?'驚く':name.replace(/^台詞中・/,'');
+          if(key==='emote'){
+            const icon=document.createElement('canvas');
+            icon.width=icon.height=72;
+            icon.setAttribute('aria-hidden','true');
+            ScenarioBubbles.icon(icon,kind);
+            btn.prepend(icon);
+            btn.title=name+' ／ '+kind;
+          }
           if(kind==='say.startled')btn.title=name;
           btn.setAttribute('aria-label',name);
           btn.setAttribute('aria-pressed','false');
@@ -540,7 +551,8 @@ const ScenarioInspector=(()=>{
         }
         rows.append(row);
       }
-      const kinds=Object.entries(actionKinds(key,'hero'));
+      const kinds=Object.entries(key==='emotion'?
+        {...actionKinds(key,'hero'),...actionKinds(key,'child')}:actionKinds(key,'hero'));
       if(key==='emotion'){
         addRow(kinds.filter(([k])=>!k.startsWith('say.')),'単独');
         addRow(kinds.filter(([k])=>k.startsWith('say.')),'台詞中');
@@ -577,8 +589,8 @@ const ScenarioInspector=(()=>{
       msg.textContent=text;msg.classList.toggle('error',error);
     }
     function updateKinds(){
-      const hero=!actor.hidden&&actor.value==='hero';
-      if(heroAvailable!==hero){heroAvailable=hero;search(false)}
+      const id=actor.hidden?'heroine':actor.value;
+      if(selectedActor!==id){selectedActor=id;search(false)}
     }
     function show(r,args){
       const selected=action&&input.value===preset&&r.op===action.op;
@@ -944,7 +956,7 @@ const ScenarioInspector=(()=>{
       const action=r.step.action;
       if(r.step.emotion){
         const {kind,id}=r.step.emotion;
-        const phase=reduced?'静止':n===0?'表示前':n<.13?'出現':n===1?'終了':n>.88?'消える': '表示中';
+        const phase=reduced?'静止':r.step.emotion.loop?'台詞中':n===0?'表示前':n<.13?'出現':n===1?'終了':n>.88?'消える': '表示中';
         $('phase').textContent=r.step.world.names[id]+'　'+moods[kind]+'　'+phase;
       }else if(r.step.gesture||r.step.reaction?.clip){
         const clip=r.step.gesture||r.step.reaction.clip;
