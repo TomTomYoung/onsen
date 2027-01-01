@@ -110,8 +110,13 @@ for(const b of Object.values(books)){
  assert.ok(n===chapters.length||n===0,'did not finish '+b.k);
  paths.push(path.length);
 }
-assert.match(chapter(3,1,{known:true}).text,/用務員さん、ありがとうございます/);
-assert.match(chapter(3,1).text,/私、１号棟の堤です/);
+for(const known of [false,true]){
+  const shop=chapter(3,1,{known});
+  assert.equal(shop.next,2);
+  assert.equal(shop.f.known,known);
+  assert.match(shop.text,/通してください。困ります…….*その点は同意する！！.*お怪我は…….*反社が多くて.*あいたーっ！.*ご自宅はどちら.*立派なお宅ですねえ.*姐さん、お帰りなさいませ！！.*反社の総本山で……/);
+  assert.doesNotMatch(shop.text,/お豆腐|夕方。|管理室/);
+}
 let attempts=0;
 const r=chapter(4,15,{},(options,b,run)=>{
  if(b.task!=='seats')return;

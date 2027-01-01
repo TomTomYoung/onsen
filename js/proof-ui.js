@@ -174,7 +174,7 @@ const StoryProof=(()=>{
       m.nodes[0].body=m.nodes[0].body.replace('はい、ひなた団地の管理室です。','はい、管理室です。初出勤の用務員です。');
       m.nodes.find(x=>x.id==='s08').exits[0].label='対岸に立って呼ぶ';
       a.nodes[0].body=a.nodes[0].body.replace('キャーッ！！','きゃああっ！');
-      n.nodes[0].body=n.nodes[0].body.replace('通してあげてください','その人を通してください');
+      n.nodes[0].body=n.nodes[0].body.replace('あの、通してください。困ります……','すみません、道をあけてください……');
       n.nodes[0].assets.push({type:'SE',name:'店先の呼び鈴',status:'設定済み'});
       read(p,'改稿例（確認用）');
     };

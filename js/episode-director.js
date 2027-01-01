@@ -18,6 +18,16 @@ const EpisodeDirector=(()=>{
     if(step?.encounter||step?.battleTrial)delete run.task;
     return run;
   }
+  // The old shop fight was command 5 and the walk to the gate began at 21.
+  // Resume a victory after combat, including a save made on the result screen.
+  function resumeShop(scene,state){
+    const battle=scene.steps.findIndex(s=>s.encounter?.id==='3.1');
+    const gate=scene.steps.findIndex(s=>s.backdrop==='naomiGate');
+    const pos=state.battle||state.pos===5?battle:state.pos>=21?gate:state.pos>5?battle+1:0;
+    const run={...state,pos:Math.max(0,pos),version:8,frame:{cam:EpisodeStage.wide,cast:{}}};
+    delete run.task;
+    return run;
+  }
   function prepare(book){return book.shots}
   function next(shot,flags,i){
     if(typeof shot.route==='number')return shot.route-1;
@@ -27,5 +37,5 @@ const EpisodeDirector=(()=>{
     }
     return i+1;
   }
-  return {prepare,next,resumeV5,resumeV6};
+  return {prepare,next,resumeV5,resumeV6,resumeShop};
 })();

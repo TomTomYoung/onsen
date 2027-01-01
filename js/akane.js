@@ -26,7 +26,7 @@ const Akane = (() => {
   let run,step,prev,ctx,clock,raf,token=0,index=0,focus,seconds=0,history=[],interlude=null;
   const pad=n=>String(n).padStart(2,'0');
   const script=()=>chapters[run.ch].steps;
-  const fresh=(ch=0,flags={})=>({version:book?(isMio()?5:7):11,ch,pos:0,flags,frame:{cam:[480,259,1],cast:{}}});
+  const fresh=(ch=0,flags={})=>({version:book?(isMio()?5:chapters[ch]?.stage==='3.1'?8:7):11,ch,pos:0,flags,frame:{cam:[480,259,1],cast:{}}});
   const sceneName=()=>book?.full||(!run.ch?'噴水広場':'野中 茜');
   const shortTitle=n=>chapters[n].short||chapters[n].title;
   function enter(view){
@@ -211,6 +211,10 @@ const Akane = (() => {
     if(!book&&run.version<8)run=ScenarioPlayer.upgradeAkane(chapters[ch],run);
     if(book&&!isMio()&&run.version===5)run=EpisodeDirector.resumeV5(chapters[ch],run);
     if(book&&!isMio()&&run.version===6)run=EpisodeDirector.resumeV6(chapters[ch],run);
+    if(chapters[ch]?.stage==='3.1'&&run.version===7){
+      run=EpisodeDirector.resumeShop(chapters[ch],run);
+      seek=true;
+    }
     if(!book&&run.version===8)run=AkaneStory.resumeV8(run);
     if(!book&&run.version===9)run=AkaneStory.resumeV9(run);
     if(!book&&run.version===10)run=AkaneStory.resumeV10(run);
@@ -525,7 +529,7 @@ const Akane = (() => {
     foot.dataset.task=step.task||'';
     if(step.ms){
       foot.classList.add('ak-between');
-      foot.innerHTML=!book&&run.ch<2?'':'<small>'+sceneName()+'　　'+pad(run.ch+1)+' / '+chapters.length+'</small><div>'+(step.caption||frame.place)+'</div>';
+      foot.innerHTML=scene.quietMoves||!book&&run.ch<2?'':'<small>'+sceneName()+'　　'+pad(run.ch+1)+' / '+chapters.length+'</small><div>'+(step.caption||frame.place)+'</div>';
     }else if(step.options){
       if(proofOriginal||EventPlay.trial){
         foot.innerHTML='<b></b><div class="ak-actions"></div>';
@@ -547,7 +551,7 @@ const Akane = (() => {
       if(masked)$('.ak-face').style.backgroundImage='url("'+asset('akRose')+'")';
       const named=s=>(s??'').replaceAll(isMio()?'＠':'悠介',Commands.heroName());
       const line=scene.scripted?ScenarioPlayer.dialogue(step,Commands.heroName()):{who:named(step.who),body:named(step.body)};
-      $('.ak-line b').textContent=line.who;
+      $('.ak-line b').textContent=book&&scene.unknownName&&run.flags.known&&line.who===scene.unknownName?book.name:line.who;
       $('.ak-text').textContent=line.body;
     }
     if(!step.ms||step.cut||step.map)checkpoint();

@@ -22,7 +22,7 @@ async function plotEdit(browser,project,errors){
   await p.click('[data-do=chapter][data-i="1"]');
   await body.fill((await body.inputValue()).replace('キャーッ！！','きゃああっ！'));
   await p.click('[data-do=chapter][data-i="2"]');
-  await body.fill((await body.inputValue()).replace('通してあげてください','道をあけてください'));
+  await body.fill((await body.inputValue()).replace('あの、通してください。困ります……','道をあけてください'));
   await click('files');
   const download=p.waitForEvent('download');await click('export');
   const updated=await readFile(await download);
@@ -35,7 +35,7 @@ async function run(browser,width){
   p.setDefaultTimeout(35000);
   const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
-  await p.goto(url);
+  await require('./open-game.cjs')(p,url);
   const click=sel=>p.locator(sel).first()[touch?'tap':'click']();
   const state=()=>p.evaluate(()=>JSON.stringify([S,localStorage.getItem(saveKey),AkaneStory,EpisodeBooks]));
   const load=async data=>{
@@ -92,7 +92,7 @@ async function run(browser,width){
   if(!touch){
     const edited=process.env.PLOTNOTE?await plotEdit(browser,original,errors):structuredClone(original);
     if(!process.env.PLOTNOTE){
-      for(const [i,from,to] of [[0,'ひなた団地。','はじめまして。'],[1,'キャーッ！！','きゃああっ！'],[2,'通してあげてください','道をあけてください']]){
+      for(const [i,from,to] of [[0,'ひなた団地。','はじめまして。'],[1,'キャーッ！！','きゃああっ！'],[2,'あの、通してください。困ります……','道をあけてください']]){
         const node=edited.chapters[i].nodes[0];node.body=node.body.replace(from,to);
       }
     }
@@ -101,14 +101,6 @@ async function run(browser,width){
     for(const [i,text] of ['はじめまして。','きゃああっ！','道をあけてください'].entries()){
       if(i)await click('#spNext');
       await click('#spCheck');await click('#spPlay');
-      if(i===2){
-        await p.waitForSelector('.ak-text');
-        await p.evaluate(()=>{for(let j=0;j<3;j++){
-          const line=document.querySelector('.ak-line');if(line)line.click();
-        }});
-        await p.waitForFunction(()=>document.querySelector('.ak-text')?.textContent.includes('すみません'));
-        await click('.ak-line');
-      }
       await p.waitForFunction(t=>document.querySelector('.ak-text')?.textContent.includes(t),text);
       await click('[data-cmd=back]');await fit();
     }

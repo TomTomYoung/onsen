@@ -122,8 +122,13 @@ for(const [stageId,rows] of rehearsal){
   for(const {frame,step,motion} of rows){
     if(!step.emotion)continue;
     const {id,kind,ms}=step.emotion;
-    assert.ok(!step.reaction&&!step.options&&!step.ms&&!motion.beats&&!frame.layout,stageId);
-    assert.equal(motion.duration,ms);
+    assert.ok(!step.options&&!motion.beats&&!frame.layout,stageId);
+    if(step.reaction){
+      assert.ok(step.reaction.loop&&step.emotion.loop&&step.reaction.id===id,stageId);
+      assert.equal(step.reaction.kind,'cryOut');
+    }
+    if(step.ms)assert.ok(stageId==='3.1'&&!step.body&&step.ms>0,stageId);
+    assert.equal(motion.duration,step.ms||ms);
     assert.ok(Object.hasOwn(motionLibrary.emotions,kind));
     if(step.op)scripted.add(kind);
     else placed.set(stageId,(placed.get(stageId)||0)+1);
@@ -138,9 +143,15 @@ for(const [stageId,rows] of rehearsal){
     assert.ok(box.tx>=0&&box.tx<=960&&box.ty>=58&&box.ty<=456,stageId);
   }
 }
-assert.deepEqual([...scripted].sort(),Object.keys(motionLibrary.emotions).sort());
-assert.deepEqual([...placed.keys()].sort(),'10.1 11.3 12.8 13.1 14.1 15.3 16.6 17.2 18.3 19.4 2.1 2.12 2.19 2.23 2.7 2.intro2 20.3 21.2 22.2 24.5 25.2 26.6 27.11 28.5 29.12 3.2 30.7 4.3 6.1 7.1 8.4 9.1'.split(' '));
-for(const [id,count] of placed)assert.equal(count,1,'duplicate emotion '+id);
+// The stories use a subset of the editor's full emotion library.
+assert.deepEqual([...scripted].sort(),'anger blush confusion exasperation fear heart idea joy question rays sadness surprise sweat'.split(' '));
+for(const [kind,[,ms]] of Object.entries(motionLibrary.emotions)){
+  const mark=motionLibrary.emotion('H',kind);
+  assert.equal(mark.kind,kind);
+  assert.equal(mark.ms,ms);
+}
+assert.deepEqual([...placed.keys()].sort(),'10.1 11.3 12.8 13.1 14.1 15.3 16.6 17.2 18.3 19.4 2.1 2.12 2.19 2.23 2.7 2.intro2 20.3 21.2 22.2 24.5 25.2 26.6 27.11 28.5 29.12 3.1 3.2 30.7 4.3 6.1 7.1 8.4 9.1'.split(' '));
+for(const [id,count] of placed)assert.equal(count,id==='3.1'?11:1,'emotion count '+id);
 const matrix={a:1,transformPoint:v=>v};
 assert.equal(bubbles.place(matrix,{x:-2,y:260,h:80}),null);
 for(const x of [3,44,500,924,959])for(const y of [174,316]){
@@ -251,11 +262,42 @@ for(const step of events){
 }
 // A v6 prompt restarts combat. A v6 result resumes after it, with no second reward.
 const first=director.prepare(books[3])[0];
+const shop=rehearsal.get('3.1');
+const encounter=shop.find(r=>r.step.encounter).step.encounter;
+assert.deepEqual(Array.from(encounter.foes,f=>f[0]),['teen','punk','q23']);
+assert.equal(encounter.spectators[0].sprite,'w3');
+const gate=shop.slice(shop.findIndex(r=>r.frame.map==='naomiGate'));
+const praise=gate.findIndex(r=>r.step.body==='へえー、立派なお宅ですねえ');
+assert.ok(praise>0);
+for(const r of gate.slice(0,praise+2)){
+  assert.deepEqual(Object.keys(r.frame.cast).sort(),['F','H']);
+  assert.equal(r.frame.cue,'carry');
+  assert.doesNotMatch(r.frame.place,/堤組|黒服/);
+}
+const suits=r=>Object.values(r.frame.cast).filter(a=>a.k==='suit');
+const [gap,pair,question,rest,wait,bow,greeting,hero,beat,naomi,apology]=gate.slice(praise+1);
+assert.equal(gap.step.ms,300);
+for(const [r,n] of [[pair,2],[rest,4]]){
+  assert.equal(suits(r).length,n);
+  assert.equal(r.motion.beats.length,1);
+  assert.equal(r.motion.beats[0].keys.length,2);
+  assert.ok(Object.values(r.motion.tracks).every(t=>t.enter&&t.strides));
+}
+assert.equal(suits(question).length,2);
+assert.equal(suits(wait).filter(a=>a.x<480).length,2);
+for(const r of [bow,greeting])assert.equal(suits(r).filter(a=>a.bowing).length,4);
+assert.equal(greeting.step.body,'姐さん、お帰りなさいませ！！');
+assert.ok(beat.step.ms>0&&!beat.step.emotion);
+assert.deepEqual([question,hero,naomi].map(r=>[r.step.emotion.id,r.step.emotion.kind]),
+  [['H','question'],['H','surprise'],['F','surprise']]);
+assert.match(apology.step.body,/反社の総本山/);
 const oldFight={version:6,pos:6,task:{hp:25},flags:{prior:true}};
-const rejoin=director.resumeV6(first,oldFight);
+const upgrade=state=>director.resumeShop(first,director.resumeV6(first,state));
+const rejoin=upgrade(oldFight);
 assert.equal(first.steps[rejoin.pos].encounter.id,'3.1');
 assert.ok(!rejoin.task&&rejoin.flags.prior);
-assert.equal(first.steps[director.resumeV6(first,{...oldFight,pos:11}).pos].body,first.steps[7].body);
+assert.equal(upgrade({...oldFight,pos:11}).pos,rejoin.pos+1);
+assert.equal(first.steps[director.resumeShop(first,{version:7,pos:21}).pos].backdrop,'naomiGate');
 for(const [ch,pos,id] of [[14,23,'2.fish'],[20,23,'2.rose'],[22,9,'2.centipede']]){
   const run=akane.resumeV8({version:8,ch,pos,flags:{prior:true}});
   assert.equal(akane[ch].steps[run.pos].encounter.id,id);
