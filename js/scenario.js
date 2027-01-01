@@ -152,7 +152,9 @@ const Scenario = (()=>{
       start(key);
       if(op==='say')visible(id);else actor(id);
       if(typeof body!=='string'||!body.trim())fail('empty dialogue');
-      const who=op==='voice'?as??names[id]:names[id];
+      // A one-line display name never renames the actor or changes its track.
+      if(as!=null&&typeof as!=='string')fail('invalid speaker name');
+      const who=as??names[id];
       for(const [person,name] of Object.entries(reveal)){
         actor(person);
         if(!name||!body.includes(name))fail('name must be introduced aloud '+person);

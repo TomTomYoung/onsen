@@ -26,7 +26,7 @@ const Akane = (() => {
   let run,step,prev,ctx,clock,raf,token=0,index=0,focus,seconds=0,history=[],interlude=null;
   const pad=n=>String(n).padStart(2,'0');
   const script=()=>chapters[run.ch].steps;
-  const fresh=(ch=0,flags={})=>({version:book?(isMio()?5:7):10,ch,pos:0,flags,frame:{cam:[480,259,1],cast:{}}});
+  const fresh=(ch=0,flags={})=>({version:book?(isMio()?5:7):11,ch,pos:0,flags,frame:{cam:[480,259,1],cast:{}}});
   const sceneName=()=>book?.full||(!run.ch?'噴水広場':'野中 茜');
   const shortTitle=n=>chapters[n].short||chapters[n].title;
   function enter(view){
@@ -213,6 +213,7 @@ const Akane = (() => {
     if(book&&!isMio()&&run.version===6)run=EpisodeDirector.resumeV6(chapters[ch],run);
     if(!book&&run.version===8)run=AkaneStory.resumeV8(run);
     if(!book&&run.version===9)run=AkaneStory.resumeV9(run);
+    if(!book&&run.version===10)run=AkaneStory.resumeV10(run);
     if(chapters[ch]?.scripted)run=ScenarioPlayer.resume(chapters[ch],run);
     if(!Number.isFinite(run.idleMs))run.idleMs=0;
     root.innerHTML='<div class="ak-loading">' + sceneName() + '　　読み込み中…</div>';
@@ -463,7 +464,7 @@ const Akane = (() => {
       if(key===token&&mode==='story')raf=requestAnimationFrame(tick);
     },run.frame.scene);
   }
-  function play(){
+  function play(previous=null){
     interlude=null;
     const visited=new Set();
     while(true){
@@ -514,6 +515,7 @@ const Akane = (() => {
     const api=$('[data-cmd="inspect"]');
     if(api)api.textContent='API · s.'+(step.emotion?'emote':step.op);
     Music.scene(frame.music);
+    ScenarioPlayer.continueLoop(previous,step,clock);
     clock=0;seconds=0;index=0;
     $('.ak-head span').textContent=pad(run.ch+1)+'　'+frame.place;
     if(book&&frame.place.length>17)$('.ak-head span').style.fontSize='15px';
@@ -586,7 +588,7 @@ const Akane = (() => {
     if(flag)run.flags[flag]=true;
     if(typeof target==='number'){run.next=target-1;run.pos++;return play()}
     if(target)locate(target);else run.pos++;
-    play();
+    play(target?null:step);
   }
   function draw(){
     // A standalone cue sheet carries its own stage even when the selected

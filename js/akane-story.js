@@ -24,5 +24,12 @@ const AkaneStory = (() => {
     }
     return run;
   };
+  // Two lines were inserted before the phone gesture (position 17 in v10).
+  // Named saves already follow their original cue in ScenarioPlayer.resume.
+  chapters.resumeV10=state=>{
+    const run={...state,version:11};
+    if(state.ch===0&&!state.cursor&&state.pos>=17)run.pos+=2;
+    return run;
+  };
   return chapters;
 })();

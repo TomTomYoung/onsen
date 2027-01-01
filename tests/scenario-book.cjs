@@ -47,7 +47,7 @@ const shop=EpisodeBooks[3].shots[0];
 const step=shop.steps.find(s=>s.body==='差し替え確認・店先');
 assert.equal(EpisodeStage.direct(shop.stage,step).move[0][1],352);
 const all=GameStory.settings.books.flatMap((_,i)=>GameStory.scenes(i+1)).flatMap(s=>s.steps);
-assert.equal(all.length,7288);
+assert.equal(all.length,7290);
 assert.equal(all.filter(s=>s.battleTrial&&s.encounterSpec?.foes.length).length,14);
 assert.equal(all.filter(s=>s.encounter).length,55);
 assert.throws(()=>ScenarioBook.read(edited.replace('s.field(','window.run(')),/01\.01.*行/);

@@ -285,6 +285,9 @@ Scenario.define({
   s.say('excuse', 'man', 'いやー、なんでもありませんよ。ちょっとウチの娘が反抗期でね');
   s.say('help', 'mugi', 'いやー！　助けて！　殺されるー！', {reaction: 'cryOut'});
   s.emote('mugi', 'rays');
+  s.say('bruises', 'mugi', '服の下とかに深刻なアザとかつくられるー！！', {reaction: 'cryOut'});
+  s.emote('mugi', 'rays');
+  s.say('protest', 'man', 'こ、このやろう！　あらぬ誤解を生むようなことを……！！', {as: 'チンピラ'});
   s.pose('phone', 'hero', 'takeOut', 700);
   s.say('call', 'hero', 'こんな状況で放っておけるか！　児相に電話するからちょっと待ってろ！');
   s.shot('児童相談所');

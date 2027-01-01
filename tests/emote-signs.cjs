@@ -45,15 +45,18 @@ const {chromium}=require('playwright');
         state={sprites:[],marks:[]};
         const beat=beats[cue],ms=beat.step.motion.duration;
         ScenarioPlayer.draw(g,beat,ms?Math.min(1,t/ms):1,t,0,7200+t);
-        if(cue==='help'){
+        if(cue==='help'||cue==='bruises'){
           const pixels=g.getImageData(525,195,76,40).data;
           state.gold=Array.from(pixels).filter((_,i)=>i%4===0&&pixels[i]>238&&pixels[i+1]>148&&pixels[i+2]<60).length;
         }
         return state;
       };
       try{
+        // Advance 550 ms into the loop. Both channels must keep their phase.
+        ScenarioPlayer.continueLoop(beats.help.step,beats.bruises.step,2150);
         return {icons:icons.size-1,body:beats.help.step.body,
-          other:['excuse','phone','call'].map(c=>render(c,400)),
+          continuation:[0,50,250,800].map(t=>render('bruises',t)),
+          other:['excuse','protest','phone','call'].map(c=>render(c,400)),
           help:[0,200,400,600,800,2500,30000].map(t=>render('help',t))};
       }finally{ScenarioBubbles.draw=mark}
     });
@@ -65,6 +68,9 @@ const {chromium}=require('playwright');
       assert.deepEqual(s.sprites,[[627*(col%2),627*(col>>1),627,627]]);
       assert.deepEqual(s.marks,[['rays',true,true,563,217]]);
       assert.ok(s.gold>200,'missing rays on exposure '+i);
+    });
+    result.continuation.forEach((sample,i)=>{
+      assert.deepEqual(sample,result.help[[2,3,0,2][i]]);
     });
     assert.deepEqual(errors,[]);
     console.log('46 distinct symbols. Mugi and rays loop through 30 s and clear on advance.');

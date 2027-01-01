@@ -40,7 +40,7 @@ const url='http://localhost:8173/';
       ScenarioPlayer.draw=(ctx,beat,...rest)=>{
         draw(ctx,beat,...rest);
         const {frame,step}=beat;
-        liveIdle.push({cue:step.cue,time:rest[1],idle:rest[3]});
+        liveIdle.push({cue:step.cue,time:rest[1],idle:rest[3],offset:step.loopOffset});
         if(!step.shot||actual[step.cue])return;
         const canvas=document.createElement('canvas');
         canvas.width=960;canvas.height=456;
@@ -70,7 +70,22 @@ const url='http://localhost:8173/';
         });
         assert.ok(samples.length>4&&samples.at(-1).cue==='help');
         assert.ok(samples.slice(1).every(s=>s.time===0&&s.idle===samples[0].idle));
-        await p.waitForFunction(ms=>liveIdle.at(-1).idle>ms+100,samples[0].idle);
+        await p.waitForFunction(()=>liveIdle.at(-1).time>300);
+        const lines=await p.evaluate(()=>{
+          const last=liveIdle.at(-1);
+          const next=()=>{
+            window.dispatchEvent(new KeyboardEvent('keydown',{key:'a'}));
+            return {...liveIdle.at(-1),who:document.querySelector('#akane .ak-line b')?.textContent};
+          };
+          return [last,next(),next()];
+        });
+        assert.equal(lines[1].cue,'bruises');
+        assert.equal(lines[1].who,'女の子');
+        assert.equal(lines[1].offset,lines[0].time%800);
+        assert.equal(lines[1].time,0);
+        assert.equal(lines[2].cue,'protest');
+        assert.equal(lines[2].who,'チンピラ');
+        assert.equal(lines[2].offset,undefined);
       }
       const actual=await p.evaluate(()=>{
         // At the end of a chapter another A would launch the next one.

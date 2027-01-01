@@ -152,12 +152,21 @@ const ScenarioDraft=(()=>{
       fail((hint?hint[1]+' ':'')+msg,msg.includes('first command')?calls[0].from:loc);
     }
   }
+  // Scrubbing and playback use the same phase at each row boundary.
+  function linkLoops(rows){
+    for(let i=1;i<rows.length;i++){
+      const previous=rows[i-1],row=rows[i];
+      if(row.step.reaction?.loop&&previous.step.reaction?.loop)
+        ScenarioPlayer.continueLoop(previous.beat.step,row.beat.step,previous.ms);
+    }
+    return rows;
+  }
   function compile(input,fallback,ch=0,settings=typeof GameStory==='undefined'?undefined:GameStory.settings){
       const {scene,calls,spec}=parse(input,fallback,settings);
       if(!scene.scripted){
         const source=Scenario.calls(scene);
         calls.forEach((c,i)=>c.pos=source[i].pos);
-        return {scene,calls,rows:ScenarioPreview.reel(scene,calls,spec,settings),person:spec.person};
+        return {scene,calls,rows:linkLoops(ScenarioPreview.reel(scene,calls,spec,settings)),person:spec.person};
       }
       const steps=Scenario.calls(scene),beats=new Map();
       let last=null;
@@ -177,7 +186,7 @@ const ScenarioDraft=(()=>{
         row.ms=Math.max(action,step.body?Math.min(6000,1050+step.body.length*85):
           step.visit||step.encounter?1250:action||700);
       }
-      return {scene,calls,rows};
+      return {scene,calls,rows:linkLoops(rows)};
   }
   return {source,compile,parse,read};
 })();
