@@ -112,7 +112,7 @@ const Akane = (() => {
     Music.scene('town');
     mode='catalogue';
     root.innerHTML=`<section class="ak-list"><header class="ak-catalogue"><div><small>イベント確認　全${residents.length}人</small>
-      <h2>人物を選ぶ</h2></div>${motionLink(false)}<button data-cmd="editor">台本エディター</button>${proofButton()}<div>${pageControls(residents.length,18)}<button data-cmd="exit">${StartMenu.open()?words.catalogue.text:'団地へ'}</button></div></header>
+      <h2>人物を選ぶ</h2></div>${motionLink(false)}<a class="ak-motion" target="_blank" rel="noopener" href="sprites.html">スプライト確認 ↗</a><button data-cmd="editor">台本エディター</button>${proofButton()}<div>${pageControls(residents.length,18)}<button data-cmd="exit">${StartMenu.open()?words.catalogue.text:'団地へ'}</button></div></header>
       <div class="ak-grid ak-people">${residents.map((r,i)=>{
         const k=i+1, b=person(k);
         return `<button data-pick="${i}">${face(i,48)}<span><b>${pad(k)}　${r.name}</b><small>${b?.title||GameStory.book(2).title}</small></span></button>`

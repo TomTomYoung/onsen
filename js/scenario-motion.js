@@ -419,6 +419,20 @@ const ScenarioMotion=(()=>{
 // Registered, image-generated whole cels. The sheet index describes a costume,
 // not a person. The clock/phase comes from the instance even for identical NPCs.
 const IdleSprites=(()=>{
+  // Japanese names in the same row order as the supporting and enemy sheets.
+  const extras=[
+    '組員 黒服 ゾンビ 大男 警官 シャツの男 剣士 不良少年',
+    'おばあさん おじいさん 看護師 作業員 女子生徒 園児 男児 喪服の女性',
+    '鬼 河童 クマのぬいぐるみ 福の神 怪盗 騎士 吸血鬼 狼男',
+    '犬 アイドル ロボット 人食い花 骸骨 幽霊 魔人 魔女',
+    'レスラー 力士 歌舞伎役者 甲冑武者 侍 僧侶 忍者 ゴリラ',
+    '医師 捜査官 料理人 大臣 歌手 警備員 役者 魚人',
+    '戦闘員 作業服の男 男Ｂ 母親 父親 男の子 女の子 露店の店主',
+    'カニ怪人 魚怪人 ノコギリ怪人 首領 コウモリ怪人 タコ怪人 黄色い服の子 仮面の女',
+    '少年 バットの少年 カブトムシ怪人 カニ変身 魚変身 イノシシ ヘビ 鎖の男'
+  ].join(' ').split(' ');
+  const enemies=[...'野良犬 凶暴カラス ニホンザル スズメバチの群れ イノシシ 不良中学生 不法投棄業者 巨大サワガニ ヤマビル 毒マムシ オオサンショウウオ ツキノワグマ 密漁団 円盤の偵察機 温泉ザル 大ムカデ 硫黄スライム 暴走した猿 円盤の警備機 円盤の修理機 円盤の重警備機 山の大将 滝壺の主 半グレ'.split(' '),
+    ...'巨人 操られた巨人 大王 史郎 宇宙人 チンピラ 手ぬぐいタヌキ 円盤 偵察機 巨人・負傷 巨人・小型 巨人・仲間 スライム スライム・膨張'.split(' ')];
   const names=Array.from({length:18},(_,i)=>'cycleIdle'+i)
     .concat(Array.from({length:7},(_,i)=>'cycleHero'+i),'cycleHeld','cycleShout');
   const enemyRows={normal:128,control:129,king:130,boss:130,shiro:131,invader:132,
@@ -505,7 +519,7 @@ const IdleSprites=(()=>{
     return SpriteCycles.draw(g,assets,source(row,idle,battle,back),x,y,h,
       !back&&left,shadow&&(battle?42:31));
   }
-  return {names,held,heldCell,loadSheet,request,sheetKeys,leadRow,enemyRows,resolve,canFace,frame,source,draw};
+  return {names,extras,enemies,held,heldCell,loadSheet,request,sheetKeys,leadRow,enemyRows,resolve,canFace,frame,source,draw};
 })();
 
 // Continuous tick in [0,4) is a phase, never a drawing index stored on an actor.
