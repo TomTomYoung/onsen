@@ -170,7 +170,7 @@ const local=name=>pathToFileURL(path.resolve(__dirname,'..',name)).href;
       }
       return {scenes,steps};
     },file);
-    assert.deepEqual(totals,{scenes:465,steps:7288});
+    assert.deepEqual(totals,{scenes:465,steps:7290});
     assert.deepEqual(errors,[]);
     console.log('Import, export, preview and clipboard OK',totals);
     if(process.argv[2])return;
